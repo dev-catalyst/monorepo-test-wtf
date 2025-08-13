@@ -5,6 +5,12 @@
   "references": [
     {
       "path": "./libs/db-client"
+    },
+    {
+      "path": "./apps/service-integration-e2e"
+    },
+    {
+      "path": "./apps/service-integration"
     }
   ]
 }

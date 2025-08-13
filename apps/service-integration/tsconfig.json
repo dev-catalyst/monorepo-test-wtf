@@ -4,6 +4,9 @@
   "include": [],
   "references": [
     {
+      "path": "../../libs/db-client"
+    },
+    {
       "path": "./tsconfig.app.json"
     },
     {

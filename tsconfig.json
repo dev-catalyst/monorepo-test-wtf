@@ -11,6 +11,12 @@
     },
     {
       "path": "./apps/service-integration"
+    },
+    {
+      "path": "./apps/web-integration-e2e"
+    },
+    {
+      "path": "./apps/web-integration"
     }
   ]
 }

@@ -1,18 +1,18 @@
 services:
-  db-integration:
-    container_name: db-integration
+  db-game-integration:
+    container_name: db-game-integration
     image: postgres:latest
     environment:
       POSTGRES_PASSWORD: password
     ports:
       - '127.0.0.1:1010:5432'
     networks:
-      - wtf
+      - fanplay
     healthcheck:
       test: [ "CMD", "pg_isready", "-U", "postgres" ]
       start_period: 5s
       timeout: 5s
       retries: 5
 networks:
-  wtf:
-    name: wtf
+  fanplay:
+    name: fanplay

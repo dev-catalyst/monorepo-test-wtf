@@ -4,19 +4,22 @@
   "files": [],
   "references": [
     {
+      "path": "./apps/service-game-integration-e2e"
+    },
+    {
+      "path": "./apps/service-game-integration"
+    },
+    {
+      "path": "./apps/web-game-integration-e2e"
+    },
+    {
+      "path": "./apps/web-game-integration"
+    },
+    {
       "path": "./libs/db-client"
     },
     {
-      "path": "./apps/service-integration-e2e"
-    },
-    {
-      "path": "./apps/service-integration"
-    },
-    {
-      "path": "./apps/web-integration-e2e"
-    },
-    {
-      "path": "./apps/web-integration"
+      "path": "./libs/shared"
     }
   ]
 }

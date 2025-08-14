@@ -40,7 +40,7 @@
       "options": {
         "targetName": "test"
       },
-      "exclude": ["apps/service-integration-e2e/**/*"]
+      "exclude": ["apps/service-game-integration-e2e/**/*"]
     },
     {
       "plugin": "@nx/webpack/plugin",
@@ -68,11 +68,26 @@
       "options": {
         "targetName": "e2e"
       }
+    },
+    {
+      "plugin": "@nx/js/typescript",
+      "include": ["libs/shared/*"],
+      "options": {
+        "typecheck": {
+          "targetName": "typecheck"
+        }
+      },
+      "exclude": ["libs/shared/*"]
     }
   ],
   "targetDefaults": {
     "test": {
       "dependsOn": ["^build"]
+    },
+    "@nx/esbuild:esbuild": {
+      "cache": true,
+      "dependsOn": ["^build"],
+      "inputs": ["production", "^production"]
     }
   },
   "generators": {
@@ -82,5 +97,8 @@
         "linter": "eslint"
       }
     }
+  },
+  "tui": {
+    "enabled": false
   }
 }

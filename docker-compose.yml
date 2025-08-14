@@ -1,0 +1,20 @@
+services:
+  db-integration:
+    container_name: db-integration
+    image: postgres:latest
+    environment:
+      POSTGRES_DB: db-integration
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+    ports:
+      - '127.0.0.1:1010:5432'
+    networks:
+      - wtf
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-U", "user" ]
+      start_period: 5s
+      timeout: 5s
+      retries: 5
+networks:
+  wtf:
+    name: wtf

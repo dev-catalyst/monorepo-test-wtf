@@ -17,9 +17,6 @@
     },
     {
       "path": "./libs/db-client"
-    },
-    {
-      "path": "./libs/shared"
     }
   ]
 }

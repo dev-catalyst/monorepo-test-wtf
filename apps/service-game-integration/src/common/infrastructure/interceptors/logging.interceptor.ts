@@ -9,20 +9,20 @@ import {
 import { Request } from 'express';
 import { Observable } from 'rxjs';
 
-import { LoggingHelper } from '../helpers';
-import { SecurityService } from '../services';
+import { LoggingHelper } from '../helpers/logging.helper';
+import { SecurityService } from '../services/security.service';
 
 @Injectable()
 export class LoggingInterceptor implements NestInterceptor {
-  private readonly loggers = new Map<string, Logger>();
+  private readonly _loggers = new Map<string, Logger>();
 
-  constructor(private readonly securityService: SecurityService) {}
+  constructor(private readonly _securityService: SecurityService) {}
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
     const logger = this.getLogger(context.getClass().name);
     const loggingHelper = new LoggingHelper({
       logger,
-      securityService: this.securityService,
+      securityService: this._securityService,
     });
 
     switch (context.getType()) {
@@ -61,10 +61,10 @@ export class LoggingInterceptor implements NestInterceptor {
   }
 
   private getLogger(name: string): Logger {
-    if (!this.loggers.has(name)) {
-      this.loggers.set(name, new Logger(name));
+    if (!this._loggers.has(name)) {
+      this._loggers.set(name, new Logger(name));
     }
 
-    return <Logger>this.loggers.get(name);
+    return <Logger>this._loggers.get(name);
   }
 }

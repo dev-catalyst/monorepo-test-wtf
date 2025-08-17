@@ -1,7 +1,7 @@
 import { Logger } from '@nestjs/common';
 import { isObject } from '@nestjs/common/utils/shared.utils';
 
-import { SecurityService } from '../services';
+import { SecurityService } from '../services/security.service';
 import { Utilities } from './utilities';
 
 interface HttpMethodAndPath {
@@ -34,25 +34,25 @@ interface LoggingHelperConfig {
  * There are many try catch with ignore comments because we don't want to fail the application just because of logging.
  */
 export class LoggingHelper {
-  private readonly logger: Logger;
-  private readonly securityService?: SecurityService;
+  private readonly _logger: Logger;
+  private readonly _securityService?: SecurityService;
 
   /**
    * Log content will be truncated to this length
    * @private
    */
-  private readonly truncateLength = 2000;
+  private readonly _truncateLength = 2000;
 
-  private readonly protectedObjectKeys = [
+  private readonly _protectedObjectKeys = [
     'password',
     'accessToken',
     'refreshToken',
   ];
 
   constructor(config: LoggingHelperConfig) {
-    this.logger = config.logger;
+    this._logger = config.logger;
     if (config.securityService) {
-      this.securityService = config.securityService;
+      this._securityService = config.securityService;
     }
   }
 
@@ -99,7 +99,7 @@ export class LoggingHelper {
       context = this.filterContext(context);
     }
 
-    this.logger.debug(`${message}; ${context}`);
+    this._logger.debug(`${message}; ${context}`);
   }
 
   private filterContext(context: string | object): unknown {
@@ -122,11 +122,11 @@ export class LoggingHelper {
       try {
         finalContext = JSON.stringify(finalContext);
         // Truncate if too long
-        if (finalContext.length > this.truncateLength) {
+        if (finalContext.length > this._truncateLength) {
           return this.truncateContent(finalContext);
         }
       } catch (e) {
-        this.logger.warn(`Error stringify context`, e);
+        this._logger.warn(`Error stringify context`, e);
       }
     }
 
@@ -155,8 +155,8 @@ export class LoggingHelper {
   }
 
   private filterSensitiveData(context: object): string | object {
-    if (!this.securityService) {
-      this.logger.warn(
+    if (!this._securityService) {
+      this._logger.warn(
         'SecurityService is not initialized, skipping encryption',
       );
       return context;
@@ -165,11 +165,11 @@ export class LoggingHelper {
     try {
       context = Utilities.transformObjectValues(
         context,
-        this.protectedObjectKeys,
-        (value) => `encrypted[${this.securityService?.encrypt(value)}]`,
+        this._protectedObjectKeys,
+        (value) => `encrypted[${this._securityService?.encrypt(value)}]`,
       );
     } catch (e) {
-      this.logger.error('Error encrypting sensitive data', e);
+      this._logger.error('Error encrypting sensitive data', e);
     }
 
     return context;
@@ -180,10 +180,10 @@ export class LoggingHelper {
     const finalContextLength = content.length;
     const firstHalfContent = content.substring(
       0,
-      Math.floor(this.truncateLength / 2),
+      Math.floor(this._truncateLength / 2),
     );
     const secondHalfContent = content.substring(
-      finalContextLength - Math.ceil(this.truncateLength / 2),
+      finalContextLength - Math.ceil(this._truncateLength / 2),
     );
 
     return `${firstHalfContent}${ellipsis}${secondHalfContent}`;

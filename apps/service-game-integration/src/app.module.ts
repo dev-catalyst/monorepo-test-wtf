@@ -1,6 +1,5 @@
 import { HttpModule, HttpService } from '@nestjs/axios';
 import { Logger, Module, OnApplicationBootstrap } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
 import { ClsModule } from 'nestjs-cls';
 
 import { AxiosResponse, InternalAxiosRequestConfig } from 'axios';
@@ -8,14 +7,18 @@ import { randomUUID } from 'crypto';
 import { Request } from 'express';
 
 import { DatabaseClientModule } from '@fanplay/db-client';
-import { LoggingHelper, SecurityService, SharedModule } from '@fanplay/shared';
 
+import { CommonModule } from './common/common.module';
+import { LoggingHelper } from './common/infrastructure/helpers/logging.helper';
+import { LoggingInterceptor } from './common/infrastructure/interceptors/logging.interceptor';
+import { SecurityService } from './common/infrastructure/services/security.service';
+import { SwaggerService } from './common/infrastructure/services/swagger.service';
 import { GameModule } from './game/game.module';
 
 @Module({
   imports: [
     HttpModule,
-    ConfigModule.forRoot(),
+    CommonModule,
     ClsModule.forRoot({
       global: true,
       middleware: {
@@ -28,28 +31,27 @@ import { GameModule } from './game/game.module';
       },
     }),
     DatabaseClientModule,
-    SharedModule,
     GameModule,
   ],
   controllers: [],
-  providers: [],
+  providers: [LoggingInterceptor, SecurityService, SwaggerService],
 })
 export class AppModule implements OnApplicationBootstrap {
-  private readonly logger = new Logger(AppModule.name);
+  private readonly _logger = new Logger(AppModule.name);
 
   constructor(
-    private readonly httpService: HttpService,
-    private readonly securityService: SecurityService,
+    private readonly _httpService: HttpService,
+    private readonly _securityService: SecurityService,
   ) {}
 
   onApplicationBootstrap(): void {
     const loggingHelper = new LoggingHelper({
-      logger: this.logger,
-      securityService: this.securityService,
+      logger: this._logger,
+      securityService: this._securityService,
     });
 
     // Intercept Axios request & response
-    this.httpService.axiosRef.interceptors.request.use(
+    this._httpService.axiosRef.interceptors.request.use(
       (config: InternalAxiosRequestConfig) => {
         if (config.method && config.url) {
           loggingHelper.logHttpRequestEgress(
@@ -68,7 +70,7 @@ export class AppModule implements OnApplicationBootstrap {
       },
     );
 
-    this.httpService.axiosRef.interceptors.response.use(
+    this._httpService.axiosRef.interceptors.response.use(
       (response: AxiosResponse) => {
         if (response.config.method && response.config.url) {
           loggingHelper.logHttpResponse(

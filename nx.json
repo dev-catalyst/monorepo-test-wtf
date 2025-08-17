@@ -71,13 +71,13 @@
     },
     {
       "plugin": "@nx/js/typescript",
-      "include": ["libs/shared/*"],
+      "include": ["libs/service-common/*"],
       "options": {
         "typecheck": {
           "targetName": "typecheck"
         }
       },
-      "exclude": ["libs/shared/*"]
+      "exclude": ["libs/service-common/*"]
     }
   ],
   "targetDefaults": {

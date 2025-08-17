@@ -1,5 +1,4 @@
-import { ConsoleLogger } from '@fanplay/shared';
-
+import { ConsoleLogger } from './common/infrastructure/services/console-logger.service';
 import Launcher from './launcher';
 
 async function bootstrap() {

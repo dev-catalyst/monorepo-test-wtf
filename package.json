@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
-    "prepare": "husky",
+    "prepare": "husky && cd libs/prisma && npx prisma generate",
     "build": "nx run-many -t build"
   },
   "private": true,

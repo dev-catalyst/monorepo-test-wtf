@@ -32,7 +32,7 @@ export class Utilities {
   static transformObjectValues<TPayload extends { [key: string]: any }>(
     payload: TPayload,
     targetKeys: string | string[],
-    transformFn: (value: string) => any
+    transformFn: (value: string) => any,
   ): TPayload {
     const targetKeyList = isString(targetKeys) ? [targetKeys] : targetKeys;
     const result: any = {};
@@ -45,7 +45,7 @@ export class Utilities {
         result[key] = Utilities.transformObjectValues(
           value,
           targetKeyList,
-          transformFn
+          transformFn,
         );
       } else if (isString(value) && targetKeyList.indexOf(key) >= 0) {
         result[key] = transformFn(value);
@@ -64,7 +64,7 @@ export class Utilities {
    */
   static transformObjectKeys<T>(
     payload: any,
-    transformFn: (value: string) => string
+    transformFn: (value: string) => string,
   ): T {
     const result: any = {};
     Object.keys(payload).forEach((key) => {
@@ -88,7 +88,7 @@ export class Utilities {
    */
   static isMobile(userAgent: string): boolean {
     return /Mobile|Android|iP(hone|od|ad)|IEMobile|BlackBerry|Kindle|Silk-Accelerated|(hpw|web)OS|Opera M(obi|ini)/.test(
-      userAgent
+      userAgent,
     );
   }
 }

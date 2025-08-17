@@ -6,7 +6,7 @@ const env = process.env;
 
 @Injectable()
 export class SecurityService {
-  private readonly securityConfig: {
+  private readonly _securityConfig: {
     encryptionAlgorithm: string;
     encryptionIv: string;
     encryptionKey: string;
@@ -17,11 +17,14 @@ export class SecurityService {
   };
 
   public encrypt(value: string): string {
-    const encryptionKey = Buffer.from(this.securityConfig.encryptionKey, 'hex');
-    const initVector = Buffer.from(this.securityConfig.encryptionIv, 'hex');
+    const encryptionKey = Buffer.from(
+      this._securityConfig.encryptionKey,
+      'hex',
+    );
+    const initVector = Buffer.from(this._securityConfig.encryptionIv, 'hex');
 
     const cipher = crypto.createCipheriv(
-      this.securityConfig.encryptionAlgorithm,
+      this._securityConfig.encryptionAlgorithm,
       encryptionKey,
       initVector,
     );
@@ -33,11 +36,14 @@ export class SecurityService {
   }
 
   public decrypt(value: string): string {
-    const encryptionKey = Buffer.from(this.securityConfig.encryptionKey, 'hex');
-    const initVector = Buffer.from(this.securityConfig.encryptionIv, 'hex');
+    const encryptionKey = Buffer.from(
+      this._securityConfig.encryptionKey,
+      'hex',
+    );
+    const initVector = Buffer.from(this._securityConfig.encryptionIv, 'hex');
 
     const decipher = crypto.createDecipheriv(
-      this.securityConfig.encryptionAlgorithm,
+      this._securityConfig.encryptionAlgorithm,
       encryptionKey,
       initVector,
     );

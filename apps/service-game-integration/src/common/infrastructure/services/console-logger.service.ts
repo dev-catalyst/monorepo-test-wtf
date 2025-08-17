@@ -2,10 +2,10 @@ import { LogLevel, ConsoleLogger as NestConsoleLogger } from '@nestjs/common';
 import { ClsServiceManager } from 'nestjs-cls';
 
 export class ConsoleLogger extends NestConsoleLogger {
-  private ns = 'Nest';
+  private _ns = 'Nest';
 
   get namespace() {
-    return this.ns;
+    return this._ns;
   }
 
   public setNamespace(nameSpace: string) {
@@ -16,7 +16,7 @@ export class ConsoleLogger extends NestConsoleLogger {
       return ns[0].toUpperCase();
     });
 
-    this.ns = nsFirstLetters.join('');
+    this._ns = nsFirstLetters.join('');
 
     return this;
   }
@@ -25,10 +25,10 @@ export class ConsoleLogger extends NestConsoleLogger {
     const podName = process.env['HOSTNAME'];
     if (podName) {
       const shortName = podName.split('-').pop();
-      return `[${this.ns}] ${shortName} - `;
+      return `[${this._ns}] ${shortName} - `;
     }
 
-    return `[${this.ns}] ${pid} - `;
+    return `[${this._ns}] ${pid} - `;
   }
 
   protected override formatMessage(

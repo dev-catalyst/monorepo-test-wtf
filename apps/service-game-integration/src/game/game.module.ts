@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 
-import { GameController } from './game.controller';
+import { GameController } from './infrastructure/api/game.controller';
 
 @Module({
   imports: [],

@@ -10,44 +10,44 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 
 import { json, urlencoded } from 'express';
 
-import { LoggingInterceptor, SwaggerService } from '@fanplay/shared';
-
 import { AppModule } from './app.module';
+import { LoggingInterceptor } from './common/infrastructure/interceptors/logging.interceptor';
+import { SwaggerService } from './common/infrastructure/services/swagger.service';
 
 const env = process.env;
 
 export default class Launcher {
-  private app!: NestExpressApplication;
-  private readonly logger: LoggerService;
-  private readonly options: NestApplicationOptions;
+  private _app!: NestExpressApplication;
+  private readonly _logger: LoggerService;
+  private readonly _options: NestApplicationOptions;
 
   constructor(logger: LoggerService) {
-    this.logger = logger;
-    this.options = this._nestOptions();
+    this._logger = logger;
+    this._options = this._nestOptions();
   }
 
   get application() {
-    return this.app;
+    return this._app;
   }
 
   async init(): Promise<void> {
-    this.app = await NestFactory.create<NestExpressApplication>(
+    this._app = await NestFactory.create<NestExpressApplication>(
       AppModule,
-      this.options,
+      this._options,
     );
 
     this.initMiddleware();
     this.initSwagger();
 
     const port = env.GAME_INTEGRATION_HTTP_PORT || 3000;
-    await this.app.startAllMicroservices();
-    await this.app.listen(port);
+    await this._app.startAllMicroservices();
+    await this._app.listen(port);
   }
 
   initMiddleware(): void {
-    const configService = this.app.get(ConfigService);
+    const configService = this._app.get(ConfigService);
 
-    this.app.setGlobalPrefix('api', {
+    this._app.setGlobalPrefix('api', {
       exclude: [
         {
           path: 'health',
@@ -55,7 +55,7 @@ export default class Launcher {
         },
       ],
     });
-    this.app.useGlobalPipes(
+    this._app.useGlobalPipes(
       new ValidationPipe({
         whitelist: true,
         transform: true,
@@ -63,12 +63,12 @@ export default class Launcher {
         forbidUnknownValues: false,
       }),
     );
-    this.app.enableCors(configService.get('app.cors'));
-    this.app.useGlobalInterceptors(this.app.get(LoggingInterceptor));
+    this._app.enableCors(configService.get('app.cors'));
+    this._app.useGlobalInterceptors(this._app.get(LoggingInterceptor));
 
     // Increase the limit of the request body
-    this.app.use(json({ limit: '50mb' }));
-    this.app.use(
+    this._app.use(json({ limit: '50mb' }));
+    this._app.use(
       urlencoded({
         limit: '50mb',
         extended: true,
@@ -77,9 +77,9 @@ export default class Launcher {
   }
 
   initSwagger(): void {
-    const swaggerService = this.app.get(SwaggerService);
+    const swaggerService = this._app.get(SwaggerService);
 
-    swaggerService.init(this.app, {
+    swaggerService.init(this._app, {
       title: 'WTF Game Integration API',
       description: 'API for WTF Game Integration Service',
       version: '1.0',
@@ -88,7 +88,7 @@ export default class Launcher {
 
   private _nestOptions() {
     const nestOptions: NestApplicationOptions = {
-      logger: this.logger,
+      logger: this._logger,
     };
     return nestOptions;
   }

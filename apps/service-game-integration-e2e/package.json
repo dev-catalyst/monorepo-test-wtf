@@ -1,0 +1,26 @@
+{
+  "name": "@fanplay/service-game-integration-e2e",
+  "version": "0.0.1",
+  "private": true,
+  "nx": {
+    "implicitDependencies": [
+      "@fanplay/service-game-integration"
+    ],
+    "targets": {
+      "e2e": {
+        "executor": "@nx/jest:jest",
+        "outputs": [
+          "{projectRoot}/test-output/jest/coverage"
+        ],
+        "options": {
+          "jestConfig": "apps/service-game-integration-e2e/jest.config.ts",
+          "passWithNoTests": true
+        },
+        "dependsOn": [
+          "@fanplay/service-game-integration:build",
+          "@fanplay/service-game-integration:serve"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+export enum DIToken {
+  EVENT_DISPATCHER = 'EVENT_DISPATCHER',
+  DB_CONTEXT = 'DB_CONTEXT',
+}

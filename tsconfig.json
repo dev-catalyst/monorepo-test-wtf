@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compileOnSave": false,
+  "files": [],
+  "references": [
+    {
+      "path": "./apps/service-game-integration-e2e"
+    },
+    {
+      "path": "./apps/service-game-integration"
+    },
+    {
+      "path": "./apps/web-game-integration-e2e"
+    },
+    {
+      "path": "./apps/web-game-integration"
+    }
+  ]
+}

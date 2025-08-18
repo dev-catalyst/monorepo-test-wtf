@@ -1,0 +1,10 @@
+{
+  "name": "@fanplay/web-game-integration-e2e",
+  "version": "0.0.1",
+  "private": true,
+  "nx": {
+    "implicitDependencies": [
+      "@fanplay/web-game-integration"
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "singleQuote": true,
+  "importOrder": [
+    "^(^react$|@react|react|^recoil$)",
+    "^(^next$|@next|next)",
+    "^(^nestjs$|@nestjs|nestjs)",
+    "<THIRD_PARTY_MODULES>",
+    "^@fanplay/(.*)$",
+    "^[./]"
+  ],
+  "importOrderGroupNamespaceSpecifiers": true,
+  "importOrderSeparation": true,
+  "importOrderSortSpecifiers": true,
+  "importOrderParserPlugins": ["typescript", "decorators-legacy"],
+  "plugins": ["@trivago/prettier-plugin-sort-imports"]
+}

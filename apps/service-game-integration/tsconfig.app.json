@@ -20,9 +20,5 @@
     "eslint.config.cjs",
     "eslint.config.mjs"
   ],
-  "references": [
-    {
-      "path": "../../libs/db-client/tsconfig.lib.json"
-    }
-  ]
+  "references": []
 }

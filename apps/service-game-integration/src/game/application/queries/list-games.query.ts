@@ -1,3 +1,3 @@
-import { PaginationQueryInput } from '@fanplay/service-common';
+import { PaginationQueryInput } from '../../../common/application/query.interface';
 
-export type ListGamesQueryInput = PaginationQueryInput;
+export class ListGamesQueryInput extends PaginationQueryInput {}

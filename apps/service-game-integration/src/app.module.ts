@@ -6,9 +6,8 @@ import { AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import { randomUUID } from 'crypto';
 import { Request } from 'express';
 
-import { DatabaseClientModule } from '@fanplay/db-client';
-
 import { CommonModule } from './common/common.module';
+import { DatabaseClientModule } from './common/infrastructure/db-client/db-client.module';
 import { LoggingHelper } from './common/infrastructure/helpers/logging.helper';
 import { LoggingInterceptor } from './common/infrastructure/interceptors/logging.interceptor';
 import { SecurityService } from './common/infrastructure/services/security.service';

@@ -8,6 +8,7 @@
   },
   "private": true,
   "devDependencies": {
+    "@anthropic-ai/claude-code": "^1.0.93",
     "@eslint/compat": "^1.1.1",
     "@eslint/eslintrc": "^2.1.1",
     "@eslint/js": "^9.8.0",

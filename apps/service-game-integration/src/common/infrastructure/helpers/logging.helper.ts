@@ -86,15 +86,15 @@ export class LoggingHelper {
     );
   }
 
-  public logKafkaIngress(topicName: string, payload: unknown): void {
+  public logKafkaIngress(topicName: string, payload: string | object): void {
     this.debugLog(`Kafka (in): ${topicName}`, payload);
   }
 
-  public logKafkaEgress(topicName: string, payload: unknown): void {
+  public logKafkaEgress(topicName: string, payload: string | object): void {
     this.debugLog(`Kafka Emit (out): ${topicName}`, payload);
   }
 
-  private debugLog(message: string, context?: unknown): void {
+  private debugLog(message: string, context?: string | object): void {
     if (context) {
       context = this.filterContext(context);
     }
@@ -102,7 +102,7 @@ export class LoggingHelper {
     this._logger.debug(`${message}; ${context}`);
   }
 
-  private filterContext(context: string | object): unknown {
+  private filterContext(context: string | object): string | object {
     let finalContext: string | object;
     if (typeof context === 'string') {
       return context;
@@ -140,14 +140,14 @@ export class LoggingHelper {
       if (typeof value === 'object' && value !== null) {
         // Circular reference found, discard value
         if (seen.has(value)) {
-          return;
+          return null;
         }
         seen.add(value);
       }
 
       // Exclude values whose key starts with underscore
       if (key?.startsWith('_')) {
-        return;
+        return null;
       }
 
       return value;

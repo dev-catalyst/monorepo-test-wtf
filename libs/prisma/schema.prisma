@@ -11,7 +11,14 @@ datasource db {
 }
 
 model Game {
-  id String @id @default(uuid(7))
+  id         String   @id @default(uuid(7))
+  name       String   @unique
+  image      String
+  type       String
+  currencies String[]
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
 
+  @@index([name], name: "idx_game_name")
   @@map("games")
 }

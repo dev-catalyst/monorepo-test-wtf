@@ -1,0 +1,134 @@
+sequenceDiagram
+    participant CP as Casino Platform
+    participant GA as Game Aggregator
+    participant K as Kafka
+    participant GP as Game Provider
+    participant UI as Next.js UI
+    participant Player as Player
+
+    Note over CP,Player: Game Initialization Flow
+    
+    Player->>UI: Select Game
+    UI->>CP: Request Game Init
+    CP->>GA: POST /games/init<br/>(id, player_id, currency, session_id, return_url, language, is_demo)
+    
+    Note over GA: Validate parameters<br/>Generate session
+    
+    GA->>K: Publish game_init_request<br/>(game_id, player_id, session_details)
+    K->>GP: Consume game_init_request
+    
+    GP->>K: Publish game_init_response<br/>(game_url, session_token)
+    K->>GA: Consume game_init_response
+    
+    GA->>CP: Return game URL
+    CP->>UI: Game URL response
+    UI->>Player: Redirect to Game URL
+    UI->>UI: Establish SSE connection
+    
+    Note over CP,Player: Balance Check Flow
+    
+    GP->>K: Publish balance_request<br/>(player_id, currency, session_id)
+    K->>GA: Consume balance_request
+    
+    GA->>CP: POST Webhook: BALANCE<br/>(action="BALANCE", player_id, currency, session_id)
+    CP->>GA: Return balance
+    
+    GA->>K: Publish balance_response<br/>(balance)
+    K->>GP: Consume balance_response
+    
+    GA->>UI: SSE: balance_updated<br/>(player_id, balance)
+    UI->>Player: Update balance display
+
+    Note over CP,Player: Bet Flow
+    
+    Player->>GP: Place Bet
+    GP->>K: Publish bet_request<br/>(player_id, amount, game_id, transaction_id, round_id, is_round_closed)
+    K->>GA: Consume bet_request
+    
+    GA->>CP: POST Webhook: BET<br/>(action="BET", player_id, currency, session_id, amount, game_id, transaction_id, round_id, is_round_closed)
+    
+    alt Sufficient Funds
+        CP->>CP: Deduct balance
+        CP->>GA: Return success<br/>(balance, transaction_id)
+        
+        GA->>K: Publish bet_response<br/>(success=true, new_balance, merchant_transaction_id)
+        K->>GP: Consume bet_response
+        
+        GP->>Player: Bet Accepted
+        
+        GA->>UI: SSE: bet_placed<br/>(player_id, amount, new_balance)
+        UI->>Player: Update UI with bet info
+        
+    else Insufficient Funds
+        CP->>GA: Return error<br/>(error_code="INSUFFICIENT_FUNDS")
+        
+        GA->>K: Publish bet_response<br/>(success=false, error="INSUFFICIENT_FUNDS")
+        K->>GP: Consume bet_response
+        
+        GP->>Player: Bet Rejected
+        
+        GA->>UI: SSE: bet_failed<br/>(player_id, error="INSUFFICIENT_FUNDS")
+        UI->>Player: Show insufficient funds message
+    end
+
+    Note over CP,Player: Win Flow
+    
+    GP->>GP: Process Game Result
+    GP->>K: Publish win_request<br/>(player_id, amount, game_id, transaction_id, round_id, is_round_closed)
+    K->>GA: Consume win_request
+    
+    GA->>CP: POST Webhook: WIN<br/>(action="WIN", player_id, currency, session_id, amount, game_id, transaction_id, round_id, is_round_closed)
+    
+    CP->>CP: Add winnings to balance
+    CP->>GA: Return success<br/>(balance, transaction_id)
+    
+    GA->>K: Publish win_response<br/>(success=true, new_balance, merchant_transaction_id)
+    K->>GP: Consume win_response
+    
+    GP->>Player: Show Win Animation
+    
+    GA->>UI: SSE: win_awarded<br/>(player_id, amount, new_balance)
+    UI->>Player: Celebrate win & update balance
+
+    Note over CP,Player: Refund Flow
+    
+    GP->>K: Publish refund_request<br/>(player_id, amount, game_id, transaction_id, bet_transaction_id, round_id, is_round_closed)
+    K->>GA: Consume refund_request
+    
+    GA->>CP: POST Webhook: REFUND<br/>(action="REFUND", player_id, currency, session_id, amount, game_id, transaction_id, bet_transaction_id, round_id, is_round_closed)
+    
+    CP->>CP: Cancel bet transaction<br/>Return funds to player
+    CP->>GA: Return success<br/>(balance, transaction_id)
+    
+    GA->>K: Publish refund_response<br/>(success=true, new_balance, merchant_transaction_id)
+    K->>GP: Consume refund_response
+    
+    GP->>Player: Refund Processed
+    
+    GA->>UI: SSE: refund_processed<br/>(player_id, amount, new_balance)
+    UI->>Player: Show refund notification & update balance
+
+    Note over CP,Player: Error Handling Flow
+    
+    alt Webhook Error
+        CP->>GA: Return error<br/>(error_code="INTERNAL_ERROR", error_description)
+        
+        GA->>K: Publish error_response<br/>(success=false, error="INTERNAL_ERROR", description)
+        K->>GP: Consume error_response
+        
+        GP->>Player: Show Error Message
+        
+        GA->>UI: SSE: transaction_error<br/>(player_id, error_type, description)
+        UI->>Player: Display error notification
+    end
+
+    Note over CP,Player: Session End Flow
+    
+    Player->>GP: Close Game
+    GP->>K: Publish session_end<br/>(player_id, session_id, final_balance)
+    K->>GA: Consume session_end
+    
+    GA->>CP: Session cleanup notification
+    GA->>UI: SSE: session_ended<br/>(player_id, session_id)
+    UI->>UI: Close SSE connection
+    UI->>Player: Redirect to return_url

@@ -1,5 +1,7 @@
+import { IGameRepository } from '../../game/application/boundaries/game-repository.interface';
+
 export interface IDbContext {
-  // gameRepository: IGameRepository;
+  get gameRepository(): IGameRepository;
 
   startTransaction(): Promise<void>;
 

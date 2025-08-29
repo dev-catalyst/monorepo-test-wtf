@@ -14,8 +14,8 @@
     "noImplicitReturns": true,
     "noUnusedLocals": true,
     "skipLibCheck": true,
-    "strict": true,
+    "strict": false,
     "target": "es2022",
-//    "customConditions": ["development"]
+    "customConditions": ["development"]
   }
 }

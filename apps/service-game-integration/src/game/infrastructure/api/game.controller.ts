@@ -3,10 +3,10 @@ import { ApiResponse } from '@nestjs/swagger';
 
 import { CommandToken, QueryToken } from '../../../common/di-tokens';
 import {
-  InitGameCommand,
   InitGameCommandInput,
   InitGameCommandOutput,
-} from '../../application/commands/init-game.command';
+  InitGameSessionCommand,
+} from '../../application/commands/init-game-session.command';
 import {
   ListGamesQuery,
   ListGamesQueryInput,
@@ -18,8 +18,8 @@ export class GameController {
   constructor(
     @Inject(QueryToken.LIST_GAMES)
     private readonly _listGamesQuery: ListGamesQuery,
-    @Inject(CommandToken.INIT_GAME)
-    private readonly _initGameCommand: InitGameCommand,
+    @Inject(CommandToken.INIT_GAME_SESSION)
+    private readonly _initGameCommand: InitGameSessionCommand,
   ) {}
 
   @Get()

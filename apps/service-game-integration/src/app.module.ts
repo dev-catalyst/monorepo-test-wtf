@@ -7,7 +7,6 @@ import { randomUUID } from 'crypto';
 import { Request } from 'express';
 
 import { CommonModule } from './common/common.module';
-import { DatabaseClientModule } from './common/infrastructure/db-client/db-client.module';
 import { LoggingHelper } from './common/infrastructure/helpers/logging.helper';
 import { LoggingInterceptor } from './common/infrastructure/interceptors/logging.interceptor';
 import { SecurityService } from './common/infrastructure/services/security.service';
@@ -23,13 +22,17 @@ import { GameModule } from './game/game.module';
       middleware: {
         mount: true,
         generateId: true,
-        idGenerator: (req: Request) => {
+        idGenerator: (req: Request): string => {
           const requestId = req.headers['x-request-id'];
-          return typeof requestId === 'string' ? requestId : randomUUID();
+          const merchantId = req.headers['x-merchant-id'];
+          if (typeof merchantId === 'string') {
+            return typeof requestId === 'string' ? requestId : merchantId;
+          } else {
+            return typeof requestId === 'string' ? requestId : randomUUID();
+          }
         },
       },
     }),
-    DatabaseClientModule,
     GameModule,
   ],
   controllers: [],

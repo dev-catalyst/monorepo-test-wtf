@@ -13,7 +13,7 @@ Domain-Driven Design - Separates business logic from infrastructure using layere
 CQRS Pattern
 
 Command Query Separation - Separates read and write operations:
-- Commands handle state changes (InitGameCommand)
+- Commands handle state changes (InitGameSessionCommand)
 - Queries handle data retrieval (ListGamesQuery)
 - Different tokens for dependency injection (CommandToken, QueryToken)
 

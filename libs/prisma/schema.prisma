@@ -7,18 +7,55 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+  url      = env("RGS_DATABASE_URL")
 }
 
 model Game {
-  id         String   @id @default(uuid(7))
-  name       String   @unique
-  image      String
-  type       String
-  currencies String[]
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
+  id          String        @id @default(uuid(7))
+  name        String        @unique
+  image       String
+  type        String
+  currencies  String[]
+  created_at  DateTime      @default(now())
+  updated_at  DateTime      @updatedAt
+  gameSession GameSession[]
 
+  @@index([id], name: "idx_game_id")
   @@index([name], name: "idx_game_name")
   @@map("games")
+}
+
+model GameSession {
+  id          String   @id @default(uuid(7))
+  merchant_id String
+  game_id     String
+  player_id   String
+  currency    String
+  session_id  String
+  return_url  String
+  language    String
+  is_demo     Boolean  @default(false)
+  status      String
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+  merchant    Merchant @relation(fields: [merchant_id], references: [id], onDelete: Cascade)
+  game        Game     @relation(fields: [game_id], references: [id], onDelete: Cascade)
+
+  @@index([game_id], name: "idx_game_session_game_id")
+  @@index([player_id], name: "idx_game_session_player_id")
+  @@map("game_sessions")
+}
+
+model Merchant {
+  id           String        @id @default(uuid(7))
+  name         String        @unique
+  merchant_key String        @default(uuid(7))
+  merchant_url String
+  created_at   DateTime      @default(now())
+  updated_at   DateTime      @updatedAt
+  gameSession  GameSession[]
+
+  @@index([id], name: "idx_merchant_id")
+  @@index([name], name: "idx_merchant_name")
+  @@map("merchants")
 }

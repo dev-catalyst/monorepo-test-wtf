@@ -1,13 +1,14 @@
 import { Inject } from '@nestjs/common';
 
 import { DIToken } from '../di-tokens';
+import { type IEventDispatcher } from '../domain/event-dispatcher.interface';
 import { type IDbContext } from './db-context.interface';
 
 export abstract class Command<TInput = void, TOutput = void> {
   protected _input: TInput;
 
-  // @Inject(DIToken.EVENT_DISPATCHER)
-  // protected _eventDispatcher: IEventDispatcher;
+  @Inject(DIToken.EVENT_DISPATCHER)
+  protected _eventDispatcher: IEventDispatcher;
 
   @Inject(DIToken.DB_CONTEXT)
   protected _dbContext: IDbContext;
@@ -24,7 +25,7 @@ export abstract class Command<TInput = void, TOutput = void> {
 
       await this._dbContext.commitTransaction();
 
-      // this._eventDispatcher.dispatchEvents();
+      this._eventDispatcher.dispatchEvents();
     } catch (error) {
       await this._dbContext.rollbackTransaction();
 

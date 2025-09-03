@@ -1,6 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 
 import { type IGameRepository } from '../../../game/application/boundaries/game-repository.interface';
+import { type IGameSessionRepository } from '../../../game/application/boundaries/game-session-repository.interface';
 import { IDbContext } from '../../application/db-context.interface';
 import { DbContextToken } from '../../di-tokens';
 
@@ -11,24 +12,30 @@ export class DbContext implements IDbContext {
   constructor(
     @Inject(DbContextToken.GAME_REPOSITORY)
     private readonly _gameRepository: IGameRepository,
+    @Inject(DbContextToken.GAME_SESSION_REPOSITORY)
+    private readonly _gameSessionRepository: IGameSessionRepository,
   ) {}
 
   get gameRepository(): IGameRepository {
     return this._gameRepository;
   }
 
+  get gameSessionRepository(): IGameSessionRepository {
+    return this._gameSessionRepository;
+  }
+
   async startTransaction(): Promise<void> {
-    this._logger.warn(`Method not implemented.`);
+    this._logger.warn(`startTransaction;`);
     // Implement transaction start logic here
   }
 
   async commitTransaction(): Promise<void> {
-    this._logger.warn(`Method not implemented.`);
+    this._logger.warn(`commitTransaction;`);
     // Implement transaction commit logic here
   }
 
   async rollbackTransaction(): Promise<void> {
-    this._logger.warn(`Method not implemented.`);
+    this._logger.warn(`rollbackTransaction;`);
     // Implement transaction rollback logic here
   }
 }

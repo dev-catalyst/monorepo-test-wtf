@@ -81,6 +81,7 @@
   },
   "dependencies": {
     "@nestjs/axios": "^4.0.1",
+    "@nestjs/bullmq": "^11.0.3",
     "@nestjs/common": "^11.0.0",
     "@nestjs/config": "^4.0.2",
     "@nestjs/core": "^11.0.0",
@@ -89,6 +90,7 @@
     "@nestjs/terminus": "^11.0.0",
     "@prisma/client": "^6.13.0",
     "axios": "^1.6.0",
+    "bullmq": "^5.58.2",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.2",
     "nestjs-cls": "^6.0.1",

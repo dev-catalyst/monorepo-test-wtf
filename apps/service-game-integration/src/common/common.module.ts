@@ -1,6 +1,12 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 import { ConfigModule as NestConfigModule } from '@nestjs/config';
 
+import { EventDispatcher } from './application/queue/event.dispatcher';
+import { DIToken } from './di-tokens';
+import { DatabaseClientModule } from './infrastructure/db-client/db-client.module';
+import { QueueModule } from './infrastructure/queue/queue.module';
+
+@Global()
 @Module({
   imports: [
     NestConfigModule.forRoot({
@@ -15,8 +21,21 @@ import { ConfigModule as NestConfigModule } from '@nestjs/config';
         }),
       ],
     }),
+    DatabaseClientModule,
+    QueueModule,
   ],
-  providers: [],
-  exports: [NestConfigModule],
+  providers: [
+    {
+      provide: DIToken.EVENT_DISPATCHER,
+      useClass: EventDispatcher,
+    },
+  ],
+  exports: [
+    NestConfigModule,
+    {
+      provide: DIToken.EVENT_DISPATCHER,
+      useClass: EventDispatcher,
+    },
+  ],
 })
 export class CommonModule {}

@@ -16,6 +16,20 @@ export class GameRepository
     super(_client, 'game');
   }
 
+  async get(args: Partial<Game>): Promise<Game | null> {
+    const where = GameMapper.toWhereEntity(args);
+
+    const game = await this.repository.findFirst({
+      where,
+    });
+
+    if (!game) {
+      return null;
+    }
+
+    return GameMapper.toDto(game);
+  }
+
   async list(pagination: PaginationQueryInput): Promise<Game[]> {
     const response = await this.repository.findMany({
       skip: (pagination.page - 1) * pagination.pageSize,

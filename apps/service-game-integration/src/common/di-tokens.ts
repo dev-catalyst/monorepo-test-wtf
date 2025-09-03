@@ -1,10 +1,12 @@
 export enum DIToken {
-  EVENT_DISPATCHER = 'EVENT_DISPATCHER',
   DB_CONTEXT = 'DB_CONTEXT',
+  EVENT_DISPATCHER = 'EVENT_DISPATCHER',
+  QUEUE_SERVICE = 'QUEUE_SERVICE',
 }
 
 export enum DbContextToken {
   GAME_REPOSITORY = 'GAME_REPOSITORY',
+  GAME_SESSION_REPOSITORY = 'GAME_SESSION_REPOSITORY',
 }
 
 export enum QueryToken {
@@ -12,5 +14,5 @@ export enum QueryToken {
 }
 
 export enum CommandToken {
-  INIT_GAME = 'INIT_GAME',
+  INIT_GAME_SESSION = 'INIT_GAME_SESSION',
 }

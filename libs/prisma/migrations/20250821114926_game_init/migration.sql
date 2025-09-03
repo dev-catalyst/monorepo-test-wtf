@@ -22,9 +22,12 @@ ALTER TABLE "public"."games"
 CREATE UNIQUE INDEX "games_name_key" ON "public"."games" ("name");
 
 -- CreateIndex
+CREATE INDEX "idx_game_id" ON "public"."games"("id");
+
+-- CreateIndex
 CREATE INDEX "idx_game_name" ON "public"."games" ("name");
 
 -- Insert
 INSERT INTO "public"."games" ("id", "created_at", "currencies", "image", "name", "type", "updated_at")
-VALUES ('1', CURRENT_TIMESTAMP, '{"USDC","USD"}', 'https://example.com/game1.png', 'Game One', 'DEMO',
+VALUES ('0199044e-f4b4-7732-96c5-e7ecb6fa011b', CURRENT_TIMESTAMP, '{"USDC","USD"}', 'https://example.com/game1.png', 'Game One', 'DEMO',
         CURRENT_TIMESTAMP);

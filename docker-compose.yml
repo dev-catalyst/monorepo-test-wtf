@@ -1,6 +1,9 @@
+volumes:
+  redis-data:
+    name: fanplay-redis-data
 services:
-  db-game-integration:
-    container_name: db-game-integration
+  rgs-postgres:
+    container_name: rgs-postgres
     image: postgres:latest
     environment:
       POSTGRES_PASSWORD: password
@@ -13,6 +16,46 @@ services:
       start_period: 5s
       timeout: 5s
       retries: 5
+  rgs-redis:
+    image: redis:7.2
+    container_name: rgs-redis
+    restart: unless-stopped
+    environment:
+      - REDIS_PASSWORD=password
+    ports:
+      - "127.0.0.1:1011:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - fanplay
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      start_period: 5s
+      timeout: 3s
+      retries: 3
+  service-game-integration:
+    build:
+      context: .
+      dockerfile: apps/service-game-integration/docker/Dockerfile
+    container_name: service-game-integration
+#    restart: unless-stopped
+    ports:
+      - '127.0.0.1:${GAME_INTEGRATION_HTTP_PORT}:${GAME_INTEGRATION_HTTP_PORT}'
+    environment:
+      - NODE_ENV=production
+      - GAME_INTEGRATION_HTTP_PORT=1020
+      - RGS_DATABASE_URL=postgresql://postgres:password@rgs-postgres:5432/postgres
+      - RGS_REDIS_URL=redis://:@rgs-redis:6379
+    networks:
+      - fanplay
+    depends_on:
+      - rgs-postgres
+      - rgs-redis
+#    healthcheck:
+#      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+#      start_period: 30s
+#      timeout: 10s
+#      retries: 3
 networks:
   fanplay:
     name: fanplay

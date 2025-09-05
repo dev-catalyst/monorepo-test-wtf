@@ -22,6 +22,8 @@ COPY . .
 # Adjust the build command based on your NX workspace configuration
 RUN npx nx build service-game-integration --configuration=production
 
+RUN cd libs/prisma && npx prisma generate
+
 # Prune dev dependencies after build
 RUN npm prune --production
 
@@ -40,6 +42,7 @@ WORKDIR /app
 # Copy package files for production
 COPY --from=builder --chown=nestjs:nodejs /app/package*.json ./
 COPY --from=builder --chown=nestjs:nodejs /app/node_modules ./node_modules
+COPY --from=builder --chown=nestjs:nodejs /app/libs ./libs
 
 # Copy built application
 # Adjust the dist path based on your NX output configuration

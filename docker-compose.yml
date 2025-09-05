@@ -33,6 +33,19 @@ services:
       start_period: 5s
       timeout: 3s
       retries: 3
+  rgs-migrations:
+    build:
+      context: .
+      dockerfile: apps/service-game-integration/docker/Dockerfile
+    container_name: rgs-migrations
+    environment:
+      - RGS_DATABASE_URL=postgresql://postgres:password@rgs-postgres:5432/postgres
+    networks:
+      - fanplay
+    depends_on:
+      rgs-postgres:
+        condition: service_healthy
+    command: sh -c "cd libs/prisma && npx prisma migrate deploy"
   service-game-integration:
     build:
       context: .
@@ -51,6 +64,7 @@ services:
     depends_on:
       - rgs-postgres
       - rgs-redis
+      - rgs-migrations
 #    healthcheck:
 #      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
 #      start_period: 30s

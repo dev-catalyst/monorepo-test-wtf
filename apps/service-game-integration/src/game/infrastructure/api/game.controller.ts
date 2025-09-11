@@ -1,7 +1,16 @@
-import { Body, Controller, Get, Inject, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Inject,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiResponse } from '@nestjs/swagger';
 
 import { CommandToken, QueryToken } from '../../../common/di-tokens';
+import { MerchantGuard } from '../../../common/infrastructure/guards/merchant.guard';
 import {
   InitGameCommandInput,
   InitGameCommandOutput,
@@ -22,6 +31,7 @@ export class GameController {
     private readonly _initGameCommand: InitGameSessionCommand,
   ) {}
 
+  @UseGuards(MerchantGuard)
   @Get()
   @ApiResponse({
     status: 200,
@@ -34,6 +44,7 @@ export class GameController {
     return await this._listGamesQuery.execute(query);
   }
 
+  @UseGuards(MerchantGuard)
   @Post('init')
   @ApiResponse({
     status: 200,

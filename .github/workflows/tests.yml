@@ -1,9 +1,6 @@
 name: tests
 
 on:
-  push:
-    branches:
-      - main
   pull_request:
 
 permissions:
@@ -39,8 +36,12 @@ jobs:
       # Prepend any command with "nx-cloud record --" to record its logs to Nx Cloud
       # - run: npx nx-cloud record -- echo Hello World
       - run: npx nx run-many -t lint
-      - run: npx nx run-many -t test --runInBand --passWithNoTests
+      - run: npx nx run-many -t test --runInBand --passWithNoTests --coverage
       - run: npx nx run-many -t=build
       # Nx Cloud recommends fixes for failures to help you get CI green faster. Learn more: https://nx.dev/ci/features/self-healing-ci
       #- run: npx nx fix-ci
       #  if: always()
+      - name: SonarQube Scan
+        uses: SonarSource/sonarqube-scan-action@1a6d90ebcb0e6a6b1d87e37ba693fe453195ae25
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

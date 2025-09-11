@@ -1,0 +1,75 @@
+import {
+  CanActivate,
+  ExecutionContext,
+  Inject,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
+
+import { Request } from 'express';
+
+import { GetMerchantByIdQueryInput } from '../../../merchant/application/queries/dto/get-merchant-by-id.dto';
+import { type IGetMerchantByIdQuery } from '../../../merchant/application/queries/get-merchant-by-id.query';
+import { verifySignature } from '../../../merchant/domain/utils/signature.util';
+import { QueryToken } from '../../di-tokens';
+
+@Injectable()
+export class MerchantGuard implements CanActivate {
+  constructor(
+    @Inject(QueryToken.GET_MERCHANT)
+    private readonly findMerchantById: IGetMerchantByIdQuery,
+  ) {}
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const request: Request = context.switchToHttp().getRequest();
+
+    const merchantId = request.headers['x-merchant-id'] as string;
+    const timestamp = request.headers['x-timestamp'] as string;
+    const nonce = request.headers['x-nonce'] as string;
+    const clientSign = request.headers['x-sign'] as string;
+
+    if (!merchantId) {
+      throw new UnauthorizedException('Missing Merchant ID');
+    }
+
+    // Fetch merchant from DB using merchant ID
+    const merchant = await this.findMerchantById.execute({
+      merchantId,
+    } satisfies GetMerchantByIdQueryInput);
+
+    if (!merchant) {
+      throw new UnauthorizedException('Invalid Merchant ID');
+    }
+
+    if (!timestamp || !nonce || !clientSign) {
+      throw new UnauthorizedException('Missing authentication headers');
+    }
+
+    const headersToSign: Record<string, string> = {
+      'x-merchant-id': merchantId,
+      'x-timestamp': timestamp,
+      'x-nonce': nonce,
+    };
+
+    // Include request params if required by protocol
+    if (request.method === 'GET') {
+      Object.assign(headersToSign, request.query as Record<string, string>);
+    } else if (request.body && typeof request.body === 'object') {
+      Object.assign(headersToSign, request.body);
+    }
+
+    const valid = verifySignature(
+      headersToSign,
+      merchant.merchantKey,
+      clientSign,
+    );
+    if (!valid) {
+      throw new UnauthorizedException('Invalid signature');
+    }
+
+    // Attach merchant info to request
+    request['merchant'] = merchant;
+
+    return true;
+  }
+}

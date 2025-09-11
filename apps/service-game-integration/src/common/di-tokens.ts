@@ -7,10 +7,12 @@ export enum DIToken {
 export enum DbContextToken {
   GAME_REPOSITORY = 'GAME_REPOSITORY',
   GAME_SESSION_REPOSITORY = 'GAME_SESSION_REPOSITORY',
+  MERCHANT_REPOSITORY = 'MERCHANT_REPOSITORY',
 }
 
 export enum QueryToken {
   LIST_GAMES = 'LIST_GAMES',
+  GET_MERCHANT = 'GET_MERCHANT',
 }
 
 export enum CommandToken {

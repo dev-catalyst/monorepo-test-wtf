@@ -7,11 +7,13 @@ import { randomUUID } from 'crypto';
 import { Request } from 'express';
 
 import { CommonModule } from './common/common.module';
+import { MerchantGuard } from './common/infrastructure/guards/merchant.guard';
 import { LoggingHelper } from './common/infrastructure/helpers/logging.helper';
 import { LoggingInterceptor } from './common/infrastructure/interceptors/logging.interceptor';
 import { SecurityService } from './common/infrastructure/services/security.service';
 import { SwaggerService } from './common/infrastructure/services/swagger.service';
 import { GameModule } from './game/game.module';
+import { MerchantModule } from './merchant/merchant.module';
 
 @Module({
   imports: [
@@ -34,9 +36,15 @@ import { GameModule } from './game/game.module';
       },
     }),
     GameModule,
+    MerchantModule,
   ],
   controllers: [],
-  providers: [LoggingInterceptor, SecurityService, SwaggerService],
+  providers: [
+    LoggingInterceptor,
+    SecurityService,
+    SwaggerService,
+    MerchantGuard,
+  ],
 })
 export class AppModule implements OnApplicationBootstrap {
   private readonly _logger = new Logger(AppModule.name);

@@ -1,0 +1,83 @@
+import { HttpException, HttpStatus } from '@nestjs/common';
+
+import {
+  ApiErrorDetail,
+  ApiErrorResponse,
+  ValidationErrorResponse,
+} from '../../application/interfaces/api-error-response.interface';
+import { ApiErrorCode } from '../../domain/enums/api-error-codes.enum';
+
+export class WtfApiException extends HttpException {
+  constructor(
+    errorCode: ApiErrorCode,
+    message: string,
+    statusCode: HttpStatus,
+    details?: string,
+    validationErrors?: ApiErrorDetail[],
+  ) {
+    const response: ApiErrorResponse | ValidationErrorResponse = {
+      success: false,
+      error: {
+        code: errorCode,
+        message,
+        details,
+        documentation_url: `https://docs.wtf-games.com/errors/${errorCode}`,
+        timestamp: new Date().toISOString(),
+        ...(validationErrors && { validation_errors: validationErrors }),
+      },
+      meta: {
+        api_version: '1.0',
+      },
+    };
+
+    super(response, statusCode);
+  }
+}
+
+export class AuthenticationException extends WtfApiException {
+  constructor(errorCode: ApiErrorCode, message: string, details?: string) {
+    super(errorCode, message, HttpStatus.UNAUTHORIZED, details);
+  }
+}
+
+export class AuthorizationException extends WtfApiException {
+  constructor(errorCode: ApiErrorCode, message: string, details?: string) {
+    super(errorCode, message, HttpStatus.FORBIDDEN, details);
+  }
+}
+
+export class ValidationException extends WtfApiException {
+  constructor(message: string, validationErrors: ApiErrorDetail[]) {
+    super(
+      ApiErrorCode.INVALID_REQUEST_FORMAT,
+      message,
+      HttpStatus.BAD_REQUEST,
+      undefined,
+      validationErrors,
+    );
+  }
+}
+
+export class BusinessLogicException extends WtfApiException {
+  constructor(errorCode: ApiErrorCode, message: string, details?: string) {
+    super(errorCode, message, HttpStatus.BAD_REQUEST, details);
+  }
+}
+
+export class ResourceNotFoundException extends WtfApiException {
+  constructor(errorCode: ApiErrorCode, message: string, details?: string) {
+    super(errorCode, message, HttpStatus.NOT_FOUND, details);
+  }
+}
+
+export class ServiceUnavailableException extends WtfApiException {
+  constructor(errorCode: ApiErrorCode, message: string, details?: string) {
+    super(errorCode, message, HttpStatus.SERVICE_UNAVAILABLE, details);
+  }
+}
+
+export class InternalServerException extends WtfApiException {
+  constructor(errorCode: ApiErrorCode, message: string, details?: string) {
+    super(errorCode, message, HttpStatus.INTERNAL_SERVER_ERROR, details);
+  }
+}

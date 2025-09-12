@@ -1,11 +1,22 @@
 import { Injectable, Scope } from '@nestjs/common';
 import { ApiProperty } from '@nestjs/swagger';
 
-import { IsBoolean, IsEnum, IsString } from 'class-validator';
+import {
+  IsBoolean,
+  IsEnum,
+  IsNotEmpty,
+  IsString,
+  IsUrl,
+  Matches,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 
 import { Command } from '../../../common/application/command.interface';
+import { ApiErrorCode } from '../../../common/domain/enums/api-error-codes.enum';
 import { Currency } from '../../../common/domain/enums/currency.enum';
 import { Language } from '../../../common/domain/enums/language.enum';
+import { BusinessLogicException } from '../../../common/infrastructure/exceptions/api.exceptions';
 import { GameSession } from '../../domain/entities/game-session.entity';
 
 export class InitGameCommandInput {
@@ -14,7 +25,10 @@ export class InitGameCommandInput {
     type: String,
     example: 'game123',
   })
-  @IsString()
+  @IsString({ message: 'Game ID must be a valid string' })
+  @IsNotEmpty({ message: 'Game ID is required' })
+  @MinLength(3, { message: 'Game ID must be at least 3 characters long' })
+  @MaxLength(50, { message: 'Game ID must not exceed 50 characters' })
   id: string;
 
   @ApiProperty({
@@ -22,7 +36,10 @@ export class InitGameCommandInput {
     type: String,
     example: 'player456',
   })
-  @IsString()
+  @IsString({ message: 'Player ID must be a valid string' })
+  @IsNotEmpty({ message: 'Player ID is required' })
+  @MinLength(3, { message: 'Player ID must be at least 3 characters long' })
+  @MaxLength(100, { message: 'Player ID must not exceed 100 characters' })
   player_id: string;
 
   @ApiProperty({
@@ -31,7 +48,7 @@ export class InitGameCommandInput {
     example: 'USD',
     enum: Currency,
   })
-  @IsEnum(Currency)
+  @IsEnum(Currency, { message: 'Currency must be a valid currency code' })
   currency: string;
 
   @ApiProperty({
@@ -39,7 +56,10 @@ export class InitGameCommandInput {
     type: String,
     example: 'session789',
   })
-  @IsString()
+  @IsString({ message: 'Session ID must be a valid string' })
+  @IsNotEmpty({ message: 'Session ID is required' })
+  @MinLength(3, { message: 'Session ID must be at least 3 characters long' })
+  @MaxLength(100, { message: 'Session ID must not exceed 100 characters' })
   session_id: string;
 
   @ApiProperty({
@@ -47,7 +67,9 @@ export class InitGameCommandInput {
     type: String,
     example: 'https://example.com/return',
   })
-  @IsString()
+  @IsString({ message: 'Return URL must be a valid string' })
+  @IsNotEmpty({ message: 'Return URL is required' })
+  @IsUrl({}, { message: 'Return URL must be a valid URL format' })
   return_url: string;
 
   @ApiProperty({
@@ -56,7 +78,7 @@ export class InitGameCommandInput {
     example: 'EN',
     enum: Language,
   })
-  @IsEnum(Language)
+  @IsEnum(Language, { message: 'Language must be a valid language code' })
   language: string;
 
   @ApiProperty({
@@ -64,7 +86,7 @@ export class InitGameCommandInput {
     type: Boolean,
     example: false,
   })
-  @IsBoolean()
+  @IsBoolean({ message: 'Demo mode flag must be a boolean value' })
   is_demo: boolean;
 }
 export class InitGameCommandOutput {
@@ -95,23 +117,36 @@ export class InitGameSessionCommand extends Command<
     const game = await this._dbContext.gameRepository.get({ id });
 
     if (!game) {
-      throw new Error('Game not found');
+      throw new BusinessLogicException(
+        ApiErrorCode.GAME_NOT_FOUND,
+        `Game with ID '${id}' not found`,
+        'Please verify the game ID and ensure it exists in our system',
+      );
     }
 
-    const gameSessionArgs = new GameSession(
-      null,
-      '01f4d2b4-6d6e-4c3a-8b1e-1234567890ab', // merchant_id, to be replaced with actual value
-      id,
-      player_id,
-      currency as Currency,
-      session_id,
-      return_url,
-      language as Language,
-      is_demo,
-    );
+    let session: GameSession;
+    try {
+      const gameSessionArgs = new GameSession(
+        null,
+        '01f4d2b4-6d6e-4c3a-8b1e-1234567890ab', // merchant_id, to be replaced with actual value
+        id,
+        player_id,
+        currency as Currency,
+        session_id,
+        return_url,
+        language as Language,
+        is_demo,
+      );
 
-    const session =
-      await this._dbContext.gameSessionRepository.create(gameSessionArgs);
+      session =
+        await this._dbContext.gameSessionRepository.create(gameSessionArgs);
+    } catch {
+      throw new BusinessLogicException(
+        ApiErrorCode.SESSION_CREATION_FAILED,
+        'Failed to create game session',
+        'An error occurred while initializing the game session. Please try again.',
+      );
+    }
 
     session.initializeSession(this._eventDispatcher);
 

@@ -15,9 +15,9 @@ export class PaginationQueryInput {
     minimum: 1,
     type: Number,
   })
-  @IsNumber()
+  @IsNumber({}, { message: 'Page must be a valid number' })
   @Type(() => Number)
-  @Min(1)
+  @Min(1, { message: 'Page number must be greater than 0' })
   @IsOptional()
   page?: number;
 
@@ -29,10 +29,10 @@ export class PaginationQueryInput {
     maximum: 100,
     type: Number,
   })
-  @IsNumber()
+  @IsNumber({}, { message: 'Page size must be a valid number' })
   @Type(() => Number)
-  @Min(1)
-  @Max(100)
+  @Min(1, { message: 'Page size must be greater than 0' })
+  @Max(100, { message: 'Page size must be 100 or less' })
   @IsOptional()
   pageSize?: number;
 }

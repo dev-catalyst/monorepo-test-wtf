@@ -1,26 +1,26 @@
 export class Game {
-  private readonly _id: string;
+  private readonly _gameId: string;
   private readonly _name: string;
   private readonly _image: string;
   private readonly _type: string;
   private readonly _currencies: string[];
 
   constructor(
-    id: string,
+    gameId: string,
     name?: string,
     image?: string,
     type?: string,
     currencies?: string[],
   ) {
-    this._id = id;
+    this._gameId = gameId;
     this._name = name;
     this._image = image;
     this._type = type;
     this._currencies = currencies || [];
   }
 
-  get id(): string {
-    return this._id;
+  get gameId(): string {
+    return this._gameId;
   }
 
   get name(): string {

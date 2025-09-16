@@ -15,8 +15,22 @@ export class GameSessionRepository
     super(_client, 'gameSession');
   }
 
+  async get(args: Partial<GameSession>): Promise<GameSession | null> {
+    const where = GameSessionMapper.toWhereEntity(args);
+
+    const gameSession = await this._client.gameSession.findFirst({
+      where,
+    });
+
+    if (!gameSession) {
+      return null;
+    }
+
+    return GameSessionMapper.toDto(gameSession);
+  }
+
   async create(args: GameSession): Promise<GameSession> {
-    const data = GameSessionMapper.toEntity(args);
+    const data = GameSessionMapper.toCreateEntity(args);
 
     const gameSession = await this._client.gameSession.create({
       data,

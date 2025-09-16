@@ -12,12 +12,12 @@ import { ApiResponse } from '@nestjs/swagger';
 import { CommandToken, QueryToken } from '../../../common/di-tokens';
 import { MerchantGuard } from '../../../common/infrastructure/guards/merchant.guard';
 import {
+  type IInitGameSessionCommand,
   InitGameCommandInput,
   InitGameCommandOutput,
-  InitGameSessionCommand,
 } from '../../application/commands/init-game-session.command';
 import {
-  ListGamesQuery,
+  type IListGamesQuery,
   ListGamesQueryInput,
   ListGamesQueryOutput,
 } from '../../application/queries/list-games.query';
@@ -26,9 +26,9 @@ import {
 export class GameController {
   constructor(
     @Inject(QueryToken.LIST_GAMES)
-    private readonly _listGamesQuery: ListGamesQuery,
+    private readonly _listGamesQuery: IListGamesQuery,
     @Inject(CommandToken.INIT_GAME_SESSION)
-    private readonly _initGameCommand: InitGameSessionCommand,
+    private readonly _initGameCommand: IInitGameSessionCommand,
   ) {}
 
   @UseGuards(MerchantGuard)

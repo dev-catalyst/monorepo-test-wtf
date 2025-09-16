@@ -28,6 +28,10 @@ export class ListGamesQueryOutput extends PaginationQueryOutput<{
   }[];
 }
 
+export interface IListGamesQuery {
+  execute(args: ListGamesQueryInput): Promise<ListGamesQueryOutput>;
+}
+
 @Injectable({ scope: Scope.REQUEST })
 export class ListGamesQuery extends Query<
   ListGamesQueryInput,
@@ -44,7 +48,7 @@ export class ListGamesQuery extends Query<
     return {
       items: items.map((item) => {
         return {
-          id: item.id,
+          id: item.gameId,
           name: item.name,
           image: item.image,
           type: item.type,

@@ -71,7 +71,7 @@ export class LoggingHelper {
     requestInfo: HttpRequestInfo,
   ): void {
     this.debugLog(
-      `HTTP Req (out): ${urlMethod.method} ${urlMethod.path}`,
+      `HTTP Req (out): ${urlMethod.method.toUpperCase()} ${urlMethod.path}`,
       requestInfo,
     );
   }
@@ -81,7 +81,7 @@ export class LoggingHelper {
     httpResponseInfo: HttpResponseInfo,
   ): void {
     this.debugLog(
-      `HTTP Res (in): ${urlMethod.method} ${urlMethod.path}`,
+      `HTTP Res (in): ${urlMethod.method.toUpperCase()} ${urlMethod.path}`,
       httpResponseInfo,
     );
   }

@@ -4,7 +4,8 @@
   "license": "MIT",
   "scripts": {
     "prepare": "husky && cd libs/prisma && npx prisma generate",
-    "build": "nx run-many -t build"
+    "build": "nx run-many -t build",
+    "test": "nx run-many -t test"
   },
   "private": true,
   "devDependencies": {
@@ -85,6 +86,7 @@
     "@nestjs/common": "^11.0.0",
     "@nestjs/config": "^4.0.2",
     "@nestjs/core": "^11.0.0",
+    "@nestjs/microservices": "^11.1.6",
     "@nestjs/platform-express": "^11.0.0",
     "@nestjs/swagger": "^11.2.0",
     "@nestjs/terminus": "^11.0.0",
@@ -93,8 +95,9 @@
     "bullmq": "^5.58.2",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.2",
+    "kafkajs": "^2.2.4",
     "nestjs-cls": "^6.0.1",
-    "next": "~15.2.4",
+    "next": "15.4.7",
     "react": "19.0.0",
     "react-dom": "19.0.0",
     "reflect-metadata": "^0.1.13",

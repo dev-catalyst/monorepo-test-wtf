@@ -2,11 +2,11 @@ import { Global, Module } from '@nestjs/common';
 import { ConfigModule as NestConfigModule } from '@nestjs/config';
 import { APP_FILTER } from '@nestjs/core';
 
-import { EventDispatcher } from './application/queue/event.dispatcher';
+import { EventDispatcher } from './application/event/event.dispatcher';
 import { DIToken } from './di-tokens';
 import { DatabaseClientModule } from './infrastructure/db-client/db-client.module';
 import { GlobalExceptionFilter } from './infrastructure/filters/global-exception.filter';
-import { QueueModule } from './infrastructure/queue/queue.module';
+import { MessageQueueModule } from './infrastructure/message-queue/message-queue.module';
 
 @Global()
 @Module({
@@ -24,7 +24,7 @@ import { QueueModule } from './infrastructure/queue/queue.module';
       ],
     }),
     DatabaseClientModule,
-    QueueModule,
+    MessageQueueModule,
   ],
   providers: [
     {

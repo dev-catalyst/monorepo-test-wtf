@@ -1,5 +1,9 @@
 import { isObject, isString } from '@nestjs/common/utils/shared.utils';
 
+import crypto from 'crypto';
+
+import { Merchant } from '../../../merchant/domain/entities/merchant.entity';
+
 export class Utilities {
   /**
    * Recursively Loop through the object, then apply transform function to value if the key of the object matches
@@ -90,5 +94,33 @@ export class Utilities {
     return /Mobile|Android|iP(hone|od|ad)|IEMobile|BlackBerry|Kindle|Silk-Accelerated|(hpw|web)OS|Opera M(obi|ini)/.test(
       userAgent,
     );
+  }
+
+  static getMerchantSignature(merchant: Merchant, payload: object): string {
+    const timestamp = Math.floor(Date.now() / 1000);
+    const nonce = crypto.randomBytes(16).toString('hex');
+    const headers = {
+      ...payload,
+      'x-merchant-id': merchant.id,
+      'x-timestamp': timestamp.toString(),
+      'x-nonce':
+        typeof payload['x-nonce'] === 'string' ? payload['x-nonce'] : nonce,
+    };
+
+    const sortedHeaders = Object.keys(headers)
+      .sort()
+      .reduce(
+        (acc, key) => {
+          acc[key] = headers[key];
+          return acc;
+        },
+        {} as Record<string, string>,
+      );
+
+    const queryString = new URLSearchParams(sortedHeaders).toString();
+    return crypto
+      .createHmac('sha1', merchant.merchantKey)
+      .update(queryString)
+      .digest('hex');
   }
 }

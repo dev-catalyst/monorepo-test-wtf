@@ -3,6 +3,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { type IGameRepository } from '../../../game/application/boundaries/game-repository.interface';
 import { type IGameSessionRepository } from '../../../game/application/boundaries/game-session-repository.interface';
 import { type IMerchantRepository } from '../../../merchant/application/boundaries/merchant-repository.interface';
+import { type ITransactionRepository } from '../../../transaction/application/boundaries/transaction-repository.interface';
 import { IDbContext } from '../../application/db-context.interface';
 import { DbContextToken } from '../../di-tokens';
 
@@ -15,9 +16,10 @@ export class DbContext implements IDbContext {
     private readonly _gameRepository: IGameRepository,
     @Inject(DbContextToken.GAME_SESSION_REPOSITORY)
     private readonly _gameSessionRepository: IGameSessionRepository,
-
     @Inject(DbContextToken.MERCHANT_REPOSITORY)
     private readonly _merchantRepository: IMerchantRepository,
+    @Inject(DbContextToken.TRANSACTION_REPOSITORY)
+    private readonly _transactionRepository: ITransactionRepository,
   ) {}
 
   get gameRepository(): IGameRepository {
@@ -30,6 +32,10 @@ export class DbContext implements IDbContext {
 
   get merchantRepository(): IMerchantRepository {
     return this._merchantRepository;
+  }
+
+  get transactionRepository(): ITransactionRepository {
+    return this._transactionRepository;
   }
 
   async startTransaction(): Promise<void> {

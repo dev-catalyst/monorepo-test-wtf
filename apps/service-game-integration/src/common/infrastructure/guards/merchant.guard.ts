@@ -10,8 +10,8 @@ import { Request } from 'express';
 
 import { GetMerchantByIdQueryInput } from '../../../merchant/application/queries/dto/get-merchant-by-id.dto';
 import { type IGetMerchantByIdQuery } from '../../../merchant/application/queries/get-merchant-by-id.query';
-import { verifySignature } from '../../../merchant/domain/utils/signature.util';
 import { QueryToken } from '../../di-tokens';
+import { Utilities } from '../helpers/utilities';
 
 @Injectable()
 export class MerchantGuard implements CanActivate {
@@ -58,11 +58,9 @@ export class MerchantGuard implements CanActivate {
       Object.assign(headersToSign, request.body);
     }
 
-    const valid = verifySignature(
-      headersToSign,
-      merchant.merchantKey,
-      clientSign,
-    );
+    const signature = Utilities.getMerchantSignature(merchant, headersToSign);
+    const valid = signature === clientSign;
+
     if (!valid) {
       throw new UnauthorizedException('Invalid signature');
     }

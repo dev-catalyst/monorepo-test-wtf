@@ -14,6 +14,7 @@ import { SecurityService } from './common/infrastructure/services/security.servi
 import { SwaggerService } from './common/infrastructure/services/swagger.service';
 import { GameModule } from './game/game.module';
 import { MerchantModule } from './merchant/merchant.module';
+import { TransactionModule } from './transaction/transaction.module';
 
 @Module({
   imports: [
@@ -37,6 +38,7 @@ import { MerchantModule } from './merchant/merchant.module';
     }),
     GameModule,
     MerchantModule,
+    TransactionModule,
   ],
   controllers: [],
   providers: [

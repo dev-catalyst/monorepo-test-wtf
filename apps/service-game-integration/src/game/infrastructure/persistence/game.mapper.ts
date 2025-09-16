@@ -11,10 +11,10 @@ export class GameMapper {
   }
 
   static toWhereEntity(dto: Partial<Game>): GameWhereInput {
-    const { id, name, image, type } = dto;
+    const { gameId, name, image, type } = dto;
 
     return {
-      ...(id && { id }),
+      ...(gameId && { id: gameId }),
       ...(name && { name }),
       ...(image && { image }),
       ...(type && { type }),

@@ -65,6 +65,6 @@ export class LoggingInterceptor implements NestInterceptor {
       this._loggers.set(name, new Logger(name));
     }
 
-    return <Logger>this._loggers.get(name);
+    return this._loggers.get(name);
   }
 }

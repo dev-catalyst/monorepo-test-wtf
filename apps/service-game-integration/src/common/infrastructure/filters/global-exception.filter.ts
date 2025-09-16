@@ -9,7 +9,7 @@ import {
 
 import { Response } from 'express';
 
-import { ApiErrorResponse } from '../../application/interfaces/api-error-response.interface';
+import { ApiErrorResponse } from '../../application/error-response.interface';
 import { ApiErrorCode } from '../../domain/enums/api-error-codes.enum';
 import { WtfApiException } from '../exceptions/api.exceptions';
 

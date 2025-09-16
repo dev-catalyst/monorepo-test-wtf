@@ -6,75 +6,75 @@ import { GameSessionStatus } from '../enums/game-session.enum';
 import { GameSessionInitEvent } from '../events/game-session-init.event';
 
 export class GameSession {
-  private readonly _id: string;
-  private readonly _merchant_id: string;
-  private readonly _game_id: string;
-  private readonly _player_id: string;
+  private readonly _gameSessionId: string;
+  private readonly _merchantId: string;
+  private readonly _gameId: string;
+  private readonly _playerId: string;
   private readonly _currency: Currency;
-  private readonly _session_id: string;
-  private readonly _return_url: string;
+  private readonly _externalSessionId: string;
+  private readonly _returnUrl: string;
   private readonly _language: Language;
-  private readonly _is_demo: boolean;
+  private readonly _isDemo: boolean;
   private readonly _status: GameSessionStatus;
 
   constructor(
-    id: string,
-    merchant_id: string,
-    game_id: string,
-    player_id: string,
+    gameSessionId: string,
+    merchantId: string,
+    gameId: string,
+    playerId: string,
     currency: Currency,
-    session_id: string,
-    return_url: string,
+    externalSessionId: string,
+    returnUrl: string,
     language: Language,
-    is_demo: boolean,
+    isDemo: boolean,
     status: GameSessionStatus = GameSessionStatus.INITIATED,
   ) {
-    this._id = id;
-    this._merchant_id = merchant_id;
-    this._game_id = game_id;
-    this._player_id = player_id;
+    this._gameSessionId = gameSessionId;
+    this._merchantId = merchantId;
+    this._gameId = gameId;
+    this._playerId = playerId;
     this._currency = currency;
-    this._session_id = session_id;
-    this._return_url = return_url;
+    this._externalSessionId = externalSessionId;
+    this._returnUrl = returnUrl;
     this._language = language;
-    this._is_demo = is_demo;
+    this._isDemo = isDemo;
     this._status = status;
   }
 
-  get id(): string {
-    return this._id;
+  get gameSessionId(): string {
+    return this._gameSessionId;
   }
 
-  get merchant_id(): string {
-    return this._merchant_id;
+  get merchantId(): string {
+    return this._merchantId;
   }
 
-  get game_id(): string {
-    return this._game_id;
+  get gameId(): string {
+    return this._gameId;
   }
 
-  get player_id(): string {
-    return this._player_id;
+  get playerId(): string {
+    return this._playerId;
   }
 
   get currency(): Currency {
     return this._currency;
   }
 
-  get session_id(): string {
-    return this._session_id;
+  get externalSessionId(): string {
+    return this._externalSessionId;
   }
 
-  get return_url(): string {
-    return this._return_url;
+  get returnUrl(): string {
+    return this._returnUrl;
   }
 
   get language(): Language {
     return this._language;
   }
 
-  get is_demo(): boolean {
-    return this._is_demo;
+  get isDemo(): boolean {
+    return this._isDemo;
   }
 
   get status(): GameSessionStatus {
@@ -84,8 +84,8 @@ export class GameSession {
   initializeSession(eventDispatcher: IEventDispatcher) {
     eventDispatcher.register(
       new GameSessionInitEvent(
-        `${EventType.GAME_SESSION_INITIALIZED}:${this._id}`,
-        { id: this._id },
+        `${EventType.GAME_SESSION_INITIALIZED}:${this._gameSessionId}`,
+        { id: this._gameSessionId },
       ),
     );
   }

@@ -4,7 +4,7 @@ import {
   ApiErrorDetail,
   ApiErrorResponse,
   ValidationErrorResponse,
-} from '../../application/interfaces/api-error-response.interface';
+} from '../../application/error-response.interface';
 import { ApiErrorCode } from '../../domain/enums/api-error-codes.enum';
 
 export class WtfApiException extends HttpException {

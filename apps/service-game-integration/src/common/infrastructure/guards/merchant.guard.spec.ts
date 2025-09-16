@@ -1,7 +1,8 @@
 import { UnauthorizedException } from '@nestjs/common';
 
 import { GetMerchantByIdQuery } from '../../../merchant/application/queries/get-merchant-by-id.query';
-import { generateSignature } from '../../../merchant/domain/utils/signature.util';
+import { Merchant } from '../../../merchant/domain/entities/merchant.entity';
+import { Utilities } from '../helpers/utilities';
 import { MerchantGuard } from './merchant.guard';
 
 describe('MerchantGuard', () => {
@@ -96,20 +97,21 @@ describe('MerchantGuard', () => {
   });
 
   it('returns true and attaches merchant if valid (GET request)', async () => {
-    const merchant = { id: '123', merchantKey: 'secret' };
+    const merchant = { id: '123', merchantKey: 'secret' } as Merchant;
     (query.execute as jest.Mock).mockResolvedValue(merchant);
 
     const queryParams = { foo: 'bar', some: 'param' };
+    const timestamp = Math.floor(Date.now() / 1000);
     const headers = {
       'x-merchant-id': merchant.id,
-      'x-timestamp': '123',
+      'x-timestamp': timestamp.toString(),
       'x-nonce': 'n1',
     };
 
-    const signature = generateSignature(
-      { ...headers, ...queryParams },
-      merchant.merchantKey,
-    );
+    const signature = Utilities.getMerchantSignature(merchant, {
+      ...headers,
+      ...queryParams,
+    });
 
     const req: any = {
       method: 'GET',
@@ -131,20 +133,21 @@ describe('MerchantGuard', () => {
   });
 
   it('returns true and attaches merchant if valid (POST request)', async () => {
-    const merchant = { id: '456', merchantKey: 'secret2' };
+    const merchant = { id: '456', merchantKey: 'secret2' } as Merchant;
     (query.execute as jest.Mock).mockResolvedValue(merchant);
 
+    const timestamp = Math.floor(Date.now() / 1000);
     const headers = {
       'x-merchant-id': merchant.id,
-      'x-timestamp': '456',
+      'x-timestamp': timestamp.toString(),
       'x-nonce': 'n2',
     };
     const body = { foo: 'bar', amount: '10' };
 
-    const signature = generateSignature(
-      { ...headers, ...body },
-      merchant.merchantKey,
-    );
+    const signature = Utilities.getMerchantSignature(merchant, {
+      ...headers,
+      ...body,
+    });
 
     const req: any = {
       method: 'POST',

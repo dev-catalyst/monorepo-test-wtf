@@ -6,9 +6,12 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
+import { ServerKafka } from '@nestjs/microservices';
 import { NestExpressApplication } from '@nestjs/platform-express';
 
 import { json, urlencoded } from 'express';
+import { Partitioners } from 'kafkajs';
+import os from 'os';
 
 import { AppModule } from './app.module';
 import { LoggingInterceptor } from './common/infrastructure/interceptors/logging.interceptor';
@@ -46,6 +49,36 @@ export default class Launcher {
 
   initMiddleware(): void {
     const configService = this._app.get(ConfigService);
+    const hostName = os.hostname().split('-').pop();
+
+    this._app.connectMicroservice({
+      strategy: new ServerKafka({
+        producer: {
+          createPartitioner: Partitioners.DefaultPartitioner,
+        },
+        client: {
+          brokers: configService.get<string>('KAFKA_BROKERS').split(','),
+          clientId:
+            configService.get<string>('KAFKA_GROUP_ID') + '-' + hostName,
+          requestTimeout:
+            configService.get<number>('KAFKA_REQUEST_TIMEOUT') || 30000,
+        },
+        consumer: {
+          groupId: configService.get<string>('KAFKA_GROUP_ID'),
+          sessionTimeout:
+            configService.get<number>('KAFKA_SESSION_TIMEOUT') || 30000,
+          heartbeatInterval:
+            configService.get<number>('KAFKA_HEARTBEAT_INTERVAL') || 3000,
+          rebalanceTimeout:
+            configService.get<number>('KAFKA_REBALANCE_TIMEOUT') || 60000,
+          retry: {
+            retries: configService.get<number>('KAFKA_MAX_RETRIES') || 5,
+            maxRetryTime:
+              configService.get<number>('KAFKA_MAX_RETRY_TIME') || 30000,
+          },
+        },
+      }),
+    });
 
     this._app.setGlobalPrefix('api', {
       exclude: [

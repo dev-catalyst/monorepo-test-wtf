@@ -7,7 +7,6 @@ import {
   IsNotEmpty,
   IsString,
   IsUrl,
-  Matches,
   MaxLength,
   MinLength,
 } from 'class-validator';
@@ -98,11 +97,15 @@ export class InitGameCommandOutput {
   url: string;
 }
 
+export interface IInitGameSessionCommand {
+  execute(args: InitGameCommandInput): Promise<InitGameCommandOutput>;
+}
+
 @Injectable({ scope: Scope.REQUEST })
-export class InitGameSessionCommand extends Command<
-  InitGameCommandInput,
-  InitGameCommandOutput
-> {
+export class InitGameSessionCommand
+  extends Command<InitGameCommandInput, InitGameCommandOutput>
+  implements IInitGameSessionCommand
+{
   protected async implementation(): Promise<InitGameCommandOutput> {
     const {
       id,
@@ -114,7 +117,7 @@ export class InitGameSessionCommand extends Command<
       is_demo,
     } = this._input;
 
-    const game = await this._dbContext.gameRepository.get({ id });
+    const game = await this._dbContext.gameRepository.get({ gameId: id });
 
     if (!game) {
       throw new BusinessLogicException(
@@ -153,7 +156,7 @@ export class InitGameSessionCommand extends Command<
     // Here you would implement the logic to initialize the game.
     // For now, we return a dummy output.
     return {
-      url: `https://example.com/games/${session.id}`,
+      url: `https://example.com/games/${session.gameSessionId}`,
     };
   }
 }

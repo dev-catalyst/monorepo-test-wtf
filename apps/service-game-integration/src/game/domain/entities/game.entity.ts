@@ -1,17 +1,25 @@
+import { Currency } from '../../../common/domain/enums/currency.enum';
+
 export class Game {
   private readonly _gameId: string;
   private readonly _name: string;
   private readonly _image: string;
   private readonly _type: string;
-  private readonly _currencies: string[];
+  private readonly _currencies: Currency[];
 
-  constructor(
-    gameId: string,
-    name?: string,
-    image?: string,
-    type?: string,
-    currencies?: string[],
-  ) {
+  constructor({
+    gameId,
+    name,
+    image,
+    type,
+    currencies,
+  }: {
+    gameId: string;
+    name: string;
+    image?: string;
+    type?: string;
+    currencies?: Currency[];
+  }) {
     this._gameId = gameId;
     this._name = name;
     this._image = image;
@@ -35,7 +43,7 @@ export class Game {
     return this._type;
   }
 
-  get currencies(): string[] {
+  get currencies(): Currency[] {
     return this._currencies;
   }
 }

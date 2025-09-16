@@ -57,7 +57,7 @@ export class TransactionBetRequestCommand
     }
 
     const merchant = await this._dbContext.merchantRepository.get({
-      id: gameSession.merchantId,
+      merchantId: gameSession.merchantId,
     });
 
     if (!merchant) {

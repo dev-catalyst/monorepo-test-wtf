@@ -49,7 +49,7 @@ describe('MerchantGuard', () => {
   });
 
   it('throws Unauthorized if signature is invalid', async () => {
-    const merchant = { id: '123', merchantKey: 'secret' };
+    const merchant = { id: '123', secretKey: 'secret' };
     (query.execute as jest.Mock).mockResolvedValue(merchant);
 
     const req: any = {
@@ -73,7 +73,7 @@ describe('MerchantGuard', () => {
   });
 
   it('throws Unauthorized if signature header is missing', async () => {
-    const merchant = { id: '123', merchantKey: 'secret' };
+    const merchant = { id: '123', secretKey: 'secret' };
     (query.execute as jest.Mock).mockResolvedValue(merchant);
 
     const req = {
@@ -97,13 +97,13 @@ describe('MerchantGuard', () => {
   });
 
   it('returns true and attaches merchant if valid (GET request)', async () => {
-    const merchant = { id: '123', merchantKey: 'secret' } as Merchant;
+    const merchant = { merchantId: '123', secretKey: 'secret' } as Merchant;
     (query.execute as jest.Mock).mockResolvedValue(merchant);
 
     const queryParams = { foo: 'bar', some: 'param' };
     const timestamp = Math.floor(Date.now() / 1000);
     const headers = {
-      'x-merchant-id': merchant.id,
+      'x-merchant-id': merchant.merchantId,
       'x-timestamp': timestamp.toString(),
       'x-nonce': 'n1',
     };
@@ -133,12 +133,12 @@ describe('MerchantGuard', () => {
   });
 
   it('returns true and attaches merchant if valid (POST request)', async () => {
-    const merchant = { id: '456', merchantKey: 'secret2' } as Merchant;
+    const merchant = { merchantId: '456', secretKey: 'secret2' } as Merchant;
     (query.execute as jest.Mock).mockResolvedValue(merchant);
 
     const timestamp = Math.floor(Date.now() / 1000);
     const headers = {
-      'x-merchant-id': merchant.id,
+      'x-merchant-id': merchant.merchantId,
       'x-timestamp': timestamp.toString(),
       'x-nonce': 'n2',
     };

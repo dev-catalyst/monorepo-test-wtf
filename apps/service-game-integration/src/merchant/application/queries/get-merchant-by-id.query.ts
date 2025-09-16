@@ -17,6 +17,6 @@ export class GetMerchantByIdQuery extends Query<
 > {
   protected async implementation(): Promise<GetMerchantByIdQueryOutput> {
     const { merchantId } = this._input;
-    return this._dbContext.merchantRepository.get({ id: merchantId });
+    return this._dbContext.merchantRepository.get({ merchantId: merchantId });
   }
 }

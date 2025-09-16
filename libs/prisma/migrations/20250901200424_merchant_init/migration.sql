@@ -14,8 +14,8 @@ CREATE TABLE "public"."merchants"
     "id"           TEXT         NOT NULL,
     "name"         TEXT         NOT NULL,
     "currencies"   TEXT[]       NOT NULL,
-    "merchant_key" TEXT         NOT NULL,
-    "merchant_url" TEXT         NOT NULL,
+    "secret_key" TEXT         NOT NULL,
+    "webhook_url" TEXT         NOT NULL,
     "created_at"   TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at"   TIMESTAMP(3) NOT NULL,
 
@@ -36,7 +36,7 @@ ALTER TABLE "public"."game_sessions"
     ADD CONSTRAINT "game_sessions_merchant_id_fkey" FOREIGN KEY ("merchant_id") REFERENCES "public"."merchants" ("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- Insert
-INSERT INTO "public"."merchants" ("id", "name", "currencies", "merchant_key", "merchant_url", "created_at",
+INSERT INTO "public"."merchants" ("id", "name", "currencies", "secret_key", "webhook_url", "created_at",
                                   "updated_at")
 VALUES ('01f4d2b4-6d6e-4c3a-8b1e-1234567890ab', 'Demo Merchant', '{"USDC","USD"}', 'demo_merchant_key',
         'https://demo.merchant.com',

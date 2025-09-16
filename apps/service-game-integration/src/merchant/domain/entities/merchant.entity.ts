@@ -1,34 +1,39 @@
 export class Merchant {
-  private readonly _id: string;
+  private readonly _merchantId: string;
   private readonly _name: string;
-  private readonly _merchantKey: string;
-  private readonly _merchantUrl: string;
+  private readonly _secretKey: string;
+  private readonly _webhookUrl: string;
 
-  constructor(
-    id: string,
-    name: string,
-    merchantKey: string,
-    merchantUrl: string,
-  ) {
-    this._id = id;
+  constructor({
+    merchantId,
+    name,
+    secretKey,
+    webhookUrl,
+  }: {
+    merchantId: string;
+    name: string;
+    secretKey: string;
+    webhookUrl: string;
+  }) {
+    this._merchantId = merchantId;
     this._name = name;
-    this._merchantKey = merchantKey;
-    this._merchantUrl = merchantUrl;
+    this._secretKey = secretKey;
+    this._webhookUrl = webhookUrl;
   }
 
-  get id(): string {
-    return this._id;
+  get merchantId(): string {
+    return this._merchantId;
   }
 
   get name(): string {
     return this._name;
   }
 
-  get merchantKey(): string {
-    return this._merchantKey;
+  get secretKey(): string {
+    return this._secretKey;
   }
 
-  get merchantUrl(): string {
-    return this._merchantUrl;
+  get webhookUrl(): string {
+    return this._webhookUrl;
   }
 }

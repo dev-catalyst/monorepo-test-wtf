@@ -101,7 +101,7 @@ export class Utilities {
     const nonce = crypto.randomBytes(16).toString('hex');
     const headers = {
       ...payload,
-      'x-merchant-id': merchant.id,
+      'x-merchant-id': merchant.merchantId,
       'x-timestamp': timestamp.toString(),
       'x-nonce':
         typeof payload['x-nonce'] === 'string' ? payload['x-nonce'] : nonce,
@@ -119,7 +119,7 @@ export class Utilities {
 
     const queryString = new URLSearchParams(sortedHeaders).toString();
     return crypto
-      .createHmac('sha1', merchant.merchantKey)
+      .createHmac('sha1', merchant.secretKey)
       .update(queryString)
       .digest('hex');
   }

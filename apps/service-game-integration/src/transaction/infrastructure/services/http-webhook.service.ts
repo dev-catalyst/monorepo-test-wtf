@@ -18,11 +18,11 @@ export class HttpWebhookService implements IHttpWebhookService {
     const headers = this.generateSignature(merchant, query);
 
     try {
-      return await axios.post(merchant.merchantUrl, query, { headers });
+      return await axios.post(merchant.webhookUrl, query, { headers });
     } catch (e) {
       throw new BusinessLogicException(
         ApiErrorCode.INTERNAL_SERVICE_ERROR,
-        `Webhook call to merchant ID ${merchant.id} failed`,
+        `Webhook call to merchant ID ${merchant.merchantId} failed`,
         `${(e as Error).message}`,
       );
     }
@@ -36,7 +36,7 @@ export class HttpWebhookService implements IHttpWebhookService {
     const nonce = crypto.randomBytes(16).toString('hex');
     const headers = {
       ...payload,
-      'x-merchant-id': merchant.id,
+      'x-merchant-id': merchant.merchantId,
       'x-timestamp': timestamp.toString(),
       'x-nonce': nonce,
     };

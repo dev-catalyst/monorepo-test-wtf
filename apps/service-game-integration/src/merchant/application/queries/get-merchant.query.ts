@@ -1,6 +1,8 @@
 import { Injectable, Scope } from '@nestjs/common';
 
 import { Query } from '../../../common/application/query.interface';
+import { ApiErrorCode } from '../../../common/domain/enums/api-error-codes.enum';
+import { ResourceNotFoundException } from '../../../common/infrastructure/exceptions/api.exceptions';
 import {
   GetMerchantByIdQueryInput,
   GetMerchantByIdQueryOutput,
@@ -11,12 +13,24 @@ export interface IGetMerchantByIdQuery {
 }
 
 @Injectable({ scope: Scope.REQUEST })
-export class GetMerchantByIdQuery extends Query<
+export class GetMerchantQuery extends Query<
   GetMerchantByIdQueryInput,
   GetMerchantByIdQueryOutput
 > {
   protected async implementation(): Promise<GetMerchantByIdQueryOutput> {
     const { merchantId } = this._input;
-    return this._dbContext.merchantRepository.get({ merchantId: merchantId });
+    const merchant = await this._dbContext.merchantRepository.get({
+      merchantId,
+    });
+
+    if (!merchant) {
+      throw new ResourceNotFoundException(
+        ApiErrorCode.MERCHANT_NOT_FOUND,
+        `Merchant with ID ${merchantId} not found`,
+        `No merchant record found for ID ${merchantId}`,
+      );
+    }
+
+    return merchant;
   }
 }

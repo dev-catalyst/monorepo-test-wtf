@@ -1,14 +1,14 @@
 import { Module } from '@nestjs/common';
 
 import { QueryToken } from '../common/di-tokens';
-import { GetMerchantByIdQuery } from './application/queries/get-merchant-by-id.query';
+import { GetMerchantQuery } from './application/queries/get-merchant.query';
 
 @Module({
   imports: [],
   providers: [
     {
       provide: QueryToken.GET_MERCHANT,
-      useClass: GetMerchantByIdQuery,
+      useClass: GetMerchantQuery,
     },
   ],
   exports: [QueryToken.GET_MERCHANT],

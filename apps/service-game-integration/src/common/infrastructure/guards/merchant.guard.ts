@@ -9,7 +9,7 @@ import {
 import { Request } from 'express';
 
 import { GetMerchantByIdQueryInput } from '../../../merchant/application/queries/dto/get-merchant-by-id.dto';
-import { type IGetMerchantByIdQuery } from '../../../merchant/application/queries/get-merchant-by-id.query';
+import { type IGetMerchantByIdQuery } from '../../../merchant/application/queries/get-merchant.query';
 import { QueryToken } from '../../di-tokens';
 import { Utilities } from '../helpers/utilities';
 

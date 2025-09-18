@@ -1,13 +1,13 @@
 import { UnauthorizedException } from '@nestjs/common';
 
-import { GetMerchantByIdQuery } from '../../../merchant/application/queries/get-merchant-by-id.query';
+import { GetMerchantQuery } from '../../../merchant/application/queries/get-merchant.query';
 import { Merchant } from '../../../merchant/domain/entities/merchant.entity';
 import { Utilities } from '../helpers/utilities';
 import { MerchantGuard } from './merchant.guard';
 
 describe('MerchantGuard', () => {
   let guard: MerchantGuard;
-  let query: GetMerchantByIdQuery;
+  let query: GetMerchantQuery;
 
   beforeEach(() => {
     query = { execute: jest.fn() } as any;

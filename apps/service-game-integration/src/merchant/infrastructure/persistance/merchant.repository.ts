@@ -17,7 +17,8 @@ export class MerchantRepository
 
   async get(args: Partial<Merchant>): Promise<Merchant | null> {
     const where = MerchantMapper.toWhereEntity(args);
-    const result = await this.repository.findFirst({ where });
-    return result ? MerchantMapper.toDto(result) : null;
+    const response = await this.repository.findFirst({ where });
+
+    return response ? MerchantMapper.toDto(response) : null;
   }
 }

@@ -2,6 +2,11 @@ import { Inject, Injectable, Scope } from '@nestjs/common';
 
 import { Command } from '../../../common/application/command.interface';
 import { ServiceToken } from '../../../common/di-tokens';
+import { ApiErrorCode } from '../../../common/domain/enums/api-error-codes.enum';
+import {
+  BusinessLogicException,
+  ResourceNotFoundException,
+} from '../../../common/infrastructure/exceptions/api.exceptions';
 import { GameSessionStatus } from '../../../game/domain/enums/game-session.enum';
 import { type IHttpWebhookService } from '../services/http-webhook-service.interface';
 
@@ -37,19 +42,24 @@ export class TransactionBalanceRequestCommand
   protected async implementation(): Promise<TransactionBalanceRequestCommandOutput> {
     const { gameSessionId } = this._input;
 
-    // Session is important to identify the player and the context of the transaction
-    // Retry logic no needed as this is not a critical operation
-
     const gameSession = await this._dbContext.gameSessionRepository.get({
       gameSessionId: gameSessionId,
     });
 
     if (!gameSession) {
-      throw new Error('Game session not found');
+      throw new ResourceNotFoundException(
+        ApiErrorCode.GAME_SESSION_NOT_FOUND,
+        `Game session with ID ${gameSessionId} not found`,
+        `No game session record found for ID ${gameSessionId}`,
+      );
     }
 
     if (gameSession.status !== GameSessionStatus.ACTIVE) {
-      throw new Error('Game session is not active');
+      throw new BusinessLogicException(
+        ApiErrorCode.GAME_SESSION_NOT_ACTIVE,
+        `Game session with ID ${gameSessionId} is not active`,
+        `Game session status is '${gameSession.status}' (expected 'ACTIVE') for ID ${gameSessionId}`,
+      );
     }
 
     const merchant = await this._dbContext.merchantRepository.get({
@@ -57,7 +67,11 @@ export class TransactionBalanceRequestCommand
     });
 
     if (!merchant) {
-      throw new Error('Merchant not found');
+      throw new ResourceNotFoundException(
+        ApiErrorCode.MERCHANT_NOT_FOUND,
+        `Merchant with ID ${gameSession.merchantId} not found`,
+        `No merchant record found for ID ${gameSession.merchantId}`,
+      );
     }
 
     const query = {

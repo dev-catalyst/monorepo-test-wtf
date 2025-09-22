@@ -1,5 +1,5 @@
 {
-  "name": "@fanplay/service-game-integration",
+  "name": "service-game-integration",
   "version": "0.0.1",
   "private": true,
   "nx": {
@@ -28,15 +28,15 @@
           "build"
         ],
         "options": {
-          "buildTarget": "@fanplay/service-game-integration:build",
+          "buildTarget": "service-game-integration:build",
           "runBuildTargetDependencies": false
         },
         "configurations": {
           "development": {
-            "buildTarget": "@fanplay/service-game-integration:build:development"
+            "buildTarget": "service-game-integration:build:development"
           },
           "production": {
-            "buildTarget": "@fanplay/service-game-integration:build:production"
+            "buildTarget": "service-game-integration:build:production"
           }
         }
       },

@@ -6,12 +6,15 @@ import { AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import { randomUUID } from 'crypto';
 import { Request } from 'express';
 
+import {
+  LoggingHelper,
+  LoggingInterceptor,
+  SecurityService,
+  SwaggerService,
+} from '@wtfstudios/common';
+
 import { CommonModule } from './common/common.module';
 import { MerchantGuard } from './common/infrastructure/guards/merchant.guard';
-import { LoggingHelper } from './common/infrastructure/helpers/logging.helper';
-import { LoggingInterceptor } from './common/infrastructure/interceptors/logging.interceptor';
-import { SecurityService } from './common/infrastructure/services/security.service';
-import { SwaggerService } from './common/infrastructure/services/swagger.service';
 import { GameModule } from './game/game.module';
 import { MerchantModule } from './merchant/merchant.module';
 import { TransactionModule } from './transaction/transaction.module';

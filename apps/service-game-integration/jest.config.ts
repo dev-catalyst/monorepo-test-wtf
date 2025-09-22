@@ -10,7 +10,7 @@ const swcJestConfig = JSON.parse(
 swcJestConfig.swcrc = false;
 
 export default {
-  displayName: '@fanplay/service-game-integration',
+  displayName: 'service-game-integration',
   preset: '../../jest.preset.js',
   testEnvironment: 'node',
   transform: {

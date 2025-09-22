@@ -5,7 +5,7 @@
     "^(^next$|@next|next)",
     "^(^nestjs$|@nestjs|nestjs)",
     "<THIRD_PARTY_MODULES>",
-    "^@fanplay/(.*)$",
+    "^@wtfstudios/(.*)$",
     "^[./]"
   ],
   "importOrderGroupNamespaceSpecifiers": true,

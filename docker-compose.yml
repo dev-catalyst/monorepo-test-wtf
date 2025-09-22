@@ -17,7 +17,7 @@ services:
     environment:
       POSTGRES_PASSWORD: password
     ports:
-      - '127.0.0.1:1010:5432'
+      - '127.0.0.1:1000:5432'
     networks:
       - wtfstudios
     healthcheck:
@@ -32,7 +32,7 @@ services:
     environment:
       - REDIS_PASSWORD=password
     ports:
-      - "127.0.0.1:1011:6379"
+      - "127.0.0.1:1001:6379"
     volumes:
       - redis-data:/data
     networks:
@@ -97,9 +97,9 @@ services:
     depends_on:
       - kafka
     environment:
-      - SERVER_PORT=1090
+      - SERVER_PORT=1003
       - KAFKA_CLUSTERS_0_NAME=local
-      - KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS=kafka:1093
+      - KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS=kafka:1002
       - KAFKA_CLUSTERS_0_ZOOKEEPER=zookeeper:2181
     networks:
       - wtfstudios
@@ -126,9 +126,27 @@ services:
       - '127.0.0.1:${GAME_INTEGRATION_HTTP_PORT}:${GAME_INTEGRATION_HTTP_PORT}'
     environment:
       - NODE_ENV=production
-      - GAME_INTEGRATION_HTTP_PORT=1020
+      - GAME_INTEGRATION_HTTP_PORT=1180
       - RGS_DATABASE_URL=postgresql://postgres:password@postgres:5432/postgres
       - RGS_REDIS_URL=redis://:@redis:6379
+    networks:
+      - wtfstudios
+    depends_on:
+      - postgres
+      - redis
+      - db-migrations
+  service-league-management:
+    build:
+      context: .
+      dockerfile: apps/service-league-management/docker/Dockerfile
+    container_name: service-league-management
+    #    restart: unless-stopped
+    ports:
+      - '127.0.0.1:${LEAGUE_MANAGEMENT_HTTP_PORT}:${LEAGUE_MANAGEMENT_HTTP_PORT}'
+    environment:
+      - NODE_ENV=production
+      - LEAGUE_MANAGEMENT_HTTP_PORT=1280
+      - RGS_DATABASE_URL=postgresql://postgres:password@postgres:5432/league
     networks:
       - wtfstudios
     depends_on:

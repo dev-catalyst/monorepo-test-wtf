@@ -1,5 +1,5 @@
-import { ApiErrorCode } from '../../../common/domain/enums/api-error-codes.enum';
-import { ResourceNotFoundException } from '../../../common/infrastructure/exceptions/api.exceptions';
+import { ApiErrorCode, ResourceNotFoundException } from '@wtfstudios/common';
+
 import { GetMerchantQuery } from './get-merchant.query';
 
 describe('GetMerchantQuery', () => {

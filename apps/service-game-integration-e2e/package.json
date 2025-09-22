@@ -1,10 +1,10 @@
 {
-  "name": "@fanplay/service-game-integration-e2e",
+  "name": "service-game-integration-e2e",
   "version": "0.0.1",
   "private": true,
   "nx": {
     "implicitDependencies": [
-      "@fanplay/service-game-integration"
+      "service-game-integration"
     ],
     "targets": {
       "e2e": {
@@ -17,8 +17,8 @@
           "passWithNoTests": true
         },
         "dependsOn": [
-          "@fanplay/service-game-integration:build",
-          "@fanplay/service-game-integration:serve"
+          "service-game-integration:build",
+          "service-game-integration:serve"
         ]
       }
     }

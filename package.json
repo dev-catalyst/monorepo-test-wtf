@@ -1,11 +1,12 @@
 {
-  "name": "@fanplay/wtf-monorepo",
+  "name": "@wtfstudios/wtf-monorepo",
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
     "prepare": "husky && cd libs/prisma && npx prisma generate",
     "build": "nx run-many -t build",
-    "test": "nx run-many -t test"
+    "test": "nx run-many -t test --passWithNoTests",
+    "lint": "nx run-many -t lint"
   },
   "private": true,
   "devDependencies": {
@@ -21,13 +22,13 @@
     "@nx/eslint": "21.3.10",
     "@nx/eslint-plugin": "21.3.10",
     "@nx/jest": "21.3.10",
-    "@nx/js": "21.3.10",
-    "@nx/nest": "^21.3.10",
+    "@nx/js": "21.4.0",
+    "@nx/nest": "21.4.0",
     "@nx/next": "^21.3.10",
-    "@nx/node": "21.3.10",
+    "@nx/node": "21.4.0",
     "@nx/playwright": "21.3.10",
     "@nx/web": "21.3.10",
-    "@nx/webpack": "21.3.10",
+    "@nx/webpack": "21.4.0",
     "@playwright/test": "^1.36.0",
     "@swc-node/register": "~1.9.1",
     "@swc/cli": "~0.6.0",

@@ -1,0 +1,27 @@
+{
+  "name": "@wtfstudios/service-league-management-e2e",
+  "version": "0.0.1",
+  "private": true,
+  "nx": {
+    "name": "service-league-management-e2e",
+    "implicitDependencies": [
+      "service-league-management"
+    ],
+    "targets": {
+      "e2e": {
+        "executor": "@nx/jest:jest",
+        "outputs": [
+          "{projectRoot}/test-output/jest/coverage"
+        ],
+        "options": {
+          "jestConfig": "apps/service-league-management-e2e/jest.config.ts",
+          "passWithNoTests": true
+        },
+        "dependsOn": [
+          "service-league-management:build",
+          "service-league-management:serve"
+        ]
+      }
+    }
+  }
+}

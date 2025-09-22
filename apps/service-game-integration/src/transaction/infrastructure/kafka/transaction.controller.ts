@@ -1,9 +1,10 @@
 import { Controller, Inject } from '@nestjs/common';
 import { MessagePattern } from '@nestjs/microservices';
 
+import { MessageQueuePayload } from '@wtfstudios/common';
+
 import { CommandToken } from '../../../common/di-tokens';
 import { EventType } from '../../../common/domain/event.interface';
-import { MessageQueuePayload } from '../../../common/infrastructure/decorators/kafka-payload.decorator';
 import {
   type ITransactionBalanceRequestCommand,
   TransactionBalanceRequestCommandInput,

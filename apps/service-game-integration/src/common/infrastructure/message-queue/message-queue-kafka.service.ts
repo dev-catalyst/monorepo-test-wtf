@@ -4,11 +4,11 @@ import { ClientProxy } from '@nestjs/microservices';
 import * as crypto from 'crypto';
 import { Observable } from 'rxjs';
 
+import { LoggingHelper, SecurityService } from '@wtfstudios/common';
+
 import { IMessageQueue } from '../../application/message-queue.interface';
 import { DIToken } from '../../di-tokens';
 import { Event } from '../../domain/event.interface';
-import { LoggingHelper } from '../helpers/logging.helper';
-import { SecurityService } from '../services/security.service';
 
 @Injectable()
 export class MessageQueueKafkaService implements IMessageQueue {

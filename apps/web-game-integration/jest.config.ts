@@ -7,7 +7,7 @@ const createJestConfig = nextJest({
 });
 
 const config: Config = {
-  displayName: '@fanplay/web-game-integration',
+  displayName: 'web-game-integration',
   preset: '../../jest.preset.js',
   transform: {
     '^(?!.*\\.(js|jsx|ts|tsx|css|json)$)': '@nx/react/plugins/jest',

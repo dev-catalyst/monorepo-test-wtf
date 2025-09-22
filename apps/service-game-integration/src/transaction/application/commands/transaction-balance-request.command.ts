@@ -1,12 +1,13 @@
 import { Inject, Injectable, Scope } from '@nestjs/common';
 
-import { Command } from '../../../common/application/command.interface';
-import { ServiceToken } from '../../../common/di-tokens';
-import { ApiErrorCode } from '../../../common/domain/enums/api-error-codes.enum';
 import {
+  ApiErrorCode,
   BusinessLogicException,
   ResourceNotFoundException,
-} from '../../../common/infrastructure/exceptions/api.exceptions';
+} from '@wtfstudios/common';
+
+import { Command } from '../../../common/application/command.interface';
+import { ServiceToken } from '../../../common/di-tokens';
 import { GameSessionStatus } from '../../../game/domain/enums/game-session.enum';
 import { type IHttpWebhookService } from '../services/http-webhook-service.interface';
 

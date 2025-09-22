@@ -1,4 +1,5 @@
-import { ConsoleLogger } from './common/infrastructure/services/console-logger.service';
+import { ConsoleLogger } from '@wtfstudios/common';
+
 import Launcher from './launcher';
 
 async function bootstrap() {

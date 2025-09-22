@@ -1,5 +1,5 @@
 {
-  "name": "@fanplay/web-game-integration",
+  "name": "web-game-integration",
   "version": "0.0.1",
   "private": true,
   "dependencies": {

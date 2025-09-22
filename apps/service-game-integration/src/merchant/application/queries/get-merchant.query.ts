@@ -1,8 +1,8 @@
 import { Injectable, Scope } from '@nestjs/common';
 
+import { ApiErrorCode, ResourceNotFoundException } from '@wtfstudios/common';
+
 import { Query } from '../../../common/application/query.interface';
-import { ApiErrorCode } from '../../../common/domain/enums/api-error-codes.enum';
-import { ResourceNotFoundException } from '../../../common/infrastructure/exceptions/api.exceptions';
 import {
   GetMerchantByIdQueryInput,
   GetMerchantByIdQueryOutput,

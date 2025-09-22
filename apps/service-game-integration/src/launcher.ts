@@ -13,9 +13,9 @@ import { json, urlencoded } from 'express';
 import { Partitioners } from 'kafkajs';
 import os from 'os';
 
+import { LoggingInterceptor, SwaggerService } from '@wtfstudios/common';
+
 import { AppModule } from './app.module';
-import { LoggingInterceptor } from './common/infrastructure/interceptors/logging.interceptor';
-import { SwaggerService } from './common/infrastructure/services/swagger.service';
 
 const env = process.env;
 

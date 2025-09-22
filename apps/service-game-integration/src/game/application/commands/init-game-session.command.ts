@@ -11,11 +11,14 @@ import {
   MinLength,
 } from 'class-validator';
 
+import {
+  ApiErrorCode,
+  BusinessLogicException,
+  Currency,
+  Language,
+} from '@wtfstudios/common';
+
 import { Command } from '../../../common/application/command.interface';
-import { ApiErrorCode } from '../../../common/domain/enums/api-error-codes.enum';
-import { Currency } from '../../../common/domain/enums/currency.enum';
-import { Language } from '../../../common/domain/enums/language.enum';
-import { BusinessLogicException } from '../../../common/infrastructure/exceptions/api.exceptions';
 import { GameSession } from '../../domain/entities/game-session.entity';
 
 export class InitGameCommandInput {

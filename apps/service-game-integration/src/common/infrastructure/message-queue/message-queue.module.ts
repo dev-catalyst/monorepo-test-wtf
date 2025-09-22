@@ -5,8 +5,9 @@ import { ClientsModule, Transport } from '@nestjs/microservices';
 import { Partitioners } from 'kafkajs';
 import os from 'os';
 
+import { SecurityService } from '@wtfstudios/common';
+
 import { DIToken } from '../../di-tokens';
-import { SecurityService } from '../services/security.service';
 import { MessageQueueKafkaService } from './message-queue-kafka.service';
 
 const hostName = os.hostname().split('-').pop();

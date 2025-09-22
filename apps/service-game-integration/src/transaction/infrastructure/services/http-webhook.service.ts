@@ -3,8 +3,8 @@ import { Injectable } from '@nestjs/common';
 import axios, { AxiosResponse } from 'axios';
 import crypto from 'crypto';
 
-import { ApiErrorCode } from '../../../common/domain/enums/api-error-codes.enum';
-import { BusinessLogicException } from '../../../common/infrastructure/exceptions/api.exceptions';
+import { ApiErrorCode, BusinessLogicException } from '@wtfstudios/common';
+
 import { Utilities } from '../../../common/infrastructure/helpers/utilities';
 import { Merchant } from '../../../merchant/domain/entities/merchant.entity';
 import { IHttpWebhookService } from '../../application/services/http-webhook-service.interface';

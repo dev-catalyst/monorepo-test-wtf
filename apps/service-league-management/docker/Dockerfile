@@ -22,7 +22,11 @@ COPY . .
 # Adjust the build command based on your NX workspace configuration
 RUN npx nx build service-league-management --configuration=production
 
-RUN cd libs/prisma && npx prisma generate
+WORKDIR /app/libs/prisma
+
+RUN npx prisma generate
+
+WORKDIR /app
 
 # Prune dev dependencies after build
 RUN npm prune --production
@@ -55,15 +59,15 @@ COPY --from=builder --chown=nestjs:nodejs /app/apps/service-league-management/di
 USER nestjs
 
 # Expose the application port
-EXPOSE 1021
+EXPOSE 1280
 
 # Set environment variables
 ENV NODE_ENV=production \
-    PORT=1021
+    PORT=1280
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
-    CMD node -e "require('http').get('http://localhost:1021/health', (res) => { process.exit(res.statusCode === 200 ? 0 : 1); });"
+    CMD node -e "require('http').get('http://127.0.0.1:1280/health', (res) => { process.exit(res.statusCode === 200 ? 0 : 1); });"
 
 # Use dumb-init to handle signals properly
 ENTRYPOINT ["dumb-init", "--"]

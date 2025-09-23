@@ -22,7 +22,11 @@ COPY . .
 # Adjust the build command based on your NX workspace configuration
 RUN npx nx build service-game-integration --configuration=production
 
-RUN cd libs/prisma && npx prisma generate
+WORKDIR /app/libs/prisma
+
+RUN npx prisma generate
+
+WORKDIR /app
 
 # Prune dev dependencies after build
 RUN npm prune --production
@@ -55,15 +59,15 @@ COPY --from=builder --chown=nestjs:nodejs /app/apps/service-game-integration/dis
 USER nestjs
 
 # Expose the application port
-EXPOSE 1020
+EXPOSE 1180
 
 # Set environment variables
 ENV NODE_ENV=production \
-    PORT=1020
+    PORT=1180
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
-    CMD node -e "require('http').get('http://localhost:1020/health', (res) => { process.exit(res.statusCode === 200 ? 0 : 1); });"
+    CMD node -e "require('http').get('http://127.0.0.1:1180/health', (res) => { process.exit(res.statusCode === 200 ? 0 : 1); });"
 
 # Use dumb-init to handle signals properly
 ENTRYPOINT ["dumb-init", "--"]

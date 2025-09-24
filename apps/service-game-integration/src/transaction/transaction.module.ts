@@ -5,12 +5,13 @@ import { TransactionBalanceRequestCommand } from './application/commands/transac
 import { TransactionBetRequestCommand } from './application/commands/transaction-bet-request.command';
 import { TransactionRefundRequestCommand } from './application/commands/transaction-refund-request.command';
 import { TransactionWinRequestCommand } from './application/commands/transaction-win-request.command';
+import { TransactionController } from './infrastructure/api/transaction.controller';
 import { TransactionControllerKafka } from './infrastructure/kafka/transaction.controller';
 import { HttpWebhookService } from './infrastructure/services/http-webhook.service';
 
 @Module({
   imports: [],
-  controllers: [TransactionControllerKafka],
+  controllers: [TransactionController, TransactionControllerKafka],
   providers: [
     {
       provide: ServiceToken.HTTP_WEBHOOK_SERVICE,

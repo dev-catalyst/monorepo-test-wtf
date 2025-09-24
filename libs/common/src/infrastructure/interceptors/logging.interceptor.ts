@@ -9,8 +9,8 @@ import {
 import { Request } from 'express';
 import { Observable } from 'rxjs';
 
-import { LoggingHelper } from '../helpers/logging.helper';
-import { SecurityService } from '../services/security.service';
+import { LoggingHelper } from '../helpers';
+import { SecurityService } from '../services';
 
 @Injectable()
 export class LoggingInterceptor implements NestInterceptor {

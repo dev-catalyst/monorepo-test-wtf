@@ -1,7 +1,7 @@
 import { Logger } from '@nestjs/common';
 import { isObject } from '@nestjs/common/utils/shared.utils';
 
-import { SecurityService } from '../services/security.service';
+import { SecurityService } from '../services';
 import { Utilities } from './utilities';
 
 interface HttpMethodAndPath {

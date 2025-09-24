@@ -4,24 +4,19 @@ import {
   ExceptionFilter,
   HttpException,
   HttpStatus,
-  Logger,
 } from '@nestjs/common';
 
 import { Response } from 'express';
 
-import { ApiErrorResponse } from '../../application/error-response.interface';
-import { ApiErrorCode } from '../../domain/enums/api-error-codes.enum';
-import { WtfApiException } from '../exceptions/api.exceptions';
+import { ApiErrorResponse } from '../../application';
+import { ApiErrorCode } from '../../domain';
+import { WtfApiException } from '../exceptions';
 
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
-  private readonly _logger = new Logger(GlobalExceptionFilter.name);
-
   catch(exception: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
-
-    this._logger.debug('Exception caught', { exception });
 
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
     let errorResponse: ApiErrorResponse;
@@ -30,10 +25,6 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       // Handle our custom API exceptions
       status = exception.getStatus();
       errorResponse = exception.getResponse() as ApiErrorResponse;
-      this._logger.debug('WTF API Exception handled', {
-        errorCode: errorResponse.error.code,
-        status,
-      });
     } else if (exception instanceof HttpException) {
       // Handle built-in NestJS HTTP exceptions
       status = exception.getStatus();
@@ -45,7 +36,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
           code: this.getErrorCodeFromStatus(status),
           message: this.getMessageFromException(exceptionResponse),
           timestamp: new Date().toISOString(),
-          documentation_url: `https://docs.wtf-games.com/errors/${this.getErrorCodeFromStatus(status)}`,
+          // documentation_url: `https://docs.wtf-games.com/errors/${this.getErrorCodeFromStatus(status)}`,
         },
         meta: {
           api_version: '1.0',
@@ -69,15 +60,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
           }),
         );
       }
-
-      this._logger.debug('HTTP Exception handled', {
-        status,
-        errorCode: errorResponse.error.code,
-      });
     } else {
-      // Handle unexpected errors
-      this._logger.error('Unexpected error occurred', exception);
-
       errorResponse = {
         success: false,
         error: {
@@ -86,7 +69,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
           details:
             'Please try again later or contact support if the issue persists',
           timestamp: new Date().toISOString(),
-          documentation_url: `https://docs.wtf-games.com/errors/${ApiErrorCode.INTERNAL_SERVICE_ERROR}`,
+          // documentation_url: `https://docs.wtf-games.com/errors/${ApiErrorCode.INTERNAL_SERVICE_ERROR}`,
         },
         meta: {
           api_version: '1.0',
@@ -94,11 +77,6 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       };
     }
 
-    this._logger.debug('Sending error response', {
-      status,
-      errorCode: errorResponse.error.code,
-      message: errorResponse.error.message,
-    });
     response.status(status).json(errorResponse);
   }
 

@@ -15,7 +15,7 @@ export class MessageQueueKafkaService implements IMessageQueue {
   private readonly _logger = new Logger(MessageQueueKafkaService.name);
 
   @Inject(SecurityService)
-  private readonly securityService: SecurityService;
+  private readonly _securityService: SecurityService;
   private _loggingHelper: LoggingHelper;
 
   constructor(
@@ -47,7 +47,7 @@ export class MessageQueueKafkaService implements IMessageQueue {
     if (!this._loggingHelper) {
       this._loggingHelper = new LoggingHelper({
         logger: this._logger,
-        securityService: this.securityService,
+        securityService: this._securityService,
       });
     }
 

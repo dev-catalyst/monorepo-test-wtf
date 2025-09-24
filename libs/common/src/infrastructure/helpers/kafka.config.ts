@@ -7,8 +7,6 @@ import os from 'os';
 function getKafkaBrokers(config: ConfigService): string[] {
   const brokers = config.get<string>('KAFKA_BROKERS');
 
-  console.log('KAFKA_BROKERS:', brokers);
-
   if (brokers && brokers.length > 0) {
     return brokers.split(',');
   }

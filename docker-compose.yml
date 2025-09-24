@@ -124,10 +124,13 @@ services:
     #    restart: unless-stopped
     ports:
       - '127.0.0.1:${GAME_INTEGRATION_HTTP_PORT}:${GAME_INTEGRATION_HTTP_PORT}'
+    env_file: "./.env"
     environment:
       - NODE_ENV=production
       - GAME_INTEGRATION_HTTP_PORT=1180
       - RGS_DATABASE_URL=postgresql://postgres:password@postgres:5432/postgres
+      - KAFKA_BROKERS=kafka:1092
+      - KAFKA_GROUP_ID=service-game-integration
       - RGS_REDIS_URL=redis://:@redis:6379
     networks:
       - wtfstudios
@@ -143,9 +146,12 @@ services:
     #    restart: unless-stopped
     ports:
       - '127.0.0.1:${LEAGUE_MANAGEMENT_HTTP_PORT}:${LEAGUE_MANAGEMENT_HTTP_PORT}'
+    env_file: "./.env"
     environment:
       - NODE_ENV=production
       - LEAGUE_MANAGEMENT_HTTP_PORT=1280
+      - KAFKA_BROKERS=kafka:1092
+      - KAFKA_GROUP_ID=service-league-management
       - RGS_DATABASE_URL=postgresql://postgres:password@postgres:5432/league
     networks:
       - wtfstudios

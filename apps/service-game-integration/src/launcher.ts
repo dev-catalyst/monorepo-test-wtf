@@ -10,11 +10,7 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 
 import { json, urlencoded } from 'express';
 
-import {
-  LoggingInterceptor,
-  SwaggerService,
-  getKafkaConfig,
-} from '@wtfstudios/common';
+import { SwaggerService, getKafkaConfig } from '@wtfstudios/common';
 
 import { AppModule } from './app.module';
 
@@ -69,8 +65,6 @@ export default class Launcher {
         forbidUnknownValues: false,
       }),
     );
-    this._app.enableCors(configService.get('app.cors'));
-    this._app.useGlobalInterceptors(this._app.get(LoggingInterceptor));
 
     // Increase the limit of the request body
     this._app.use(json({ limit: '50mb' }));

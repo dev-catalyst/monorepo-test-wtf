@@ -1,0 +1,143 @@
+# Default values for service-game-integration.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+# This will set the replicaset count more information can be found here: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/
+replicaCount: 1
+
+# This sets the container image more information can be found here: https://kubernetes.io/docs/concepts/containers/images/
+image:
+  repository: 056743698829.dkr.ecr.eu-west-2.amazonaws.com/service-game-integration
+  # This sets the pull policy for images.
+  pullPolicy: Always
+  # Overrides the image tag whose default is the chart appVersion.
+  tag: latest
+
+# This is for the secrets for pulling an image from a private repository more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
+imagePullSecrets: []
+
+# This is to override the chart name.
+nameOverride: ""
+fullnameOverride: ""
+
+# This section builds out the service account more information can be found here: https://kubernetes.io/docs/concepts/security/service-accounts/
+serviceAccount:
+  # Specifies whether a service account should be created
+  create: true
+  # Automatically mount a ServiceAccount's API credentials?
+  automount: true
+  # Annotations to add to the service account
+  annotations: {}
+  # The name of the service account to use.
+  # If not set and create is true, a name is generated using the fullname template
+  name: ""
+
+# This is for setting Kubernetes Annotations to a Pod.
+# For more information checkout: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
+podAnnotations: {}
+
+# This is for setting Kubernetes Labels to a Pod.
+# For more information checkout: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
+podLabels: {}
+
+podSecurityContext: {}
+
+securityContext: {}
+
+# This is for setting up a service more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/
+service:
+  # This sets the service type, more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types
+  type: LoadBalancer
+  # External port exposed by LoadBalancer
+  port: 80          # Externally exposed port
+  # Internal port to which the traffic is routed (your app is listening on 1180)
+  targetPort: 1180
+
+# This block is for setting up the ingress for more information can be found here: https://kubernetes.io/docs/concepts/services-networking/ingress/
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: chart-example.local
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+  tls: []
+
+# -- Expose the service via gateway-api HTTPRoute
+# Requires Gateway API resources and suitable controller installed within the cluster
+httpRoute:
+  enabled: false
+  annotations: {}
+  parentRefs:
+  - name: gateway
+    sectionName: http
+  hostnames:
+  - chart-example.local
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /headers
+
+resources: {}
+  # You can specify resource limits here, if necessary.
+  # limits:
+  #   cpu: 100m
+  #   memory: 128Mi
+  # requests:
+  #   cpu: 100m
+  #   memory: 128Mi
+
+# Liveness and readiness probes
+#livenessProbe:
+#  httpGet:
+#    path: /api/health
+#    port: http
+#readinessProbe:
+#  httpGet:
+#    path: /api/health
+#    port: http
+
+# Autoscaling configuration (optional)
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 100
+  targetCPUUtilizationPercentage: 80
+
+# Additional volumes on the output Deployment definition.
+volumes: []
+
+# Additional volumeMounts on the output Deployment definition.
+volumeMounts: []
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+# Environment variables
+env:
+  ENCRYPTION_ALGORITHM: "aes-256-cbc"
+  ENCRYPTION_KEY: "123456"
+  ENCRYPTION_IV: "123456"
+  RGS_DATABASE_URL: "postgresql://staging_admin:S7@g1ngP0stgr3s!2024@10.10.2.249:5432/staging_db"
+  RGS_REDIS_URL: "redis://:@10.10.2.249:6379"
+  KAFKA_LOCAL_PORT: "1002"
+  KAFKA_SESSION_TIMEOUT: "30000"
+  KAFKA_HEARTBEAT_INTERVAL: "10000"
+  KAFKA_REBALANCE_TIMEOUT: "60000"
+  KAFKA_MAX_RETRIES: "5"
+  KAFKA_MAX_RETRY_TIME: "30000"
+  KAFKA_UI_LOCAL_SERVER_PORT: "1003"
+  KAFKA_BROKERS: "10.10.2.249:1002"
+  KAFKA_GROUP_ID: "wtfstudios"
+  ZOOKEEPER_LOCAL_CLIENT_PORT: "1010"
+  ZOOKEEPER_LOCAL_PEER_PORT: "1011"
+  ZOOKEEPER_LOCAL_LEADER_PORT: "1012"
+  ZOOKEEPER_LOCAL_ADMIN_SERVER_PORT: "1013"
+  GAME_INTEGRATION_HTTP_PORT: "1180"
+  LEAGUE_MANAGEMENT_HTTP_PORT: "1280"

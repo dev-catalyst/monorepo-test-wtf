@@ -3,7 +3,7 @@ name: CI Pipeline
 on:
   push:
     branches:
-      - main
+      - main  # Trigger only on pushes to main
 
 jobs:
   build:
@@ -49,12 +49,12 @@ jobs:
       run: |
         sed -i "s|tag:.*|tag: $GITHUB_SHA|" service-game-integration/values.yaml
 
-    # Commit updated values.yaml back using username + GH_PAT
+    # Commit updated values.yaml back using GH_PAT
     - name: Commit updated values.yaml
       run: |
         git config --global user.name "github-actions[bot]"
         git config --global user.email "github-actions[bot]@users.noreply.github.com"
         git add service-game-integration/values.yaml
-        git commit -m "Update service-game-integration image to $GITHUB_SHA" || echo "No changes to commit"
+        git commit -m "Update service-game-integration image to $GITHUB_SHA [skip ci]" || echo "No changes to commit"
         git remote set-url origin https://prateekkarna1990-sys:${{ secrets.GH_PAT }}@github.com/wtfstudios1/wtf-monorepo.git
         git push origin main

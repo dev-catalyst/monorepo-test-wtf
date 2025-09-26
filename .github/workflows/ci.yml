@@ -1,0 +1,39 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches:
+      - main  # Trigger this pipeline on a push to the main branch
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    # Checkout the code
+    - name: Checkout code
+      uses: actions/checkout@v2
+
+    # Set up Docker Buildx
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v1
+
+    # Log in to AWS ECR
+    - name: Log in to AWS ECR
+      run: |
+        aws ecr get-login-password --region eu-west-2 | docker login --username AWS --password-stdin 056743698829.dkr.ecr.eu-west-2.amazonaws.com
+
+    # Build the Docker image
+    - name: Build Docker image
+      run: |
+        docker build -t 056743698829.dkr.ecr.eu-west-2.amazonaws.com/service-game-integration:$GITHUB_SHA -f ./apps/service-game-integration/docker/Dockerfile .
+
+    # Push the Docker image to AWS ECR
+    - name: Push Docker image to AWS ECR
+      run: |
+        docker push 056743698829.dkr.ecr.eu-west-2.amazonaws.com/service-game-integration:$GITHUB_SHA
+
+    # Update Helm chart (this will deploy the new image)
+    - name: Helm Upgrade/Install
+      run: |
+        helm upgrade --install service-game-integration ./service-game-integration --namespace default

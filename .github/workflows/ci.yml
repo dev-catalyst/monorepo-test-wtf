@@ -3,18 +3,20 @@ name: CI Pipeline
 on:
   push:
     branches:
-      - main  # Trigger this pipeline on a push to the main branch
+      - main
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-    # Checkout the code
+    # Checkout the code without default credentials
     - name: Checkout code
       uses: actions/checkout@v3
+      with:
+        persist-credentials: false
 
-    # Set up AWS credentials using GitHub secrets
+    # Set up AWS credentials
     - name: Set up AWS credentials
       uses: aws-actions/configure-aws-credentials@v4
       with:
@@ -31,29 +33,28 @@ jobs:
       run: |
         aws ecr get-login-password --region eu-west-2 | docker login --username AWS --password-stdin 056743698829.dkr.ecr.eu-west-2.amazonaws.com
 
-    # Build the Docker image
+    # Build Docker image
     - name: Build Docker image
       run: |
         docker build -t 056743698829.dkr.ecr.eu-west-2.amazonaws.com/service-game-integration:${{ github.sha }} \
           -f ./apps/service-game-integration/docker/Dockerfile .
 
-    # Push the Docker image to AWS ECR
+    # Push Docker image to ECR
     - name: Push Docker image to AWS ECR
       run: |
         docker push 056743698829.dkr.ecr.eu-west-2.amazonaws.com/service-game-integration:${{ github.sha }}
 
-    # Update Helm values.yaml with new image tag
+    # Update Helm values.yaml
     - name: Update Helm values with new image tag
       run: |
         sed -i "s|tag:.*|tag: $GITHUB_SHA|" service-game-integration/values.yaml
 
-    # Commit updated values.yaml back to GitHub using username + GH_PAT
+    # Commit updated values.yaml back using username + GH_PAT
     - name: Commit updated values.yaml
       run: |
         git config --global user.name "github-actions[bot]"
         git config --global user.email "github-actions[bot]@users.noreply.github.com"
         git add service-game-integration/values.yaml
         git commit -m "Update service-game-integration image to $GITHUB_SHA" || echo "No changes to commit"
-        # Force Git to use the token for push
         git remote set-url origin https://prateekkarna1990-sys:${{ secrets.GH_PAT }}@github.com/wtfstudios1/wtf-monorepo.git
         git push origin main

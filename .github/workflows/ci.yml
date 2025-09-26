@@ -12,19 +12,19 @@ jobs:
     steps:
     # Checkout the code
     - name: Checkout code
-      uses: actions/checkout@v2
+      uses: actions/checkout@v3
 
     # Set up AWS credentials using GitHub secrets
     - name: Set up AWS credentials
-      uses: aws-actions/configure-aws-credentials@v1
+      uses: aws-actions/configure-aws-credentials@v4
       with:
         aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
         aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-        aws-region: eu-west-2  # Change the region to your specific region if needed
+        aws-region: eu-west-2
 
     # Set up Docker Buildx
     - name: Set up Docker Buildx
-      uses: docker/setup-buildx-action@v1
+      uses: docker/setup-buildx-action@v3
 
     # Log in to AWS ECR
     - name: Log in to AWS ECR
@@ -34,14 +34,29 @@ jobs:
     # Build the Docker image
     - name: Build Docker image
       run: |
-        docker build -t 056743698829.dkr.ecr.eu-west-2.amazonaws.com/service-game-integration:$GITHUB_SHA -f ./apps/service-game-integration/docker/Dockerfile .
+        docker build -t 056743698829.dkr.ecr.eu-west-2.amazonaws.com/service-game-integration:${{ github.sha }} \
+          -f ./apps/service-game-integration/docker/Dockerfile .
 
     # Push the Docker image to AWS ECR
     - name: Push Docker image to AWS ECR
       run: |
-        docker push 056743698829.dkr.ecr.eu-west-2.amazonaws.com/service-game-integration:$GITHUB_SHA
+        docker push 056743698829.dkr.ecr.eu-west-2.amazonaws.com/service-game-integration:${{ github.sha }}
 
-    # Update Helm chart (this will deploy the new image)
+    # Configure kubeconfig for EKS
+    - name: Configure kubeconfig for EKS
+      run: |
+        aws eks update-kubeconfig --region eu-west-2 --name staging-eks2
+
+    # Install Helm (if not already available)
+    - name: Install Helm
+      uses: azure/setup-helm@v4
+      with:
+        version: v3.15.4
+
+    # Deploy with Helm
     - name: Helm Upgrade/Install
       run: |
-        helm upgrade --install service-game-integration ./service-game-integration --namespace default
+        helm upgrade --install service-game-integration ./service-game-integration \
+          --namespace default \
+          --set image.repository=056743698829.dkr.ecr.eu-west-2.amazonaws.com/service-game-integration \
+          --set image.tag=${{ github.sha }}

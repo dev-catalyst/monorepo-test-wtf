@@ -42,21 +42,16 @@ jobs:
       run: |
         docker push 056743698829.dkr.ecr.eu-west-2.amazonaws.com/service-game-integration:${{ github.sha }}
 
-    # Configure kubeconfig for EKS
-    - name: Configure kubeconfig for EKS
+    # Update Helm values.yaml with new image tag
+    - name: Update Helm values with new image tag
       run: |
-        aws eks update-kubeconfig --region eu-west-2 --name staging-eks2
+        sed -i "s|tag:.*|tag: $GITHUB_SHA|" service-game-integration/values.yaml
 
-    # Install Helm (if not already available)
-    - name: Install Helm
-      uses: azure/setup-helm@v4
-      with:
-        version: v3.15.4
-
-    # Deploy with Helm
-    - name: Helm Upgrade/Install
+    # Commit updated values.yaml back to GitHub
+    - name: Commit updated values.yaml
       run: |
-        helm upgrade --install service-game-integration ./service-game-integration \
-          --namespace default \
-          --set image.repository=056743698829.dkr.ecr.eu-west-2.amazonaws.com/service-game-integration \
-          --set image.tag=${{ github.sha }}
+        git config --global user.name "github-actions[bot]"
+        git config --global user.email "github-actions[bot]@users.noreply.github.com"
+        git add service-game-integration/values.yaml
+        git commit -m "Update service-game-integration image to $GITHUB_SHA" || echo "No changes to commit"
+        git push

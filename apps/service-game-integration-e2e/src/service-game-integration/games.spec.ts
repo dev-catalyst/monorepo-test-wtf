@@ -1,5 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 
+import { ApiErrorCode } from '@wtfstudios/common';
+
 import { API } from '../support/helpers/axios';
 import { getMerchantHeaders } from '../support/helpers/merchant-authentication';
 
@@ -138,9 +140,10 @@ describe('[/games/*]', () => {
       }
     });
 
-    xit('should handle demo mode initialization', async () => {
+    it('should handle demo mode initialization', async () => {
+      const game = await prisma.game.findFirst();
       const demoData = {
-        id: 'test-game-1',
+        id: game.id,
         player_id: 'demo-player-123',
         currency: 'USD',
         session_id: 'demo-session-456',
@@ -151,15 +154,15 @@ describe('[/games/*]', () => {
 
       const res = await API.post('/games/init', demoData, {
         headers: {
-          'x-merchant-id': '01f4d2b4-6d6e-4c3a-8b1e-1234567890ab',
+          ...(await headers(demoData)),
         },
       });
 
-      expect(res.status).toBe(200);
+      expect(res.status).toBe(201);
       expect(res.data).toHaveProperty('url');
     });
 
-    xit('should return 404 for non-existent game', async () => {
+    it('should return 404 for non-existent game', async () => {
       const initData = {
         id: 'non-existent-game',
         player_id: 'test-player-123',
@@ -173,16 +176,19 @@ describe('[/games/*]', () => {
       try {
         await API.post('/games/init', initData, {
           headers: {
-            'x-merchant-id': '01f4d2b4-6d6e-4c3a-8b1e-1234567890ab',
+            ...(await headers(initData)),
           },
         });
       } catch (error) {
         expect(error.response.status).toBe(400);
-        expect(error.response.data).toHaveProperty('code', 'GAME_NOT_FOUND');
+        expect(error.response.data.error).toHaveProperty(
+          'code',
+          ApiErrorCode.GAME_NOT_FOUND,
+        );
       }
     });
 
-    xit('should validate required fields', async () => {
+    it('should validate required fields', async () => {
       const incompleteData = {
         id: 'test-game-1',
       };
@@ -190,7 +196,7 @@ describe('[/games/*]', () => {
       try {
         await API.post('/games/init', incompleteData, {
           headers: {
-            'x-merchant-id': '01f4d2b4-6d6e-4c3a-8b1e-1234567890ab',
+            ...(await headers(incompleteData)),
           },
         });
       } catch (error) {

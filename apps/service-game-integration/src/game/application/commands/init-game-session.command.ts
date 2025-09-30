@@ -1,4 +1,5 @@
-import { Injectable, Scope } from '@nestjs/common';
+import { Inject, Injectable, Scope } from '@nestjs/common';
+import { REQUEST } from '@nestjs/core';
 import { ApiProperty } from '@nestjs/swagger';
 
 import {
@@ -110,6 +111,10 @@ export class InitGameSessionCommand
   extends Command<InitGameCommandInput, InitGameCommandOutput>
   implements IInitGameSessionCommand
 {
+  constructor(@Inject(REQUEST) private readonly _request: Request) {
+    super();
+  }
+
   protected async implementation(): Promise<InitGameCommandOutput> {
     const {
       id,
@@ -131,6 +136,18 @@ export class InitGameSessionCommand
       );
     }
 
+    const merchantId = this._request.headers['x-merchant-id'] as string;
+    const merchant = await this._dbContext.merchantRepository.get({
+      merchantId,
+    });
+    if (!merchant) {
+      throw new BusinessLogicException(
+        ApiErrorCode.MERCHANT_NOT_FOUND,
+        'Merchant not found or invalid merchant ID',
+        'Authentication failed. Please provide a valid merchant ID.',
+      );
+    }
+
     let session: GameSession;
     try {
       const gameSessionArgs = new GameSession({
@@ -139,7 +156,7 @@ export class InitGameSessionCommand
         gameId: game.gameId,
         isDemo: is_demo,
         language: language,
-        merchantId: '',
+        merchantId,
         playerId: player_id,
         returnUrl: return_url,
         status: GameSessionStatus.INITIATED,

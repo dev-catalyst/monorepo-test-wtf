@@ -20,6 +20,7 @@ import {
 
 import { Command } from '../../../common/application/command.interface';
 import { GameSession } from '../../domain/entities/game-session.entity';
+import { GameSessionStatus } from '../../domain/enums/game-session.enum';
 
 export class InitGameCommandInput {
   @ApiProperty({
@@ -51,7 +52,7 @@ export class InitGameCommandInput {
     enum: Currency,
   })
   @IsEnum(Currency, { message: 'Currency must be a valid currency code' })
-  currency: string;
+  currency: Currency;
 
   @ApiProperty({
     description: 'Session identifier for the game session',
@@ -81,7 +82,7 @@ export class InitGameCommandInput {
     enum: Language,
   })
   @IsEnum(Language, { message: 'Language must be a valid language code' })
-  language: string;
+  language: Language;
 
   @ApiProperty({
     description: 'Flag indicating if the game is in demo mode',
@@ -132,17 +133,17 @@ export class InitGameSessionCommand
 
     let session: GameSession;
     try {
-      const gameSessionArgs = new GameSession(
-        null,
-        '01f4d2b4-6d6e-4c3a-8b1e-1234567890ab', // merchant_id, to be replaced with actual value
-        id,
-        player_id,
-        currency as Currency,
-        session_id,
-        return_url,
-        language as Language,
-        is_demo,
-      );
+      const gameSessionArgs = new GameSession({
+        currency,
+        externalSessionId: session_id,
+        gameId: game.gameId,
+        isDemo: is_demo,
+        language: language,
+        merchantId: '',
+        playerId: player_id,
+        returnUrl: return_url,
+        status: GameSessionStatus.INITIATED,
+      });
 
       session =
         await this._dbContext.gameSessionRepository.create(gameSessionArgs);

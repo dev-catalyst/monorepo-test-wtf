@@ -1,18 +1,14 @@
 import { Inject, Injectable, Scope } from '@nestjs/common';
 
-import {
-  ApiErrorCode,
-  BusinessLogicException,
-  ResourceNotFoundException,
-} from '@wtfstudios/common';
-
 import { Command } from '../../../common/application/command.interface';
 import { ServiceToken } from '../../../common/di-tokens';
-import { GameSessionStatus } from '../../../game/domain/enums/game-session.enum';
+import { Transaction } from '../../domain/entities/transaction.entity';
+import { TransactionAction } from '../../domain/enums/transaction-action.enum';
 import { type IHttpWebhookService } from '../services/http-webhook-service.interface';
 
 export class TransactionBalanceRequestCommandInput {
-  gameSessionId: string;
+  transaction: Transaction;
+  merchantId: string;
 }
 
 export class TransactionBalanceRequestCommandOutput {
@@ -41,45 +37,17 @@ export class TransactionBalanceRequestCommand
   }
 
   protected async implementation(): Promise<TransactionBalanceRequestCommandOutput> {
-    const { gameSessionId } = this._input;
-
-    const gameSession = await this._dbContext.gameSessionRepository.get({
-      gameSessionId: gameSessionId,
-    });
-
-    if (!gameSession) {
-      throw new ResourceNotFoundException(
-        ApiErrorCode.GAME_SESSION_NOT_FOUND,
-        `Game session with ID ${gameSessionId} not found`,
-        `No game session record found for ID ${gameSessionId}`,
-      );
-    }
-
-    if (gameSession.status !== GameSessionStatus.ACTIVE) {
-      throw new BusinessLogicException(
-        ApiErrorCode.GAME_SESSION_NOT_ACTIVE,
-        `Game session with ID ${gameSessionId} is not active`,
-        `Game session status is '${gameSession.status}' (expected 'ACTIVE') for ID ${gameSessionId}`,
-      );
-    }
+    const { transaction, merchantId } = this._input;
 
     const merchant = await this._dbContext.merchantRepository.get({
-      merchantId: gameSession.merchantId,
+      merchantId,
     });
 
-    if (!merchant) {
-      throw new ResourceNotFoundException(
-        ApiErrorCode.MERCHANT_NOT_FOUND,
-        `Merchant with ID ${gameSession.merchantId} not found`,
-        `No merchant record found for ID ${gameSession.merchantId}`,
-      );
-    }
-
     const query = {
-      action: 'BALANCE',
-      currency: gameSession.currency,
-      player_id: gameSession.playerId,
-      session_id: gameSession.externalSessionId,
+      action: TransactionAction.BALANCE,
+      currency: transaction.currency,
+      player_id: transaction.playerId,
+      session_id: transaction.externalSessionId,
     };
 
     const { data } = await this._httpWebhookService.call<{

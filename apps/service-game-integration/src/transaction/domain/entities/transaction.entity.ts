@@ -1,8 +1,10 @@
-import { Currency } from '../../../common/domain/enums/currency.enum';
+import { Currency } from '@wtfstudios/common';
+
+import { TransactionAction } from '../enums/transaction-action.enum';
 
 export class Transaction {
   private readonly _transactionId: string;
-  private readonly _action: string;
+  private readonly _action: TransactionAction;
   private readonly _amount: number;
   private readonly _currency: Currency;
   private readonly _gameId: string;
@@ -27,7 +29,7 @@ export class Transaction {
     externalSessionId,
   }: {
     transactionId?: string;
-    action: string;
+    action: TransactionAction;
     amount: number;
     betTransactionId?: string;
     currency: Currency;
@@ -55,7 +57,7 @@ export class Transaction {
     return this._transactionId;
   }
 
-  get action(): string {
+  get action(): TransactionAction {
     return this._action;
   }
 

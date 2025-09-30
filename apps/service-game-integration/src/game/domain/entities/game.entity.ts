@@ -1,4 +1,4 @@
-import { Currency } from '../../../common/domain/enums/currency.enum';
+import { Currency } from '@wtfstudios/common';
 
 export class Game {
   private readonly _gameId: string;

@@ -1,5 +1,5 @@
-import { Currency } from '../../../common/domain/enums/currency.enum';
-import { Language } from '../../../common/domain/enums/language.enum';
+import { Currency, Language } from '@wtfstudios/common';
+
 import { IEventDispatcher } from '../../../common/domain/event-dispatcher.interface';
 import { EventType } from '../../../common/domain/event.interface';
 import { GameSessionStatus } from '../enums/game-session.enum';
@@ -17,18 +17,29 @@ export class GameSession {
   private readonly _isDemo: boolean;
   private readonly _status: GameSessionStatus;
 
-  constructor(
-    gameSessionId: string,
-    merchantId: string,
-    gameId: string,
-    playerId: string,
-    currency: Currency,
-    externalSessionId: string,
-    returnUrl: string,
-    language: Language,
-    isDemo: boolean,
-    status: GameSessionStatus = GameSessionStatus.INITIATED,
-  ) {
+  constructor({
+    gameSessionId,
+    merchantId,
+    gameId,
+    playerId,
+    currency,
+    externalSessionId,
+    returnUrl,
+    language,
+    isDemo,
+    status,
+  }: {
+    gameSessionId?: string;
+    merchantId: string;
+    gameId: string;
+    playerId: string;
+    currency: Currency;
+    externalSessionId: string;
+    returnUrl: string;
+    language: Language;
+    isDemo: boolean;
+    status: GameSessionStatus;
+  }) {
     this._gameSessionId = gameSessionId;
     this._merchantId = merchantId;
     this._gameId = gameId;

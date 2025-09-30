@@ -1,6 +1,7 @@
 import { Game as GameEntity, Prisma } from '@prisma/client';
 
-import { Currency } from '../../../common/domain/enums/currency.enum';
+import { Currency } from '@wtfstudios/common';
+
 import { Game } from '../../domain/entities/game.entity';
 
 import GameWhereInput = Prisma.GameWhereInput;
@@ -8,13 +9,12 @@ import GameWhereInput = Prisma.GameWhereInput;
 export class GameMapper {
   static toDto(entity: GameEntity): Game {
     const { id, name, image, type, currencies } = entity;
-    const currenciesValues = (currencies as Currency[]) || [];
     return new Game({
       gameId: id,
       name,
       image,
       type,
-      currencies: currenciesValues,
+      currencies: currencies as Currency[],
     });
   }
 

@@ -1,7 +1,9 @@
 import { Prisma, Transaction as TransactionEntity } from '@prisma/client';
 
-import { Currency } from '../../../common/domain/enums/currency.enum';
+import { Currency } from '@wtfstudios/common';
+
 import { Transaction } from '../../domain/entities/transaction.entity';
+import { TransactionAction } from '../../domain/enums/transaction-action.enum';
 
 import TransactionWhereInput = Prisma.TransactionWhereInput;
 import TransactionCreateInput = Prisma.TransactionCreateInput;
@@ -22,14 +24,12 @@ export class TransactionMapper {
       bet_transaction_id,
     } = entity;
 
-    const currencyValue = currency as Currency;
-
     return new Transaction({
       transactionId: id,
-      action,
+      action: action as TransactionAction,
       amount,
       betTransactionId: bet_transaction_id,
-      currency: currencyValue,
+      currency: currency as Currency,
       gameId: game_id,
       isRoundClosed: is_round_closed,
       playerId: player_id,

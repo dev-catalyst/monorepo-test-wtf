@@ -1,7 +1,7 @@
 import { GameSession as GameSessionEntity, Prisma } from '@prisma/client';
 
-import { Currency } from '../../../common/domain/enums/currency.enum';
-import { Language } from '../../../common/domain/enums/language.enum';
+import { Currency, Language } from '@wtfstudios/common';
+
 import { GameSession } from '../../domain/entities/game-session.entity';
 import { GameSessionStatus } from '../../domain/enums/game-session.enum';
 
@@ -21,18 +21,19 @@ export class GameSessionMapper {
       is_demo,
       status,
     } = entity;
-    return new GameSession(
-      id,
-      merchant_id,
-      game_id,
-      player_id,
-      currency as Currency,
-      external_session_id,
-      return_url,
-      language as Language,
-      is_demo,
-      status as GameSessionStatus,
-    );
+
+    return new GameSession({
+      gameSessionId: id,
+      merchantId: merchant_id,
+      gameId: game_id,
+      playerId: player_id,
+      currency: currency as Currency,
+      externalSessionId: external_session_id,
+      returnUrl: return_url,
+      language: language as Language,
+      isDemo: is_demo,
+      status: status as GameSessionStatus,
+    });
   }
 
   static toWhereEntity(

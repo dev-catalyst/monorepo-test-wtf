@@ -19,7 +19,7 @@ model Game {
   created_at  DateTime      @default(now())
   updated_at  DateTime      @updatedAt
   gameSession GameSession[]
-  Transaction Transaction[]
+  transaction Transaction[]
 
   @@index([id], name: "idx_game_id")
   @@index([name], name: "idx_game_name")
@@ -41,7 +41,7 @@ model GameSession {
   updated_at          DateTime      @updatedAt
   merchant            Merchant      @relation(fields: [merchant_id], references: [id], onDelete: Cascade)
   game                Game          @relation(fields: [game_id], references: [id], onDelete: Cascade)
-  Transaction         Transaction[]
+  transaction         Transaction[]
 
   @@index([game_id], name: "idx_game_session_game_id")
   @@index([player_id], name: "idx_game_session_player_id")
@@ -64,21 +64,22 @@ model Merchant {
 }
 
 model Transaction {
-  id                  String      @id @default(uuid(7))
-  action              String
-  amount              Float
-  bet_transaction_id  String?
-  currency            String
-  game_id             String
-  is_round_closed     Boolean     @default(false)
-  player_id           String
-  round_id            String
-  session_id          String
-  external_session_id String
-  created_at          DateTime    @default(now())
-  updated_at          DateTime    @updatedAt
-  game                Game        @relation(fields: [game_id], references: [id], onDelete: Cascade)
-  session             GameSession @relation(fields: [session_id], references: [id], onDelete: Cascade)
+  id                      String      @id @default(uuid(7))
+  action                  String
+  amount                  Float
+  bet_transaction_id      String?
+  currency                String
+  game_id                 String
+  is_round_closed         Boolean     @default(false)
+  player_id               String
+  round_id                String
+  session_id              String
+  external_session_id     String
+  external_transaction_id String
+  created_at              DateTime    @default(now())
+  updated_at              DateTime    @updatedAt
+  game                    Game        @relation(fields: [game_id], references: [id], onDelete: Cascade)
+  session                 GameSession @relation(fields: [session_id], references: [id], onDelete: Cascade)
 
   @@index([game_id], name: "idx_transaction_game_id")
   @@index([session_id], name: "idx_transaction_session_id")

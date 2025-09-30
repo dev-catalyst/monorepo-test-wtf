@@ -22,12 +22,33 @@ export class MessageQueueKafkaService implements IMessageQueue {
     @Inject(DIToken.MESSAGE_QUEUE_CLIENT) private readonly _client: ClientProxy,
   ) {}
 
+  subscribeToResponseOf(event: Event<unknown>): void {
+    this._logger.debug(`subscribeToResponseOf: ${event.eventType}`);
+    // this._client.subscribeToResponseOf(event.eventType);
+  }
+
   emit<TResult>(event: Event<unknown>): Observable<TResult> {
     const key: string = this.getContext(event.payload);
 
     this.getLoggingHelper().logKafkaEgress(event.eventType, event.payload);
 
     return this._client.emit(event.eventType, {
+      key,
+      value: {
+        ...event.payload,
+        context: key,
+      },
+    });
+  }
+
+  requestWithResponse<TResult = unknown>(
+    event: Event<unknown>,
+  ): Observable<TResult> {
+    const key: string = this.getContext(event.payload);
+
+    this.getLoggingHelper().logKafkaEgress(event.eventType, event.payload);
+
+    return this._client.send(event.eventType, {
       key,
       value: {
         ...event.payload,

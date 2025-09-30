@@ -16,9 +16,8 @@ import { WtfApiException } from '../exceptions';
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
   private readonly _logger = new Logger(GlobalExceptionFilter.name);
-  catch(exception: unknown, host: ArgumentsHost) {
-    this._logger.error(exception);
 
+  catch(exception: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
 
@@ -54,9 +53,9 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         exceptionResponse !== null &&
         'message' in exceptionResponse
       ) {
-        const messages = Array.isArray((exceptionResponse as any).message)
-          ? (exceptionResponse as any).message
-          : [(exceptionResponse as any).message];
+        const messages = Array.isArray(exceptionResponse.message)
+          ? exceptionResponse.message
+          : [exceptionResponse.message];
         (errorResponse as any).error.validation_errors = messages.map(
           (msg: string) => ({
             code: 'VALIDATION_ERROR',
@@ -81,6 +80,8 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       };
     }
 
+    this._logger.error(`Exception Caught:`, (exception as any).stack);
+
     response.status(status).json(errorResponse);
   }
 
@@ -101,7 +102,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     }
   }
 
-  private getMessageFromException(exceptionResponse: unknown): string {
+  private getMessageFromException(exceptionResponse: string | object): string {
     if (typeof exceptionResponse === 'string') {
       return exceptionResponse;
     }

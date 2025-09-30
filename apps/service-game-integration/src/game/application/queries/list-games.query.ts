@@ -33,10 +33,10 @@ export interface IListGamesQuery {
 }
 
 @Injectable({ scope: Scope.REQUEST })
-export class ListGamesQuery extends Query<
-  ListGamesQueryInput,
-  ListGamesQueryOutput
-> {
+export class ListGamesQuery
+  extends Query<ListGamesQueryInput, ListGamesQueryOutput>
+  implements IListGamesQuery
+{
   protected async implementation(): Promise<ListGamesQueryOutput> {
     const { page, pageSize } = this._input;
 

@@ -38,10 +38,10 @@ export class GameController {
     description: 'List of games',
     type: ListGamesQueryOutput,
   })
-  async listGames(
+  listGames(
     @Query() query: ListGamesQueryInput,
   ): Promise<ListGamesQueryOutput> {
-    return await this._listGamesQuery.execute(query);
+    return this._listGamesQuery.execute(query);
   }
 
   @UseGuards(MerchantGuard)
@@ -51,9 +51,9 @@ export class GameController {
     description: 'URL to access the initialized game',
     type: InitGameCommandOutput,
   })
-  async initGame(
+  initGame(
     @Body() input: InitGameCommandInput,
   ): Promise<InitGameCommandOutput> {
-    return await this._initGameCommand.execute(input);
+    return this._initGameCommand.execute(input);
   }
 }

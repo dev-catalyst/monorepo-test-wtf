@@ -19,7 +19,7 @@ export class PaginationQueryInput {
   @Type(() => Number)
   @Min(1, { message: 'Page number must be greater than 0' })
   @IsOptional()
-  page?: number;
+  page?: number = 1;
 
   @ApiProperty({
     description: 'Number of items per page',
@@ -34,7 +34,7 @@ export class PaginationQueryInput {
   @Min(1, { message: 'Page size must be greater than 0' })
   @Max(100, { message: 'Page size must be 100 or less' })
   @IsOptional()
-  pageSize?: number;
+  pageSize?: number = 50;
 }
 
 export class PaginationQueryOutput<T> {

@@ -6,16 +6,11 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
-import { ServerKafka } from '@nestjs/microservices';
 import { NestExpressApplication } from '@nestjs/platform-express';
 
 import { json, urlencoded } from 'express';
 
-import {
-  LoggingInterceptor,
-  SwaggerService,
-  getKafkaConfig,
-} from '@wtfstudios/common';
+import { SwaggerService, getKafkaConfig } from '@wtfstudios/common';
 
 import { AppModule } from './app.module';
 
@@ -52,9 +47,7 @@ export default class Launcher {
   initMiddleware(): void {
     const configService = this._app.get(ConfigService);
 
-    this._app.connectMicroservice({
-      strategy: new ServerKafka(getKafkaConfig(configService)),
-    });
+    this._app.connectMicroservice(getKafkaConfig(configService));
 
     this._app.setGlobalPrefix('api', {
       exclude: [
@@ -72,8 +65,6 @@ export default class Launcher {
         forbidUnknownValues: false,
       }),
     );
-    this._app.enableCors(configService.get('app.cors'));
-    this._app.useGlobalInterceptors(this._app.get(LoggingInterceptor));
 
     // Increase the limit of the request body
     this._app.use(json({ limit: '50mb' }));

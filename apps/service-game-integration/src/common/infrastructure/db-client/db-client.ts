@@ -1,10 +1,10 @@
 import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from '@wtfstudios/db-client-integration';
 
 @Injectable()
 export class DatabaseClient
-  extends PrismaClient
+  extends PrismaClient<never, never, never>
   implements OnModuleInit, OnModuleDestroy
 {
   async onModuleInit() {

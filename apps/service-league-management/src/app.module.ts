@@ -1,14 +1,10 @@
 import { HttpModule, HttpService } from '@nestjs/axios';
 import { Logger, Module, OnApplicationBootstrap } from '@nestjs/common';
-import { ClsModule } from 'nestjs-cls';
 
 import { AxiosResponse, InternalAxiosRequestConfig } from 'axios';
-import { randomUUID } from 'crypto';
-import { Request } from 'express';
 
 import {
   LoggingHelper,
-  LoggingInterceptor,
   SecurityService,
   SwaggerService,
 } from '@wtfstudios/common';
@@ -16,28 +12,8 @@ import {
 import { CommonModule } from './common/common.module';
 
 @Module({
-  imports: [
-    HttpModule,
-    CommonModule,
-    ClsModule.forRoot({
-      global: true,
-      middleware: {
-        mount: true,
-        generateId: true,
-        idGenerator: (req: Request): string => {
-          const requestId = req.headers['x-request-id'];
-          const merchantId = req.headers['x-merchant-id'];
-          if (typeof merchantId === 'string') {
-            return typeof requestId === 'string' ? requestId : merchantId;
-          } else {
-            return typeof requestId === 'string' ? requestId : randomUUID();
-          }
-        },
-      },
-    }),
-  ],
-  controllers: [],
-  providers: [LoggingInterceptor, SecurityService, SwaggerService],
+  imports: [HttpModule, CommonModule],
+  providers: [SwaggerService],
 })
 export class AppModule implements OnApplicationBootstrap {
   private readonly _logger = new Logger(AppModule.name);

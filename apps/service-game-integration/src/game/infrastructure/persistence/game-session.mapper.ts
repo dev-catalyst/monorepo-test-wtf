@@ -1,6 +1,8 @@
-import { GameSession as GameSessionEntity, Prisma } from '@prisma/client';
-
 import { Currency, Language } from '@wtfstudios/common';
+import {
+  GameSession as GameSessionEntity,
+  Prisma,
+} from '@wtfstudios/db-client-integration';
 
 import { GameSession } from '../../domain/entities/game-session.entity';
 import { GameSessionStatus } from '../../domain/enums/game-session.enum';

@@ -2,7 +2,7 @@
 FROM node:22-alpine AS builder
 
 # Install build dependencies
-RUN apk add --no-cache python3 make g++
+RUN apk add --no-cache g++ make python3
 
 WORKDIR /app
 
@@ -15,18 +15,17 @@ COPY libs ./libs
 # Install all dependencies (including dev dependencies for building)
 RUN npm ci --ignore-scripts
 
-# Copy source code
-COPY . .
+# Copy configuration files needed by NX and build process
+COPY eslint.config.mjs ./
+
+RUN npm run prisma:generate
+
+# Copy only necessary files for build
+# This improves cache hits - changes to unrelated files won't invalidate this layer
+COPY apps/service-league-management ./apps/service-league-management
 
 # Build the specific service
-# Adjust the build command based on your NX workspace configuration
-RUN npx nx build service-league-management --configuration=production
-
-WORKDIR /app/libs/prisma
-
-RUN npx prisma generate
-
-WORKDIR /app
+RUN npx nx sync && npx nx build service-league-management --configuration=production
 
 # Prune dev dependencies after build
 RUN npm prune --production
@@ -34,7 +33,6 @@ RUN npm prune --production
 # Production stage
 FROM node:22-alpine AS runner
 
-# Install dumb-init for proper signal handling
 RUN apk add --no-cache dumb-init
 
 # Create non-root user

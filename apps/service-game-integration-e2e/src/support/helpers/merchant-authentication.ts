@@ -1,5 +1,6 @@
-import { Merchant } from '@prisma/client';
 import crypto from 'crypto';
+
+import { Merchant } from '@wtfstudios/db-client-integration';
 
 export function getMerchantHeaders(
   merchant: Merchant,

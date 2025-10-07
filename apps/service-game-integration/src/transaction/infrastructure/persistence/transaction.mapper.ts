@@ -1,6 +1,8 @@
-import { Prisma, Transaction as TransactionEntity } from '@prisma/client';
-
 import { Currency } from '@wtfstudios/common';
+import {
+  Prisma,
+  Transaction as TransactionEntity,
+} from '@wtfstudios/db-client-integration';
 
 import { Transaction } from '../../domain/entities/transaction.entity';
 import { TransactionAction } from '../../domain/enums/transaction-action.enum';
@@ -21,6 +23,7 @@ export class TransactionMapper {
       round_id,
       session_id,
       external_session_id,
+      external_transaction_id,
       bet_transaction_id,
     } = entity;
 
@@ -36,6 +39,7 @@ export class TransactionMapper {
       roundId: round_id,
       sessionId: session_id,
       externalSessionId: external_session_id,
+      externalTransactionId: external_transaction_id,
     });
   }
 
@@ -58,6 +62,7 @@ export class TransactionMapper {
       roundId,
       sessionId,
       externalSessionId,
+      externalTransactionId,
       betTransactionId,
     } = dto;
 
@@ -79,6 +84,9 @@ export class TransactionMapper {
         },
       }),
       ...(externalSessionId && { external_session_id: externalSessionId }),
+      ...(externalTransactionId && {
+        external_transaction_id: externalTransactionId,
+      }),
       ...(betTransactionId && { bet_transaction_id: betTransactionId }),
     };
   }

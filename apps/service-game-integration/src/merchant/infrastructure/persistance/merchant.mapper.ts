@@ -1,4 +1,7 @@
-import { Merchant as MerchantEntity, Prisma } from '@prisma/client';
+import {
+  Merchant as MerchantEntity,
+  Prisma,
+} from '@wtfstudios/db-client-integration';
 
 import { Merchant } from '../../domain/entities/merchant.entity';
 

@@ -13,6 +13,7 @@ export class Transaction {
   private readonly _roundId: string;
   private readonly _sessionId: string;
   private readonly _externalSessionId: string;
+  private readonly _externalTransactionId: string;
   private readonly _betTransactionId?: string;
 
   constructor({
@@ -27,6 +28,7 @@ export class Transaction {
     roundId,
     sessionId,
     externalSessionId,
+    externalTransactionId,
   }: {
     transactionId?: string;
     action: TransactionAction;
@@ -39,6 +41,7 @@ export class Transaction {
     roundId: string;
     sessionId: string;
     externalSessionId: string;
+    externalTransactionId: string;
   }) {
     this._transactionId = transactionId;
     this._action = action;
@@ -50,6 +53,7 @@ export class Transaction {
     this._roundId = roundId;
     this._sessionId = sessionId;
     this._externalSessionId = externalSessionId;
+    this._externalTransactionId = externalTransactionId;
     this._betTransactionId = betTransactionId;
   }
 
@@ -95,5 +99,9 @@ export class Transaction {
 
   get externalSessionId(): string {
     return this._externalSessionId;
+  }
+
+  get externalTransactionId(): string {
+    return this._externalTransactionId;
   }
 }

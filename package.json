@@ -3,10 +3,14 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
-    "prepare": "husky && cd libs/prisma && npx prisma generate",
+    "prepare": "husky",
+    "postinstall": "npm run prisma:generate",
     "build": "nx run-many -t build",
     "test": "nx run-many -t test --passWithNoTests",
-    "lint": "nx run-many -t lint"
+    "lint": "nx run-many -t lint",
+    "prisma:generate": "npx prisma generate --schema libs/prisma/client-integration/schema.prisma && npx prisma generate --schema libs/prisma/client-league-management/schema.prisma",
+    "prisma:migrate:dev": "npx prisma migrate dev --schema libs/prisma/client-integration/schema.prisma && npx prisma migrate dev --schema libs/prisma/client-league-management/schema.prisma",
+    "prisma:migrate:deploy": "npx prisma migrate deploy --schema libs/prisma/client-integration/schema.prisma && npx prisma migrate deploy --schema libs/prisma/client-league-management/schema.prisma"
   },
   "private": true,
   "devDependencies": {
@@ -92,6 +96,7 @@
     "@nestjs/swagger": "^11.2.0",
     "@nestjs/terminus": "^11.0.0",
     "@prisma/client": "^6.13.0",
+    "@prisma/extension-accelerate": "^2.0.2",
     "axios": "^1.6.0",
     "bullmq": "^5.58.2",
     "class-transformer": "^0.5.1",

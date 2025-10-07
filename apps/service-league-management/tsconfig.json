@@ -4,6 +4,9 @@
   "include": [],
   "references": [
     {
+      "path": "../../libs/db-client-league-management"
+    },
+    {
       "path": "../../libs/common"
     },
     {

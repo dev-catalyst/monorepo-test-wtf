@@ -22,6 +22,9 @@
   ],
   "references": [
     {
+      "path": "../../libs/db-client-league-management/tsconfig.lib.json"
+    },
+    {
       "path": "../../libs/common/tsconfig.lib.json"
     }
   ]

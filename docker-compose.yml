@@ -16,10 +16,14 @@ services:
     image: postgres:latest
     environment:
       POSTGRES_PASSWORD: password
+      POSTGRES_USER: postgres
+      POSTGRES_DB: integration
     ports:
       - '127.0.0.1:1000:5432'
     networks:
       - wtfstudios
+    volumes:
+      - ./init-db.sh:/docker-entrypoint-initdb.d/init-db.sh
     healthcheck:
       test: [ "CMD", "pg_isready", "-U", "postgres" ]
       start_period: 5s
@@ -109,13 +113,14 @@ services:
       dockerfile: apps/service-game-integration/docker/Dockerfile
     container_name: db-migrations
     environment:
-      - RGS_DATABASE_URL=postgresql://postgres:password@postgres:5432/postgres
+      - DATABASE_URL_INTEGRATION=postgresql://postgres:password@postgres:5432/integration
+      - DATABASE_URL_LEAGUE=postgresql://postgres:password@postgres:5432/league
     networks:
       - wtfstudios
     depends_on:
       postgres:
         condition: service_healthy
-    command: sh -c "cd libs/prisma && npx prisma migrate deploy"
+    command: sh -c "npm run prisma:migrate:deploy"
   service-game-integration:
     build:
       context: .
@@ -127,8 +132,9 @@ services:
     env_file: "./.env"
     environment:
       - NODE_ENV=production
+      - NX_DAEMON=false
       - GAME_INTEGRATION_HTTP_PORT=1180
-      - RGS_DATABASE_URL=postgresql://postgres:password@postgres:5432/postgres
+      - DATABASE_URL_INTEGRATION=postgresql://postgres:password@postgres:5432/postgres
       - KAFKA_BROKERS=kafka:1092
       - KAFKA_GROUP_ID=service-game-integration
       - RGS_REDIS_URL=redis://:@redis:6379
@@ -149,10 +155,11 @@ services:
     env_file: "./.env"
     environment:
       - NODE_ENV=production
+      - NX_DAEMON=false
       - LEAGUE_MANAGEMENT_HTTP_PORT=1280
       - KAFKA_BROKERS=kafka:1092
       - KAFKA_GROUP_ID=service-league-management
-      - RGS_DATABASE_URL=postgresql://postgres:password@postgres:5432/league
+      - DATABASE_URL_LEAGUE=postgresql://postgres:password@postgres:5432/league
     networks:
       - wtfstudios
     depends_on:

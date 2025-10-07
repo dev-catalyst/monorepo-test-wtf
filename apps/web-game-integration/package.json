@@ -2,9 +2,31 @@
   "name": "web-game-integration",
   "version": "0.0.1",
   "private": true,
+  "scripts": {
+    "dev": "next dev --turbopack",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint \"**/*.{js,jsx,ts,tsx}\""
+  },
   "dependencies": {
+    "@reduxjs/toolkit": "^2.9.0",
     "next": "~15.2.4",
     "react": "19.0.0",
-    "react-dom": "19.0.0"
+    "react-dom": "19.0.0",
+    "react-redux": "^9.2.0"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.0",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^20.19.19",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "@types/testing-library__jest-dom": "^5.14.9",
+    "autoprefixer": "^10.0.1",
+    "jest": "^30.2.0",
+    "postcss": "^8",
+    "tailwindcss": "^3.3.0",
+    "ts-jest": "^29.4.4"
   }
 }

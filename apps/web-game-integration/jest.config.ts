@@ -14,6 +14,7 @@ const config: Config = {
   },
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx'],
   coverageDirectory: '../../coverage/apps/web-game-integration',
+  coverageReporters: ['lcov'],
   testEnvironment: 'jsdom',
 };
 

@@ -18,7 +18,6 @@
     "name": "db-client-integration"
   },
   "dependencies": {
-    "@prisma/client": "^6.13.0",
     "tslib": "^2.3.0"
   }
 }

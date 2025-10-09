@@ -23,6 +23,7 @@ export default [
           ],
         },
       ],
+      'next/no-html-link-for-pages': 'off', // Use App Router only
     },
   },
   {

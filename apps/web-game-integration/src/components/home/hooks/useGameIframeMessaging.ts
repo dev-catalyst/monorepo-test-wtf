@@ -1,0 +1,218 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { RefObject, useCallback, useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+
+import {
+  getJackpotBalance,
+  placeBet,
+  sendGameResult,
+  startGame,
+} from '@/app/actions/mini-game/common';
+import { gamePrefsStorage } from '@/lib/storage';
+import {
+  selectCashPlay,
+  selectRoundId,
+} from '@/lib/store/mini-game/miniGameSelector';
+import {
+  confirmedStart,
+  receivedStart,
+} from '@/lib/store/mini-game/miniGameSlice';
+import { BetData } from '@/lib/types/game-data';
+import { allowedIframeOrigins } from '@/lib/types/game-type';
+import { normalizeOrigin } from '@/lib/utils/dom-utils';
+
+import { handleDeviceOrientationPermission } from './deviceOrientation';
+
+interface IframeRequestMessage {
+  type: string;
+  data?: any;
+}
+
+function debugHandledEvents(type: string, data: unknown) {
+  if (process.env.NODE_ENV !== 'production') {
+    console.log(`>>> EVENT: type=${type}`, data);
+  }
+}
+
+export const useIframeMessaging = (
+  iframeRef: RefObject<HTMLIFrameElement>,
+  merchantId: string,
+  gameId: string,
+  userId: string,
+  sessionId: string,
+) => {
+  const dispatch = useDispatch();
+
+  const cashPlay = useSelector(selectCashPlay);
+  const roundId = useSelector(selectRoundId);
+
+  // Can be added on miniGameState slice
+  const isSTBSet = gamePrefsStorage.isShowTinyBetSet();
+  const [amount, setAmount] = useState(isSTBSet ? 0.02 : 1);
+
+  const postToIframe = useCallback(
+    (msg: unknown) => {
+      const win = iframeRef.current?.contentWindow;
+      // Use the current window's origin as the target origin for security: window.location.origin;
+      const targetOrigin = '*';
+      console.log(
+        '>>> POST TO IFRAME:',
+        msg,
+        'targetOrigin:',
+        window.location.origin,
+      );
+
+      if (!win) return;
+      return win.postMessage(msg, targetOrigin);
+    },
+    [iframeRef],
+  );
+
+  const createBetEvent = useCallback(
+    async (betData: BetData) => {
+      const gameData = await placeBet(
+        merchantId,
+        gameId,
+        userId,
+        sessionId,
+        betData,
+      );
+      return gameData;
+    },
+    [merchantId, gameId, userId, sessionId],
+  );
+
+  useEffect(() => {
+    const handleMessage = async (event: MessageEvent<IframeRequestMessage>) => {
+      const origin = normalizeOrigin(event.origin);
+
+      if (!allowedIframeOrigins.has(origin)) {
+        const warnMsg = `Parent: Message blocked from untrusted origin: ${event.origin}`;
+        return console.warn(warnMsg);
+      }
+
+      // TO DO: having a 'data' prop inside 'event.data' is not good, change it
+      const { type, data } = event.data;
+
+      switch (type) {
+        case 'REQUEST_DEVICE_ORIENTATION_PERMISSION':
+          debugHandledEvents(type, data);
+
+          return handleDeviceOrientationPermission(iframeRef, origin);
+        case 'REQ_GAME_TYPE':
+          debugHandledEvents(type, data);
+
+          return postToIframe({
+            type: 'GAME_TYPE',
+            data: cashPlay,
+          });
+        case 'REQ_GAME_JACKPOT':
+          debugHandledEvents(type, data);
+
+          return postToIframe({
+            type: 'GAME_JACKPOT',
+            data: await getJackpotBalance(
+              merchantId,
+              gameId,
+              userId,
+              sessionId,
+            ),
+          });
+        case 'GAME_AMOUNT': {
+          const isSTBSet = gamePrefsStorage.isShowTinyBetSet();
+          let gameAmount: number;
+          if (isSTBSet) {
+            gameAmount = 0.02;
+          } else if (typeof data === 'number') {
+            gameAmount = data;
+          } else {
+            gameAmount = 1;
+          }
+
+          debugHandledEvents(
+            `${type} currentAmount=${amount} setAmount=${gameAmount}`,
+            data,
+          );
+
+          return setAmount(gameAmount);
+        }
+        case 'SELECT_ANIMAL':
+        case 'SELECT_MODE': {
+          debugHandledEvents(type, data);
+          const wagerType = typeof data === 'string' ? data : '';
+          const gameData = await createBetEvent({
+            wagerType,
+            betAmount: amount,
+          });
+          if (gameData) {
+            dispatch(
+              receivedStart({
+                wagerType,
+                roundId: gameData.roundId,
+              }),
+            );
+            return postToIframe({
+              type: 'GAME_EVENT',
+              data: {
+                gameData: gameData,
+              },
+            });
+          }
+          return;
+        }
+        case 'GAME_START':
+          debugHandledEvents(type, data);
+          await startGame(merchantId, gameId, userId, sessionId, roundId);
+          dispatch(confirmedStart());
+
+          return;
+
+        case 'GAME_RESULT': {
+          debugHandledEvents(type, data);
+          const gameResult = await sendGameResult(
+            merchantId,
+            gameId,
+            userId,
+            sessionId,
+            roundId,
+            data,
+          );
+          if (gameResult) {
+            return postToIframe({
+              type: 'GAME_PRIZE',
+              data: gameResult.gamePrize || gameResult.eventResult,
+            });
+          }
+          return;
+        }
+        case 'REQ_INFINITE_WTC_RACE':
+          debugHandledEvents(type, data);
+
+          return postToIframe({
+            type: 'INFINITE_WTC_RACE',
+            data: gamePrefsStorage.getIsInfiniteWtcRace(),
+          });
+        default:
+          console.log(`UNHANDLED MESSAGE EVENT: type=${type}`, data);
+          return;
+      }
+    };
+
+    window.addEventListener('message', handleMessage);
+
+    return () => window.removeEventListener('message', handleMessage);
+  }, [
+    dispatch,
+    cashPlay,
+    roundId,
+    iframeRef,
+    setAmount,
+    amount,
+    createBetEvent,
+    gameId,
+    merchantId,
+    postToIframe,
+    sessionId,
+    userId,
+  ]);
+};

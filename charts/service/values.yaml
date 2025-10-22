@@ -1,0 +1,71 @@
+image:
+  tag: ~
+
+ingress:
+  external:
+    alb:
+      groupName: service-external
+      securityGroupIds: ~
+    host: ~
+
+serviceAccount:
+  roleArn: ~
+
+coreSecret:
+  name: wtfleagues/service
+
+configuration:
+  awsRegion: eu-west-2
+  autoMigration:
+    enabled: true
+    image: 016115641091.dkr.ecr.eu-west-2.amazonaws.com/service-game-integration
+    resources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+  sentry:
+    environment: production
+  kafkaBrokers: ~
+  kafkaGroupId: wtfstudios
+  kafkaSessionTimeout: 18000
+  appEventEmitterTimeout: 18000
+  legacyApiUrl: ~
+
+
+deployments:
+  service-game-integration:
+    enabled: true
+    name: service-game-integration
+    image: 016115641091.dkr.ecr.eu-west-2.amazonaws.com/service-game-integration
+    replicas: 2
+    resources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+    hpa:
+      enabled: true
+      minReplicas: 2
+      maxReplicas: 4
+      cpuUtilization: 80
+      memoryUtilization: 80
+    ingress:
+      enabled: true
+      path: /api/*
+  service-league-management:
+    enabled: true
+    name: service-league-management
+    image: 016115641091.dkr.ecr.eu-west-2.amazonaws.com/service-league-management
+    replicas: 2
+    resources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+    hpa:
+      enabled: true
+      minReplicas: 2
+      maxReplicas: 4
+      cpuUtilization: 80
+      memoryUtilization: 80
+    ingress:
+      enabled: true
+      path: /management/*

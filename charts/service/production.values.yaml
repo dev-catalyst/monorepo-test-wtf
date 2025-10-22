@@ -1,0 +1,20 @@
+ingress:
+  external:
+    alb:
+      securityGroupIds: [sg-00000000000000000] #to-do change
+    hosts:
+      - "aggregator.wtfleagues.com"
+
+serviceAccount:
+  roleArn: "arn:aws:iam::975050287573:role/EKS-platform-role" #to-do change
+
+
+configuration:
+  autoMigration:
+    enabled: true
+  redis:
+    url: ~ #to-do change
+  sentry:
+    environment: production
+  kafkaBrokers: ~ #to-do change
+  nodeEnv: production

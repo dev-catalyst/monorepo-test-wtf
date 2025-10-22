@@ -1,0 +1,19 @@
+{{- range $name, $configuration := .Values.deployments }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ printf "%s-%s" (include "service.fullname" $) $configuration.name | trunc 52 | trimSuffix "-" }}
+  labels:
+    app.kubernetes.io/component: {{ $configuration.name }}
+    {{- include "service.labels" $ | nindent 4 }}
+spec:
+  ports:
+    - port: 80
+      targetPort: 3000
+      protocol: TCP
+  type: NodePort
+  selector:
+    app.kubernetes.io/component: {{ $configuration.name }}
+    {{- include "service.selectorLabels" $ | nindent 4 }}
+---
+{{- end }}

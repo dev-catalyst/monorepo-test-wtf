@@ -1,0 +1,36 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "service.fullname" . }}-external
+  annotations:
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}]'
+    alb.ingress.kubernetes.io/security-groups: {{ join ", " .Values.ingress.external.alb.securityGroupIds | quote }}
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/group.name: {{ .Values.ingress.external.alb.groupName }}
+    alb.ingress.kubernetes.io/group.order: '1000'
+    alb.ingress.kubernetes.io/healthcheck-interval-seconds: '15'
+    alb.ingress.kubernetes.io/healthcheck-path: /health
+    alb.ingress.kubernetes.io/success-codes: '200'
+    alb.ingress.kubernetes.io/actions.return-403:
+      '{"Type": "fixed-response", "FixedResponseConfig": {"ContentType": "text/plain", "StatusCode": "403", "MessageBody": "Access Denied"}}'
+  labels:
+    {{- include "service.labels" $ | nindent 4 }}
+spec:
+  ingressClassName: alb
+  rules:
+    {{- range $name, $configuration := .Values.deployments }}
+    {{- if $configuration.ingress.enabled }}
+    {{- range $.Values.ingress.external.hosts }}
+    - host: {{ . | quote }}
+      http:
+        paths:
+          - path: {{ $configuration.ingress.path }}
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: {{ printf "%s-%s" (include "service.fullname" $) $configuration.name | trunc 52 | trimSuffix "-" }}
+                port:
+                  number: 80
+    {{ end }}
+    {{- end }}
+    {{- end }}

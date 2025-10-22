@@ -1,0 +1,21 @@
+ingress:
+  external:
+    alb:
+      securityGroupIds: [sg-00000000000000000] #to-do change
+    hosts:
+      - "aggregator.fanplay.gg"
+
+serviceAccount:
+  roleArn: "arn:aws:iam::654654373580:role/EKS-platform-role" #to-do change
+
+
+
+configuration:
+  autoMigration:
+    enabled: true
+  redis:
+    url: ~ #to-do change
+  sentry:
+    environment: stage
+  kafkaBrokers: ~  #to-do change
+  nodeEnv: stage

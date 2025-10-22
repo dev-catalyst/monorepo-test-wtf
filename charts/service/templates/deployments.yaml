@@ -1,0 +1,103 @@
+{{- range $name, $configuration := .Values.deployments }}
+{{- if $configuration.enabled }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ printf "%s-%s" (include "service.fullname" $) $configuration.name | trunc 52 | trimSuffix "-" }}
+  labels:
+    app.kubernetes.io/component: {{ $configuration.name }}
+    {{- include "service.labels" $ | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: {{ $configuration.name }}
+      {{- include "service.selectorLabels" $ | nindent 6 }}
+  {{- if not ($configuration.hpa).enabled  }}
+  replicas: {{ $configuration.replicas }}
+  {{- end }}
+  revisionHistoryLimit: 0
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: {{ $configuration.name }}
+        {{- include "service.labels" $ | nindent 8 }}
+    spec:
+      serviceAccountName: {{ include "service.fullname" $ }}
+      containers:
+        - name: app
+          image: {{ printf "%s:%s" $configuration.image ($.Values.image.tag | default $.Chart.AppVersion) }}
+          imagePullPolicy: Always
+          envFrom:
+            - secretRef:
+                name: {{ include "service.fullname" $ }}
+          env:
+            {{- include "service.env" $ | nindent 12 }}
+          resources: {{ $configuration.resources | toJson }}
+          ports:
+            - name: http
+              containerPort: 3000
+              protocol: TCP
+          livenessProbe:
+            successThreshold: 1
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            httpGet:
+              path: /health
+              port: http
+          readinessProbe:
+            successThreshold: 1
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            httpGet:
+              path: /health
+              port: http
+
+{{ if ($configuration.hpa).enabled }}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ include "service.fullname" $ }}-{{ $configuration.name }}
+  labels:
+    app.kubernetes.io/component: {{ $configuration.name }}
+    {{- include "service.labels" $ | nindent 4 }}
+spec:
+  minReplicas: {{ ($configuration.hpa).minReplicas }}
+  maxReplicas: {{ ($configuration.hpa).maxReplicas }}
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ include "service.fullname" $ }}-{{ $configuration.name }}
+  behavior:
+    scaleDown:
+      policies:
+        - type: Pods
+          value: 1
+          periodSeconds: 60
+    scaleUp:
+      policies:
+        - type: Pods
+          value: 1
+          periodSeconds: 15
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ $configuration.hpa.cpuUtilization }}
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: {{ $configuration.hpa.memoryUtilization }}
+{{ end }}
+{{- end }}
+{{- end }}

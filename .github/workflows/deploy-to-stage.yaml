@@ -31,7 +31,7 @@ jobs:
     needs: [ set-version ]
     runs-on:
       labels:
-        - ${{ matrix.runner }}
+        - ${{ matrix.include.runner }}
     strategy:
       matrix:
         service: [ service-game-integration, service-league-management ]

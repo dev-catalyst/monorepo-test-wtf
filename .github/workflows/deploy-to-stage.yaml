@@ -35,12 +35,7 @@ jobs:
     strategy:
       matrix:
         service: [ service-game-integration, service-league-management ]
-        platform: [ arm64, x86 ]
-        include:
-          - platform: linux/arm64
-            runner: self-hosted
-          - platform: linux/amd64
-            runner: ubuntu-latest
+        runner: [ self-hosted, ubuntu-latest ]
     env:
       AWS_REGION: ${{ vars.AWS_REGION }}
       AWS_ACCESS_KEY_ID: ${{ vars.AWS_ACCESS_KEY_ID }}
@@ -73,8 +68,8 @@ jobs:
           push: true
           provenance: false
           tags: ${{ env.ECR_REGISTRY }}/${{ matrix.service }}
-          cache-from: type=gha,scope=${{ matrix.service }}-${{ matrix.platform }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.service }}-${{ matrix.platform }}
+          cache-from: type=gha,scope=${{ matrix.service }}-${{ matrix.runner }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}-${{ matrix.runner }}
           outputs: type=image,push-by-digest=true,name-canonical=true,push=true
 
       - name: Export Digest
@@ -86,7 +81,7 @@ jobs:
       - name: Upload Digest
         uses: actions/upload-artifact@v4
         with:
-          name: digests-${{ matrix.service }}-${{ matrix.platform }}
+          name: digests-${{ matrix.service }}-${{ matrix.runner }}
           path: ${{ runner.temp }}/digests/*
           if-no-files-found: error
           retention-days: 1

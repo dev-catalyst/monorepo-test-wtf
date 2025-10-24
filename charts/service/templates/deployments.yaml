@@ -41,7 +41,7 @@ spec:
           resources: {{ $configuration.resources | toJson }}
           ports:
             - name: http
-              containerPort: 3000
+              containerPort: {{ $configuration.httpPort }}
               protocol: TCP
           livenessProbe:
             successThreshold: 1

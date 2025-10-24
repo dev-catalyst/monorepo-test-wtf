@@ -29,10 +29,7 @@ configuration:
   sentry:
     environment: production
   kafkaBrokers: ~
-  kafkaGroupId: wtfstudios
   kafkaSessionTimeout: 18000
-  appEventEmitterTimeout: 18000
-  legacyApiUrl: ~
 
 
 deployments:
@@ -40,6 +37,7 @@ deployments:
     enabled: true
     name: service-game-integration
     image: 016115641091.dkr.ecr.eu-west-2.amazonaws.com/service-game-integration
+    httpPort: 1180
     replicas: 2
     resources:
       requests:
@@ -58,6 +56,7 @@ deployments:
     enabled: true
     name: service-league-management
     image: 016115641091.dkr.ecr.eu-west-2.amazonaws.com/service-league-management
+    httpPort: 1280
     replicas: 2
     resources:
       requests:

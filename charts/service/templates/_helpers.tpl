@@ -69,14 +69,14 @@ Define container env
   valueFrom:
     fieldRef:
       fieldPath: metadata.labels['app.kubernetes.io/component']
-- name: APP_EVENT_EMITTER_TIMEOUT
-  value: {{ .Values.configuration.appEventEmitterTimeout | quote }}
 - name: NX_REJECT_UNKNOWN_LOCAL_CACHE
   value: "0"
 - name: NX_DAEMON
   value: "true"
-- name: HTTP_PORT
-  value: "3000"
-- name: REDIS_SLOTCLUB_URL
+- name: GAME_INTEGRATION_HTTP_PORT
+  value: {{ index .Values.deployments "service-game-integration" "httpPort" | quote }}
+- name: LEAGUE_MANAGEMENT_HTTP_PORT
+  value: {{ index .Values.deployments "service-league-management" "httpPort" | quote }}
+- name: RGS_REDIS_URL
   value: "redis://{{ .Values.configuration.redis.url }}:{{ .Values.configuration.redis.port }}"
 {{- end }}

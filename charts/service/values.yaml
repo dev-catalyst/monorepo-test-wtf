@@ -15,6 +15,9 @@ coreSecret:
   name: wtfleagues/service
 
 configuration:
+  redis:
+    url: ~
+    port: 6379
   awsRegion: eu-west-2
   autoMigration:
     enabled: true

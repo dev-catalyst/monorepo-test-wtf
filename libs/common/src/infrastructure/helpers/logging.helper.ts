@@ -60,6 +60,9 @@ export class LoggingHelper {
     urlMethod: HttpMethodAndPath,
     requestInfo: HttpRequestInfo,
   ): void {
+    if (urlMethod.path === '/health') {
+      return;
+    }
     this.debugLog(
       `HTTP Req (in): ${urlMethod.method} ${urlMethod.path}`,
       requestInfo,

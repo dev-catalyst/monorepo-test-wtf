@@ -1,4 +1,4 @@
-import { DatabaseClient } from './db-client.js';
+import { DatabaseClient } from '../db-client.js';
 
 describe('DbClient', () => {
   let dbClient: DatabaseClient;

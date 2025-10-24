@@ -1,6 +1,5 @@
-import { Currency, Language } from '@wtfstudios/common';
+import { Currency, IEventDispatcher, Language } from '@wtfstudios/common';
 
-import { IEventDispatcher } from '../../../common/domain/event-dispatcher.interface';
 import { EventType } from '../../../common/domain/event.interface';
 import { GameSessionStatus } from '../enums/game-session.enum';
 import { GameSessionInitEvent } from '../events/game-session-init.event';

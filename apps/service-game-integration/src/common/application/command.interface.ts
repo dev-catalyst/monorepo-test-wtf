@@ -1,7 +1,8 @@
 import { Inject } from '@nestjs/common';
 
+import { type IEventDispatcher } from '@wtfstudios/common';
+
 import { DIToken } from '../di-tokens';
-import { type IEventDispatcher } from '../domain/event-dispatcher.interface';
 import { type IDbContext } from './db-context.interface';
 
 export abstract class Command<TInput = void, TOutput = void> {

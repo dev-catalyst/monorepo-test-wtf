@@ -93,8 +93,8 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         return ApiErrorCode.AUTHENTICATION_REQUIRED;
       case HttpStatus.FORBIDDEN:
         return ApiErrorCode.INSUFFICIENT_PRIVILEGES;
-      case HttpStatus.NOT_FOUND:
-        return ApiErrorCode.GAME_NOT_FOUND;
+      // case HttpStatus.NOT_FOUND:
+      //   return ApiErrorCode.GAME_NOT_FOUND;
       case HttpStatus.SERVICE_UNAVAILABLE:
         return ApiErrorCode.RESOURCE_TEMPORARILY_UNAVAILABLE;
       default:

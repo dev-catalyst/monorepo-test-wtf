@@ -1,9 +1,11 @@
 import { Observable } from 'rxjs';
 
-import { Event } from '../domain/event.interface';
+import { Event } from '@wtfstudios/common';
 
 export interface IMessageQueue {
-  subscribeToResponseOf(event: Event<unknown>): void;
-  emit(event: Event<unknown>): void;
-  requestWithResponse<TResult>(event: Event<unknown>): Observable<TResult>;
+  subscribeToResponseOf(event: Event<string, unknown>): void;
+  emit(event: Event<string, unknown>): void;
+  requestWithResponse<TResult>(
+    event: Event<string, unknown>,
+  ): Observable<TResult>;
 }

@@ -1,5 +1,5 @@
-import { Event } from '../domain/event.interface';
+import { Event } from '@wtfstudios/common';
 
 export interface IMessageQueue {
-  emit(event: Event<unknown>): void;
+  emit(event: Event<string, unknown>): void;
 }

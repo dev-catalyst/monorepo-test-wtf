@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { BetData, GameData, GameResult } from '@/lib/types/game-data';
-import { post } from '@/lib/utils/http-utils';
+import { get, post } from '@/lib/utils/http-utils';
 
 export async function getJackpotBalance(
   merchantId: string,
@@ -8,12 +8,16 @@ export async function getJackpotBalance(
   userId: string,
   sessionId: string,
 ): Promise<number | null> {
-  const resp = await post('/game/jackpot-pool', {
-    merchantId,
-    gameId,
-    userId,
-    sessionId,
-  });
+  const resp = (await get(
+    '/jackpots',
+    [],
+    new URLSearchParams({
+      merchantId,
+      gameId,
+      userId,
+      sessionId,
+    }),
+  )) as { error?: boolean; data?: any };
 
   if (!resp.error) {
     return Number.parseFloat(resp.data.value);
@@ -29,7 +33,7 @@ export async function placeBet(
   sessionId: string,
   payload: BetData,
 ): Promise<GameData | null> {
-  const resp = await post('/game/place-bet', {
+  const resp = await post('/game-rounds/bet', {
     merchantId,
     gameId,
     userId,
@@ -51,7 +55,7 @@ export async function startGame(
   sessionId: string,
   roundId: string,
 ): Promise<string | null> {
-  const resp = await post('/game/start', {
+  const resp = await post('/game-rounds/start', {
     merchantId,
     gameId,
     userId,
@@ -74,7 +78,7 @@ export async function sendGameResult(
   roundId: string,
   payload: any,
 ): Promise<GameResult | null> {
-  const resp = await post('/game/settle', {
+  const resp = await post('/game-rounds/settle', {
     merchantId,
     gameId,
     userId,

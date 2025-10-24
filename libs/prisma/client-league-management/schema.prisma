@@ -13,13 +13,73 @@ datasource db {
   url      = env("DATABASE_URL_LEAGUE")
 }
 
-model Game {
-  id         String   @id @default(uuid(7))
-  name       String   @unique
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
+model GameRound {
+  id                String   @id @default(uuid(7))
+  game_id           String
+  merchant_id       String
+  session_id        String
+  player_id         String
+  status            String
+  bet_amount        Decimal
+  win_amount        Decimal
+  prize_pool_seed   Decimal
+  jackpot_pool_seed Decimal
+  jackpot_amount    Decimal
+  rng_meta          Json? // game difficulty metadata
+  result_meta       Json? // game result metadata
+  created_at        DateTime @default(now())
+  updated_at        DateTime @updatedAt
 
-  @@index([id], name: "idx_game_id")
-  @@index([name], name: "idx_game_name")
-  @@map("games")
+  @@index([id], name: "idx_game_round_id")
+  @@index([merchant_id, game_id, player_id], name: "idx_game_round_merchant_game_player_id")
+  @@map("game_rounds")
 }
+
+model PrizePool {
+  id          String @id @default(uuid(7))
+  merchant_id String
+  game_id     String
+
+  //   name          String
+  //   currency_code String @db.Char(4)
+  //
+  //   prize_value     Decimal @default(0) @db.Decimal(18, 2)
+  //   reserved_value  Decimal @default(0) @db.Decimal(18, 2)
+  //   prize_limit     Decimal @default(10000) @db.Decimal(18, 2)
+  //   seed_multiplier Decimal @default(0.8) @db.Decimal(18, 2)
+  //
+  //   active    Boolean @default(true) // can accept increments
+  //   claimable Boolean @default(true) // can be claimed/payout
+  //
+  //   type       Int      @default(1)
+  //   created_at DateTime @default(now())
+  //   updated_at DateTime @updatedAt
+  //
+  //   @@unique([merchant_id, game_id], name: "uniq_prize_pool_merchant_game")
+  //   @@index([merchant_id, game_id], name: "idx_prize_pool_merchant_game")
+  @@map("prize_pools")
+}
+
+// model JackpotPool {
+//   id            String @id @default(uuid(7))
+//   merchant_id   String
+//   game_id       String
+//   name          String
+//   currency_code String @db.Char(4)
+//
+//   jackpot_value   Decimal @default(0) @db.Decimal(18, 2)
+//   reserved_value  Decimal @default(0) @db.Decimal(18, 2)
+//   jackpot_limit   Decimal @default(1000) @db.Decimal(18, 2)
+//   seed_multiplier Decimal @default(0.1) @db.Decimal(18, 2)
+//
+//   active    Boolean @default(true) // can accept increments
+//   claimable Boolean @default(true) // can be claimed/payout
+//
+//   type       Int      @default(1)
+//   created_at DateTime @default(now())
+//   updated_at DateTime @updatedAt
+//
+//   @@unique([merchant_id, game_id], name: "uniq_jackpot_pool_merchant_game")
+//   @@index([merchant_id, game_id], name: "idx_jackpot_pool_merchant_game")
+//   @@map("jackpot_pools")
+// }

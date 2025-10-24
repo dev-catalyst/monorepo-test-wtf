@@ -36,7 +36,7 @@ export const get = async <T>(
   params?: URLSearchParams,
 ) => {
   const url = params
-    ? normalizeUrl(API_URL, path) + params
+    ? normalizeUrl(API_URL, path) + '?' + params.toString()
     : `${API_URL}/${path}`;
   const res = await fetch(url, {
     next: { tags },

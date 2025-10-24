@@ -1,0 +1,7 @@
+export enum GameRoundStatus {
+  CREATED = 'CREATED',
+  STARTED = 'STARTED',
+  COMPLETED = 'COMPLETED',
+  REFUNDED = 'REFUNDED',
+  CANCELLED = 'CANCELLED',
+}

@@ -24,6 +24,7 @@
     "@nestjs/microservices": "^11.1.6",
     "@nestjs/platform-express": "^11.0.0",
     "@nestjs/swagger": "^11.2.0",
+    "axios": "^1.6.0",
     "express": "^5.1.0",
     "kafkajs": "^2.2.4",
     "nestjs-cls": "^6.0.1",

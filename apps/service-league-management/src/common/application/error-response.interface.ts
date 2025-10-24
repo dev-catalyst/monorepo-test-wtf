@@ -1,4 +1,4 @@
-import { ApiErrorCode } from '../domain/enums/api-error-codes.enum';
+import { ApiErrorCode } from '@wtfstudios/common';
 
 export interface ApiErrorResponse {
   success: false;

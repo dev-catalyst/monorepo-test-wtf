@@ -10,9 +10,18 @@ import {
 } from '@wtfstudios/common';
 
 import { CommonModule } from './common/common.module';
+import { GameDifficultyModule } from './game-difficulty/game-difficulty.module';
+import { GameRoundModule } from './game-round/game-round.module';
+import { JackpotModule } from './jackpot-pool/jackpot.module';
 
 @Module({
-  imports: [HttpModule, CommonModule],
+  imports: [
+    HttpModule,
+    CommonModule,
+    GameDifficultyModule,
+    JackpotModule,
+    GameRoundModule,
+  ],
   providers: [SwaggerService],
 })
 export class AppModule implements OnApplicationBootstrap {

@@ -18,6 +18,8 @@ export const gamePrefsStorage = {
     return process.env.SHOW_TINY_BET === 'true';
   },
   isShowTinyBetSet: () => {
+    if (globalThis.window === undefined) return false;
+
     return localStorage.getItem(SHOW_TINY_BET) !== null;
   },
   removeShowTinyBet: () => {

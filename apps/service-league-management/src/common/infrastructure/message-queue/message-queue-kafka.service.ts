@@ -4,11 +4,10 @@ import { ClientProxy } from '@nestjs/microservices';
 import * as crypto from 'crypto';
 import { Observable } from 'rxjs';
 
-import { LoggingHelper, SecurityService } from '@wtfstudios/common';
+import { Event, LoggingHelper, SecurityService } from '@wtfstudios/common';
 
 import { IMessageQueue } from '../../application/message-queue.interface';
 import { DIToken } from '../../di-tokens';
-import { Event } from '../../domain/event.interface';
 
 @Injectable()
 export class MessageQueueKafkaService implements IMessageQueue {
@@ -22,7 +21,7 @@ export class MessageQueueKafkaService implements IMessageQueue {
     @Inject(DIToken.MESSAGE_QUEUE_CLIENT) private readonly _client: ClientProxy,
   ) {}
 
-  emit<TResult>(event: Event<unknown>): Observable<TResult> {
+  emit<TResult>(event: Event<string, unknown>): Observable<TResult> {
     const key: string = this.getContext(event.payload);
 
     this.getLoggingHelper().logKafkaEgress(event.eventType, event.payload);

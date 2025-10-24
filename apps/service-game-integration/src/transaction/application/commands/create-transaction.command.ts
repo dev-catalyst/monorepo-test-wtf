@@ -96,6 +96,7 @@ export class CreateTransactionCommand
         action,
         amount,
         currency: gameSession.currency,
+        externalTransactionId: '', // TODO: get from game adapter
         externalSessionId: gameSession.externalSessionId,
         gameId: gameSession.gameId,
         isRoundClosed: false,

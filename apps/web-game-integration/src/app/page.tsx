@@ -32,7 +32,7 @@ export default async function Index({ searchParams }: IndexProps) {
     );
     const now = new Date().toISOString();
 
-    if (result.ok) {
+    if (result?.ok) {
       authState = {
         user: result.user,
         error: null,

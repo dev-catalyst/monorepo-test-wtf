@@ -1,14 +1,14 @@
 import { Inject, Injectable, Logger, Scope } from '@nestjs/common';
 
+import { Event, IEventDispatcher } from '@wtfstudios/common';
+
 import { DIToken } from '../../di-tokens';
-import { IEventDispatcher } from '../../domain/event-dispatcher.interface';
-import { Event } from '../../domain/event.interface';
 import { type IMessageQueue } from '../message-queue.interface';
 
 @Injectable({ scope: Scope.REQUEST })
 export class EventDispatcher implements IEventDispatcher {
   private readonly _logger = new Logger(EventDispatcher.name);
-  private readonly _events: Event<unknown>[];
+  private readonly _events: Event<string, unknown>[];
 
   constructor(
     @Inject(DIToken.MESSAGE_QUEUE_SERVICE)
@@ -17,7 +17,7 @@ export class EventDispatcher implements IEventDispatcher {
     this._events = [];
   }
 
-  register(event: Event<unknown>) {
+  register(event: Event<string, unknown>) {
     this._logger.debug(`Event Registered: ${event.eventType}`);
     this._events.push(event);
   }

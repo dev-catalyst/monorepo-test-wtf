@@ -27,7 +27,7 @@ jobs:
           echo "BUILD_VERSION=$(jq '.["."]' -r .github/release-please-manifest.json)" >> "$GITHUB_OUTPUT"
 
   build:
-    name: Build ${{ matrix.service }}
+    name: Build ${{ matrix.service }}-${{ matrix.runner }}
     needs: [ set-version ]
     runs-on:
       labels:
@@ -81,7 +81,7 @@ jobs:
       - name: Upload Digest
         uses: actions/upload-artifact@v4
         with:
-          name: digests-${{ matrix.service }}-${{ matrix.runner }}
+          name: digests-${{ matrix.service }}
           path: ${{ runner.temp }}/digests/*
           if-no-files-found: error
           retention-days: 1
@@ -101,7 +101,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           path: ${{ runner.temp }}/digests
-          pattern: digests-*
+          pattern: digests-${{ matrix.service }}
           merge-multiple: true
 
       - name: Login to ECR

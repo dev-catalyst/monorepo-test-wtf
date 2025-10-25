@@ -142,7 +142,7 @@ jobs:
 
 
   deployment:
-    name: deployment (stage)
+    name: Deploy to Stage
     if: ${{ startsWith(github.head_ref, 'release-please--') }}
     needs: [ set-version, build, merge ]
     runs-on: ubuntu-latest

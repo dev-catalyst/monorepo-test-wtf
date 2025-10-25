@@ -19,3 +19,5 @@ configuration:
     environment: stage
   kafkaBrokers: b-1.wtfleagues.zwtzs4.c4.kafka.eu-west-2.amazonaws.com:9092,b-2.wtfleagues.zwtzs4.c4.kafka.eu-west-2.amazonaws.com:9092,b-3.wtfleagues.zwtzs4.c4.kafka.eu-west-2.amazonaws.com:9092
   nodeEnv: stage
+  launcher:
+    url: "https://launcher.fanplay.gg"

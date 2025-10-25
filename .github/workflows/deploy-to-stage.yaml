@@ -1,10 +1,10 @@
-name: Deploy to stage
+name: Stage
 
 on:
   pull_request:
     types: [ opened, synchronize ]
 
-run-name: "Deploy to stage ${{ github.event.pull_request.title }}"
+run-name: "Stage: ${{ github.event.pull_request.title }}"
 
 concurrency:
   group: pr-${{ github.ref }}
@@ -12,6 +12,7 @@ concurrency:
 
 jobs:
   set-version:
+    name: Set Version
     if: ${{ startsWith(github.head_ref, 'release-please--') }}
     runs-on: ubuntu-latest
     outputs:
@@ -87,6 +88,7 @@ jobs:
           retention-days: 1
 
   merge:
+    name: Push to ECR
     runs-on: ubuntu-latest
     needs:
       - build

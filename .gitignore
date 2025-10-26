@@ -53,3 +53,4 @@ out
 
 # Prisma Generated Client
 libs/**/generated/**
+.vercel

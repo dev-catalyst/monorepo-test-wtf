@@ -1,10 +1,10 @@
-name: Stage
+name: Build Stage
 
 on:
   pull_request:
     types: [ opened, synchronize ]
 
-run-name: "Stage: ${{ github.event.pull_request.title }}"
+run-name: "Build Stage: ${{ github.event.pull_request.title }}"
 
 concurrency:
   group: pr-${{ github.ref }}

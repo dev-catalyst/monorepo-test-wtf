@@ -176,8 +176,9 @@ export class InitGameSessionCommand
 
     // Here you would implement the logic to initialize the game.
     // For now, we return a dummy output.
+    const gameLauncherUrl = process.env.GAME_LAUNCHER_URL;
     return {
-      url: `https://example.com/games/${session.gameSessionId}`,
+      url: `${gameLauncherUrl}?merchantId=${merchantId}&sessionId=${session.gameSessionId}&playerId=${player_id}&gameId=${game.gameId}`,
     };
   }
 }

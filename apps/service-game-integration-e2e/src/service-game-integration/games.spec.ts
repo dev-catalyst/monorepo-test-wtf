@@ -15,7 +15,6 @@ describe('[/games/*]', () => {
   describe('GET /games', () => {
     it('should return list of games with pagination', async () => {
       const head = await headers();
-      console.log(head);
       const res = await API.get('/games', {
         headers: head,
       });
@@ -56,10 +55,9 @@ describe('[/games/*]', () => {
     });
 
     it('should return games with correct structure', async () => {
+      const head = await headers();
       const res = await API.get('/games', {
-        headers: {
-          ...(await headers()),
-        },
+        headers: head,
       });
 
       expect(res.status).toBe(200);
@@ -75,7 +73,7 @@ describe('[/games/*]', () => {
     });
   });
 
-  fdescribe('POST /games/init', () => {
+  describe('POST /games/init', () => {
     it('should initialize game session successfully', async () => {
       const game = await prisma.game.findFirst();
       const initData = {

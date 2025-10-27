@@ -108,7 +108,7 @@ describe('MerchantGuard', () => {
       'x-nonce': 'n1',
     };
 
-    const signature = Utilities.getMerchantSignature(merchant, {
+    const signature = Utilities.getMerchantSignature(merchant, timestamp, {
       ...headers,
       ...queryParams,
     });
@@ -144,7 +144,7 @@ describe('MerchantGuard', () => {
     };
     const body = { foo: 'bar', amount: '10' };
 
-    const signature = Utilities.getMerchantSignature(merchant, {
+    const signature = Utilities.getMerchantSignature(merchant, timestamp, {
       ...headers,
       ...body,
     });

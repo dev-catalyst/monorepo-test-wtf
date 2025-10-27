@@ -40,6 +40,7 @@ export default class Launcher {
     this.initSwagger();
 
     const port = env.GAME_INTEGRATION_HTTP_PORT || 3000;
+    this._app.enableShutdownHooks();
     await this._app.startAllMicroservices();
     await this._app.listen(port);
   }

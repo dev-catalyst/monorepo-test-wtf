@@ -4,8 +4,10 @@ import { Logger, Module, OnApplicationBootstrap } from '@nestjs/common';
 import { AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 
 import {
+  EventHandlerService,
   LoggingHelper,
   SecurityService,
+  ShutdownService,
   SwaggerService,
 } from '@wtfstudios/common';
 
@@ -23,7 +25,12 @@ import { TransactionModule } from './transaction/transaction.module';
     MerchantModule,
     TransactionModule,
   ],
-  providers: [SwaggerService, MerchantGuard],
+  providers: [
+    EventHandlerService,
+    ShutdownService,
+    SwaggerService,
+    MerchantGuard,
+  ],
 })
 export class AppModule implements OnApplicationBootstrap {
   private readonly _logger = new Logger(AppModule.name);

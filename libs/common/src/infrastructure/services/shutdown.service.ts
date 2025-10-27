@@ -41,7 +41,9 @@ export class ShutdownService {
     const httpAdapter = this.adapterHost.httpAdapter as ExpressAdapter;
     if (httpAdapter) {
       this.logger.log('Closing HTTP server.');
-      const promise = httpAdapter.close();
+      const promise = httpAdapter.close()?.then(() => {
+        this.logger.log('HTTP server closed.');
+      });
 
       promises.push(promise);
     }

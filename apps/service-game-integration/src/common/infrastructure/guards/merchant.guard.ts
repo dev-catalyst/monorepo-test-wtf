@@ -70,15 +70,6 @@ export class MerchantGuard implements CanActivate {
       headersToSign,
     );
 
-    console.log({
-      merchantId,
-      merchantTimestamp,
-      nonce,
-      clientSign,
-      timestamp,
-      signature,
-    });
-
     const valid = signature === clientSign;
 
     if (!valid) {

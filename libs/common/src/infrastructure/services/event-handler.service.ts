@@ -11,32 +11,25 @@ import { ShutdownService } from './shutdown.service';
 export class EventHandlerService
   implements OnApplicationBootstrap, OnModuleDestroy
 {
-  private readonly logger = new Logger(EventHandlerService.name);
-  private readonly shutdownSignals = [
-    'SIGTERM',
-    'SIGINT',
-    'SIGHUP',
-    'SIGBREAK',
-    'SIGBUS',
-    'SIGFPE',
-    'SIGSEGV',
-    'SIGILL',
-  ];
+  private logger = new Logger(EventHandlerService.name);
+  private readonly shutdownSignals = ['SIGTERM', 'SIGINT', 'SIGHUP'];
   private shuttingDown = false;
 
   constructor(private readonly shutdownService: ShutdownService) {}
 
   onApplicationBootstrap() {
-    this.handleEvents();
+    console.log('EventHandlerService initialized.');
+    // this.handleEvents();
   }
 
   onModuleDestroy() {
-    this.shutdownSignals.forEach((signal) => {
-      process.removeListener(signal, this.handleShutdown);
-    });
-    process.removeListener('uncaughtException', this.onUncaughtException);
-    process.removeListener('unhandledRejection', this.onUnhandledRejection);
-    process.removeListener('warning', this.onWarning);
+    console.log('EventHandlerService destroyed.');
+    // this.shutdownSignals.forEach((signal) => {
+    //   process.removeListener(signal, this.handleShutdown);
+    // });
+    // process.removeListener('uncaughtException', this.onUncaughtException);
+    // process.removeListener('unhandledRejection', this.onUnhandledRejection);
+    // process.removeListener('warning', this.onWarning);
   }
 
   handleEvents() {

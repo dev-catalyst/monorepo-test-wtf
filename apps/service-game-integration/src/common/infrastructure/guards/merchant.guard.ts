@@ -47,9 +47,9 @@ export class MerchantGuard implements CanActivate {
       throw new UnauthorizedException('Missing authentication headers');
     }
 
-    if (parseInt(merchantTimestamp) > Date.now() + 5 * 1000) {
-      throw new UnauthorizedException('Request time is expired');
-    }
+    // if (parseInt(merchantTimestamp) > Date.now() + 5 * 1000) {
+    //   throw new UnauthorizedException('Request time is expired');
+    // }
 
     const headersToSign: Record<string, string> = {
       'x-merchant-id': merchantId,
@@ -69,6 +69,16 @@ export class MerchantGuard implements CanActivate {
       timestamp,
       headersToSign,
     );
+
+    console.log({
+      merchantId,
+      merchantTimestamp,
+      nonce,
+      clientSign,
+      timestamp,
+      signature,
+    });
+
     const valid = signature === clientSign;
 
     if (!valid) {

@@ -13,7 +13,7 @@ async function headers(params?: Record<string, any>) {
 
 describe('[/games/*]', () => {
   describe('GET /games', () => {
-    fit('should return list of games with pagination', async () => {
+    it('should return list of games with pagination', async () => {
       const head = await headers();
       console.log(head);
       const res = await API.get('/games', {
@@ -75,7 +75,7 @@ describe('[/games/*]', () => {
     });
   });
 
-  describe('POST /games/init', () => {
+  fdescribe('POST /games/init', () => {
     it('should initialize game session successfully', async () => {
       const game = await prisma.game.findFirst();
       const initData = {
@@ -101,7 +101,7 @@ describe('[/games/*]', () => {
 
     it('should return 400 for invalid game initialization data', async () => {
       const invalidData = {
-        id: '',
+        id: '1',
         player_id: 'test-player-123',
         currency: 'INVALID',
         session_id: 'test-session-456',

@@ -1,25 +1,29 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Scope } from '@nestjs/common';
 
 import { PaginationQueryInput } from '../../../common/application/query.interface';
 import { DatabaseClient } from '../../../common/infrastructure/db-client/db-client';
 import { PrismaRepository } from '../../../common/infrastructure/db-client/prisma.repository';
+import { TransactionContext } from '../../../common/infrastructure/db-client/transaction-context';
 import { IGameRepository } from '../../application/boundaries/game-repository.interface';
 import { Game } from '../../domain/entities/game.entity';
 import { GameMapper } from './game.mapper';
 
-@Injectable()
+@Injectable({ scope: Scope.REQUEST })
 export class GameRepository
   extends PrismaRepository<'game'>
   implements IGameRepository
 {
-  constructor(protected readonly _client: DatabaseClient) {
-    super(_client, 'game');
+  constructor(
+    protected readonly _client: DatabaseClient,
+    protected readonly _transactionContext: TransactionContext,
+  ) {
+    super(_client, _transactionContext, 'game');
   }
 
   async get(args: Partial<Game>): Promise<Game | null> {
     const where = GameMapper.toWhereEntity(args);
 
-    const game = await this.repository.findFirst({
+    const game = await this.repositoryTx.findFirst({
       where,
     });
 

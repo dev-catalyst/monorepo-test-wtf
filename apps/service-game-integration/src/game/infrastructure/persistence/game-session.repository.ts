@@ -1,24 +1,28 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Scope } from '@nestjs/common';
 
 import { DatabaseClient } from '../../../common/infrastructure/db-client/db-client';
 import { PrismaRepository } from '../../../common/infrastructure/db-client/prisma.repository';
+import { TransactionContext } from '../../../common/infrastructure/db-client/transaction-context';
 import { IGameSessionRepository } from '../../application/boundaries/game-session-repository.interface';
 import { GameSession } from '../../domain/entities/game-session.entity';
 import { GameSessionMapper } from './game-session.mapper';
 
-@Injectable()
+@Injectable({ scope: Scope.REQUEST })
 export class GameSessionRepository
   extends PrismaRepository<'gameSession'>
   implements IGameSessionRepository
 {
-  constructor(protected readonly _client: DatabaseClient) {
-    super(_client, 'gameSession');
+  constructor(
+    protected readonly _client: DatabaseClient,
+    protected readonly _transactionContext: TransactionContext,
+  ) {
+    super(_client, _transactionContext, 'gameSession');
   }
 
   async get(args: Partial<GameSession>): Promise<GameSession | null> {
     const where = GameSessionMapper.toWhereEntity(args);
 
-    const gameSession = await this._client.gameSession.findFirst({
+    const gameSession = await this.repository.findFirst({
       where,
     });
 
@@ -32,7 +36,7 @@ export class GameSessionRepository
   async create(args: GameSession): Promise<GameSession> {
     const data = GameSessionMapper.toCreateEntity(args);
 
-    const gameSession = await this._client.gameSession.create({
+    const gameSession = await this.repositoryTx.create({
       data,
     });
 

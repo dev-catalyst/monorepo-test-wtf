@@ -56,8 +56,6 @@ export class DbContext implements IDbContext {
       return;
     }
 
-    this._logger.debug('Starting transaction');
-
     const transactionPromise = new Promise<any>((resolve, reject) => {
       this._transactionResolver = resolve;
       this._transactionRejector = reject;
@@ -67,7 +65,6 @@ export class DbContext implements IDbContext {
       .$transaction(
         async (tx) => {
           this._transactionContext.transactionClient = tx;
-          this._logger.debug('Transaction client initialized');
 
           return await transactionPromise;
         },
@@ -77,9 +74,6 @@ export class DbContext implements IDbContext {
           maxWait: 5_000,
         },
       )
-      .then(() => {
-        this._logger.debug('Transaction completed successfully');
-      })
       .catch((error) => {
         this._logger.error('Transaction failed', error);
       })
@@ -101,8 +95,6 @@ export class DbContext implements IDbContext {
       this._logger.warn('No active transaction to commit');
       return;
     }
-
-    this._logger.debug('Committing transaction');
 
     if (this._transactionResolver) {
       this._transactionResolver(undefined);

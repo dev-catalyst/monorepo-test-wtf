@@ -3,8 +3,11 @@ import crypto from 'crypto';
 import { Merchant } from '../../../merchant/domain/entities/merchant.entity';
 
 export class Utilities {
-  static getMerchantSignature(merchant: Merchant, payload: object): string {
-    const timestamp = Math.floor(Date.now() / 1000);
+  static getMerchantSignature(
+    merchant: Merchant,
+    timestamp: number,
+    payload: object,
+  ): string {
     const nonce = crypto.randomBytes(16).toString('hex');
     const headers = {
       ...payload,

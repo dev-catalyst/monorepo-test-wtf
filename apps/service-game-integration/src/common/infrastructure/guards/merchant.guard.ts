@@ -23,8 +23,10 @@ export class MerchantGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request: Request = context.switchToHttp().getRequest();
 
+    const timestamp = Math.floor(Date.now() / 1000);
+
     const merchantId = request.headers['x-merchant-id'] as string;
-    const timestamp = request.headers['x-timestamp'] as string;
+    const merchantTimestamp = request.headers['x-timestamp'] as string;
     const nonce = request.headers['x-nonce'] as string;
     const clientSign = request.headers['x-sign'] as string;
 
@@ -41,17 +43,17 @@ export class MerchantGuard implements CanActivate {
       throw new UnauthorizedException('Invalid Merchant ID');
     }
 
-    if (!timestamp || !nonce || !clientSign) {
+    if (!merchantTimestamp || !nonce || !clientSign) {
       throw new UnauthorizedException('Missing authentication headers');
     }
 
-    if (parseInt(timestamp) > Date.now() + 5 * 1000) {
+    if (parseInt(merchantTimestamp) > Date.now() + 5 * 1000) {
       throw new UnauthorizedException('Request time is expired');
     }
 
     const headersToSign: Record<string, string> = {
       'x-merchant-id': merchantId,
-      'x-timestamp': timestamp,
+      'x-timestamp': merchantTimestamp,
       'x-nonce': nonce,
     };
 
@@ -62,7 +64,11 @@ export class MerchantGuard implements CanActivate {
       Object.assign(headersToSign, request.body);
     }
 
-    const signature = Utilities.getMerchantSignature(merchant, headersToSign);
+    const signature = Utilities.getMerchantSignature(
+      merchant,
+      timestamp,
+      headersToSign,
+    );
     const valid = signature === clientSign;
 
     if (!valid) {

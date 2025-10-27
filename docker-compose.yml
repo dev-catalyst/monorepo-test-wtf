@@ -101,10 +101,12 @@ services:
     depends_on:
       - kafka
     environment:
-      - SERVER_PORT=1003
+      - SERVER_PORT=1090
       - KAFKA_CLUSTERS_0_NAME=local
-      - KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS=kafka:1002
+      - KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS=kafka:1093
       - KAFKA_CLUSTERS_0_ZOOKEEPER=zookeeper:2181
+      - KAFKA_CLUSTERS_1_NAME=stage
+      - KAFKA_CLUSTERS_1_BOOTSTRAPSERVERS=b-3.wtfleagues.zwtzs4.c4.kafka.eu-west-2.amazonaws.com:9092,b-2.wtfleagues.zwtzs4.c4.kafka.eu-west-2.amazonaws.com:9092,b-1.wtfleagues.zwtzs4.c4.kafka.eu-west-2.amazonaws.com:9092
     networks:
       - wtfstudios
   db-migrations:

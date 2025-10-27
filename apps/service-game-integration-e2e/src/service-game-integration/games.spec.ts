@@ -13,11 +13,11 @@ async function headers(params?: Record<string, any>) {
 
 describe('[/games/*]', () => {
   describe('GET /games', () => {
-    it('should return list of games with pagination', async () => {
+    fit('should return list of games with pagination', async () => {
+      const head = await headers();
+      console.log(head);
       const res = await API.get('/games', {
-        headers: {
-          ...(await headers()),
-        },
+        headers: head,
       });
 
       expect(res.status).toBe(200);

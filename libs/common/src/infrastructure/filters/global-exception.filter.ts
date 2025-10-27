@@ -19,6 +19,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
 
   catch(exception: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
+    const request = ctx.getRequest<Request>();
     const response = ctx.getResponse<Response>();
 
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
@@ -80,7 +81,8 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       };
     }
 
-    this._logger.error(`Exception Caught:`, (exception as any).stack);
+    this._logger.warn(`HTTP Req (in): ${request.method} ${request.url}`);
+    this._logger.error((exception as any).toString());
 
     response.status(status).json(errorResponse);
   }

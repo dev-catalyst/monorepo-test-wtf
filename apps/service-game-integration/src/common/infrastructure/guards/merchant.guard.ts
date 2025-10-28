@@ -6,6 +6,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 
+import * as Sentry from '@sentry/node';
 import { Request } from 'express';
 
 import { GetMerchantByIdQueryInput } from '../../../merchant/application/queries/dto/get-merchant-by-id.dto';
@@ -73,6 +74,13 @@ export class MerchantGuard implements CanActivate {
     const valid = signature === clientSign;
 
     if (!valid) {
+      Sentry.captureException({
+        message: 'Invalid merchant signature',
+        merchantId,
+        headers: headersToSign,
+        expectedSignature: signature,
+        clientSign,
+      });
       throw new UnauthorizedException('Invalid signature');
     }
 

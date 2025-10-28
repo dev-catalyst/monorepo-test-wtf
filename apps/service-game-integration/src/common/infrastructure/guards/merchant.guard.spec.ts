@@ -108,10 +108,14 @@ describe('MerchantGuard', () => {
       'x-nonce': 'n1',
     };
 
-    const signature = Utilities.getMerchantSignature(merchant, timestamp, {
-      ...headers,
-      ...queryParams,
-    });
+    const signature = Utilities.getMerchantSignature(
+      merchant,
+      timestamp.toString(),
+      {
+        ...headers,
+        ...queryParams,
+      },
+    );
 
     const req: any = {
       method: 'GET',
@@ -144,10 +148,14 @@ describe('MerchantGuard', () => {
     };
     const body = { foo: 'bar', amount: '10' };
 
-    const signature = Utilities.getMerchantSignature(merchant, timestamp, {
-      ...headers,
-      ...body,
-    });
+    const signature = Utilities.getMerchantSignature(
+      merchant,
+      timestamp.toString(),
+      {
+        ...headers,
+        ...body,
+      },
+    );
 
     const req: any = {
       method: 'POST',

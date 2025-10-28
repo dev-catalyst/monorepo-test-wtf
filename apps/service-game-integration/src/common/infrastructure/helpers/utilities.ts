@@ -5,7 +5,7 @@ import { Merchant } from '../../../merchant/domain/entities/merchant.entity';
 export class Utilities {
   static getMerchantSignature(
     merchant: Merchant,
-    timestamp: number,
+    timestamp: string,
     payload: object,
   ): string {
     const nonce = crypto.randomBytes(16).toString('hex');

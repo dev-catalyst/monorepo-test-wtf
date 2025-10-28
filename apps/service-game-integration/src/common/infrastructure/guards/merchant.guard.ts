@@ -24,8 +24,6 @@ export class MerchantGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request: Request = context.switchToHttp().getRequest();
 
-    const timestamp = Math.floor(Date.now() / 1000);
-
     const merchantId = request.headers['x-merchant-id'] as string;
     const merchantTimestamp = request.headers['x-timestamp'] as string;
     const nonce = request.headers['x-nonce'] as string;
@@ -48,9 +46,9 @@ export class MerchantGuard implements CanActivate {
       throw new UnauthorizedException('Missing authentication headers');
     }
 
-    // if (parseInt(merchantTimestamp) > Date.now() + 5 * 1000) {
-    //   throw new UnauthorizedException('Request time is expired');
-    // }
+    if (parseInt(merchantTimestamp) > Date.now() + 5 * 1000) {
+      throw new UnauthorizedException('Request time is expired');
+    }
 
     const headersToSign: Record<string, string> = {
       'x-merchant-id': merchantId,
@@ -67,7 +65,7 @@ export class MerchantGuard implements CanActivate {
 
     const signature = Utilities.getMerchantSignature(
       merchant,
-      timestamp,
+      merchantTimestamp,
       headersToSign,
     );
 
@@ -76,10 +74,15 @@ export class MerchantGuard implements CanActivate {
     if (!valid) {
       Sentry.captureException({
         message: 'Invalid merchant signature',
-        merchantId,
-        headers: headersToSign,
-        expectedSignature: signature,
-        clientSign,
+        client: {
+          'x-merchant-id': merchantId,
+          'x-timestamp': merchantTimestamp,
+          'x-nonce': nonce,
+          'x-sign': clientSign,
+        },
+        local: {
+          signature,
+        },
       });
       throw new UnauthorizedException('Invalid signature');
     }

@@ -1,22 +1,21 @@
 import { ApiErrorCode } from '@wtfstudios/common';
-import { PrismaClient } from '@wtfstudios/db-client-integration';
+import { Merchant, PrismaClient } from '@wtfstudios/db-client-integration';
 
 import { API } from '../support/helpers/axios';
 import { getMerchantHeaders } from '../support/helpers/merchant-authentication';
 
 const prisma = new PrismaClient();
-async function headers(params?: Record<string, any>) {
-  const merchant = await prisma.merchant.findFirst();
-
+let merchant: Merchant;
+function headers(params?: Record<string, any>): Record<string, string> {
   return getMerchantHeaders(merchant, { ...params });
 }
 
 describe('[/games/*]', () => {
   describe('GET /games', () => {
     it('should return list of games with pagination', async () => {
-      const head = await headers();
+      merchant = await prisma.merchant.findFirst();
       const res = await API.get('/games', {
-        headers: head,
+        headers: headers(),
       });
 
       expect(res.status).toBe(200);
@@ -35,9 +34,7 @@ describe('[/games/*]', () => {
 
       const res = await API.get('/games', {
         params,
-        headers: {
-          ...(await headers(params)),
-        },
+        headers: headers(params),
       });
 
       expect(res.status).toBe(200);
@@ -55,9 +52,8 @@ describe('[/games/*]', () => {
     });
 
     it('should return games with correct structure', async () => {
-      const head = await headers();
       const res = await API.get('/games', {
-        headers: head,
+        headers: headers(),
       });
 
       expect(res.status).toBe(200);
@@ -87,9 +83,7 @@ describe('[/games/*]', () => {
       };
 
       const res = await API.post('/games/init', initData, {
-        headers: {
-          ...(await headers(initData)),
-        },
+        headers: headers(initData),
       });
 
       expect(res.data).toHaveProperty('url');
@@ -110,9 +104,7 @@ describe('[/games/*]', () => {
 
       try {
         await API.post('/games/init', invalidData, {
-          headers: {
-            ...(await headers(invalidData)),
-          },
+          headers: headers(invalidData),
         });
       } catch (error) {
         expect(error.response.status).toBe(400);
@@ -150,9 +142,7 @@ describe('[/games/*]', () => {
       };
 
       const res = await API.post('/games/init', demoData, {
-        headers: {
-          ...(await headers(demoData)),
-        },
+        headers: headers(demoData),
       });
 
       expect(res.status).toBe(201);
@@ -172,9 +162,7 @@ describe('[/games/*]', () => {
 
       try {
         await API.post('/games/init', initData, {
-          headers: {
-            ...(await headers(initData)),
-          },
+          headers: headers(initData),
         });
       } catch (error) {
         expect(error.response.status).toBe(400);
@@ -192,9 +180,7 @@ describe('[/games/*]', () => {
 
       try {
         await API.post('/games/init', incompleteData, {
-          headers: {
-            ...(await headers(incompleteData)),
-          },
+          headers: headers(incompleteData),
         });
       } catch (error) {
         expect(error.response.status).toBe(400);

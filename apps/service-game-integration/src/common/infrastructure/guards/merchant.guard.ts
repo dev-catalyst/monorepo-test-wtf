@@ -18,7 +18,7 @@ import { Utilities } from '../helpers/utilities';
 export class MerchantGuard implements CanActivate {
   constructor(
     @Inject(QueryToken.GET_MERCHANT)
-    private readonly findMerchantById: IGetMerchantByIdQuery,
+    private readonly _findMerchantById: IGetMerchantByIdQuery,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -34,7 +34,7 @@ export class MerchantGuard implements CanActivate {
     }
 
     // Fetch merchant from DB using merchant ID
-    const merchant = await this.findMerchantById.execute({
+    const merchant = await this._findMerchantById.execute({
       merchantId,
     } satisfies GetMerchantByIdQueryInput);
 

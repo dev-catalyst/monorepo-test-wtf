@@ -1,5 +1,6 @@
 import { ConsoleLogger } from '@wtfstudios/common';
 
+import './instrument.ts';
 import Launcher from './launcher';
 
 async function bootstrap() {

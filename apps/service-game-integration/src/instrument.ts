@@ -1,0 +1,17 @@
+// Import with `const Sentry = require("@sentry/nestjs");` if you are using CJS
+import * as Sentry from '@sentry/nestjs';
+import { nodeProfilingIntegration } from '@sentry/profiling-node';
+
+Sentry.init({
+  dsn: 'https://315a5b3326ce917d648709a9347fccca@o4510260527693824.ingest.de.sentry.io/4510262573793360',
+  integrations: [nodeProfilingIntegration()],
+  // Tracing
+  tracesSampleRate: 0.1, //  Capture 10% of the transactions
+  // Set sampling rate for profiling - this is evaluated only once per SDK.init call
+  profileSessionSampleRate: 1.0,
+  // Trace lifecycle automatically enables profiling during active traces
+  profileLifecycle: 'trace',
+  // Setting this option to false will prevent sending default PII data to Sentry.
+  // For example, automatic IP address collection on events
+  sendDefaultPii: false,
+});

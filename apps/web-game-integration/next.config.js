@@ -1,5 +1,5 @@
 //@ts-check
-
+const { withSentryConfig } = require('@sentry/nextjs');
 const { composePlugins, withNx } = require('@nx/next');
 
 /**
@@ -14,6 +14,7 @@ const nextConfig = {
 const plugins = [
   // Add more Next.js plugins to this list if needed.
   withNx,
+  withSentryConfig,
 ];
 
 module.exports = composePlugins(...plugins)(nextConfig);

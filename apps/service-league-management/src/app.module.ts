@@ -1,6 +1,7 @@
 import { HttpModule, HttpService } from '@nestjs/axios';
 import { Logger, Module, OnApplicationBootstrap } from '@nestjs/common';
 
+import { SentryModule } from '@sentry/nestjs/setup';
 import { AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 
 import {
@@ -13,6 +14,7 @@ import { CommonModule } from './common/common.module';
 
 @Module({
   imports: [
+    SentryModule.forRoot(),
     HttpModule,
     CommonModule,
     // GameDifficultyModule,

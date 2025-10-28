@@ -1,5 +1,5 @@
 import {
-  ArgumentsHost,
+  type ArgumentsHost,
   Catch,
   ExceptionFilter,
   HttpException,
@@ -7,6 +7,7 @@ import {
   Logger,
 } from '@nestjs/common';
 
+import { SentryExceptionCaptured } from '@sentry/nestjs';
 import { Response } from 'express';
 
 import { ApiErrorResponse } from '../../application';
@@ -17,6 +18,7 @@ import { WtfApiException } from '../exceptions';
 export class GlobalExceptionFilter implements ExceptionFilter {
   private readonly _logger = new Logger(GlobalExceptionFilter.name);
 
+  @SentryExceptionCaptured()
   catch(exception: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
     const request = ctx.getRequest<Request>();

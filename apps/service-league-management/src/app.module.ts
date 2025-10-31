@@ -11,6 +11,7 @@ import {
 } from '@wtfstudios/common';
 
 import { CommonModule } from './common/common.module';
+import { JackpotModule } from './jackpot-pool/jackpot.module';
 
 @Module({
   imports: [
@@ -18,7 +19,7 @@ import { CommonModule } from './common/common.module';
     HttpModule,
     CommonModule,
     // GameDifficultyModule,
-    // JackpotModule,
+    JackpotModule,
     // GameRoundModule,
   ],
   providers: [SwaggerService],

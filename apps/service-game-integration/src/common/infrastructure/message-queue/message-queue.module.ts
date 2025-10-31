@@ -15,8 +15,7 @@ import { MessageQueueKafkaService } from './message-queue-kafka.service';
         name: DIToken.MESSAGE_QUEUE_CLIENT,
         useFactory: (configService: ConfigService) => ({
           isGlobal: true,
-          transport: Transport.KAFKA,
-          options: getKafkaConfig(configService),
+          ...getKafkaConfig(configService),
         }),
         inject: [ConfigService],
       },

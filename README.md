@@ -5,6 +5,7 @@ A monorepo containing microservices and web applications for game integration an
 ## 🏗️ Architecture
 
 This project uses:
+
 - **NX** for monorepo management
 - **Prisma** for database management with multi-database setup
 - **Docker** with docker-compose for local development
@@ -17,7 +18,7 @@ This project uses:
 ### Applications
 
 - **`apps/service-game-integration/`** - NestJS microservice for game integration
-- **`apps/service-league-management/`** - NestJS microservice for league management  
+- **`apps/service-league-management/`** - NestJS microservice for league management
 - **`apps/web-game-integration/`** - Next.js web application for game integration UI
 
 ### E2E Tests
@@ -37,7 +38,7 @@ This project uses:
 
 ### Prerequisites
 
-- Node.js 18+ 
+- Node.js 18+
 - Docker and Docker Compose
 - PostgreSQL (via Docker)
 
@@ -100,11 +101,11 @@ npm run lint
 # Game Integration Service
 nx serve service-game-integration
 
-# League Management Service  
+# League Management Service
 nx serve service-league-management
 
 # Web Game Integration (Next.js)
-nx dev web-game-integration
+nx dev web-game-integration --turbopack
 
 # Run E2E tests
 nx e2e service-game-integration-e2e
@@ -142,7 +143,7 @@ npm run prisma:migrate:deploy
 When running locally:
 
 - **PostgreSQL**: `localhost:1000`
-- **Redis**: `localhost:1001`  
+- **Redis**: `localhost:1001`
 - **Kafka**: `localhost:1092` (check `.env` for `KAFKA_LOCAL_PORT`)
 - **Kafka UI**: `localhost:1090` (check `.env` for `KAFKA_UI_LOCAL_SERVER_PORT`)
 - **Zookeeper**: `localhost:2181` (check `.env` for `ZOOKEEPER_LOCAL_CLIENT_PORT`)
@@ -175,14 +176,14 @@ nx e2e web-game-integration-e2e
 
 ## 📦 Available Scripts
 
-| Script | Description |
-|--------|-------------|
-| `npm run build` | Build all applications |
-| `npm run test` | Run all tests |
-| `npm run lint` | Run linting across all projects |
-| `npm run prisma:generate` | Generate all Prisma clients |
-| `npm run prisma:migrate:dev` | Run database migrations in development |
-| `npm run prisma:migrate:deploy` | Deploy migrations to production |
+| Script                          | Description                            |
+| ------------------------------- | -------------------------------------- |
+| `npm run build`                 | Build all applications                 |
+| `npm run test`                  | Run all tests                          |
+| `npm run lint`                  | Run linting across all projects        |
+| `npm run prisma:generate`       | Generate all Prisma clients            |
+| `npm run prisma:migrate:dev`    | Run database migrations in development |
+| `npm run prisma:migrate:deploy` | Deploy migrations to production        |
 
 ## 🐳 Docker Support
 

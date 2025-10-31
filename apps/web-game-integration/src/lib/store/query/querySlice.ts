@@ -5,10 +5,10 @@ import { boolParseParam, isValidParams } from './params-helper';
 
 export type QueryState = {
   merchantId: string;
-  userId: string | null;
+  playerId: string | null;
   sessionId: string | null;
   gameSlug: string | null;
-  gameId: number | null;
+  gameId: GameID | null;
   gameUrl: string | null;
   langCode: string | null;
   currencyCode: string | null;
@@ -31,7 +31,7 @@ export function paramsToQueryState(
   // TO DO : If encrypted payload is present, decrypt the base64 params
   // const payload = get('payload') ?? '';
 
-  const userId = get('userId') ?? null;
+  const playerId = get('playerId') ?? null;
   const sessionId = get('sessionId') ?? null;
   const gameSlug = get('gameSlug') ?? null;
   const langCode = get('langCode') ?? 'en_GB';
@@ -40,8 +40,7 @@ export function paramsToQueryState(
   const showDashboard = boolParseParam(get('showDashboard'), false);
   const showControls = boolParseParam(get('showControls'), false);
 
-  const gid = Number(get('gameId') ?? GameID.None);
-  let gameId = Number.isFinite(gid) && gid > 0 ? gid : GameID.None;
+  let gameId = (get('gameId') as GameID) ?? GameID.None;
 
   if (isValidParams(gameSlug)) {
     gameId = getGameIdBySlug(gameSlug);
@@ -51,7 +50,7 @@ export function paramsToQueryState(
 
   return {
     merchantId,
-    userId,
+    playerId,
     sessionId,
     gameSlug,
     gameId,
@@ -66,7 +65,7 @@ export function paramsToQueryState(
 
 export const initialQueryState: QueryState = {
   merchantId: '',
-  userId: null,
+  playerId: null,
   sessionId: null,
   gameSlug: null,
   gameId: null,

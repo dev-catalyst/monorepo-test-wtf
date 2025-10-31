@@ -39,7 +39,7 @@ export default class Launcher {
     this.initMiddleware();
     this.initSwagger();
 
-    const port = env.LEAGUE_MANAGEMENT_HTTP_PORT || 3000;
+    const port = env.LEAGUE_MANAGEMENT_HTTP_PORT || 1280;
     await this._app.startAllMicroservices();
     await this._app.listen(port);
   }

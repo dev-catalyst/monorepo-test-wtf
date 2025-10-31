@@ -19,15 +19,15 @@ export default async function Index({ searchParams }: IndexProps) {
   const sp = await searchParams;
   const initialQueryState = paramsToQueryState(sp);
 
-  const { merchantId, userId, sessionId, gameId } = initialQueryState;
+  const { merchantId, playerId, sessionId, gameId } = initialQueryState;
 
   let authState: AuthState = initialAuthState;
 
-  if (isValidForLeagueLaunch(merchantId, sessionId, userId, gameId)) {
+  if (isValidForLeagueLaunch(merchantId, sessionId, playerId, gameId)) {
     const result = await authenticateLeague(
       merchantId,
-      gameId.toString(),
-      userId,
+      gameId,
+      playerId,
       sessionId,
     );
     const now = new Date().toISOString();
@@ -49,7 +49,7 @@ export default async function Index({ searchParams }: IndexProps) {
     }
     // (Optional) Clean the URL after successful auth:
     // import { redirect } from 'next/navigation';
-    // if (result.ok) redirect('/'); // or redirect to same path without ?userId&merchantId
+    // if (result.ok) redirect('/'); // or redirect to same path without ?playerId&merchantId
   }
 
   return (

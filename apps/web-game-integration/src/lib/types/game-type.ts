@@ -1,28 +1,17 @@
 import { normalizeOrigin } from '../utils/dom-utils';
 
-export const gamesMap: { [key: string]: number } = {
-  'pred-market': 3,
-  'hamster-race': 5,
-  'memecoin-massacre': 6,
-  'bey-blades': 7,
-  'marble-race': 8,
-  'treadmill-race': 9,
-  'what-the-cluck': 10,
-  'split-the-g': 11,
-  'vroom-to-survive': 12, // TO DO
-};
-
+// TO DO : change to string enum when all games use string IDs
 export enum GameID {
-  None = 0,
-  PredMarket = 3,
-  HamsterRace = 5,
-  MemecoinMassacre = 6,
-  BeyBlades = 7,
-  MarbleRace = 8,
-  TreadmillRace = 9,
-  WTC = 10,
-  STG = 11,
-  VTS = 12, // TO DO
+  None = '0',
+  // PredMarket = '3',
+  // HamsterRace = '5',
+  // MemecoinMassacre = '6',
+  // BeyBlades = '7',
+  // MarbleRace = '8',
+  // TreadmillRace = '9',
+  WTC = '0199044e-f4b4-7732-96c5-e7ecb6fa011b',
+  STG = '019a2caf-1111-7e5f-9180-3b011ffa2678',
+  VTS = '019a35f9-02cd-77a5-a8a5-99b8b56e79f5',
 }
 
 export const leaguesWidgetUrl = process.env.NEXT_PUBLIC_LEAGUES_WIDGET_URL;

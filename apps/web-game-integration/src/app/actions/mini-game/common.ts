@@ -5,7 +5,7 @@ import { get, post } from '@/lib/utils/http-utils';
 export async function getJackpotBalance(
   merchantId: string,
   gameId: string,
-  userId: string,
+  playerId: string,
   sessionId: string,
 ): Promise<number | null> {
   const resp = (await get(
@@ -14,7 +14,7 @@ export async function getJackpotBalance(
     new URLSearchParams({
       merchantId,
       gameId,
-      userId,
+      playerId,
       sessionId,
     }),
   )) as { error?: boolean; data?: any };
@@ -29,14 +29,14 @@ export async function getJackpotBalance(
 export async function placeBet(
   merchantId: string,
   gameId: string,
-  userId: string,
+  playerId: string,
   sessionId: string,
   payload: BetData,
 ): Promise<GameData | null> {
   const resp = await post('/game-rounds/bet', {
     merchantId,
     gameId,
-    userId,
+    playerId,
     sessionId,
     payload,
   });
@@ -51,14 +51,14 @@ export async function placeBet(
 export async function startGame(
   merchantId: string,
   gameId: string,
-  userId: string,
+  playerId: string,
   sessionId: string,
   roundId: string,
 ): Promise<string | null> {
   const resp = await post('/game-rounds/start', {
     merchantId,
     gameId,
-    userId,
+    playerId,
     sessionId,
     roundId,
   });
@@ -73,7 +73,7 @@ export async function startGame(
 export async function sendGameResult(
   merchantId: string,
   gameId: string,
-  userId: string,
+  playerId: string,
   sessionId: string,
   roundId: string,
   payload: any,
@@ -81,7 +81,7 @@ export async function sendGameResult(
   const resp = await post('/game-rounds/settle', {
     merchantId,
     gameId,
-    userId,
+    playerId,
     sessionId,
     roundId,
     payload,

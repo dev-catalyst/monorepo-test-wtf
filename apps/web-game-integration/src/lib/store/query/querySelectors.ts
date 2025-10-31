@@ -1,3 +1,4 @@
+import { GameID, isMiniGame } from '@/lib/types/game-type';
 import { createSelector } from '@reduxjs/toolkit';
 
 import type { RootState } from '../store';
@@ -10,7 +11,7 @@ export const selectMerchantId = createSelector(
   (q) => q.merchantId,
 );
 export const selectSessionId = createSelector(selectQuery, (q) => q.sessionId);
-export const selectUserId = createSelector(selectQuery, (q) => q.userId);
+export const selectPlayerId = createSelector(selectQuery, (q) => q.playerId);
 export const selectGameSlug = createSelector(selectQuery, (q) => q.gameSlug);
 export const selectGameId = createSelector(selectQuery, (q) => q.gameId);
 export const selectGameUrl = createSelector(selectQuery, (q) => q.gameUrl);
@@ -34,12 +35,14 @@ export const selectValidGameLaunch = createSelector(
   (q) =>
     isValidParams(q.merchantId) &&
     isValidParams(q.sessionId) &&
-    isValidParams(q.userId) &&
-    q.gameId > 0,
+    isValidParams(q.playerId) &&
+    isMiniGame(q.gameId),
 );
 
 export const selectValidLeagueLaunch = createSelector(
   selectQuery,
   (q) =>
-    isValidParams(q.merchantId) && isValidParams(q.userId) && q.gameId === 0,
+    isValidParams(q.merchantId) &&
+    isValidParams(q.playerId) &&
+    q.gameId.trim() !== GameID.None,
 );

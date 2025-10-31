@@ -11,8 +11,8 @@ import { selectIsLoading } from '@/lib/store/mini-game/miniGameSelector';
 import {
   selectGameId,
   selectMerchantId,
+  selectPlayerId,
   selectSessionId,
-  selectUserId,
   selectValidGameLaunch,
   selectValidLeagueLaunch,
 } from '@/lib/store/query/querySelectors';
@@ -36,14 +36,14 @@ import { useIframeMessaging } from './hooks/useGameIframeMessaging';
 function getLeagueUrl(
   baseUrl: string,
   merchantId: string,
-  userId: string,
+  playerId: string,
   authToken = '',
 ) {
   if (authToken !== '') {
-    return `${baseUrl}?merchantId=${merchantId}&playerId=${userId}&secret=myApiKey`;
+    return `${baseUrl}?merchantId=${merchantId}&playerId=${playerId}&secret=myApiKey`;
   }
 
-  return `${baseUrl}?merchantId=${merchantId}&playerId=${userId}`;
+  return `${baseUrl}?merchantId=${merchantId}&playerId=${playerId}`;
 }
 
 export default function Home() {
@@ -58,7 +58,7 @@ export default function Home() {
   // })()
 
   const merchantId = useSelector(selectMerchantId);
-  const userId = useSelector(selectUserId);
+  const playerId = useSelector(selectPlayerId);
   const gameId = useSelector(selectGameId);
   const sessionId = useSelector(selectSessionId);
 
@@ -78,7 +78,7 @@ export default function Home() {
     iFrameRef,
     merchantId,
     gameId.toString(),
-    userId,
+    playerId,
     sessionId,
   );
 
@@ -108,7 +108,7 @@ export default function Home() {
     if (leaguesUrl === '') {
       return <Forbidden reason="Unable to find leagues" />;
     } else {
-      const fullLeagueUrl = getLeagueUrl(leaguesUrl, merchantId, userId);
+      const fullLeagueUrl = getLeagueUrl(leaguesUrl, merchantId, playerId);
       return (
         <div className="containerWrapper">
           <p>Auth Status: {isAuthed ? 'authenticated' : 'guest'}</p>

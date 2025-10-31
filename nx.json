@@ -71,16 +71,6 @@
       "options": {
         "targetName": "e2e"
       }
-    },
-    {
-      "plugin": "@nx/js/typescript",
-      "include": ["libs/service-common/*"],
-      "options": {
-        "typecheck": {
-          "targetName": "typecheck"
-        }
-      },
-      "exclude": ["libs/service-common/*"]
     }
   ],
   "targetDefaults": {

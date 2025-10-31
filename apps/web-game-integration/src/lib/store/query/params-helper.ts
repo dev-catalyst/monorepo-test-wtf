@@ -1,3 +1,5 @@
+import { GameID, isMiniGame } from '@/lib/types/game-type';
+
 const truthy = new Set(['1', 'true', 't', 'yes', 'y', 'on']);
 const falsy = new Set(['0', 'false', 'f', 'no', 'n', 'off']);
 
@@ -70,29 +72,34 @@ export function isValidParams(params: string | null | undefined = '') {
 function isValidForLaunch(
   merchantId: string,
   sessionId: string,
-  userId: string,
+  playerId: string,
 ) {
   return (
     isValidParams(merchantId) &&
     isValidParams(sessionId) &&
-    isValidParams(userId)
+    isValidParams(playerId)
   );
 }
 
 export function isValidForGameLaunch(
   merchantId: string,
   sessionId: string,
-  userId: string,
-  gameId: number,
+  playerId: string,
+  gameId: GameID,
 ) {
-  return isValidForLaunch(merchantId, sessionId, userId) && gameId > 0;
+  return (
+    isValidForLaunch(merchantId, sessionId, playerId) && isMiniGame(gameId)
+  );
 }
 
 export function isValidForLeagueLaunch(
   merchantId: string,
   sessionId: string,
-  userId: string,
-  gameId: number,
+  playerId: string,
+  gameId: GameID,
 ) {
-  return isValidForLaunch(merchantId, sessionId, userId) && gameId === 0;
+  return (
+    isValidForLaunch(merchantId, sessionId, playerId) &&
+    gameId.trim() !== GameID.None
+  );
 }

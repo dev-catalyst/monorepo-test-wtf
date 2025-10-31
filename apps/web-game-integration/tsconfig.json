@@ -38,8 +38,6 @@
   "include": [
     "../../apps/web-game-integration/.next/types/**/*.ts",
     "../../dist/apps/web-game-integration/.next/types/**/*.ts",
-    "src/sentry.edge.config.ts",
-    "src/sentry.server.config.ts",
     "next-env.d.ts",
     "src/**/*.js",
     "src/**/*.jsx",

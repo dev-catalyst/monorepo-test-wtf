@@ -38,7 +38,7 @@ export const useIframeMessaging = (
   iframeRef: RefObject<HTMLIFrameElement>,
   merchantId: string,
   gameId: string,
-  userId: string,
+  playerId: string,
   sessionId: string,
 ) => {
   const dispatch = useDispatch();
@@ -73,13 +73,13 @@ export const useIframeMessaging = (
       const gameData = await placeBet(
         merchantId,
         gameId,
-        userId,
+        playerId,
         sessionId,
         betData,
       );
       return gameData;
     },
-    [merchantId, gameId, userId, sessionId],
+    [merchantId, gameId, playerId, sessionId],
   );
 
   useEffect(() => {
@@ -114,7 +114,7 @@ export const useIframeMessaging = (
             data: await getJackpotBalance(
               merchantId,
               gameId,
-              userId,
+              playerId,
               sessionId,
             ),
           });
@@ -162,7 +162,7 @@ export const useIframeMessaging = (
         }
         case 'GAME_START':
           debugHandledEvents(type, data);
-          await startGame(merchantId, gameId, userId, sessionId, roundId);
+          await startGame(merchantId, gameId, playerId, sessionId, roundId);
           dispatch(confirmedStart());
 
           return;
@@ -172,7 +172,7 @@ export const useIframeMessaging = (
           const gameResult = await sendGameResult(
             merchantId,
             gameId,
-            userId,
+            playerId,
             sessionId,
             roundId,
             data,
@@ -213,6 +213,6 @@ export const useIframeMessaging = (
     merchantId,
     postToIframe,
     sessionId,
-    userId,
+    playerId,
   ]);
 };

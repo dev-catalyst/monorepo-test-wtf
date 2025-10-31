@@ -8,18 +8,27 @@ import {
 } from '@nestjs/common';
 
 import { SentryExceptionCaptured } from '@sentry/nestjs';
-import { Response } from 'express';
+import { Request, Response } from 'express';
 
 import { ApiErrorResponse } from '../../application';
 import { ApiErrorCode } from '../../domain';
 import { WtfApiException } from '../exceptions';
+import { LoggingHelper } from '../helpers';
+import { SecurityService } from '../services';
 
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
   private readonly _logger = new Logger(GlobalExceptionFilter.name);
 
+  constructor(private readonly _securityService: SecurityService) {}
+
   @SentryExceptionCaptured()
   catch(exception: unknown, host: ArgumentsHost) {
+    const loggingHelper = new LoggingHelper({
+      logger: this._logger,
+      securityService: this._securityService,
+    });
+
     const ctx = host.switchToHttp();
     const request = ctx.getRequest<Request>();
     const response = ctx.getResponse<Response>();
@@ -83,7 +92,18 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       };
     }
 
-    this._logger.warn(`HTTP Req (in): ${request.method} ${request.url}`);
+    const payload = {
+      params: ctx.getRequest().params,
+      query: ctx.getRequest().query,
+      body: ctx.getRequest().body,
+    };
+    loggingHelper.logHttpRequestIngress(
+      {
+        method: request.method,
+        path: request.path,
+      },
+      payload,
+    );
     this._logger.error((exception as any).toString());
 
     response.status(status).json(errorResponse);

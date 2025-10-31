@@ -14,7 +14,11 @@ const nextConfig = {
 const plugins = [
   // Add more Next.js plugins to this list if needed.
   withNx,
-  withSentryConfig,
 ];
 
-module.exports = composePlugins(...plugins)(nextConfig);
+module.exports = withSentryConfig(composePlugins(...plugins)(nextConfig), {
+  org: 'wtfstudios',
+  project: 'web-game-integration',
+
+  disableLogger: true,
+});

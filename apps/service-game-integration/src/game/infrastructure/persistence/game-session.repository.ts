@@ -22,7 +22,7 @@ export class GameSessionRepository
   async get(args: Partial<GameSession>): Promise<GameSession | null> {
     const where = GameSessionMapper.toWhereEntity(args);
 
-    const gameSession = await this.repository.findFirst({
+    const gameSession = await this.repositoryTx.findFirst({
       where,
     });
 

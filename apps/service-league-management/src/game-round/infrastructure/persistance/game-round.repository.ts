@@ -32,7 +32,7 @@ export class GameRoundRepository
   async get(args: Partial<GameRound>): Promise<GameRound | null> {
     const where = GameRoundMapper.toWhereEntity(args);
 
-    const gameRound = await this.repository.findFirst({
+    const gameRound = await this.repositoryTx.findFirst({
       where,
       orderBy: { created_at: 'desc' },
     });
@@ -47,7 +47,7 @@ export class GameRoundRepository
   async getActive(args: Partial<GameRound>): Promise<GameRound | null> {
     const where = GameRoundMapper.toWhereEntity(args);
 
-    const gameRound = await this.repository.findFirst({
+    const gameRound = await this.repositoryTx.findFirst({
       where: {
         ...where,
         status: { in: [GameRoundStatus.CREATED, GameRoundStatus.STARTED] },

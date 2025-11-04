@@ -1,15 +1,31 @@
-import { PrizePool as PrizePoolEntity } from '@wtfstudios/db-client-league-management';
+import {
+  Prisma,
+  PrizePool as PrizePoolEntity,
+} from '@wtfstudios/db-client-league-management';
+
 import { PrizePool } from '../../domain/entities/prize-pool.entity';
+
+import PrizePoolWhereInput = Prisma.PrizePoolWhereInput;
 
 export class PrizePoolMapper {
   static toDto(entity: PrizePoolEntity): PrizePool {
     return new PrizePool({
-      id: entity.id,
+      prizePoolId: entity.id,
       merchantId: entity.merchant_id,
       gameId: entity.game_id,
-      prizeValue: entity.prize_value.toNumber(),
-      currencyCode: entity.currency_code,
-      seedMultiplier: entity.seed_multiplier.toNumber(),
+      balance: entity.balance.toNumber(),
+      isActive: entity.is_active,
     });
+  }
+
+  static toWhereEntity(dto: Partial<PrizePool>): PrizePoolWhereInput {
+    const { prizePoolId, merchantId, gameId, isActive } = dto;
+
+    return {
+      ...(prizePoolId && { id: prizePoolId }),
+      ...(merchantId && { merchant_id: merchantId }),
+      ...(gameId && { game_id: gameId }),
+      ...(isActive !== undefined && { is_active: isActive }),
+    };
   }
 }

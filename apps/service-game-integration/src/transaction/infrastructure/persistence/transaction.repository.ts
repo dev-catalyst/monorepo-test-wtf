@@ -22,7 +22,7 @@ export class TransactionRepository
   async get(args: Partial<Transaction>): Promise<Transaction | null> {
     const where = TransactionMapper.toWhereEntity(args);
 
-    const transaction = await this.repository.findFirst({
+    const transaction = await this.repositoryTx.findFirst({
       where,
     });
 

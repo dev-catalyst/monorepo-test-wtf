@@ -36,50 +36,43 @@ model GameRound {
 }
 
 model PrizePool {
-  id          String @id @default(uuid(7))
+  id          String  @id @default(uuid(7))
   merchant_id String
   game_id     String
-
-  //   name          String
   //   currency_code String @db.Char(4)
-  //
-  //   prize_value     Decimal @default(0) @db.Decimal(18, 2)
+  balance     Decimal @default(0)
   //   reserved_value  Decimal @default(0) @db.Decimal(18, 2)
   //   prize_limit     Decimal @default(10000) @db.Decimal(18, 2)
   //   seed_multiplier Decimal @default(0.8) @db.Decimal(18, 2)
-  //
-  //   active    Boolean @default(true) // can accept increments
+
+  is_active Boolean @default(true)
   //   claimable Boolean @default(true) // can be claimed/payout
-  //
+
   //   type       Int      @default(1)
-  //   created_at DateTime @default(now())
-  //   updated_at DateTime @updatedAt
-  //
-  //   @@unique([merchant_id, game_id], name: "uniq_prize_pool_merchant_game")
-  //   @@index([merchant_id, game_id], name: "idx_prize_pool_merchant_game")
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@index([merchant_id, game_id], name: "idx_prize_pool_merchant_game_id")
   @@map("prize_pools")
 }
 
-// model JackpotPool {
-//   id            String @id @default(uuid(7))
-//   merchant_id   String
-//   game_id       String
-//   name          String
-//   currency_code String @db.Char(4)
-//
-//   jackpot_value   Decimal @default(0) @db.Decimal(18, 2)
-//   reserved_value  Decimal @default(0) @db.Decimal(18, 2)
-//   jackpot_limit   Decimal @default(1000) @db.Decimal(18, 2)
-//   seed_multiplier Decimal @default(0.1) @db.Decimal(18, 2)
-//
-//   active    Boolean @default(true) // can accept increments
-//   claimable Boolean @default(true) // can be claimed/payout
-//
-//   type       Int      @default(1)
-//   created_at DateTime @default(now())
-//   updated_at DateTime @updatedAt
-//
-//   @@unique([merchant_id, game_id], name: "uniq_jackpot_pool_merchant_game")
-//   @@index([merchant_id, game_id], name: "idx_jackpot_pool_merchant_game")
-//   @@map("jackpot_pools")
-// }
+model JackpotPool {
+  id          String   @id @default(uuid(7))
+  merchant_id String
+  game_id     String
+  //   currency_code String @db.Char(4)
+  balance     Decimal  @default(0)
+  //   reserved_value  Decimal @default(0) @db.Decimal(18, 2)
+  //   jackpot_limit   Decimal @default(1000) @db.Decimal(18, 2)
+  //   seed_multiplier Decimal @default(0.1) @db.Decimal(18, 2)
+  //
+  is_active   Boolean  @default(true)
+  //   claimable Boolean @default(true) // can be claimed/payout
+  //
+  //   type       Int      @default(1)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  @@index([merchant_id, game_id], name: "idx_jackpot_pool_merchant_game")
+  @@map("jackpot_pools")
+}

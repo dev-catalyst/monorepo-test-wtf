@@ -1,29 +1,26 @@
 export class PrizePool {
-  private readonly _id: string;
+  private readonly _prizePoolId: string;
   private readonly _merchantId: string;
   private readonly _gameId: string;
-  private readonly _prizeValue: number;
-  private readonly _currencyCode: string;
-  private readonly _seedMultiplier: number;
+  private readonly _balance: number = 0;
+  private readonly _isActive: boolean = true;
 
   constructor(params: {
-    id: string;
+    prizePoolId: string;
     merchantId: string;
     gameId: string;
-    prizeValue: number;
-    currencyCode: string;
-    seedMultiplier: number;
+    balance?: number;
+    isActive?: boolean;
   }) {
-    this._id = params.id;
+    this._prizePoolId = params.prizePoolId;
     this._merchantId = params.merchantId;
     this._gameId = params.gameId;
-    this._prizeValue = params.prizeValue;
-    this._currencyCode = params.currencyCode;
-    this._seedMultiplier = params.seedMultiplier;
+    this._balance = params.balance ?? 0;
+    this._isActive = params.isActive ?? true;
   }
 
-  get id(): string {
-    return this._id;
+  get prizePoolId(): string {
+    return this._prizePoolId;
   }
 
   get merchantId(): string {
@@ -34,15 +31,11 @@ export class PrizePool {
     return this._gameId;
   }
 
-  get prizeValue(): number {
-    return this._prizeValue;
+  get balance(): number {
+    return this._balance;
   }
 
-  get currencyCode(): string {
-    return this._currencyCode;
-  }
-
-  get seedMultiplier(): number {
-    return this._seedMultiplier;
+  get isActive(): boolean {
+    return this._isActive;
   }
 }

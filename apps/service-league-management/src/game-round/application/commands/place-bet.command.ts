@@ -156,11 +156,10 @@ export class PlaceBetCommand
     let rngMeta: any;
 
     // Fetch prize pool
-    const prizePool =
-      await this._dbContext.prizePoolRepository.findByMerchantAndGame(
-        merchantId,
-        gameId,
-      );
+    const prizePool = await this._dbContext.prizePoolRepository.get({
+      merchantId,
+      gameId,
+    });
 
     if (!prizePool) {
       throw new BadRequestException(
@@ -198,8 +197,8 @@ export class PlaceBetCommand
               firstPlaces: lastGameResult?.firstPlaces ?? 0,
               secondPlaces: lastGameResult?.secondPlaces ?? 0,
               thirdPlaces: lastGameResult?.thirdPlaces ?? 0,
-              regularWalletBalance: prizePool.prizeValue,
-              betAmount: betAmount,
+              regularWalletBalance: prizePool.balance,
+              betAmount,
             },
             useLegacyRng,
           );
@@ -219,8 +218,8 @@ export class PlaceBetCommand
               firstPlaces: lastGameResult?.firstPlaces ?? 0,
               secondPlaces: lastGameResult?.secondPlaces ?? 0,
               thirdPlaces: lastGameResult?.thirdPlaces ?? 0,
-              regularWalletBalance: prizePool.prizeValue,
-              betAmount: betAmount,
+              regularWalletBalance: prizePool.balance,
+              betAmount,
             },
             useLegacyRng,
           );

@@ -1,29 +1,26 @@
 export class JackpotPool {
-  private readonly _id: string;
+  private readonly _jackpotPoolId: string;
   private readonly _merchantId: string;
   private readonly _gameId: string;
-  private readonly _jackpotValue: number;
-  private readonly _currencyCode: string;
-  private readonly _seedMultiplier: number;
+  private readonly _balance: number = 0;
+  private readonly _isActive: boolean = true;
 
   constructor(params: {
-    id: string;
+    jackpotPoolId: string;
     merchantId: string;
     gameId: string;
-    jackpotValue: number;
-    currencyCode: string;
-    seedMultiplier: number;
+    balance?: number;
+    isActive?: boolean;
   }) {
-    this._id = params.id;
+    this._jackpotPoolId = params.jackpotPoolId;
     this._merchantId = params.merchantId;
     this._gameId = params.gameId;
-    this._jackpotValue = params.jackpotValue;
-    this._currencyCode = params.currencyCode;
-    this._seedMultiplier = params.seedMultiplier;
+    this._balance = params.balance ?? 0;
+    this._isActive = params.isActive ?? true;
   }
 
-  get id(): string {
-    return this._id;
+  get jackpotPoolId(): string {
+    return this._jackpotPoolId;
   }
 
   get merchantId(): string {
@@ -34,15 +31,11 @@ export class JackpotPool {
     return this._gameId;
   }
 
-  get jackpotValue(): number {
-    return this._jackpotValue;
+  get balance(): number {
+    return this._balance;
   }
 
-  get currencyCode(): string {
-    return this._currencyCode;
-  }
-
-  get seedMultiplier(): number {
-    return this._seedMultiplier;
+  get isActive(): boolean {
+    return this._isActive;
   }
 }

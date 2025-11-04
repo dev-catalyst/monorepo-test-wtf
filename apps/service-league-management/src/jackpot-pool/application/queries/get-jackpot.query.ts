@@ -57,7 +57,7 @@ export class GetJackpotQuery
   protected async implementation(): Promise<GetJackpotQueryOutput> {
     const { merchantId, gameId } = this._input;
 
-    const jackpot = await this._dbContext.jackpotRepository.get({
+    const jackpot = await this._dbContext.jackpotPoolRepository.get({
       merchantId,
       gameId,
     });
@@ -70,7 +70,7 @@ export class GetJackpotQuery
     }
 
     return {
-      id: jackpot.jackpotId,
+      id: jackpot.jackpotPoolId,
       merchantId: jackpot.merchantId,
       gameId: jackpot.gameId,
       isActive: jackpot.isActive,

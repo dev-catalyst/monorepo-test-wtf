@@ -35,7 +35,7 @@ export class GameRepository
   }
 
   async list(pagination: PaginationQueryInput): Promise<Game[]> {
-    const response = await this.repository.findMany({
+    const response = await this.repositoryTx.findMany({
       skip: (pagination.page - 1) * pagination.pageSize,
       take: pagination.pageSize,
     });

@@ -1,8 +1,11 @@
+import { redirect } from 'next/navigation';
+
 import Home from '@/components/home/home';
 import { type AuthState, initialAuthState } from '@/lib/store/auth/authSlice';
 import { initialMiniGameState } from '@/lib/store/mini-game/miniGameSlice';
 import { isValidForLeagueLaunch } from '@/lib/store/query/params-helper';
 import { paramsToQueryState } from '@/lib/store/query/querySlice';
+import { ErrorTypes, getErrorUrl } from '@/lib/utils/error-redirect';
 
 import Providers from './Providers';
 import QuerySync from './QuerySync';
@@ -39,6 +42,14 @@ export default async function Index({ searchParams }: IndexProps) {
         lastCheckedAt: now,
         authenticating: false,
       };
+    } else if (result === null) {
+      // Authentication failed - redirect to error page
+      redirect(
+        getErrorUrl({
+          type: ErrorTypes.AUTHENTICATION_FAILED,
+          message: 'Unable to authenticate with the game service',
+        }),
+      );
     } else {
       authState = {
         user: null,

@@ -1,7 +1,9 @@
 'use client';
 
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useSelector } from 'react-redux';
+
+import { useRouter } from 'next/navigation';
 
 import {
   selectIsAuthenticated,
@@ -22,12 +24,12 @@ import {
   isMiniGame,
   leaguesWidgetUrl,
 } from '@/lib/types/game-type';
+import { ErrorTypes, getErrorUrl } from '@/lib/utils/error-redirect';
 
 // TO DO - custom classes
 // import clsx from 'clsx';
 // import stl from './home.module.scss';
 
-import Forbidden from '../forbidden/forbidden';
 import { useIframeMessaging } from './hooks/useGameIframeMessaging';
 
 // TO DO - harden security for iFrame messaging on production phase
@@ -47,6 +49,8 @@ function getLeagueUrl(
 }
 
 export default function Home() {
+  const router = useRouter();
+
   const iFrameRef = useRef<HTMLIFrameElement>(null);
 
   // TO DO, implement creator mode
@@ -82,9 +86,35 @@ export default function Home() {
     sessionId,
   );
 
+  // Redirect to error page for game not found
+  useEffect(() => {
+    if (isValidGameLaunch && gameUrl === '') {
+      router.push(getErrorUrl({ type: ErrorTypes.GAME_NOT_FOUND }));
+    }
+  }, [isValidGameLaunch, gameUrl, router]);
+
+  // Redirect to error page for leagues not found
+  useEffect(() => {
+    if (isValidLeagueLaunch && leaguesUrl === '') {
+      router.push(
+        getErrorUrl({
+          type: ErrorTypes.GAME_NOT_FOUND,
+          message: 'Unable to find leagues',
+        }),
+      );
+    }
+  }, [isValidLeagueLaunch, leaguesUrl, router]);
+
+  // Redirect to error page for invalid access
+  useEffect(() => {
+    if (!isValidGameLaunch && !isValidLeagueLaunch) {
+      router.push(getErrorUrl({ type: ErrorTypes.ACCESS_DENIED }));
+    }
+  }, [isValidGameLaunch, isValidLeagueLaunch, router]);
+
   if (isValidGameLaunch) {
     if (gameUrl === '') {
-      return <Forbidden reason="Game does not exist" />;
+      return null; // Will redirect via useEffect
     } else {
       return (
         <div className="containerWrapper">
@@ -106,7 +136,7 @@ export default function Home() {
     }
   } else if (isValidLeagueLaunch) {
     if (leaguesUrl === '') {
-      return <Forbidden reason="Unable to find leagues" />;
+      return null; // Will redirect via useEffect
     } else {
       const fullLeagueUrl = getLeagueUrl(leaguesUrl, merchantId, playerId);
       return (
@@ -126,6 +156,6 @@ export default function Home() {
       );
     }
   } else {
-    return <Forbidden reason="Sorry, we could not verify your access" />;
+    return null; // Will redirect via useEffect;
   }
 }

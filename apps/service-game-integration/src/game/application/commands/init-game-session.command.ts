@@ -140,6 +140,7 @@ export class InitGameSessionCommand
     const merchant = await this._dbContext.merchantRepository.get({
       merchantId,
     });
+
     if (!merchant) {
       throw new BusinessLogicException(
         ApiErrorCode.MERCHANT_NOT_FOUND,
@@ -178,7 +179,7 @@ export class InitGameSessionCommand
     // For now, we return a dummy output.
     const gameLauncherUrl = process.env.GAME_LAUNCHER_URL;
     return {
-      url: `${gameLauncherUrl}?merchantId=${merchantId}&sessionId=${session.gameSessionId}&playerId=${player_id}&gameId=${game.gameId}`,
+      url: `${gameLauncherUrl}?merchantId=${merchantId}&sessionId=${session.gameSessionId}&playerId=${player_id}&gameId=${game.gameId}&currency=${currency}`,
     };
   }
 }

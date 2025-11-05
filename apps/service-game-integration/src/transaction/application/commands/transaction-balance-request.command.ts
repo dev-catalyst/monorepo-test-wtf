@@ -58,7 +58,7 @@ export class TransactionBalanceRequestCommand
       merchantId,
     });
 
-    const query = {
+    const query: Record<string, unknown> = {
       action: TransactionAction.BALANCE,
       currency: transaction.currency,
       player_id: transaction.playerId,

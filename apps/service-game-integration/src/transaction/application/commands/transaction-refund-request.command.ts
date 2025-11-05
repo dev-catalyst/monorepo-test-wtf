@@ -1,8 +1,12 @@
 import { Inject, Injectable, Scope } from '@nestjs/common';
 
+import { ApiErrorCode, ValidationException } from '@wtfstudios/common';
+
 import { Command } from '../../../common/application/command.interface';
-import { ServiceToken } from '../../../common/di-tokens';
+import { QueryToken, ServiceToken } from '../../../common/di-tokens';
 import { Transaction } from '../../domain/entities/transaction.entity';
+import { TransactionAction } from '../../domain/enums/transaction-action.enum';
+import type { IGetDemoGameBalanceQuery } from '../queries/get-demo-game-balance.query';
 import type { IHttpWebhookService } from '../services/http-webhook-service.interface';
 
 export class TransactionRefundRequestCommandInput {
@@ -32,6 +36,8 @@ export class TransactionRefundRequestCommand
   constructor(
     @Inject(ServiceToken.HTTP_WEBHOOK_SERVICE)
     private readonly _httpWebhookService: IHttpWebhookService,
+    @Inject(QueryToken.GET_DEMO_GAME_BALANCE)
+    private readonly _getDemoGameBalanceQuery: IGetDemoGameBalanceQuery,
   ) {
     super();
   }
@@ -39,13 +45,40 @@ export class TransactionRefundRequestCommand
   protected async implementation(): Promise<TransactionRefundRequestCommandOutput> {
     const { transaction, merchantId } = this._input;
 
+    const gameSession = await this._dbContext.gameSessionRepository.get({
+      merchantId,
+      gameSessionId: transaction.sessionId,
+    });
+
+    const betTransaction = await this._dbContext.transactionRepository.get({
+      transactionId: transaction.betTransactionId,
+      roundId: transaction.roundId,
+    });
+
+    if (!betTransaction) {
+      throw new ValidationException(`Validation Error`, [
+        {
+          field: 'betTransactionId',
+          message: `Bet transaction not found for the provided betTransactionId and roundId`,
+          code: ApiErrorCode.TRANSACTION_NOT_FOUND,
+        },
+      ]);
+    }
+
+    // Handle demo mode balance calculation locally
+    if (gameSession?.isDemo) {
+      return this._getDemoGameBalanceQuery.execute({
+        transaction,
+      });
+    }
+
     const merchant = await this._dbContext.merchantRepository.get({
       merchantId,
     });
 
     const query = {
-      action: transaction.action,
-      amount: transaction.amount,
+      action: TransactionAction.REFUND,
+      amount: betTransaction.amount,
       currency: transaction.currency,
       game_id: transaction.gameId,
       is_round_closed: transaction.isRoundClosed,
@@ -53,7 +86,7 @@ export class TransactionRefundRequestCommand
       round_id: transaction.roundId,
       session_id: transaction.externalSessionId,
       transaction_id: transaction.transactionId,
-      bet_transaction_id: transaction.betTransactionId,
+      bet_transaction_id: betTransaction.transactionId,
     };
 
     const { data } = await this._httpWebhookService.call<{

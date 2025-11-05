@@ -20,6 +20,7 @@ export enum ServiceToken {
 export enum QueryToken {
   LIST_GAMES = 'LIST_GAMES',
   GET_MERCHANT = 'GET_MERCHANT',
+  GET_DEMO_GAME_BALANCE = 'GET_DEMO_GAME_BALANCE',
 }
 
 export enum CommandToken {

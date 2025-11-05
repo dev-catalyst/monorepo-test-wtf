@@ -14,8 +14,8 @@ import { TransactionContext } from './transaction-context';
 @Injectable({ scope: Scope.REQUEST })
 export class DbContext implements IDbContext {
   private readonly _logger = new Logger(DbContext.name);
-  private _transactionResolver: ((value: any) => void) | null = null;
-  private _transactionRejector: ((reason: any) => void) | null = null;
+  private _transactionResolver: ((value: unknown) => void) | null = null;
+  private _transactionReject: ((reason: unknown) => void) | null = null;
 
   constructor(
     private readonly _client: DatabaseClient,
@@ -52,47 +52,52 @@ export class DbContext implements IDbContext {
 
   async startTransaction(): Promise<void> {
     if (this._transactionContext.isInTransaction) {
-      this._logger.warn('Transaction already started');
+      this._logger.warn('Transaction; Already Started');
       return;
     }
 
-    const transactionPromise = new Promise<any>((resolve, reject) => {
+    const transactionPromise = new Promise<unknown>((resolve, reject) => {
       this._transactionResolver = resolve;
-      this._transactionRejector = reject;
+      this._transactionReject = reject;
     });
 
-    this._client
-      .$transaction(
-        async (tx) => {
-          this._transactionContext.transactionClient = tx;
+    let transactionStarted = false;
+    const transactionInitPromise = new Promise<void>((resolve) => {
+      this._client
+        .$transaction(
+          async (tx) => {
+            this._transactionContext.transactionClient = tx;
+            transactionStarted = true;
+            resolve();
 
-          return await transactionPromise;
-        },
-        {
-          isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
-          timeout: 10_000,
-          maxWait: 5_000,
-        },
-      )
-      .catch((error) => {
-        this._logger.error('Transaction failed', error);
-      })
-      .finally(() => {
-        this._transactionContext.transactionClient = null;
-        this._transactionResolver = null;
-        this._transactionRejector = null;
-      });
+            return await transactionPromise;
+          },
+          {
+            isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+            timeout: 10_000,
+            maxWait: 5_000,
+          },
+        )
+        .catch((error) => {
+          this._logger.error(`Transaction; ${error.message}`);
+        })
+        .finally(() => {
+          this._transactionContext.transactionClient = null;
+          this._transactionResolver = null;
+          this._transactionReject = null;
+        });
+    });
 
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    await transactionInitPromise;
 
-    if (!this._transactionContext.isInTransaction) {
-      throw new Error('Failed to initialize transaction client');
+    if (!transactionStarted || !this._transactionContext.isInTransaction) {
+      throw new Error('Failed to initialize the Client');
     }
   }
 
   async commitTransaction(): Promise<void> {
     if (!this._transactionContext.isInTransaction) {
-      this._logger.warn('No active transaction to commit');
+      this._logger.warn('Transaction; No Active Transaction to Commit');
       return;
     }
 
@@ -105,14 +110,16 @@ export class DbContext implements IDbContext {
 
   async rollbackTransaction(): Promise<void> {
     if (!this._transactionContext.isInTransaction) {
-      this._logger.warn('No active transaction to rollback');
+      this._logger.warn(
+        'Transaction; Rollback requested without Active Transaction',
+      );
       return;
     }
 
-    this._logger.debug('Rolling back transaction');
+    this._logger.debug('Transaction; Rollback Action Requested');
 
-    if (this._transactionRejector) {
-      this._transactionRejector(new Error('Transaction rolled back'));
+    if (this._transactionReject) {
+      this._transactionReject(new Error('Rollback Completed'));
     }
 
     await new Promise((resolve) => setTimeout(resolve, 10));

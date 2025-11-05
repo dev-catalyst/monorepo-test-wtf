@@ -78,7 +78,7 @@ model Transaction {
   round_id                String
   session_id              String
   external_session_id     String
-  external_transaction_id String
+  external_transaction_id String?
   created_at              DateTime    @default(now())
   updated_at              DateTime    @updatedAt
   game                    Game        @relation(fields: [game_id], references: [id], onDelete: Cascade)

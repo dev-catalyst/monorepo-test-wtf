@@ -5,7 +5,7 @@ import { TransactionAction } from '../enums/transaction-action.enum';
 export class Transaction {
   private readonly _transactionId: string;
   private readonly _action: TransactionAction;
-  private readonly _amount: number;
+  private readonly _amount: number = 0;
   private readonly _currency: Currency;
   private readonly _gameId: string;
   private readonly _isRoundClosed: boolean;
@@ -13,7 +13,7 @@ export class Transaction {
   private readonly _roundId: string;
   private readonly _sessionId: string;
   private readonly _externalSessionId: string;
-  private readonly _externalTransactionId: string;
+  private readonly _externalTransactionId?: string;
   private readonly _betTransactionId?: string;
 
   constructor({
@@ -41,11 +41,12 @@ export class Transaction {
     roundId: string;
     sessionId: string;
     externalSessionId: string;
-    externalTransactionId: string;
+    externalTransactionId?: string;
   }) {
     this._transactionId = transactionId;
     this._action = action;
-    this._amount = amount;
+    this._amount = amount || 0;
+    this._betTransactionId = betTransactionId;
     this._currency = currency;
     this._gameId = gameId;
     this._isRoundClosed = isRoundClosed;
@@ -54,7 +55,6 @@ export class Transaction {
     this._sessionId = sessionId;
     this._externalSessionId = externalSessionId;
     this._externalTransactionId = externalTransactionId;
-    this._betTransactionId = betTransactionId;
   }
 
   get transactionId(): string {
@@ -69,7 +69,7 @@ export class Transaction {
     return this._amount;
   }
 
-  get betTransactionId(): string {
+  get betTransactionId(): string | undefined {
     return this._betTransactionId;
   }
 
@@ -101,7 +101,7 @@ export class Transaction {
     return this._externalSessionId;
   }
 
-  get externalTransactionId(): string {
+  get externalTransactionId(): string | undefined {
     return this._externalTransactionId;
   }
 }

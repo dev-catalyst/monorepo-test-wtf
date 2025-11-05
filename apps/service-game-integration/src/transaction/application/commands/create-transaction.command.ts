@@ -96,7 +96,6 @@ export class CreateTransactionCommand
         action,
         amount,
         currency: gameSession.currency,
-        externalTransactionId: '', // TODO: get from game adapter
         externalSessionId: gameSession.externalSessionId,
         gameId: gameSession.gameId,
         isRoundClosed: false,
@@ -121,11 +120,27 @@ export class CreateTransactionCommand
         type = EventType.TRANSACTION_BALANCE_REQUEST;
     }
 
-    const response = await lastValueFrom(
+    const response: {
+      balance: number;
+      transactionId?: string;
+    } = await lastValueFrom(
       this._messageQueueService.requestWithResponse(
         new TransactionEvent(type, {
-          transaction,
           merchantId: gameSession.merchantId,
+          transaction: {
+            transactionId: transaction.transactionId,
+            action: transaction.action,
+            amount: transaction.amount,
+            betTransactionId: transaction.betTransactionId,
+            currency: transaction.currency,
+            gameId: transaction.gameId,
+            isRoundClosed: transaction.isRoundClosed,
+            playerId: transaction.playerId,
+            roundId: transaction.roundId,
+            sessionId: transaction.sessionId,
+            externalSessionId: transaction.externalSessionId,
+            externalTransactionId: transaction.externalTransactionId,
+          } as Transaction,
         }),
       ),
     );

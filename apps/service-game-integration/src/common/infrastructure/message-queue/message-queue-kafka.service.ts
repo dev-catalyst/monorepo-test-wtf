@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { ClientProxy } from '@nestjs/microservices';
+import { ClientKafka } from '@nestjs/microservices';
 
 import * as crypto from 'crypto';
 import { Observable } from 'rxjs';
@@ -18,12 +18,12 @@ export class MessageQueueKafkaService implements IMessageQueue {
   private _loggingHelper: LoggingHelper;
 
   constructor(
-    @Inject(DIToken.MESSAGE_QUEUE_CLIENT) private readonly _client: ClientProxy,
+    @Inject(DIToken.MESSAGE_QUEUE_CLIENT) private readonly _client: ClientKafka,
   ) {}
 
-  subscribeToResponseOf(event: Event<string, unknown>): void {
-    this._logger.debug(`subscribeToResponseOf: ${event.eventType}`);
-    // this._client.subscribeToResponseOf(event.eventType);
+  subscribeToResponseOf(event: string): void {
+    this._logger.debug(`subscribeToResponseOf: ${event}`);
+    this._client.subscribeToResponseOf(event);
   }
 
   emit<TResult>(event: Event<string, unknown>): Observable<TResult> {

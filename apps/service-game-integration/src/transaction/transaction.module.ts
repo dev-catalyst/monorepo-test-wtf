@@ -1,11 +1,19 @@
-import { Module } from '@nestjs/common';
+import { Inject, Module } from '@nestjs/common';
 
-import { CommandToken, DIToken, ServiceToken } from '../common/di-tokens';
+import type { IMessageQueue } from '../common/application/message-queue.interface';
+import {
+  CommandToken,
+  DIToken,
+  QueryToken,
+  ServiceToken,
+} from '../common/di-tokens';
+import { EventType } from '../common/domain/event.interface';
 import { CreateTransactionCommand } from './application/commands/create-transaction.command';
 import { TransactionBalanceRequestCommand } from './application/commands/transaction-balance-request.command';
 import { TransactionBetRequestCommand } from './application/commands/transaction-bet-request.command';
 import { TransactionRefundRequestCommand } from './application/commands/transaction-refund-request.command';
 import { TransactionWinRequestCommand } from './application/commands/transaction-win-request.command';
+import { GetDemoGameBalanceQuery } from './application/queries/get-demo-game-balance.query';
 import { TransactionController } from './infrastructure/api/transaction.controller';
 import { GameClientFactory } from './infrastructure/factory/game-client/game-client.factory';
 import { WtfGameClientAdapter } from './infrastructure/factory/game-client/wtf-game-client.adapter';
@@ -25,6 +33,10 @@ import { HttpWebhookService } from './infrastructure/services/http-webhook.servi
       useClass: GameClientFactory,
     },
     WtfGameClientAdapter,
+    {
+      provide: QueryToken.GET_DEMO_GAME_BALANCE,
+      useClass: GetDemoGameBalanceQuery,
+    },
     {
       provide: CommandToken.CREATE_TRANSACTION,
       useClass: CreateTransactionCommand,
@@ -48,4 +60,22 @@ import { HttpWebhookService } from './infrastructure/services/http-webhook.servi
   ],
   exports: [],
 })
-export class TransactionModule {}
+export class TransactionModule {
+  constructor(
+    @Inject(DIToken.MESSAGE_QUEUE_SERVICE)
+    private readonly _messageQueueService: IMessageQueue,
+  ) {
+    this._messageQueueService.subscribeToResponseOf(
+      EventType.TRANSACTION_BALANCE_REQUEST,
+    );
+    this._messageQueueService.subscribeToResponseOf(
+      EventType.TRANSACTION_BET_REQUEST,
+    );
+    this._messageQueueService.subscribeToResponseOf(
+      EventType.TRANSACTION_WIN_REQUEST,
+    );
+    this._messageQueueService.subscribeToResponseOf(
+      EventType.TRANSACTION_REFUND_REQUEST,
+    );
+  }
+}

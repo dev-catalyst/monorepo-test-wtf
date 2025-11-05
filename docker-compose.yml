@@ -12,8 +12,9 @@ volumes:
 
 services:
   postgres:
-    container_name: postgres
     image: postgres:latest
+    container_name: postgres
+    restart: unless-stopped
     environment:
       POSTGRES_PASSWORD: password
       POSTGRES_USER: postgres
@@ -49,6 +50,7 @@ services:
   zookeeper:
     image: zookeeper:3.9.3
     container_name: zookeeper
+    restart: unless-stopped
     environment:
       - ALLOW_ANONYMOUS_LOGIN=yes
     ports:
@@ -70,6 +72,7 @@ services:
   kafka:
     image: wurstmeister/kafka
     container_name: kafka
+    restart: unless-stopped
     depends_on:
       - zookeeper
     environment:

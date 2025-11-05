@@ -1,3 +1,4 @@
+import { Transaction } from '../../domain/entities/transaction.entity';
 import { TransactionAction } from '../../domain/enums/transaction-action.enum';
 
 export interface GameAdapterRequest {
@@ -8,7 +9,8 @@ export interface GameAdapterRequest {
 }
 
 export interface GameAdapterResponse {
-  [key: string]: unknown;
+  transaction: Transaction;
+  response: { balance: number; transactionId?: string };
 }
 
 export interface IGameClientAdapter {

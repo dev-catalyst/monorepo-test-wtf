@@ -44,10 +44,36 @@ export class TransactionMapper {
   }
 
   static toWhereEntity(dto: Partial<Transaction>): TransactionWhereInput {
-    const { transactionId } = dto;
+    const {
+      transactionId,
+      action,
+      amount,
+      betTransactionId,
+      currency,
+      gameId,
+      isRoundClosed,
+      playerId,
+      roundId,
+      sessionId,
+      externalSessionId,
+      externalTransactionId,
+    } = dto;
 
     return {
       ...(transactionId && { id: transactionId }),
+      ...(action && { action: action as TransactionAction }),
+      ...(amount !== undefined && { amount }),
+      ...(betTransactionId && { bet_transaction_id: betTransactionId }),
+      ...(currency && { currency: currency as Currency }),
+      ...(gameId && { game_id: gameId }),
+      ...(isRoundClosed !== undefined && { is_round_closed: isRoundClosed }),
+      ...(playerId && { player_id: playerId }),
+      ...(roundId && { round_id: roundId }),
+      ...(sessionId && { session_id: sessionId }),
+      ...(externalSessionId && { external_session_id: externalSessionId }),
+      ...(externalTransactionId && {
+        external_transaction_id: externalTransactionId,
+      }),
     };
   }
 
@@ -68,7 +94,7 @@ export class TransactionMapper {
 
     return {
       ...(action && { action }),
-      ...(amount && { amount }),
+      ...(amount !== undefined && { amount }),
       ...(currency && { currency }),
       ...(gameId && {
         game: {

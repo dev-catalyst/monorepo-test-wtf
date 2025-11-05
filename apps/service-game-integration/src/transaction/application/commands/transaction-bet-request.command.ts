@@ -1,14 +1,15 @@
 import { Inject, Injectable, Scope } from '@nestjs/common';
 
 import { Command } from '../../../common/application/command.interface';
-import { ServiceToken } from '../../../common/di-tokens';
+import { QueryToken, ServiceToken } from '../../../common/di-tokens';
 import { Transaction } from '../../domain/entities/transaction.entity';
 import { TransactionAction } from '../../domain/enums/transaction-action.enum';
+import type { IGetDemoGameBalanceQuery } from '../queries/get-demo-game-balance.query';
 import type { IHttpWebhookService } from '../services/http-webhook-service.interface';
 
 export class TransactionBetRequestCommandInput {
-  transaction: Transaction;
   merchantId: string;
+  transaction: Transaction;
 }
 
 export class TransactionBetRequestCommandOutput {
@@ -33,13 +34,28 @@ export class TransactionBetRequestCommand
   constructor(
     @Inject(ServiceToken.HTTP_WEBHOOK_SERVICE)
     private readonly _httpWebhookService: IHttpWebhookService,
+    @Inject(QueryToken.GET_DEMO_GAME_BALANCE)
+    private readonly _getDemoGameBalanceQuery: IGetDemoGameBalanceQuery,
   ) {
     super();
   }
 
   protected async implementation(): Promise<TransactionBetRequestCommandOutput> {
-    const { transaction, merchantId } = this._input;
+    const { merchantId, transaction } = this._input;
 
+    const gameSession = await this._dbContext.gameSessionRepository.get({
+      merchantId,
+      gameSessionId: transaction.sessionId,
+    });
+
+    // Handle demo mode balance calculation locally
+    if (gameSession?.isDemo) {
+      return this._getDemoGameBalanceQuery.execute({
+        transaction,
+      });
+    }
+
+    // Handle regular mode with merchant webhook
     const merchant = await this._dbContext.merchantRepository.get({
       merchantId,
     });

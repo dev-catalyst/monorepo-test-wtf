@@ -4,8 +4,8 @@ import { EventType } from '../../../common/domain/event.interface';
 import { Transaction } from '../entities/transaction.entity';
 
 export interface TransactionEventPayload {
-  transaction: Transaction;
   merchantId: string;
+  transaction: Transaction;
 }
 
 export class TransactionEvent extends Event<

@@ -13,10 +13,10 @@ export interface IGetMerchantByIdQuery {
 }
 
 @Injectable({ scope: Scope.REQUEST })
-export class GetMerchantQuery extends Query<
-  GetMerchantByIdQueryInput,
-  GetMerchantByIdQueryOutput
-> {
+export class GetMerchantQuery
+  extends Query<GetMerchantByIdQueryInput, GetMerchantByIdQueryOutput>
+  implements IGetMerchantByIdQuery
+{
   protected async implementation(): Promise<GetMerchantByIdQueryOutput> {
     const { merchantId } = this._input;
     const merchant = await this._dbContext.merchantRepository.get({

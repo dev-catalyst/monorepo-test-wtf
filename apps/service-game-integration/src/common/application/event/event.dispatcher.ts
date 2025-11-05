@@ -18,7 +18,7 @@ export class EventDispatcher implements IEventDispatcher {
   }
 
   register(event: Event<string, unknown>) {
-    this._logger.debug(`Event Registered: ${event.eventType}`);
+    this._logger.log(`Event Registered: ${event.eventType}`);
     this._events.push(event);
   }
 

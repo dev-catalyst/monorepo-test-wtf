@@ -24,6 +24,7 @@ export class TransactionRepository
 
     const transaction = await this.repositoryTx.findFirst({
       where,
+      orderBy: { created_at: 'desc' },
     });
 
     if (!transaction) {
@@ -31,6 +32,17 @@ export class TransactionRepository
     }
 
     return TransactionMapper.toDto(transaction);
+  }
+
+  async list(args: Partial<Transaction>): Promise<Transaction[]> {
+    const where = TransactionMapper.toWhereEntity(args);
+
+    const transactions = await this.repositoryTx.findMany({
+      where,
+      orderBy: { created_at: 'desc' },
+    });
+
+    return transactions.map(TransactionMapper.toDto);
   }
 
   async create(args: Partial<Transaction>): Promise<Transaction> {

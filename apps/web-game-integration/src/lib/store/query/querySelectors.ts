@@ -1,4 +1,4 @@
-import { GameID, isMiniGame } from '@/lib/types/game-type';
+import { isLiveLeague, isMiniGame } from '@/lib/types/game-type';
 import { createSelector } from '@reduxjs/toolkit';
 
 import type { RootState } from '../store';
@@ -44,5 +44,5 @@ export const selectValidLeagueLaunch = createSelector(
   (q) =>
     isValidParams(q.merchantId) &&
     isValidParams(q.playerId) &&
-    q.gameId.trim() !== GameID.None,
+    isLiveLeague(q.gameId),
 );

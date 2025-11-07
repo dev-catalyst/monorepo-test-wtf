@@ -1,6 +1,8 @@
 import { normalizeOrigin } from '../utils/dom-utils';
 
-// TO DO : change to string enum when all games use string IDs
+/// TO DO : change to string enum when all games use string IDs
+/// Game IDs must be in sync with the Service Game Management game schema initial data
+/// Source: https://www.uuidgenerator.net/version7 (to generate a ramdom UUIDv7)
 export enum GameID {
   None = '0',
   // PredMarket = '3',
@@ -9,6 +11,7 @@ export enum GameID {
   // BeyBlades = '7',
   // MarbleRace = '8',
   // TreadmillRace = '9',
+  LIVE = '019a5867-fb58-7b6f-b0b1-a14718db3085',
   WTC = '0199044e-f4b4-7732-96c5-e7ecb6fa011b',
   STG = '019a2caf-1111-7e5f-9180-3b011ffa2678',
   VTS = '019a35f9-02cd-77a5-a8a5-99b8b56e79f5',
@@ -54,6 +57,15 @@ export function isMiniGame(gameId: GameID): boolean {
     case GameID.WTC:
     case GameID.STG:
     case GameID.VTS:
+      return true;
+    default:
+      return false;
+  }
+}
+
+export function isLiveLeague(gameId: GameID): boolean {
+  switch (gameId) {
+    case GameID.LIVE:
       return true;
     default:
       return false;

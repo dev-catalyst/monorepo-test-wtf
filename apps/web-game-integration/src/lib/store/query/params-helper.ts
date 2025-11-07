@@ -1,4 +1,4 @@
-import { GameID, isMiniGame } from '@/lib/types/game-type';
+import { GameID, isLiveLeague, isMiniGame } from '@/lib/types/game-type';
 
 const truthy = new Set(['1', 'true', 't', 'yes', 'y', 'on']);
 const falsy = new Set(['0', 'false', 'f', 'no', 'n', 'off']);
@@ -99,7 +99,6 @@ export function isValidForLeagueLaunch(
   gameId: GameID,
 ) {
   return (
-    isValidForLaunch(merchantId, sessionId, playerId) &&
-    gameId.trim() !== GameID.None
+    isValidForLaunch(merchantId, sessionId, playerId) && isLiveLeague(gameId)
   );
 }

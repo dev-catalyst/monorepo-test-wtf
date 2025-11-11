@@ -19,4 +19,5 @@ configuration:
   kafkaBrokers: ~ #to-do change
   nodeEnv: production
   launcher:
+    api: "todo" #to-do change
     url: "todo" #to-do change

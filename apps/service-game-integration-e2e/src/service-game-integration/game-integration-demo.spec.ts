@@ -57,6 +57,8 @@ describe('[Game Integration: Demo]', () => {
         headers: headers(initData),
       });
 
+      console.log(res.data.url);
+
       expect(res.status).toBe(201);
       expect(res.data).toHaveProperty('url');
       expect(typeof res.data.url).toBe('string');

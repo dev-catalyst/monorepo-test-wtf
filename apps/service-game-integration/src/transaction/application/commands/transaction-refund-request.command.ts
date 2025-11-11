@@ -8,6 +8,7 @@ import { Transaction } from '../../domain/entities/transaction.entity';
 import { TransactionAction } from '../../domain/enums/transaction-action.enum';
 import type { IGetDemoGameBalanceQuery } from '../queries/get-demo-game-balance.query';
 import type { IHttpWebhookService } from '../services/http-webhook-service.interface';
+import { TransactionFailedRequestOutput } from './dto/transaction-failed-request.dto';
 
 export class TransactionRefundRequestCommandInput {
   transaction: Transaction;
@@ -22,14 +23,16 @@ export class TransactionRefundRequestCommandOutput {
 export interface ITransactionRefundRequestCommand {
   execute(
     args: TransactionRefundRequestCommandInput,
-  ): Promise<TransactionRefundRequestCommandOutput>;
+  ): Promise<
+    TransactionRefundRequestCommandOutput | TransactionFailedRequestOutput
+  >;
 }
 
 @Injectable({ scope: Scope.REQUEST })
 export class TransactionRefundRequestCommand
   extends Command<
     TransactionRefundRequestCommandInput,
-    TransactionRefundRequestCommandOutput
+    TransactionRefundRequestCommandOutput | TransactionFailedRequestOutput
   >
   implements ITransactionRefundRequestCommand
 {
@@ -42,7 +45,9 @@ export class TransactionRefundRequestCommand
     super();
   }
 
-  protected async implementation(): Promise<TransactionRefundRequestCommandOutput> {
+  protected async implementation(): Promise<
+    TransactionRefundRequestCommandOutput | TransactionFailedRequestOutput
+  > {
     const { transaction, merchantId } = this._input;
 
     const gameSession = await this._dbContext.gameSessionRepository.get({
@@ -92,7 +97,16 @@ export class TransactionRefundRequestCommand
     const { data } = await this._httpWebhookService.call<{
       balance: number;
       transaction_id: string;
+      error_code?: string;
+      error_description?: string;
     }>(merchant, query);
+
+    if (data.error_code) {
+      return {
+        error_code: data.error_code,
+        error_description: data.error_description,
+      };
+    }
 
     return {
       balance: data.balance,

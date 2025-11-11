@@ -93,10 +93,9 @@ export class GameSession {
 
   initializeSession(eventDispatcher: IEventDispatcher) {
     eventDispatcher.register(
-      new GameSessionInitEvent(
-        `${EventType.GAME_SESSION_INITIALIZED}:${this._gameSessionId}`,
-        { id: this._gameSessionId },
-      ),
+      new GameSessionInitEvent(EventType.GAME_SESSION_INITIALIZED, {
+        id: this._gameSessionId,
+      }),
     );
   }
 }

@@ -6,6 +6,7 @@ import { Transaction } from '../../domain/entities/transaction.entity';
 import { TransactionAction } from '../../domain/enums/transaction-action.enum';
 import { type IGetDemoGameBalanceQuery } from '../queries/get-demo-game-balance.query';
 import { type IHttpWebhookService } from '../services/http-webhook-service.interface';
+import { TransactionFailedRequestOutput } from './dto/transaction-failed-request.dto';
 
 export class TransactionBalanceRequestCommandInput {
   merchantId: string;
@@ -19,14 +20,16 @@ export class TransactionBalanceRequestCommandOutput {
 export interface ITransactionBalanceRequestCommand {
   execute(
     args: TransactionBalanceRequestCommandInput,
-  ): Promise<TransactionBalanceRequestCommandOutput>;
+  ): Promise<
+    TransactionBalanceRequestCommandOutput | TransactionFailedRequestOutput
+  >;
 }
 
 @Injectable({ scope: Scope.REQUEST })
 export class TransactionBalanceRequestCommand
   extends Command<
     TransactionBalanceRequestCommandInput,
-    TransactionBalanceRequestCommandOutput
+    TransactionBalanceRequestCommandOutput | TransactionFailedRequestOutput
   >
   implements ITransactionBalanceRequestCommand
 {
@@ -39,7 +42,9 @@ export class TransactionBalanceRequestCommand
     super();
   }
 
-  protected async implementation(): Promise<TransactionBalanceRequestCommandOutput> {
+  protected async implementation(): Promise<
+    TransactionBalanceRequestCommandOutput | TransactionFailedRequestOutput
+  > {
     const { merchantId, transaction } = this._input;
 
     const gameSession = await this._dbContext.gameSessionRepository.get({
@@ -67,7 +72,16 @@ export class TransactionBalanceRequestCommand
 
     const { data } = await this._httpWebhookService.call<{
       balance: number;
+      error_code?: string;
+      error_description?: string;
     }>(merchant, query);
+
+    if (data.error_code) {
+      return {
+        error_code: data.error_code,
+        error_description: data.error_description,
+      };
+    }
 
     return {
       balance: data.balance,

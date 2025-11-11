@@ -3,6 +3,7 @@ import * as Sentry from '@sentry/nestjs';
 import { nodeProfilingIntegration } from '@sentry/profiling-node';
 
 Sentry.init({
+  enabled: ['stage', 'production'].includes(process.env.NODE_ENV),
   dsn: 'https://315a5b3326ce917d648709a9347fccca@o4510260527693824.ingest.de.sentry.io/4510262573793360',
   integrations: [nodeProfilingIntegration()],
   // Tracing

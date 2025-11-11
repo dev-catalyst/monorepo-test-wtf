@@ -12,7 +12,7 @@ export class Utilities {
     const headers = {
       ...payload,
       'x-merchant-id': merchant.merchantId,
-      'x-timestamp': timestamp.toString(),
+      'x-timestamp': timestamp,
       'x-nonce':
         typeof payload['x-nonce'] === 'string' ? payload['x-nonce'] : nonce,
     };

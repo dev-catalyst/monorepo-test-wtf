@@ -55,3 +55,8 @@ export enum ApiErrorCode {
 
   TRANSACTION_NOT_FOUND = 'WTF-5401',
 }
+
+export enum IntegrationErrorCode {
+  INSUFFICIENT_FUNDS = 'INSUFFICIENT_FUNDS',
+  INTERNAL_ERROR = 'INTERNAL_ERROR',
+}

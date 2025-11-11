@@ -6,6 +6,7 @@ import {
   IsBoolean,
   IsEnum,
   IsNotEmpty,
+  IsOptional,
   IsString,
   IsUrl,
   MaxLength,
@@ -89,9 +90,11 @@ export class InitGameCommandInput {
     description: 'Flag indicating if the game is in demo mode',
     type: Boolean,
     example: false,
+    required: false,
   })
   @IsBoolean({ message: 'Demo mode flag must be a boolean value' })
-  is_demo: boolean;
+  @IsOptional()
+  is_demo?: boolean;
 }
 export class InitGameCommandOutput {
   @ApiProperty({

@@ -6,6 +6,7 @@ import { Transaction } from '../../domain/entities/transaction.entity';
 import { TransactionAction } from '../../domain/enums/transaction-action.enum';
 import type { IGetDemoGameBalanceQuery } from '../queries/get-demo-game-balance.query';
 import type { IHttpWebhookService } from '../services/http-webhook-service.interface';
+import { TransactionFailedRequestOutput } from './dto/transaction-failed-request.dto';
 
 export class TransactionBetRequestCommandInput {
   merchantId: string;
@@ -20,14 +21,16 @@ export class TransactionBetRequestCommandOutput {
 export interface ITransactionBetRequestCommand {
   execute(
     args: TransactionBetRequestCommandInput,
-  ): Promise<TransactionBetRequestCommandOutput>;
+  ): Promise<
+    TransactionBetRequestCommandOutput | TransactionFailedRequestOutput
+  >;
 }
 
 @Injectable({ scope: Scope.REQUEST })
 export class TransactionBetRequestCommand
   extends Command<
     TransactionBetRequestCommandInput,
-    TransactionBetRequestCommandOutput
+    TransactionBetRequestCommandOutput | TransactionFailedRequestOutput
   >
   implements ITransactionBetRequestCommand
 {
@@ -40,7 +43,9 @@ export class TransactionBetRequestCommand
     super();
   }
 
-  protected async implementation(): Promise<TransactionBetRequestCommandOutput> {
+  protected async implementation(): Promise<
+    TransactionBetRequestCommandOutput | TransactionFailedRequestOutput
+  > {
     const { merchantId, transaction } = this._input;
 
     const gameSession = await this._dbContext.gameSessionRepository.get({
@@ -75,7 +80,16 @@ export class TransactionBetRequestCommand
     const { data } = await this._httpWebhookService.call<{
       balance: number;
       transaction_id: string;
+      error_code?: string;
+      error_description?: string;
     }>(merchant, query);
+
+    if (data.error_code) {
+      return {
+        error_code: data.error_code,
+        error_description: data.error_description,
+      };
+    }
 
     return {
       balance: data.balance,

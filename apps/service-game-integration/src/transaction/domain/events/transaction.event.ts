@@ -12,5 +12,9 @@ export class TransactionEvent extends Event<
   EventType,
   TransactionEventPayload
 > {
-  eventType = EventType.TRANSACTION_BALANCE_REQUEST;
+  public override eventType: EventType;
+  constructor(type: EventType, payload: TransactionEventPayload) {
+    super(type, payload);
+    this.eventType = type;
+  }
 }

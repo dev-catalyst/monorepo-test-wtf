@@ -49,13 +49,6 @@ export class GetDemoGameBalanceQuery
       }
     }
 
-    if (transaction.playerId === 'demo-player-2') {
-      console.log(transaction);
-      console.log(transactions);
-      console.log('---');
-      console.log(balance);
-    }
-
     return {
       balance,
       transactionId: transaction.transactionId,

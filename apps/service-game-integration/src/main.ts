@@ -7,7 +7,7 @@ async function bootstrap() {
   const logger = new ConsoleLogger().setNamespace('service-game-integration');
 
   try {
-    logger.log('Starting Application');
+    logger.log(`Starting Application: [env: ${process.env.NODE_ENV}]`);
 
     const launcher = new Launcher(logger);
     await launcher.init();

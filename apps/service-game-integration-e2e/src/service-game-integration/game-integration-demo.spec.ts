@@ -18,7 +18,7 @@ function headers(params?: Record<string, any>): Record<string, string> {
   return getMerchantHeaders(merchant, { ...params });
 }
 
-describe('[Demo Game Flow E2E Tests]', () => {
+describe('[Game Integration: Demo]', () => {
   let demoSessionId: string;
   let demoPlayerId: string;
   let gameSession: GameSession;
@@ -92,7 +92,7 @@ describe('[Demo Game Flow E2E Tests]', () => {
     });
   });
 
-  describe('Demo Game Transaction Flow', () => {
+  describe('Demo Game Transactions', () => {
     it('should handle balance request and return initial demo balance of 10000', async () => {
       const balanceRequest = {
         action: 'balance',
@@ -361,7 +361,7 @@ describe('[Demo Game Flow E2E Tests]', () => {
     });
   });
 
-  xdescribe('Demo vs Real Game Separation', () => {
+  describe('Demo vs Real Game Separation', () => {
     it('should not affect real game sessions when demo transactions occur', async () => {
       // This test ensures demo mode isolation
       // (In a real implementation, you might have real session logic to test against)

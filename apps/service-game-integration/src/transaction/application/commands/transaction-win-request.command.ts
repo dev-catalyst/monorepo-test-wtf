@@ -8,6 +8,7 @@ import { Transaction } from '../../domain/entities/transaction.entity';
 import { TransactionAction } from '../../domain/enums/transaction-action.enum';
 import type { IGetDemoGameBalanceQuery } from '../queries/get-demo-game-balance.query';
 import type { IHttpWebhookService } from '../services/http-webhook-service.interface';
+import { TransactionFailedRequestOutput } from './dto/transaction-failed-request.dto';
 
 export class TransactionWinRequestCommandInput {
   transaction: Transaction;
@@ -22,14 +23,16 @@ export class TransactionWinRequestCommandOutput {
 export interface ITransactionWinRequestCommand {
   execute(
     args: TransactionWinRequestCommandInput,
-  ): Promise<TransactionWinRequestCommandOutput>;
+  ): Promise<
+    TransactionWinRequestCommandOutput | TransactionFailedRequestOutput
+  >;
 }
 
 @Injectable({ scope: Scope.REQUEST })
 export class TransactionWinRequestCommand
   extends Command<
     TransactionWinRequestCommandInput,
-    TransactionWinRequestCommandOutput
+    TransactionWinRequestCommandOutput | TransactionFailedRequestOutput
   >
   implements ITransactionWinRequestCommand
 {
@@ -42,7 +45,9 @@ export class TransactionWinRequestCommand
     super();
   }
 
-  protected async implementation(): Promise<TransactionWinRequestCommandOutput> {
+  protected async implementation(): Promise<
+    TransactionWinRequestCommandOutput | TransactionFailedRequestOutput
+  > {
     const { transaction, merchantId } = this._input;
 
     // Get the game session to check if it's demo mode
@@ -93,7 +98,16 @@ export class TransactionWinRequestCommand
     const { data } = await this._httpWebhookService.call<{
       balance: number;
       transaction_id: string;
+      error_code?: string;
+      error_description?: string;
     }>(merchant, query);
+
+    if (data.error_code) {
+      return {
+        error_code: data.error_code,
+        error_description: data.error_description,
+      };
+    }
 
     return {
       balance: data.balance,

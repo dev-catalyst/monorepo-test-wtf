@@ -41,7 +41,11 @@ export class HttpWebhookService implements IHttpWebhookService {
       'x-nonce': nonce,
     };
 
-    const signature = Utilities.getMerchantSignature(merchant, payload);
+    const signature = Utilities.getMerchantSignature(
+      merchant,
+      timestamp.toString(),
+      payload,
+    );
 
     return {
       ...headers,

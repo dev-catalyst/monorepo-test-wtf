@@ -5,6 +5,7 @@ import { MessageQueuePayload } from '@wtfstudios/common';
 
 import { CommandToken } from '../../../common/di-tokens';
 import { EventType } from '../../../common/domain/event.interface';
+import { TransactionFailedRequestOutput } from '../../application/commands/dto/transaction-failed-request.dto';
 import {
   type ITransactionBalanceRequestCommand,
   TransactionBalanceRequestCommandInput,
@@ -18,10 +19,12 @@ import {
 import {
   type ITransactionRefundRequestCommand,
   TransactionRefundRequestCommandInput,
+  TransactionRefundRequestCommandOutput,
 } from '../../application/commands/transaction-refund-request.command';
 import {
   type ITransactionWinRequestCommand,
   TransactionWinRequestCommandInput,
+  TransactionWinRequestCommandOutput,
 } from '../../application/commands/transaction-win-request.command';
 
 @Controller()
@@ -40,28 +43,36 @@ export class TransactionControllerKafka {
   @MessagePattern(EventType.TRANSACTION_BALANCE_REQUEST)
   handleBalanceRequest(
     @MessageQueuePayload() payload: TransactionBalanceRequestCommandInput,
-  ): Promise<TransactionBalanceRequestCommandOutput> {
+  ): Promise<
+    TransactionBalanceRequestCommandOutput | TransactionFailedRequestOutput
+  > {
     return this._balanceRequestCommand.execute(payload);
   }
 
   @MessagePattern(EventType.TRANSACTION_BET_REQUEST)
   handleBetRequest(
     @MessageQueuePayload() payload: TransactionBetRequestCommandInput,
-  ): Promise<TransactionBetRequestCommandOutput> {
+  ): Promise<
+    TransactionBetRequestCommandOutput | TransactionFailedRequestOutput
+  > {
     return this._betRequestCommand.execute(payload);
   }
 
   @MessagePattern(EventType.TRANSACTION_WIN_REQUEST)
   handleWinRequest(
     @MessageQueuePayload() payload: TransactionWinRequestCommandInput,
-  ): Promise<TransactionBetRequestCommandOutput> {
+  ): Promise<
+    TransactionWinRequestCommandOutput | TransactionFailedRequestOutput
+  > {
     return this._winRequestCommand.execute(payload);
   }
 
   @MessagePattern(EventType.TRANSACTION_REFUND_REQUEST)
   handleRefundRequest(
     @MessageQueuePayload() payload: TransactionRefundRequestCommandInput,
-  ) {
-    this._refundRequestCommand.execute(payload).then();
+  ): Promise<
+    TransactionRefundRequestCommandOutput | TransactionFailedRequestOutput
+  > {
+    return this._refundRequestCommand.execute(payload);
   }
 }

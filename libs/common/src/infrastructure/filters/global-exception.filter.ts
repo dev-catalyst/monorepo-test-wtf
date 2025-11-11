@@ -23,7 +23,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
   constructor(private readonly _securityService: SecurityService) {}
 
   @SentryExceptionCaptured()
-  catch(exception: unknown, host: ArgumentsHost) {
+  catch(exception: any, host: ArgumentsHost) {
     const loggingHelper = new LoggingHelper({
       logger: this._logger,
       securityService: this._securityService,
@@ -104,7 +104,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       },
       payload,
     );
-    this._logger.error((exception as any).toString());
+    this._logger.error(exception?.stack ?? exception?.toString());
 
     response.status(status).json(errorResponse);
   }

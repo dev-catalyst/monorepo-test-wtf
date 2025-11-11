@@ -7,6 +7,7 @@ import { lastValueFrom } from 'rxjs';
 import {
   ApiErrorCode,
   BusinessLogicException,
+  IntegrationErrorCode,
   ResourceNotFoundException,
 } from '@wtfstudios/common';
 
@@ -123,6 +124,8 @@ export class CreateTransactionCommand
     const response: {
       balance: number;
       transactionId?: string;
+      error_code?: IntegrationErrorCode;
+      error_description?: string;
     } = await lastValueFrom(
       this._messageQueueService.requestWithResponse(
         new TransactionEvent(type, {
@@ -144,6 +147,14 @@ export class CreateTransactionCommand
         }),
       ),
     );
+
+    if (response?.error_code) {
+      throw new BusinessLogicException(
+        ApiErrorCode.INTERNAL_SERVICE_ERROR,
+        `Transaction processing failed with error code ${response.error_code}`,
+        `Transaction processing failed for transaction ID ${transaction.transactionId} with error code ${response.error_code} and description: ${response.error_description}`,
+      );
+    }
 
     return gameAdapter.transformResponse({ transaction, response });
   }

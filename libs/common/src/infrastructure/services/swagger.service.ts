@@ -19,7 +19,9 @@ export class SwaggerService {
       .addBearerAuth()
       .build();
 
-    const document = SwaggerModule.createDocument(app, options);
+    const document = SwaggerModule.createDocument(app, options, {
+      deepScanRoutes: true,
+    });
     SwaggerModule.setup('api/docs', app, document, {
       jsonDocumentUrl: 'api/docs/json',
       yamlDocumentUrl: 'api/docs/yaml',

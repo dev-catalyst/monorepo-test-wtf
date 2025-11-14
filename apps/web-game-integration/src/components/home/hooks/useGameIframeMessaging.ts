@@ -2,6 +2,7 @@
 import { RefObject, useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
+import { BetPayload, placeBetOnLeague } from '@/app/actions/live-league/common';
 import {
   getJackpotBalance,
   placeBet,
@@ -81,6 +82,19 @@ export const useIframeMessaging = (
     },
     [merchantId, gameId, playerId, sessionId],
   );
+  const createLeagueBet = useCallback(
+    async (betData: BetPayload) => {
+      const gameData = await placeBetOnLeague(
+        merchantId,
+        gameId,
+        playerId,
+        sessionId,
+        betData,
+      );
+      return gameData;
+    },
+    [merchantId, gameId, playerId, sessionId],
+  );
 
   useEffect(() => {
     const handleMessage = async (event: MessageEvent<IframeRequestMessage>) => {
@@ -111,12 +125,7 @@ export const useIframeMessaging = (
 
           return postToIframe({
             type: 'GAME_JACKPOT',
-            data: await getJackpotBalance(
-              merchantId,
-              gameId,
-              playerId,
-              sessionId,
-            ),
+            data: await getJackpotBalance(merchantId, gameId),
           });
         case 'GAME_AMOUNT': {
           const isSTBSet = gamePrefsStorage.isShowTinyBetSet();
@@ -192,6 +201,12 @@ export const useIframeMessaging = (
             type: 'INFINITE_WTC_RACE',
             data: gamePrefsStorage.getIsInfiniteWtcRace(),
           });
+
+        case 'PLACE_LEAGUE_BET': {
+          debugHandledEvents(type, data);
+          await createLeagueBet(data);
+          return;
+        }
         default:
           console.log(`UNHANDLED MESSAGE EVENT: type=${type}`, data);
           return;
@@ -214,5 +229,6 @@ export const useIframeMessaging = (
     postToIframe,
     sessionId,
     playerId,
+    createLeagueBet,
   ]);
 };

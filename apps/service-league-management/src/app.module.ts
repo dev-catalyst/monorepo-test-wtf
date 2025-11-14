@@ -11,16 +11,20 @@ import {
 } from '@wtfstudios/common';
 
 import { CommonModule } from './common/common.module';
+import { GameDifficultyModule } from './game-difficulty/game-difficulty.module';
+import { GameRoundModule } from './game-round/game-round.module';
 import { JackpotModule } from './jackpot-pool/jackpot.module';
+import { LiveLeagueRoundModule } from './live-league-round/live-league-round.module';
 
 @Module({
   imports: [
     SentryModule.forRoot(),
     HttpModule,
     CommonModule,
-    // GameDifficultyModule,
+    GameDifficultyModule,
     JackpotModule,
-    // GameRoundModule,
+    GameRoundModule,
+    LiveLeagueRoundModule,
   ],
   providers: [SwaggerService],
 })

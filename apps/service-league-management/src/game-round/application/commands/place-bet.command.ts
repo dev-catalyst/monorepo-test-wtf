@@ -252,8 +252,8 @@ export class PlaceBetCommand
     const response = await this._httpService.post(`${gameIntegrationUrl}`, {
       action: 'BET',
       amount: betAmount,
-      gameSessionId: sessionId,
-      roundId: gameRound.gameRoundId,
+      session_id: sessionId,
+      round_id: gameRound.gameRoundId,
     });
 
     if (!response) {

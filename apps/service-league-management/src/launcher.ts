@@ -47,6 +47,11 @@ export default class Launcher {
   initMiddleware(): void {
     const configService = this._app.get(ConfigService);
 
+    this._app.enableCors({
+      origin: [process.env.GAME_LAUNCHER_URL],
+      credentials: true,
+    });
+
     this._app.connectMicroservice(getKafkaConfig(configService));
 
     this._app.setGlobalPrefix('league-management', {

@@ -1,29 +1,31 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { BetData, GameData, GameResult } from '@/lib/types/game-data';
+import { API_ROUTE } from '@/lib/constants/api';
+import {
+  BetData,
+  GameData,
+  GameResult,
+  JackpotPoolData,
+} from '@/lib/types/game-data';
 import { get, post } from '@/lib/utils/http-utils';
 
 export async function getJackpotBalance(
   merchantId: string,
   gameId: string,
-  playerId: string,
-  sessionId: string,
 ): Promise<number | null> {
-  const resp = (await get(
-    '/jackpots',
+  const resp = await get<JackpotPoolData>(
+    `${API_ROUTE}/jackpots`,
     [],
     new URLSearchParams({
       merchantId,
       gameId,
-      playerId,
-      sessionId,
     }),
-  )) as { error?: boolean; data?: any };
+  );
 
   if (!resp.error) {
-    return Number.parseFloat(resp.data.value);
+    return resp.data.balance;
   }
 
-  return null; // debug: 1000;
+  return null;
 }
 
 export async function placeBet(
@@ -33,7 +35,7 @@ export async function placeBet(
   sessionId: string,
   payload: BetData,
 ): Promise<GameData | null> {
-  const resp = await post('/game-rounds/bet', {
+  const resp = await post(`${API_ROUTE}/game-rounds/bet`, {
     merchantId,
     gameId,
     playerId,
@@ -42,6 +44,7 @@ export async function placeBet(
   });
 
   if (!resp.error) {
+    console.log(`>>> Place Bet Response`, resp);
     return resp.data;
   }
 
@@ -55,7 +58,7 @@ export async function startGame(
   sessionId: string,
   roundId: string,
 ): Promise<string | null> {
-  const resp = await post('/game-rounds/start', {
+  const resp = await post(`${API_ROUTE}/game-rounds/start`, {
     merchantId,
     gameId,
     playerId,
@@ -64,6 +67,7 @@ export async function startGame(
   });
 
   if (!resp.error) {
+    console.log(`>>> Start Game Response`, resp);
     return resp.data;
   }
 
@@ -78,7 +82,7 @@ export async function sendGameResult(
   roundId: string,
   payload: any,
 ): Promise<GameResult | null> {
-  const resp = await post('/game-rounds/settle', {
+  const resp = await post(`${API_ROUTE}/game-rounds/settle`, {
     merchantId,
     gameId,
     playerId,
@@ -88,6 +92,7 @@ export async function sendGameResult(
   });
 
   if (!resp.error) {
+    console.log(`>>> Send Game Result Response`, resp);
     return resp.data;
   }
 

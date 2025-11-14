@@ -69,7 +69,7 @@ export class CreateTransactionCommand
 
     await gameAdapter.validateRequest(headers, request);
 
-    const { action, amount, gameSessionId, roundId } =
+    const { action, amount, gameSessionId, roundId, betTransactionId } =
       gameAdapter.transformRequest(request);
 
     const gameSession = await this._dbContext.gameSessionRepository.get({
@@ -84,7 +84,12 @@ export class CreateTransactionCommand
       );
     }
 
-    if (gameSession.status !== GameSessionStatus.ACTIVE) {
+    // TODO: keep only ACTIVE
+    if (
+      ![GameSessionStatus.ACTIVE, GameSessionStatus.INITIATED].includes(
+        gameSession.status,
+      )
+    ) {
       throw new BusinessLogicException(
         ApiErrorCode.GAME_SESSION_NOT_ACTIVE,
         `Game session with ID ${gameSessionId} is not active`,
@@ -96,6 +101,7 @@ export class CreateTransactionCommand
       new Transaction({
         action,
         amount,
+        betTransactionId,
         currency: gameSession.currency,
         externalSessionId: gameSession.externalSessionId,
         gameId: gameSession.gameId,

@@ -15,9 +15,9 @@ export interface IPrizePoolRepository {
   //  * Increment prize pool value based on bet amount
   //  * Returns the seed amount that was added
   //  */
-  // incrementPool(
-  //   merchantId: string,
-  //   gameId: string,
-  //   betAmount: number,
-  // ): Promise<number | undefined>;
+  incrementPool(
+    merchantId: string,
+    gameId: string,
+    betAmount: number,
+  ): Promise<number>;
 }

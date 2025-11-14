@@ -1,6 +1,8 @@
 import { Injectable, Scope } from '@nestjs/common';
 import { ApiProperty } from '@nestjs/swagger';
 
+import { IsNotEmpty, IsString } from 'class-validator';
+
 import { ApiErrorCode, ResourceNotFoundException } from '@wtfstudios/common';
 
 import { Query } from '../../../common/application/query.interface';
@@ -10,12 +12,16 @@ export class GetJackpotQueryInput {
     description: 'Merchant ID',
     type: String,
   })
+  @IsNotEmpty({ message: 'Merchant ID is required' })
+  @IsString({ message: 'Merchant ID must be a string' })
   merchantId: string;
 
   @ApiProperty({
     description: 'Game ID',
     type: String,
   })
+  @IsNotEmpty({ message: 'Game ID is required' })
+  @IsString({ message: 'Game ID must be a string' })
   gameId: string;
 }
 
@@ -43,6 +49,12 @@ export class GetJackpotQueryOutput {
     type: Boolean,
   })
   isActive: boolean;
+
+  @ApiProperty({
+    description: 'The current balance of the jackpot',
+    type: Number,
+  })
+  balance: number;
 }
 
 export interface IGetJackpotPoolQuery {
@@ -72,6 +84,7 @@ export class GetJackpotQuery
     return {
       id: jackpot.jackpotPoolId,
       merchantId: jackpot.merchantId,
+      balance: jackpot.balance,
       gameId: jackpot.gameId,
       isActive: jackpot.isActive,
     };

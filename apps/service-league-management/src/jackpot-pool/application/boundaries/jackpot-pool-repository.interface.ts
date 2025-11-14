@@ -11,13 +11,13 @@ export interface IJackpotPoolRepository {
   //   gameId: string,
   // ): Promise<JackpotPool | null>;
   //
-  // /**
-  //  * Increment jackpot pool value based on bet amount
-  //  * Returns the seed amount that was added
-  //  */
-  // incrementPool(
-  //   merchantId: string,
-  //   gameId: string,
-  //   betAmount: number,
-  // ): Promise<number | undefined>;
+  /**
+   * Increment jackpot pool value based on bet amount
+   * Returns the seed amount that was added
+   */
+  incrementPool(
+    merchantId: string,
+    gameId: string,
+    betAmount: number,
+  ): Promise<number>;
 }

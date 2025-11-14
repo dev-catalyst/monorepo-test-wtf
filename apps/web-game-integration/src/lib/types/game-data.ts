@@ -26,6 +26,14 @@ export interface GameData {
   gameDifficulty: GameDifficulty;
 }
 
+export interface JackpotPoolData {
+  id: string;
+  merchantId: string;
+  gameId: string;
+  balance: number;
+  isActive: boolean;
+}
+
 export interface GameResult {
   transactionId: string;
   roundId: string;

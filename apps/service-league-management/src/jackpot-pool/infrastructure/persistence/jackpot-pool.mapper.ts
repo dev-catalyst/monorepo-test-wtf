@@ -13,7 +13,7 @@ export class JackpotPoolMapper {
       jackpotPoolId: entity.id,
       merchantId: entity.merchant_id,
       gameId: entity.game_id,
-      balance: entity.balance.toNumber(),
+      balance: entity.balance?.toNumber(),
       isActive: entity.is_active,
     });
   }

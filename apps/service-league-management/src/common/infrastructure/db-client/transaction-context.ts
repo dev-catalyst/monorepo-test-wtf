@@ -2,10 +2,6 @@ import { Injectable, Scope } from '@nestjs/common';
 
 import { Prisma } from '@wtfstudios/db-client-league-management';
 
-/**
- * Request-scoped service that holds the current transaction client.
- * This allows repositories to access the active transaction without circular dependencies.
- */
 @Injectable({ scope: Scope.REQUEST })
 export class TransactionContext {
   private _transactionClient: Prisma.TransactionClient | null = null;

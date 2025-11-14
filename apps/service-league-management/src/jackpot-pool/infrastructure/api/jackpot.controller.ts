@@ -7,7 +7,7 @@ import {
   Patch,
   Query,
 } from '@nestjs/common';
-import { ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { CommandToken, QueryToken } from '../../../common/di-tokens';
 import {
@@ -32,6 +32,10 @@ export class JackpotController {
   ) {}
 
   @Get()
+  @ApiOperation({
+    summary: 'Get jackpot pool details',
+    description: 'Retrieve jackpot pool information by merchant and game ID',
+  })
   @ApiResponse({
     status: 200,
     description: 'Jackpot details',
@@ -48,6 +52,10 @@ export class JackpotController {
   }
 
   @Patch(':jackpotId')
+  @ApiOperation({
+    summary: 'Update jackpot pool',
+    description: 'Update jackpot pool configuration and settings',
+  })
   @ApiResponse({
     status: 200,
     description: 'Jackpot updated successfully',

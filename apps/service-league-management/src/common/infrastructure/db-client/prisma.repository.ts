@@ -15,16 +15,10 @@ export abstract class PrismaRepository<T extends keyof DatabaseClient> {
     this.repository = this.client[modelName];
   }
 
-  /**
-   * Get the database client (transaction client if in a transaction, otherwise regular client)
-   */
   protected get transactionClient(): DatabaseClient {
     return (this.transactionContext.transactionClient as any) || this.client;
   }
 
-  /**
-   * Get the repository for the current context (uses transaction client if available)
-   */
   protected get repositoryTx() {
     return this.transactionClient[this.modelName];
   }

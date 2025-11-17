@@ -10,7 +10,6 @@ import { getErrorMessage } from './errors-utils';
 function normalizeUrl(base: string, path: string): string {
   const baseClean = base.replace(/\/+$/, ''); // remove trailing slashes
   const pathClean = path.replace(/^\/+/, ''); // remove leading slashes
-
   return `${baseClean}/${pathClean}`;
 }
 

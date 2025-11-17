@@ -14,7 +14,7 @@ import type { IHttpService } from '@wtfstudios/common';
 
 import { Command } from '../../../common/application/command.interface';
 import { DIToken } from '../../../common/di-tokens';
-import { LegacyApiService } from '../services/legacy-api.service';
+import type { IBettingGateway } from '../boundaries/betting-gateway.interface';
 
 export class LiveLeagueBetPayload {
   @ApiProperty({ description: 'Race ID', type: String })
@@ -93,7 +93,8 @@ export class LiveLeaguePlaceBetCommand
 {
   constructor(
     @Inject(DIToken.HTTP_SERVICE) private readonly _httpService: IHttpService,
-    private readonly _legacyApiService: LegacyApiService,
+    @Inject(DIToken.BETTING_GATEWAY)
+    private readonly _bettingGateway: IBettingGateway,
   ) {
     super();
   }
@@ -104,17 +105,7 @@ export class LiveLeaguePlaceBetCommand
 
     if (betAmount <= 0) throw new BadRequestException('Invalid bet amount');
 
-    const leagueRound = await this._dbContext.liveLeagueRoundRepository.create({
-      merchantId,
-      gameId,
-      sessionId,
-      playerId,
-      ...payload,
-      gameRoundId: `llr_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
-      selectedOptionId: parseInt(payload.selectedOptionId),
-    });
-
-    const legacyApiResponse = await this._legacyApiService.placeBet({
+    const betResponse = await this._bettingGateway.placeBet({
       raceId: raceId,
       betSpec: { horsePicks: [Number(selectedOptionId)] },
       amount: betAmount * 1e6,
@@ -122,6 +113,16 @@ export class LiveLeaguePlaceBetCommand
       merchantId: merchantId,
       playerId: playerId,
       sessionId: sessionId,
+    });
+
+    const leagueRound = await this._dbContext.liveLeagueRoundRepository.create({
+      merchantId,
+      gameId,
+      sessionId,
+      playerId,
+      ...payload,
+      gameRoundId: `llr_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+      betId: betResponse?.data?.id,
     });
 
     const gameIntegrationUrl =
@@ -133,7 +134,6 @@ export class LiveLeaguePlaceBetCommand
       amount: betAmount,
       gameSessionId: sessionId,
       roundId: leagueRound.gameRoundId,
-      betTransactionId: legacyApiResponse?.data?.txnHash,
     });
 
     return {

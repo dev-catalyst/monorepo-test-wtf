@@ -99,4 +99,13 @@ export class LiveLeagueRoundRepository
     if (!round) return null;
     return LiveLeagueRoundMapper.toDto(round);
   }
+
+  async getPendingRounds(): Promise<LiveLeagueRoundEntity[]> {
+    const rounds = await this.repositoryTx.findMany({
+      where: { status: LiveLeagueRoundStatus.ACTIVE },
+      orderBy: { created_at: 'asc' },
+    });
+
+    return rounds.map(LiveLeagueRoundMapper.toDto);
+  }
 }

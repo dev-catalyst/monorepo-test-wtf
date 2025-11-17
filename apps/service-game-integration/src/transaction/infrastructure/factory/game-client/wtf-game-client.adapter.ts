@@ -35,14 +35,12 @@ export class WtfGameClientAdapter implements IGameClientAdapter {
   transformRequest(request: { [key: string]: unknown }): GameAdapterRequest {
     this._logger.log(`transformRequest; ${JSON.stringify(request)}`);
 
-    const { action, amount, session_id, round_id, bet_transaction_id } =
-      request as {
-        action: string;
-        amount?: number;
-        session_id: string;
-        round_id: string;
-        bet_transaction_id?: string;
-      };
+    const { action, amount, session_id, round_id } = request as {
+      action: string;
+      amount?: number;
+      session_id: string;
+      round_id: string;
+    };
 
     // Map string action to enum
     let transactionAction: TransactionAction;
@@ -67,7 +65,6 @@ export class WtfGameClientAdapter implements IGameClientAdapter {
       amount,
       gameSessionId: session_id,
       roundId: round_id,
-      betTransactionId: bet_transaction_id,
     };
   }
 
@@ -83,7 +80,7 @@ export class WtfGameClientAdapter implements IGameClientAdapter {
     };
   }
 
-  transformError(error: Error, details?: unknown): Error {
+  transformError(error: Error): Error {
     this._logger.warn(`transformError: ${error.message}`, error.stack);
 
     return new Error(`WTF Game Client Error: ${error.message}`);

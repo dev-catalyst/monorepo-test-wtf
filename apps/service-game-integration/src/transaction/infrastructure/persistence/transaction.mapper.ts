@@ -71,9 +71,9 @@ export class TransactionMapper {
       ...(roundId && { round_id: roundId }),
       ...(sessionId && { session_id: sessionId }),
       ...(externalSessionId && { external_session_id: externalSessionId }),
-      ...(externalTransactionId && {
-        external_transaction_id: externalTransactionId,
-      }),
+      ...{
+        external_transaction_id: externalTransactionId || '',
+      },
     };
   }
 
@@ -110,9 +110,9 @@ export class TransactionMapper {
         },
       }),
       ...(externalSessionId && { external_session_id: externalSessionId }),
-      ...(externalTransactionId && {
-        external_transaction_id: externalTransactionId,
-      }),
+      ...{
+        external_transaction_id: externalTransactionId || '',
+      },
       ...(betTransactionId && { bet_transaction_id: betTransactionId }),
     };
   }

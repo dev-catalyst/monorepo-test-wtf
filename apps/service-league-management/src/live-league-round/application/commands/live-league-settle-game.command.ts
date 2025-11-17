@@ -1,13 +1,13 @@
 import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
 import { ApiProperty } from '@nestjs/swagger';
 
-import { IsNotEmpty, IsNumber, IsString } from 'class-validator';
+import { IsNotEmpty, IsString } from 'class-validator';
 
 import type { IHttpService } from '@wtfstudios/common';
 
 import { Command } from '../../../common/application/command.interface';
 import { DIToken } from '../../../common/di-tokens';
-import type { IGameRoundRepository } from '../../../game-round/application/boundaries/game-round-repository.interface';
+import { LiveLeagueRoundStatus } from '../../domain/enums/live-league-round-status.enum';
 
 export class LiveLeagueSettleGameCommandInput {
   @ApiProperty({ description: 'Merchant ID', type: String })
@@ -35,9 +35,8 @@ export class LiveLeagueSettleGameCommandInput {
   @IsNotEmpty()
   roundId: string;
 
-  @ApiProperty({ description: 'Winning Option ID', type: Number })
-  @IsNumber()
-  winningOptionId: number;
+  @ApiProperty({ description: 'Win amount', type: Number })
+  amount: number;
 }
 
 export class LiveLeagueSettleGameCommandOutput {
@@ -47,7 +46,7 @@ export class LiveLeagueSettleGameCommandOutput {
   @ApiProperty({ description: 'Round ID', type: String })
   roundId: string;
 
-  @ApiProperty({ description: 'Bet amount', type: Number })
+  @ApiProperty({ description: 'Win amount', type: Number })
   amount: number;
 }
 
@@ -72,35 +71,44 @@ export class LiveLeagueSettleGameCommand
   }
 
   protected async implementation() {
-    const { merchantId, gameId, sessionId, playerId, roundId } = this._input;
-
-    // Fetch specific round
-    const round = await this._dbContext.liveLeagueRoundRepository.getActive({
-      merchantId,
-      gameId,
-      sessionId,
-      playerId,
-    });
-
-    if (!round) throw new BadRequestException('Round not found');
-
-    const betAmount = round.betAmount;
+    const { sessionId, roundId, amount } = this._input;
 
     const gameIntegrationUrl =
       process.env.GAME_INTEGRATION_URL ||
       'http://localhost:1180/transactions/wtf';
 
+    // Make the win/bet transaction
     await this._httpService.post(`${gameIntegrationUrl}`, {
-      action: 'LOSE',
-      amount: betAmount,
       gameSessionId: sessionId,
       roundId,
+      amount,
+      action: amount > 0 ? 'WIN' : 'LOSE',
     });
 
+    // Find the round by gameRoundId to get the internal round ID
+    const liveLeagueRound = await this._dbContext.liveLeagueRoundRepository.get(
+      {
+        gameRoundId: roundId,
+      },
+    );
+
+    if (!liveLeagueRound) {
+      throw new BadRequestException(
+        `Live league round not found for roundId=${roundId}`,
+      );
+    }
+
+    // Close the round by updating status from ACTIVE to SETTLED
+    await this._dbContext.liveLeagueRoundRepository.updateStatus(
+      liveLeagueRound.id,
+      LiveLeagueRoundStatus.ACTIVE,
+      LiveLeagueRoundStatus.SETTLED,
+    );
+
     return {
-      result: 'LOSE',
       roundId,
-      amount: betAmount,
+      amount,
+      result: amount > 0 ? 'WIN' : 'LOSE',
     };
   }
 }

@@ -6,7 +6,6 @@ export interface GameAdapterRequest {
   amount: number;
   gameSessionId: string;
   roundId: string;
-  betTransactionId?: string;
 }
 
 export interface GameAdapterResponse {

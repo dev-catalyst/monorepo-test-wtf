@@ -4,6 +4,7 @@ export enum DIToken {
   MESSAGE_QUEUE_CLIENT = 'MESSAGE_QUEUE_CLIENT',
   MESSAGE_QUEUE_SERVICE = 'MESSAGE_QUEUE_SERVICE',
   HTTP_SERVICE = 'HTTP_SERVICE',
+  BETTING_GATEWAY = 'BETTING_GATEWAY',
 }
 
 export enum DbContextToken {
@@ -20,6 +21,7 @@ export enum ServiceToken {
 
 export enum QueryToken {
   GET_JACKPOT_POOL = 'GET_JACKPOT_POOL',
+  GET_PENDING_LEAGUE_ROUNDS = 'GET_PENDING_LEAGUE_ROUNDS',
 }
 
 export enum CommandToken {

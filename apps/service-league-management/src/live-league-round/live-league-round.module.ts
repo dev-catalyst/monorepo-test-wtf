@@ -1,21 +1,29 @@
 // import { HttpModule } from '@nestjs/axios';
 import { Module } from '@nestjs/common';
+import { ScheduleModule } from '@nestjs/schedule';
 
 import { HttpService } from '@wtfstudios/common';
 
-import { CommandToken, DIToken } from '../common/di-tokens';
+import { CommandToken, DIToken, QueryToken } from '../common/di-tokens';
 import { LiveLeaguePlaceBetCommand } from './application/commands/live-league-place-bet.command';
 import { LiveLeagueSettleGameCommand } from './application/commands/live-league-settle-game.command';
-import { LegacyApiService } from './application/services/legacy-api.service';
+import { LiveLeagueSettleCronService } from './application/cron/live-league-settle.cron';
+import { GetPendingLeagueRoundsQuery } from './application/queries/get-pending-league-rounds.query';
 import { LiveLeagueRoundController } from './infrastructure/api/live-league-round.controller';
+import { LegacyBettingGateway } from './infrastructure/gateways/legacy-betting.gateway';
 
 @Module({
-  imports: [],
+  imports: [ScheduleModule.forRoot()],
   controllers: [LiveLeagueRoundController],
   providers: [
+    LiveLeagueSettleCronService,
     {
       provide: DIToken.HTTP_SERVICE,
       useClass: HttpService,
+    },
+    {
+      provide: DIToken.BETTING_GATEWAY,
+      useClass: LegacyBettingGateway,
     },
     {
       provide: CommandToken.LEAGUE_ROUND_PLACE_BET,
@@ -25,7 +33,10 @@ import { LiveLeagueRoundController } from './infrastructure/api/live-league-roun
       provide: CommandToken.LEAGUE_ROUND_SETTLE_GAME,
       useClass: LiveLeagueSettleGameCommand,
     },
-    LegacyApiService,
+    {
+      provide: QueryToken.GET_PENDING_LEAGUE_ROUNDS,
+      useClass: GetPendingLeagueRoundsQuery,
+    },
   ],
   exports: [],
 })

@@ -45,7 +45,7 @@ model LiveLeagueRound {
   status             String
   bet_amount         Decimal
   race_id            String
-  selected_option_id Int
+  bet_id             String
   game_slug          String
   created_at         DateTime @default(now())
   updated_at         DateTime @updatedAt

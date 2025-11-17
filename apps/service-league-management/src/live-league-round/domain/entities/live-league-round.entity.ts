@@ -7,7 +7,7 @@ export class LiveLeagueRoundEntity {
   playerId: string;
   betAmount: number;
   raceId: string;
-  selectedOptionId: number;
+  betId: string;
   gameSlug: string;
   createdAt?: Date;
   updatedAt?: Date;

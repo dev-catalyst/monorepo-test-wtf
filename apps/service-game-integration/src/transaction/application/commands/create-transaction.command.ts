@@ -69,7 +69,7 @@ export class CreateTransactionCommand
 
     await gameAdapter.validateRequest(headers, request);
 
-    const { action, amount, gameSessionId, roundId, betTransactionId } =
+    const { action, amount, gameSessionId, roundId } =
       gameAdapter.transformRequest(request);
 
     const gameSession = await this._dbContext.gameSessionRepository.get({
@@ -101,7 +101,6 @@ export class CreateTransactionCommand
       new Transaction({
         action,
         amount,
-        betTransactionId,
         currency: gameSession.currency,
         externalSessionId: gameSession.externalSessionId,
         gameId: gameSession.gameId,

@@ -19,7 +19,7 @@ export class LiveLeagueRoundMapper {
       player_id,
       bet_amount,
       race_id,
-      selected_option_id,
+      bet_id,
       game_slug,
       created_at,
       updated_at,
@@ -34,7 +34,7 @@ export class LiveLeagueRoundMapper {
       playerId: player_id,
       betAmount: bet_amount?.toNumber?.() ?? 0,
       raceId: race_id,
-      selectedOptionId: selected_option_id,
+      betId: bet_id,
       gameSlug: game_slug,
       createdAt: created_at,
       updatedAt: updated_at,
@@ -53,7 +53,7 @@ export class LiveLeagueRoundMapper {
       playerId,
       betAmount,
       raceId,
-      selectedOptionId,
+      betId,
       gameSlug,
     } = dto;
 
@@ -66,8 +66,8 @@ export class LiveLeagueRoundMapper {
       ...(playerId && { player_id: playerId }),
       ...(betAmount !== undefined && { bet_amount: betAmount }),
       ...(raceId && { race_id: raceId }),
-      ...(selectedOptionId !== undefined && {
-        selected_option_id: selectedOptionId,
+      ...(betId !== undefined && {
+        bet_id: betId,
       }),
       ...(gameSlug && { game_slug: gameSlug }),
     };
@@ -84,7 +84,7 @@ export class LiveLeagueRoundMapper {
       playerId,
       betAmount,
       raceId,
-      selectedOptionId,
+      betId,
       gameSlug,
     } = dto;
 
@@ -97,7 +97,7 @@ export class LiveLeagueRoundMapper {
       status: LiveLeagueRoundStatus.ACTIVE,
       bet_amount: new Prisma.Decimal(betAmount),
       race_id: raceId,
-      selected_option_id: selectedOptionId,
+      bet_id: betId,
       game_slug: gameSlug,
     };
   }

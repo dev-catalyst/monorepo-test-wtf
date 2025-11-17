@@ -15,4 +15,5 @@ export interface ILiveLeagueRoundRepository {
     toStatus: LiveLeagueRoundStatus,
   ): Promise<{ id: string; status: LiveLeagueRoundStatus; updatedAt: Date }>;
   findById(roundId: string): Promise<LiveLeagueRoundEntity | null>;
+  getPendingRounds(): Promise<LiveLeagueRoundEntity[]>;
 }

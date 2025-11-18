@@ -1,4 +1,10 @@
-import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  Logger,
+  Scope,
+} from '@nestjs/common';
 import { ApiProperty } from '@nestjs/swagger';
 
 import { Type } from 'class-transformer';
@@ -91,6 +97,8 @@ export class LiveLeaguePlaceBetCommand
   >
   implements ILiveLeaguePlaceBetCommand
 {
+  private readonly _logger = new Logger(LiveLeaguePlaceBetCommand.name);
+
   constructor(
     @Inject(DIToken.HTTP_SERVICE) private readonly _httpService: IHttpService,
     @Inject(DIToken.BETTING_GATEWAY)
@@ -129,12 +137,18 @@ export class LiveLeaguePlaceBetCommand
       process.env.GAME_INTEGRATION_URL ||
       'http://localhost:1180/transactions/wtf';
 
-    await this._httpService.post(`${gameIntegrationUrl}`, {
-      action: 'BET',
-      amount: betAmount,
-      session_id: sessionId,
-      round_id: leagueRound.gameRoundId,
-    });
+    try {
+      await this._httpService.post(`${gameIntegrationUrl}`, {
+        action: 'BET',
+        amount: betAmount,
+        session_id: sessionId,
+        round_id: leagueRound.gameRoundId,
+      });
+    } catch (e) {
+      this._logger.error(
+        `Failed to notify game integration service: ${e.message}`,
+      );
+    }
 
     // TODO: Handle response and errors appropriately
 

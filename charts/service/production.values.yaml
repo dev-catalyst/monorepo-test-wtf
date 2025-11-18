@@ -1,7 +1,7 @@
 ingress:
   external:
     alb:
-      securityGroupIds: [sg-00000000000000000] #to-do change
+      securityGroupIds: [ sg-00000000000000000 ] #to-do change
     hosts:
       - "aggregator.wtfleagues.com"
 
@@ -19,5 +19,5 @@ configuration:
   kafkaBrokers: ~ #to-do change
   nodeEnv: production
   launcher:
-    api: "todo" #to-do change
     url: "todo" #to-do change
+    legacyBaseUrl: "todo" #to-do change

@@ -80,9 +80,9 @@ Define container env
 - name: RGS_REDIS_URL
   value: "redis://{{ .Values.configuration.redis.url }}:{{ .Values.configuration.redis.port }}"
 - name: GAME_INTEGRATION_URL
-  value: "http://service-game-integration.service.svc.cluster.local"
-- name: GAME_LAUNCHER_API
-  value: "{{ .Values.configuration.launcher.api }}"
+  value: "http://service-game-integration.service.svc.cluster.local/api/transactions/wtf"
 - name: GAME_LAUNCHER_URL
   value: "{{ .Values.configuration.launcher.url }}"
+- name: LEGACY_BASE_URL
+  value: "{{ .Values.configuration.launcher.legacyBaseUrl }}"
 {{- end }}

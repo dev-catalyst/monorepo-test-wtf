@@ -102,7 +102,7 @@ export const useIframeMessaging = (
 
       if (!allowedIframeOrigins.has(origin)) {
         const warnMsg = `Parent: Message blocked from untrusted origin: ${event.origin}`;
-        return console.warn(warnMsg);
+        console.warn(warnMsg);
       }
 
       // TO DO: having a 'data' prop inside 'event.data' is not good, change it

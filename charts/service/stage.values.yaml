@@ -1,7 +1,7 @@
 ingress:
   external:
     alb:
-      securityGroupIds: [sg-02343729ec4ee5c38]
+      securityGroupIds: [ sg-02343729ec4ee5c38 ]
     hosts:
       - "aggregator.fanplay.gg"
 
@@ -20,5 +20,5 @@ configuration:
   kafkaBrokers: b-1.wtfleagues.zwtzs4.c4.kafka.eu-west-2.amazonaws.com:9092,b-2.wtfleagues.zwtzs4.c4.kafka.eu-west-2.amazonaws.com:9092,b-3.wtfleagues.zwtzs4.c4.kafka.eu-west-2.amazonaws.com:9092
   nodeEnv: stage
   launcher:
-    api: "https://aggregator.fanplay.gg/league-management"
     url: "https://launcher.fanplay.gg"
+    legacyBaseUrl: "https://fanplay-staging.fly.dev/api/v1"

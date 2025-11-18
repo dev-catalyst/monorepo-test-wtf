@@ -26,7 +26,9 @@ describe('[Game Integration: Demo]', () => {
   beforeAll(async () => {
     // Setup test data
     merchant = await prisma.merchant.findFirst();
-    testGame = await prisma.game.findFirst();
+    testGame = await prisma.game.findFirst({
+      where: { id: '019a5867-fb58-7b6f-b0b1-a14718db3085' },
+    });
 
     if (!merchant) {
       throw new Error('No merchant found in database for testing');

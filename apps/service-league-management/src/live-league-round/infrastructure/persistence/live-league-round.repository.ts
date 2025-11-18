@@ -91,15 +91,6 @@ export class LiveLeagueRoundRepository
     };
   }
 
-  async findById(roundId: string): Promise<LiveLeagueRoundEntity | null> {
-    const round = await this.repositoryTx.findUnique({
-      where: { id: roundId },
-    });
-
-    if (!round) return null;
-    return LiveLeagueRoundMapper.toDto(round);
-  }
-
   async getPendingRounds(): Promise<LiveLeagueRoundEntity[]> {
     const rounds = await this.repositoryTx.findMany({
       where: { status: LiveLeagueRoundStatus.ACTIVE },

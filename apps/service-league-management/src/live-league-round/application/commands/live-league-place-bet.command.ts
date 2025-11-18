@@ -132,9 +132,11 @@ export class LiveLeaguePlaceBetCommand
     await this._httpService.post(`${gameIntegrationUrl}`, {
       action: 'BET',
       amount: betAmount,
-      gameSessionId: sessionId,
-      roundId: leagueRound.gameRoundId,
+      session_id: sessionId,
+      round_id: leagueRound.gameRoundId,
     });
+
+    // TODO: Handle response and errors appropriately
 
     return {
       roundId: leagueRound.gameRoundId,

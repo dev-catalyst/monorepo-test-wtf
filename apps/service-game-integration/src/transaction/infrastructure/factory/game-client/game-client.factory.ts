@@ -10,7 +10,7 @@ export class GameClientFactory implements IGameClientFactory {
   constructor(private readonly _wtfGameClientAdapter: WtfGameClientAdapter) {}
 
   getAdapter(gameClientName: GameClient): IGameClientAdapter {
-    switch (gameClientName) {
+    switch (gameClientName.toUpperCase()) {
       case GameClient.WTF:
         return this._wtfGameClientAdapter;
       default:

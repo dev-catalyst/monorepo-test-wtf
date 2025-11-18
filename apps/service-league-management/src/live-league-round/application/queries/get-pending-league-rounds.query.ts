@@ -18,7 +18,7 @@ export class GetPendingLeagueRoundsQuery extends Query<
   null,
   PendingLeagueRound[]
 > {
-  private readonly logger = new Logger(GetPendingLeagueRoundsQuery.name);
+  private readonly _logger = new Logger(GetPendingLeagueRoundsQuery.name);
 
   constructor() {
     super();
@@ -32,7 +32,7 @@ export class GetPendingLeagueRoundsQuery extends Query<
       const pendingRounds =
         await this._dbContext.liveLeagueRoundRepository.getPendingRounds();
 
-      this.logger.debug(`Found ${pendingRounds.length} pending league rounds`);
+      this._logger.debug(`Found ${pendingRounds.length} pending league rounds`);
 
       // Map repository DTOs to query DTO shape
       return pendingRounds.map((r) => ({
@@ -46,7 +46,7 @@ export class GetPendingLeagueRoundsQuery extends Query<
         betId: r.betId,
       }));
     } catch (err) {
-      this.logger.error('Error fetching pending league rounds', err);
+      this._logger.error('Error fetching pending league rounds', err);
       throw err;
     }
   }

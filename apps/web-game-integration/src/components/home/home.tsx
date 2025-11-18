@@ -11,6 +11,7 @@ import {
 } from '@/lib/store/auth/authSelector';
 import { selectIsLoading } from '@/lib/store/mini-game/miniGameSelector';
 import {
+  selectCurrencyCode,
   selectGameId,
   selectMerchantId,
   selectPlayerId,
@@ -26,6 +27,7 @@ import {
 } from '@/lib/types/game-type';
 import { ErrorTypes, getErrorUrl } from '@/lib/utils/error-redirect';
 
+import Header from '../Header';
 // TO DO - custom classes
 // import clsx from 'clsx';
 // import stl from './home.module.scss';
@@ -65,6 +67,7 @@ export default function Home() {
   const playerId = useSelector(selectPlayerId);
   const gameId = useSelector(selectGameId);
   const sessionId = useSelector(selectSessionId);
+  const currencyCode = useSelector(selectCurrencyCode);
 
   const isAuthed = useSelector(selectIsAuthenticated);
   const user = useSelector(selectUser);
@@ -78,13 +81,21 @@ export default function Home() {
   const leaguesUrl = leaguesWidgetUrl;
   const gameUrl = loadMiniGame ? getGameUrl(gameId) : '';
 
-  useIframeMessaging(
+  const { playerBalance } = useIframeMessaging(
     iFrameRef,
     merchantId,
     gameId.toString(),
     playerId,
     sessionId,
   );
+
+  const getIframeSrc = () => {
+    if (isValidGameLaunch) return gameUrl;
+    if (isValidLeagueLaunch) {
+      const fullLeagueUrl = getLeagueUrl(leaguesUrl, merchantId, playerId);
+      return fullLeagueUrl;
+    } else return '';
+  };
 
   // Redirect to error page for game not found
   useEffect(() => {
@@ -112,50 +123,31 @@ export default function Home() {
     }
   }, [isValidGameLaunch, isValidLeagueLaunch, router]);
 
-  if (isValidGameLaunch) {
-    if (gameUrl === '') {
-      return null; // Will redirect via useEffect
-    } else {
-      return (
-        <div className="containerWrapper">
-          {/* <GameBridge src={gameUrl}/>  */}
-          <div>
-            <iframe
-              ref={iFrameRef}
-              allow={getBrowserPermissions(gameId)}
-              allowFullScreen
-              src={gameUrl}
-              title={`mini-game-frame`}
-            />
-          </div>
-          {isLoading && (
-            <div className="info">Please wait, making payout...</div>
-          )}
-        </div>
-      );
-    }
-  } else if (isValidLeagueLaunch) {
-    if (leaguesUrl === '') {
-      return null; // Will redirect via useEffect
-    } else {
-      const fullLeagueUrl = getLeagueUrl(leaguesUrl, merchantId, playerId);
-      return (
-        <div className="containerWrapper">
-          <p>Auth Status: {isAuthed ? 'authenticated' : 'guest'}</p>
-          {isAuthed && <p>User: {user?.name ?? user?.email ?? user?.id}</p>}
-          <hr />
-          <div>
-            <iframe
-              ref={iFrameRef}
-              allowFullScreen
-              src={fullLeagueUrl}
-              title={`live-league-frame`}
-            />
-          </div>
-        </div>
-      );
-    }
-  } else {
-    return null; // Will redirect via useEffect;
-  }
+  // Will redirect via useEffect
+  if (!isValidGameLaunch && !isValidLeagueLaunch) return null;
+  if (isValidGameLaunch && gameUrl === '') return null;
+  if (isValidLeagueLaunch && leaguesUrl === '') return null;
+
+  return (
+    <div className="containerWrapper">
+      {/* Balance Header Overlay */}
+
+      <Header balance={playerBalance} currencyCode={currencyCode} />
+
+      <p>Auth Status: {isAuthed ? 'authenticated' : 'guest'}</p>
+      {isAuthed && <p>User: {user?.name ?? user?.email ?? user?.id}</p>}
+      <hr />
+
+      <div>
+        <iframe
+          ref={iFrameRef}
+          allow={getBrowserPermissions(gameId)}
+          allowFullScreen
+          src={getIframeSrc()}
+          // title={`mini-game-frame`}
+        />
+      </div>
+      {isLoading && <div className="info">Please wait, making payout...</div>}
+    </div>
+  );
 }

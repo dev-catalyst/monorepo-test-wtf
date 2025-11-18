@@ -98,3 +98,17 @@ export async function sendGameResult(
 
   return null;
 }
+
+export async function getPlayerBalance(
+  gameSessionId: string,
+): Promise<number | null> {
+  const resp = await post(`${API_ROUTE}/game-rounds/balance`, {
+    gameSessionId,
+  });
+
+  if (resp?.data?.balance !== undefined) {
+    return resp.data.balance;
+  }
+
+  return null;
+}

@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { BetPayload, placeBetOnLeague } from '@/app/actions/live-league/common';
 import {
   getJackpotBalance,
+  getPlayerBalance,
   placeBet,
   sendGameResult,
   startGame,
@@ -50,6 +51,9 @@ export const useIframeMessaging = (
   // Can be added on miniGameState slice
   const isSTBSet = gamePrefsStorage.isShowTinyBetSet();
   const [amount, setAmount] = useState(isSTBSet ? 0.02 : 1);
+
+  // Player balance state
+  const [playerBalance, setPlayerBalance] = useState<number | null>(null);
 
   const postToIframe = useCallback(
     (msg: unknown) => {
@@ -100,6 +104,18 @@ export const useIframeMessaging = (
     },
     [merchantId, gameId, playerId, sessionId, postToIframe],
   );
+
+  const fetchAndUpdateBalance = async (sessionId: string) => {
+    const balance = await getPlayerBalance(sessionId);
+    if (balance !== null) {
+      setPlayerBalance(balance);
+    }
+  };
+
+  // Fetch initial balance on mount
+  useEffect(() => {
+    fetchAndUpdateBalance(sessionId);
+  }, [sessionId]);
 
   useEffect(() => {
     const handleMessage = async (event: MessageEvent<IframeRequestMessage>) => {
@@ -165,6 +181,10 @@ export const useIframeMessaging = (
                 roundId: gameData.roundId,
               }),
             );
+
+            // Fetch updated balance after successful bet placement
+            fetchAndUpdateBalance(sessionId);
+
             return postToIframe({
               type: 'GAME_EVENT',
               data: {
@@ -192,6 +212,9 @@ export const useIframeMessaging = (
             data,
           );
           if (gameResult) {
+            // Fetch updated balance after game settlement
+            fetchAndUpdateBalance(sessionId);
+
             return postToIframe({
               type: 'GAME_PRIZE',
               data: gameResult.gamePrize || gameResult.eventResult,
@@ -210,8 +233,13 @@ export const useIframeMessaging = (
         case 'PLACE_LEAGUE_BET': {
           debugHandledEvents(type, data);
           await createLeagueBet(data);
+
+          // Fetch updated balance after successful league bet placement
+          fetchAndUpdateBalance(sessionId);
+
           return;
         }
+
         default:
           console.log(`UNHANDLED MESSAGE EVENT: type=${type}`, data);
           return;
@@ -236,4 +264,6 @@ export const useIframeMessaging = (
     playerId,
     createLeagueBet,
   ]);
+
+  return { playerBalance };
 };

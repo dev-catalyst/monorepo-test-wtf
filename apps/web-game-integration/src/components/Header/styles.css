@@ -1,0 +1,31 @@
+.balanceHeader {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: #191919;
+  padding: 12px 24px;
+  z-index: 1000;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.balanceContent {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  /* max-width: 1200px; */
+  /* margin: 0 auto; */
+}
+.walletIcon {
+  color: rgba(255, 255, 255, 0.9);
+  filter: drop-shadow(0 0 8px rgba(74, 222, 128, 0.3));
+}
+.balanceAmount {
+  color: #31ff00;
+  font-size: 18px;
+  font-weight: 700;
+  text-shadow: 0 0 10px rgba(74, 222, 128, 0.3);
+}

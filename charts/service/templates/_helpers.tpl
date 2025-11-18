@@ -80,7 +80,8 @@ Define container env
 - name: RGS_REDIS_URL
   value: "redis://{{ .Values.configuration.redis.url }}:{{ .Values.configuration.redis.port }}"
 - name: GAME_INTEGRATION_URL
-  value: "http://service-game-integration.service.svc.cluster.local/api/transactions/wtf"
+  value: "https://aggregator.fanplay.gg/api/transactions/wtf"
+{{/*  value: "http://service-game-integration.service.svc.cluster.local/api/transactions/wtf"*/}}
 - name: GAME_LAUNCHER_URL
   value: "{{ .Values.configuration.launcher.url }}"
 - name: LEGACY_BASE_URL

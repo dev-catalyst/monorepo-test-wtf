@@ -84,16 +84,21 @@ export const useIframeMessaging = (
   );
   const createLeagueBet = useCallback(
     async (betData: BetPayload) => {
-      const gameData = await placeBetOnLeague(
-        merchantId,
-        gameId,
-        playerId,
-        sessionId,
-        betData,
-      );
-      return gameData;
+      try {
+        const gameData = await placeBetOnLeague(
+          merchantId,
+          gameId,
+          playerId,
+          sessionId,
+          betData,
+        );
+        postToIframe({ type: 'PLACE_LEAGUE_BET_SUCCESS', data: gameData });
+        return gameData;
+      } catch (err) {
+        postToIframe({ type: 'PLACE_LEAGUE_BET_ERROR', data: err });
+      }
     },
-    [merchantId, gameId, playerId, sessionId],
+    [merchantId, gameId, playerId, sessionId, postToIframe],
   );
 
   useEffect(() => {

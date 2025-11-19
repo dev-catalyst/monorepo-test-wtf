@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 
 import { CommandToken, DIToken } from '../common/di-tokens';
 import { GameDifficultyModule } from '../game-difficulty/game-difficulty.module';
+import { GetBalanceCommand } from './application/commands/get-balance.command';
 import { PlaceBetCommand } from './application/commands/place-bet.command';
 import { SettleGameCommand } from './application/commands/settle-game.command';
 import { StartGameCommand } from './application/commands/start-game.command';
@@ -27,6 +28,10 @@ import { GameRoundController } from './infrastructure/api/game-round.controller'
     {
       provide: CommandToken.GAME_ROUND_SETTLE_GAME,
       useClass: SettleGameCommand,
+    },
+    {
+      provide: CommandToken.GAME_ROUND_GET_BALANCE,
+      useClass: GetBalanceCommand,
     },
   ],
   exports: [],

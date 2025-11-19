@@ -3,6 +3,11 @@ import { ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { CommandToken } from '../../../common/di-tokens';
 import {
+  GetBalanceCommandInput,
+  GetBalanceCommandOutput,
+  type IGetBalanceCommand,
+} from '../../application/commands/get-balance.command';
+import {
   type IPlaceBetCommand,
   PlaceBetCommandInput,
   PlaceBetCommandOutput,
@@ -28,6 +33,8 @@ export class GameRoundController {
     private readonly _startGameCommand: IStartGameCommand,
     @Inject(CommandToken.GAME_ROUND_SETTLE_GAME)
     private readonly _settleGameCommand: ISettleGameCommand,
+    @Inject(CommandToken.GAME_ROUND_GET_BALANCE)
+    private readonly _getBalanceCommand: IGetBalanceCommand,
   ) {}
 
   @Post('start')
@@ -76,5 +83,21 @@ export class GameRoundController {
     @Body() body: SettleGameCommandInput,
   ): Promise<SettleGameCommandOutput> {
     return this._settleGameCommand.execute(body);
+  }
+
+  @Post('balance')
+  @ApiResponse({
+    status: 200,
+    description: 'Balance retrieved successfully',
+    type: GetBalanceCommandOutput,
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid balance request',
+  })
+  async getBalance(
+    @Body() body: GetBalanceCommandInput,
+  ): Promise<GetBalanceCommandOutput> {
+    return this._getBalanceCommand.execute(body);
   }
 }

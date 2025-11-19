@@ -10,7 +10,7 @@ export class Transaction {
   private readonly _gameId: string;
   private readonly _isRoundClosed: boolean;
   private readonly _playerId: string;
-  private readonly _roundId: string;
+  private readonly _roundId?: string;
   private readonly _sessionId: string;
   private readonly _externalSessionId: string;
   private readonly _externalTransactionId?: string;
@@ -38,7 +38,7 @@ export class Transaction {
     gameId: string;
     isRoundClosed: boolean;
     playerId: string;
-    roundId: string;
+    roundId?: string;
     sessionId: string;
     externalSessionId: string;
     externalTransactionId?: string;
@@ -89,7 +89,7 @@ export class Transaction {
     return this._playerId;
   }
 
-  get roundId(): string {
+  get roundId(): string | undefined {
     return this._roundId;
   }
 

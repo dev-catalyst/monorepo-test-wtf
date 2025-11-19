@@ -75,7 +75,7 @@ model Transaction {
   game_id                 String
   is_round_closed         Boolean     @default(false)
   player_id               String
-  round_id                String
+  round_id                String?
   session_id              String
   external_session_id     String
   external_transaction_id String?

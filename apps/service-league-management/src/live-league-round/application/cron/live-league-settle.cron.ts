@@ -1,4 +1,4 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { Cron, CronExpression } from '@nestjs/schedule';
 
@@ -16,7 +16,7 @@ interface PendingRound {
 }
 
 @Injectable()
-export class LiveLeagueSettleCronService {
+export class LiveLeagueSettleCronService implements OnModuleInit {
   private readonly logger = new Logger(LiveLeagueSettleCronService.name);
 
   constructor(
@@ -29,9 +29,6 @@ export class LiveLeagueSettleCronService {
    * 🚀 Runs once when the module is initialized
    */
   async onModuleInit() {
-    this.logger.log(
-      'Running LiveLeagueSettleCronService immediately on startup...',
-    );
     await this.fetchAndSettleResults();
   }
 
@@ -40,8 +37,6 @@ export class LiveLeagueSettleCronService {
    */
   @Cron(CronExpression.EVERY_MINUTE)
   async fetchAndSettleResults(): Promise<void> {
-    this.logger.debug('Running LiveLeagueSettleCronService...');
-
     try {
       // request-scoped instances for this execution
       const getPendingLeagueRoundsQuery = await this._moduleRef.resolve(
@@ -107,10 +102,6 @@ export class LiveLeagueSettleCronService {
           }),
         );
       }
-
-      this.logger.debug(
-        '✅ LiveLeagueSettleCronService completed successfully.',
-      );
     } catch (err) {
       this.logger.error(`❌ Cron failed: ${err.message}`);
     }

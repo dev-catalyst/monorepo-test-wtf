@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { API_ROUTE } from '@/lib/constants/api';
 import {
   BetData,
   GameData,
@@ -13,7 +12,7 @@ export async function getJackpotBalance(
   gameId: string,
 ): Promise<number | null> {
   const resp = await get<JackpotPoolData>(
-    `${API_ROUTE}/jackpots`,
+    `/jackpots`,
     [],
     new URLSearchParams({
       merchantId,
@@ -35,7 +34,7 @@ export async function placeBet(
   sessionId: string,
   payload: BetData,
 ): Promise<GameData | null> {
-  const resp = await post(`${API_ROUTE}/game-rounds/bet`, {
+  const resp = await post(`/game-rounds/bet`, {
     merchantId,
     gameId,
     playerId,
@@ -58,7 +57,7 @@ export async function startGame(
   sessionId: string,
   roundId: string,
 ): Promise<string | null> {
-  const resp = await post(`${API_ROUTE}/game-rounds/start`, {
+  const resp = await post(`/game-rounds/start`, {
     merchantId,
     gameId,
     playerId,
@@ -82,7 +81,7 @@ export async function sendGameResult(
   roundId: string,
   payload: any,
 ): Promise<GameResult | null> {
-  const resp = await post(`${API_ROUTE}/game-rounds/settle`, {
+  const resp = await post(`/game-rounds/settle`, {
     merchantId,
     gameId,
     playerId,
@@ -102,7 +101,7 @@ export async function sendGameResult(
 export async function getPlayerBalance(
   gameSessionId: string,
 ): Promise<number | null> {
-  const resp = await post(`${API_ROUTE}/game-rounds/balance`, {
+  const resp = await post(`/game-rounds/balance`, {
     gameSessionId,
   });
 

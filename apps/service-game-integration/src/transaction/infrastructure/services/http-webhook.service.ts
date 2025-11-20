@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
 import axios, { AxiosResponse } from 'axios';
 import crypto from 'crypto';
@@ -9,6 +9,7 @@ import { IHttpWebhookService } from '../../application/services/http-webhook-ser
 
 @Injectable()
 export class HttpWebhookService implements IHttpWebhookService {
+  private readonly _logger = new Logger(HttpWebhookService.name);
   async call<TResponse>(
     merchant: Merchant,
     query: object,
@@ -18,6 +19,9 @@ export class HttpWebhookService implements IHttpWebhookService {
     try {
       return await axios.post(merchant.webhookUrl, query, { headers });
     } catch (e) {
+      this._logger.warn(
+        `Merchant ID: ${merchant.merchantId}; Webhook call failed: ${(e as Error).message}`,
+      );
       return {
         data: {
           balance: 0,

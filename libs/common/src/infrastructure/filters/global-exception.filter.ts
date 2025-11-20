@@ -10,7 +10,7 @@ import {
 import { SentryExceptionCaptured } from '@sentry/nestjs';
 import { Request, Response } from 'express';
 
-import { ApiErrorResponse } from '../../application';
+import { ApiErrorResponse, ValidationErrorResponse } from '../../application';
 import { ApiErrorCode } from '../../domain';
 import { WtfApiException } from '../exceptions';
 import { LoggingHelper } from '../helpers';
@@ -19,64 +19,92 @@ import { SecurityService } from '../services';
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
   private readonly _logger = new Logger(GlobalExceptionFilter.name);
+  private readonly _loggingHelper: LoggingHelper;
+  private static readonly API_VERSION = '1.0';
 
-  constructor(private readonly _securityService: SecurityService) {}
-
-  @SentryExceptionCaptured()
-  catch(exception: any, host: ArgumentsHost) {
-    const loggingHelper = new LoggingHelper({
+  constructor(private readonly _securityService: SecurityService) {
+    this._loggingHelper = new LoggingHelper({
       logger: this._logger,
       securityService: this._securityService,
     });
+  }
 
+  @SentryExceptionCaptured()
+  catch(exception: any, host: ArgumentsHost): void {
     const ctx = host.switchToHttp();
     const request = ctx.getRequest<Request>();
     const response = ctx.getResponse<Response>();
 
-    let status = HttpStatus.INTERNAL_SERVER_ERROR;
-    let errorResponse: ApiErrorResponse;
+    const { status, errorResponse } = this.buildErrorResponse(exception);
 
+    this.logException(exception, request);
+    response.status(status).json(errorResponse);
+  }
+
+  private buildErrorResponse(exception: any): {
+    status: HttpStatus;
+    errorResponse: ApiErrorResponse | ValidationErrorResponse;
+  } {
     if (exception instanceof WtfApiException) {
-      // Handle our custom API exceptions
-      status = exception.getStatus();
-      errorResponse = exception.getResponse() as ApiErrorResponse;
-    } else if (exception instanceof HttpException) {
-      // Handle built-in NestJS HTTP exceptions
-      status = exception.getStatus();
-      const exceptionResponse = exception.getResponse();
+      return this.handleWtfApiException(exception);
+    }
 
-      errorResponse = {
-        success: false,
-        error: {
-          code: this.getErrorCodeFromStatus(status),
-          message: this.getMessageFromException(exceptionResponse),
-          timestamp: new Date().toISOString(),
-          // documentation_url: `https://docs.wtf-games.com/errors/${this.getErrorCodeFromStatus(status)}`,
-        },
-        meta: {
-          api_version: '1.0',
-        },
+    if (exception instanceof HttpException) {
+      return this.handleHttpException(exception);
+    }
+
+    return this.handleGenericException();
+  }
+
+  private handleWtfApiException(exception: WtfApiException): {
+    status: HttpStatus;
+    errorResponse: ApiErrorResponse;
+  } {
+    return {
+      status: exception.getStatus(),
+      errorResponse: exception.getResponse() as ApiErrorResponse,
+    };
+  }
+
+  private handleHttpException(exception: HttpException): {
+    status: HttpStatus;
+    errorResponse: ApiErrorResponse | ValidationErrorResponse;
+  } {
+    const status = exception.getStatus();
+    const exceptionResponse = exception.getResponse();
+
+    const baseErrorResponse: ApiErrorResponse = {
+      success: false,
+      error: {
+        code: this.getErrorCodeFromStatus(status),
+        message: this.getMessageFromException(exceptionResponse),
+        timestamp: new Date().toISOString(),
+      },
+      meta: {
+        api_version: GlobalExceptionFilter.API_VERSION,
+      },
+    };
+
+    if (this.isValidationError(status, exceptionResponse)) {
+      return {
+        status,
+        errorResponse: this.createValidationErrorResponse(
+          baseErrorResponse,
+          exceptionResponse,
+        ),
       };
+    }
 
-      // Handle validation errors specifically
-      if (
-        status === HttpStatus.BAD_REQUEST &&
-        typeof exceptionResponse === 'object' &&
-        exceptionResponse !== null &&
-        'message' in exceptionResponse
-      ) {
-        const messages = Array.isArray(exceptionResponse.message)
-          ? exceptionResponse.message
-          : [exceptionResponse.message];
-        (errorResponse as any).error.validation_errors = messages.map(
-          (msg: string) => ({
-            code: 'VALIDATION_ERROR',
-            message: msg,
-          }),
-        );
-      }
-    } else {
-      errorResponse = {
+    return { status, errorResponse: baseErrorResponse };
+  }
+
+  private handleGenericException(): {
+    status: HttpStatus;
+    errorResponse: ApiErrorResponse;
+  } {
+    return {
+      status: HttpStatus.INTERNAL_SERVER_ERROR,
+      errorResponse: {
         success: false,
         error: {
           code: ApiErrorCode.INTERNAL_SERVICE_ERROR,
@@ -84,29 +112,62 @@ export class GlobalExceptionFilter implements ExceptionFilter {
           details:
             'Please try again later or contact support if the issue persists',
           timestamp: new Date().toISOString(),
-          // documentation_url: `https://docs.wtf-games.com/errors/${ApiErrorCode.INTERNAL_SERVICE_ERROR}`,
         },
         meta: {
-          api_version: '1.0',
+          api_version: GlobalExceptionFilter.API_VERSION,
         },
-      };
-    }
-
-    const payload = {
-      params: ctx.getRequest().params,
-      query: ctx.getRequest().query,
-      body: ctx.getRequest().body,
+      },
     };
-    loggingHelper.logHttpRequestIngress(
+  }
+
+  private isValidationError(
+    status: HttpStatus,
+    exceptionResponse: string | object,
+  ): boolean {
+    return (
+      status === HttpStatus.BAD_REQUEST &&
+      typeof exceptionResponse === 'object' &&
+      exceptionResponse !== null &&
+      'message' in exceptionResponse
+    );
+  }
+
+  private createValidationErrorResponse(
+    baseResponse: ApiErrorResponse,
+    exceptionResponse: any,
+  ): ValidationErrorResponse {
+    const messages = Array.isArray(exceptionResponse.message)
+      ? exceptionResponse.message
+      : [exceptionResponse.message];
+
+    return {
+      ...baseResponse,
+      error: {
+        ...baseResponse.error,
+        validation_errors: messages.map((msg: string) => ({
+          code: 'VALIDATION_ERROR',
+          message: msg,
+        })),
+      },
+    };
+  }
+
+  private logException(exception: any, request: Request): void {
+    const payload = {
+      params: request.params,
+      query: request.query,
+      body: request.body,
+    };
+
+    this._loggingHelper.logHttpRequestIngress(
       {
         method: request.method,
         path: request.path,
       },
       payload,
     );
-    this._logger.error(exception?.stack ?? exception?.message);
 
-    response.status(status).json(errorResponse);
+    this._logger.error(exception?.message, exception?.stack);
   }
 
   private getErrorCodeFromStatus(status: HttpStatus): ApiErrorCode {
@@ -117,8 +178,6 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         return ApiErrorCode.AUTHENTICATION_REQUIRED;
       case HttpStatus.FORBIDDEN:
         return ApiErrorCode.INSUFFICIENT_PRIVILEGES;
-      // case HttpStatus.NOT_FOUND:
-      //   return ApiErrorCode.GAME_NOT_FOUND;
       case HttpStatus.SERVICE_UNAVAILABLE:
         return ApiErrorCode.RESOURCE_TEMPORARILY_UNAVAILABLE;
       default:
@@ -137,10 +196,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       'message' in exceptionResponse
     ) {
       const message = (exceptionResponse as any).message;
-      if (Array.isArray(message)) {
-        return message[0];
-      }
-      return message;
+      return Array.isArray(message) ? message[0] : message;
     }
 
     return 'An error occurred';

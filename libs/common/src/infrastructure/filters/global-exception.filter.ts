@@ -104,7 +104,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       },
       payload,
     );
-    this._logger.error(exception?.stack ?? exception?.toString());
+    this._logger.error(exception?.stack ?? exception?.message);
 
     response.status(status).json(errorResponse);
   }

@@ -20,13 +20,13 @@ export class HttpWebhookService implements IHttpWebhookService {
       return await axios.post(merchant.webhookUrl, query, { headers });
     } catch (e) {
       this._logger.warn(
-        `Merchant ID: ${merchant.merchantId}; Webhook call failed: ${JSON.stringify(e.response)}`,
+        `Merchant ID: ${merchant.merchantId}; Webhook call failed: ${JSON.stringify(e.response.data)}`,
       );
       return {
         data: {
           balance: 0,
           error_code: 'INTERNAL_ERROR',
-          error_description: `${JSON.stringify(e.response)}`,
+          error_description: `${JSON.stringify(e.response.data)}`,
         },
       } as AxiosResponse;
       // throw new BusinessLogicException(

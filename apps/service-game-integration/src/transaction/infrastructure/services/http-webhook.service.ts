@@ -44,7 +44,6 @@ export class HttpWebhookService implements IHttpWebhookService {
     const timestamp = Math.floor(Date.now() / 1000);
     const nonce = crypto.randomBytes(16).toString('hex');
     const headers = {
-      ...payload,
       'x-merchant-id': merchant.merchantId,
       'x-timestamp': timestamp.toString(),
       'x-nonce': nonce,

@@ -52,6 +52,7 @@ export class AppModule implements OnApplicationBootstrap {
               path: config.url,
             },
             {
+              headers: config.headers,
               body: config.data,
               params: config.params,
             },

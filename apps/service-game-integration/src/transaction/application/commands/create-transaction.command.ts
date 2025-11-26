@@ -8,6 +8,7 @@ import {
   ApiErrorCode,
   BusinessLogicException,
   IntegrationErrorCode,
+  InternalServerException,
   ResourceNotFoundException,
 } from '@wtfstudios/common';
 
@@ -154,7 +155,7 @@ export class CreateTransactionCommand
     );
 
     if (response?.error_code) {
-      throw new BusinessLogicException(
+      throw new InternalServerException(
         ApiErrorCode.INTERNAL_SERVICE_ERROR,
         `Transaction processing failed with error code ${response.error_code}`,
         `Transaction processing failed for transaction ID ${transaction.transactionId} with error code ${response.error_code} and description: ${response.error_description}`,

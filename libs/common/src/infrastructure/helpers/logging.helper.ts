@@ -10,6 +10,7 @@ interface HttpMethodAndPath {
 }
 
 interface HttpRequestInfo {
+  headers?: unknown;
   query?: unknown;
   params: unknown;
   body: unknown;

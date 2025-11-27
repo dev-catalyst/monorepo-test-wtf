@@ -1,3 +1,4 @@
+import { IntegrationErrorCode } from '@wtfstudios/common';
 import {
   Game,
   GameSession,
@@ -227,7 +228,9 @@ describe('[Game Integration]', () => {
 
     it('should handle merchant API internal errors', async () => {
       // Simulate internal error
-      await fakeMerchantHelper.simulateError('INTERNAL_ERROR');
+      await fakeMerchantHelper.simulateError(
+        IntegrationErrorCode.INTERNAL_ERROR,
+      );
 
       const balanceRequest = {
         action: 'balance',

@@ -78,7 +78,12 @@ describe('HttpWebhookService', () => {
       expect(mockedUtilities.getMerchantSignature).toHaveBeenCalledWith(
         merchant,
         '1234567890',
-        mockPayload,
+        expect.objectContaining({
+          ...mockPayload,
+          'x-merchant-id': 'test-merchant-id',
+          'x-timestamp': '1234567890',
+          'x-nonce': '6d6f636b65646279746573313233343536',
+        }),
       );
 
       expect(result).toEqual(mockResponse);
@@ -182,7 +187,12 @@ describe('HttpWebhookService', () => {
       expect(mockedUtilities.getMerchantSignature).toHaveBeenCalledWith(
         merchant,
         '1234567890',
-        mockPayload,
+        expect.objectContaining({
+          ...mockPayload,
+          'x-merchant-id': 'test-merchant-id',
+          'x-timestamp': '1234567890',
+          'x-nonce': '6d6f636b65646279746573313233343536',
+        }),
       );
 
       expect(mockedAxios.post).toHaveBeenCalledWith(
@@ -294,7 +304,12 @@ describe('HttpWebhookService', () => {
       expect(mockedUtilities.getMerchantSignature).toHaveBeenCalledWith(
         merchant,
         '1234567890',
-        complexPayload,
+        expect.objectContaining({
+          ...complexPayload,
+          'x-merchant-id': 'test-merchant-id',
+          'x-timestamp': '1234567890',
+          'x-nonce': '6d6f636b65646279746573313233343536',
+        }),
       );
 
       expect(result.data).toEqual({ success: true });
@@ -383,7 +398,12 @@ describe('HttpWebhookService', () => {
       expect(mockedUtilities.getMerchantSignature).toHaveBeenCalledWith(
         realMerchant,
         '1764168562',
-        realPayload,
+        expect.objectContaining({
+          ...realPayload,
+          'x-merchant-id': realMerchant.merchantId,
+          'x-timestamp': '1764168562',
+          'x-nonce': realNonce,
+        }),
       );
 
       // Verify the request structure matches the expected format

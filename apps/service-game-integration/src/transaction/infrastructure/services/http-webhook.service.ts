@@ -53,7 +53,7 @@ export class HttpWebhookService implements IHttpWebhookService {
     const signature = Utilities.getMerchantSignature(
       merchant,
       timestamp.toString(),
-      payload,
+      { ...payload, ...headers },
     );
 
     return {

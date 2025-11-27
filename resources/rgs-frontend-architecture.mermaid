@@ -1,0 +1,137 @@
+---
+title: WTF RGS Frontend - React Architecture
+---
+flowchart TB
+    subgraph URL["📍 URL Entry Point"]
+        U1["Game URL with Query Params"]
+        U1 --> U2["?sessionID=xxx"]
+        U1 --> U3["&rgs_url=xxx"]
+        U1 --> U4["&lang=en"]
+        U1 --> U5["&device=mobile|desktop"]
+        U1 --> U6["&currency=USD"]
+    end
+
+    subgraph PROVIDERS["🏗️ React Providers Layer"]
+        P1["RGSProvider"]
+        P2["GameStateProvider"]
+        P3["WalletProvider"]
+        P4["I18nProvider"]
+
+        P1 --> P2
+        P2 --> P3
+        P3 --> P4
+    end
+
+    subgraph STORE["📦 Redux Store"]
+        direction LR
+        S1["sessionSlice"]
+        S2["walletSlice"]
+        S3["gameSlice"]
+        S4["configSlice"]
+        S5["roundSlice"]
+        S6["uiSlice"]
+    end
+
+    subgraph CLIENT["🔌 RGS Client Service"]
+        C1["RGSClient"]
+
+        C1 --> C2["authenticate()"]
+        C1 --> C3["getBalance()"]
+        C1 --> C4["placeBet()"]
+        C1 --> C5["endRound()"]
+        C1 --> C6["trackEvent()"]
+
+        C7["Amount Converter"]
+        C8["Request Interceptor"]
+        C9["Error Handler"]
+
+        C2 & C3 & C4 & C5 & C6 --> C7
+        C7 --> C8
+        C8 --> C9
+    end
+
+    subgraph HOOKS["🪝 Custom Hooks"]
+        H1["useRGS()"]
+        H2["useWallet()"]
+        H3["useGameConfig()"]
+        H4["useBetLevels()"]
+        H5["useRound()"]
+        H6["useGameState()"]
+        H7["useBalance()"]
+    end
+
+    subgraph COMPONENTS["🧩 React Components"]
+        direction TB
+
+        subgraph LAYOUT["Layout"]
+            L1["GameContainer"]
+            L2["Header"]
+            L3["Footer"]
+        end
+
+        subgraph WALLET_UI["Wallet UI"]
+            W1["BalanceDisplay"]
+            W2["BetControls"]
+            W3["BetLevelSelector"]
+        end
+
+        subgraph GAME_UI["Game UI"]
+            G1["GameCanvas"]
+            G2["ResultOverlay"]
+            G3["WinDisplay"]
+        end
+
+        subgraph CONTROLS["Controls"]
+            CT1["SpinButton"]
+            CT2["AutoPlayToggle"]
+            CT3["TurboToggle"]
+            CT4["SettingsMenu"]
+        end
+
+        subgraph MODALS["Modals"]
+            M1["ErrorModal"]
+            M2["InsufficientFundsModal"]
+            M3["SessionExpiredModal"]
+            M4["LoadingOverlay"]
+        end
+    end
+
+    subgraph API_FLOW["🔄 API Request Flow"]
+        direction LR
+
+        AF1["User Action"]
+        AF2["Dispatch Action"]
+        AF3["RGS Client Call"]
+        AF4["Update Store"]
+        AF5["Re-render UI"]
+
+        AF1 --> AF2
+        AF2 --> AF3
+        AF3 --> AF4
+        AF4 --> AF5
+    end
+
+    subgraph TYPES["📝 TypeScript Types"]
+        T1["SessionConfig"]
+        T2["WalletBalance"]
+        T3["BetConfig"]
+        T4["RoundState"]
+        T5["GameEvent"]
+        T6["APIResponse"]
+    end
+
+%% Connections
+    URL --> PROVIDERS
+    PROVIDERS --> STORE
+    STORE --> HOOKS
+    HOOKS --> COMPONENTS
+    CLIENT --> STORE
+    TYPES -.-> CLIENT
+    TYPES -.-> STORE
+
+    class P1,P2,P3,P4 provider
+    class S1,S2,S3,S4,S5,S6 store
+    class C1,C2,C3,C4,C5,C6,C7,C8,C9 client
+    class H1,H2,H3,H4,H5,H6,H7 hook
+    class L1,L2,L3,W1,W2,W3,G1,G2,G3,CT1,CT2,CT3,CT4,M1,M2,M3,M4 component
+    class T1,T2,T3,T4,T5,T6 type

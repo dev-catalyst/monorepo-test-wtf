@@ -1,0 +1,132 @@
+---
+title: WTF Remote Gaming Server - API Sequence Diagram
+---
+sequenceDiagram
+    autonumber
+
+    participant Player
+    participant Frontend as Game Application
+    participant Store as Game Redux Store
+    participant Client as RGS Shared Component
+    participant RGS as RGS API
+    participant Wallet as Game Integration API
+
+    rect rgb(0, 0, 0, 0)
+        Note over Player,Wallet: 🚀 Session Initialization
+        Player->>Frontend: Opens Game URL
+        Frontend->>Frontend: Parse URL Params<br/>(sessionID, rgs_url, lang, device, currency)
+        Frontend->>Store: Initialize Session State
+        Frontend->>Client: authenticate(sessionID)
+        Client->>RGS: POST /wallet/authenticate
+        RGS->>Wallet: Validate Session
+        Wallet-->>RGS: Session Valid + Player Data
+        RGS-->>Client: { balance, config, round? }
+        Client-->>Store: Update wallet & config state
+        Store-->>Frontend: Re-render with data
+        Frontend-->>Player: Display Game Ready
+    end
+
+    rect rgb(0, 0, 0, 0)
+        Note over Player,Wallet: 🎮 Game Round Flow
+        Player->>Frontend: Click Spin/Play
+        Frontend->>Store: Validate bet amount
+
+        alt Bet Valid
+            Store->>Client: placeBet(amount, mode)
+            Client->>Client: Convert amount × 1,000,000
+            Client->>RGS: POST /wallet/play
+            RGS->>Wallet: Debit balance
+            Wallet-->>RGS: Balance debited
+            RGS-->>Client: { balance, round }
+            Client-->>Store: Update balance & round
+            Store-->>Frontend: Display game result
+
+            loop Process Events
+                Frontend->>Store: Event triggered
+                Store->>Client: trackEvent(eventData)
+                Client->>RGS: POST /bet/event
+                RGS-->>Client: { event }
+                Client-->>Store: Store event
+            end
+
+            Frontend->>Store: Round complete
+            Store->>Client: endRound()
+            Client->>RGS: POST /wallet/end-round
+            RGS->>Wallet: Credit winnings
+            Wallet-->>RGS: Balance credited
+            RGS-->>Client: { balance }
+            Client-->>Store: Update final balance
+            Store-->>Frontend: Show win/result
+            Frontend-->>Player: Display outcome
+        else Bet Invalid
+            Store-->>Frontend: Show validation error
+            Frontend-->>Player: Display error message
+        end
+    end
+
+    rect rgb(0, 0, 0, 0)
+        Note over Player,Wallet: 💰 Periodic Balance Sync
+        loop Every 30 seconds
+            Client->>RGS: POST /wallet/balance
+            RGS->>Wallet: Get current balance
+            Wallet-->>RGS: { balance }
+            RGS-->>Client: { balance }
+            Client-->>Store: Sync balance
+        end
+    end
+
+    rect rgb(0, 0, 0, 0)
+        Note over Player,Wallet: ⚠️ Error Handling
+
+        alt Insufficient Balance
+            RGS-->>Client: ERR_IPB
+            Client-->>Store: Set error state
+            Store-->>Frontend: Show insufficient funds modal
+        else Session Expired
+            RGS-->>Client: ERR_IS / ERR_ATE
+            Client-->>Store: Clear session
+            Store-->>Frontend: Show session expired
+            Frontend-->>Player: Redirect to lobby
+        else Network Error
+            Client--xRGS: Request failed
+            Client->>Client: Retry with exponential backoff
+            alt Retry Success
+                Client-->>Store: Update state
+            else Max Retries
+                Client-->>Store: Set error state
+                Store-->>Frontend: Show network error
+            end
+        end
+    end
+
+    rect rgb(0, 0, 0, 0)
+        Note over Player,Wallet: 🔄 Session Recovery
+        Player->>Frontend: Reconnects (page refresh)
+        Frontend->>Client: authenticate(sessionID)
+        Client->>RGS: POST /wallet/authenticate
+        RGS-->>Client: { balance, config, round }
+
+        alt Active Round Exists
+            Client-->>Store: Restore round state
+            Store-->>Frontend: Resume game
+            Frontend-->>Player: Continue from last state
+        else No Active Round
+            Client-->>Store: Fresh state
+            Store-->>Frontend: Ready to play
+        end
+    end
+
+    rect rgb(0, 0, 0, 0)
+        Note over Player,Wallet: 🚪 Session End
+        Player->>Frontend: Exit game
+
+        alt Round in Progress
+            Frontend->>Store: Force complete round
+            Store->>Client: endRound()
+            Client->>RGS: POST /wallet/end-round
+            RGS-->>Client: { balance }
+        end
+
+        Frontend->>Frontend: Save session state
+        Frontend-->>Player: Redirect to return_url
+    end

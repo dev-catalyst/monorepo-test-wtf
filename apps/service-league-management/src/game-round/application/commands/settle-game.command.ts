@@ -8,6 +8,7 @@ import {
 import { ApiProperty } from '@nestjs/swagger';
 
 import { IsNotEmpty, IsString } from 'class-validator';
+import { randomUUID } from 'crypto';
 
 import {
   ApiErrorCode,
@@ -21,10 +22,7 @@ import { gameResultEncryptionKey } from '../../../common/domain/enums/environmen
 import { decryptBase64 } from '../../../common/domain/utils/crypto-utils';
 import { StgResultService } from '../../../game-difficulty/application/services/stg-result.service';
 import { WtcResultService } from '../../../game-difficulty/application/services/wtc-result.service';
-import {
-  GameID,
-  toMiniGameID,
-} from '../../../game-difficulty/domain/enums/game-id.enum';
+import { GameID } from '../../../game-difficulty/domain/enums/game-id.enum';
 import type {
   STGGameResult,
   WTCGameResult,
@@ -142,7 +140,7 @@ export class SettleGameCommand
   }
 
   protected async implementation(): Promise<SettleGameCommandOutput> {
-    const { roundId, merchantId, gameId, payload } = this._input;
+    const { roundId, merchantId, sessionId, gameId, payload } = this._input;
 
     // Validate round ID
     if (!roundId || roundId.trim() === '') {
@@ -168,12 +166,6 @@ export class SettleGameCommand
       throw new BadRequestException(
         `Invalid round state (status=${currentRound.status})`,
       );
-    }
-
-    // Validate game ID
-    const gameIdNum = toMiniGameID(gameId);
-    if (gameIdNum === null) {
-      throw new BadRequestException('Unsupported Game Type');
     }
 
     // Fetch prize pool and jackpot pool
@@ -202,12 +194,13 @@ export class SettleGameCommand
     let resultMeta: any = {};
     let winLoss = 0;
     let jackpotPayout = 0;
+    let payout = 0;
 
     try {
       // Decrypt and parse game result
       const decryptedPayload = decryptBase64(gameResultEncryptionKey, payload);
 
-      switch (gameIdNum) {
+      switch (gameId) {
         case GameID.WTC: {
           const parsedGameResult: WTCGameResult = JSON.parse(decryptedPayload);
 
@@ -220,7 +213,7 @@ export class SettleGameCommand
 
           const winLossResult = this._wtcResultService.calculateWinLossResult(
             currentRound.betAmount,
-            prizePool.prizeValue,
+            prizePool.balance,
             parsedGameResult,
             lastGameResult,
           );
@@ -228,7 +221,7 @@ export class SettleGameCommand
           winLoss = winLossResult.payout;
           jackpotPayout = this._wtcResultService.calculateJackpot(
             winLossResult.position,
-            jackpotPool.jackpotValue,
+            jackpotPool.balance,
           );
           resultMeta = winLossResult.result;
           break;
@@ -248,7 +241,7 @@ export class SettleGameCommand
 
           const winLossResult = this._stgResultService.calculateWinLossResult(
             currentRound.betAmount,
-            prizePool.prizeValue,
+            prizePool.balance,
             mode,
             parsedGameResult,
             lastGameResult,
@@ -258,7 +251,7 @@ export class SettleGameCommand
           jackpotPayout = this._stgResultService.calculateJackpot(
             parsedGameResult.gameAccuracy,
             mode,
-            jackpotPool.jackpotValue,
+            jackpotPool.balance,
           );
           resultMeta = winLossResult.result;
           break;
@@ -279,20 +272,44 @@ export class SettleGameCommand
         },
       );
 
+      payout = Math.max(winLoss, 0);
+
       // Create game prize response
       gamePrize = {
         jackpotWon: jackpotPayout > 0,
         jackpotAmount: jackpotPayout,
-        regularPrize: winLoss > 0 ? winLoss : 0,
+        regularPrize: payout,
       };
     } catch (e) {
       this._logger.error('Failed to parse game result', e);
       throw new BadRequestException('Failed to process game result');
     }
-
     // Settle with game integration service
+
+    // Request to deduct money from Game Integration Service BEFORE creating any records
+    const gameIntegrationUrl =
+      process.env.GAME_INTEGRATION_URL ||
+      'http://localhost:1180/api/transactions/wtf';
+
+    const response = (await this._httpService.post(`${gameIntegrationUrl}`, {
+      action: 'WIN',
+      amount: payout,
+      session_id: sessionId,
+      round_id: roundId,
+    })) as any;
+
     // TODO: Replace with actual game integration service call
-    const transactionId = crypto.randomUUID();
+    const transactionId = randomUUID();
+
+    if (response) {
+      if (response.status === 'success') {
+        // Do something with response if needed
+      } else {
+        throw new BadRequestException('Settle Game transaction failed');
+      }
+    } else {
+      throw new BadRequestException('Failed to settle game');
+    }
 
     return {
       transactionId,

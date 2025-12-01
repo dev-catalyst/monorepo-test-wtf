@@ -24,41 +24,27 @@ export class PrizePoolRepository
   async get(args: Partial<PrizePool>): Promise<PrizePool | null> {
     const where = PrizePoolMapper.toWhereEntity(args);
 
-    const prize = await this.repositoryTx.findFirst({
+    const row = await this.repositoryTx.findFirst({
       where,
       orderBy: { created_at: 'desc' },
     });
 
-    if (!prize) {
-      return null;
-    }
-
-    return PrizePoolMapper.toDto(prize);
+    return row ? PrizePoolMapper.toDto(row) : null;
   }
 
-  // async findByMerchantAndGame(
-  //   merchantId: string,
-  //   gameId: string,
-  // ): Promise<PrizePool | null> {
-  //   const row = await this.repositoryTx.findUnique({
-  //     where: {
-  //       merchant_id_game_id: {
-  //         merchant_id: merchantId,
-  //         game_id: gameId,
-  //       },
-  //     },
-  //     select: {
-  //       id: true,
-  //       merchant_id: true,
-  //       game_id: true,
-  //       currency_code: true,
-  //       prize_value: true,
-  //       seed_multiplier: true,
-  //     },
-  //   });
-  //
-  //   return row ? PrizePoolMapper.toDto(row) : null;
-  // }
+  async findByMerchantAndGame(
+    merchantId: string,
+    gameId: string,
+  ): Promise<PrizePool | null> {
+    const row = await this.repositoryTx.findFirst({
+      where: {
+        merchant_id: merchantId,
+        game_id: gameId,
+      },
+    });
+
+    return row ? PrizePoolMapper.toDto(row) : null;
+  }
 
   async incrementPool(
     merchantId: string,
@@ -66,7 +52,7 @@ export class PrizePoolRepository
     betAmount: number,
   ): Promise<number> {
     const amount = new Decimal(betAmount);
-    if (amount.lte(0)) return undefined;
+    if (amount.lte(0)) return 0;
 
     const pool = await this.repositoryTx.findFirst({
       where: {
@@ -76,13 +62,18 @@ export class PrizePoolRepository
     });
 
     // Guard: Prize pool is only allowed when it exists and active
-    if (!pool || !pool.is_active) {
+    if (!pool?.is_active) {
       return 0;
     }
 
     const zero = new Decimal(0);
-    const spaceLeft = pool.max_value.sub(pool.balance);
-    const seedAmount = pool.seed_multiplier.mul(amount);
+    const balance = new Decimal(pool.balance);
+    const maxValue = new Decimal(pool.max_value || 1000);
+    const reservedValue = new Decimal(pool.reserved_value || 0);
+    const seedMultiplier = new Decimal(pool.seed_multiplier || 0.1);
+
+    const spaceLeft = maxValue.sub(balance);
+    const seedAmount = seedMultiplier.mul(amount);
 
     const toPrize = Decimal.max(zero, Decimal.min(spaceLeft, seedAmount));
     const overflow = Decimal.max(zero, seedAmount.sub(toPrize));
@@ -90,8 +81,8 @@ export class PrizePoolRepository
     await this.repositoryTx.update({
       where: { id: pool.id },
       data: {
-        balance: pool.balance.add(toPrize),
-        reserved_value: pool.reserved_value.add(overflow),
+        balance: balance.add(toPrize),
+        reserved_value: reservedValue.add(overflow),
       },
     });
 

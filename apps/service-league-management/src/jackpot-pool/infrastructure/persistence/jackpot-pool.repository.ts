@@ -32,62 +32,52 @@ export class JackpotPoolRepository
     return row ? JackpotPoolMapper.toDto(row) : null;
   }
 
-  // async findByMerchantAndGame(
-  //   merchantId: string,
-  //   gameId: string,
-  // ): Promise<JackpotPool | null> {
-  //   const row = await this.repositoryTx.findUnique({
-  //     where: {
-  //       merchant_id_game_id: {
-  //         merchant_id: merchantId,
-  //         game_id: gameId,
-  //       },
-  //     },
-  //     select: {
-  //       id: true,
-  //       merchant_id: true,
-  //       game_id: true,
-  //       currency_code: true,
-  //       jackpot_value: true,
-  //       seed_multiplier: true,
-  //     },
-  //   });
-  //
-  //   return row ? JackpotPoolMapper.toDto(row) : null;
-  // }
-
-  async incrementPool(
+  async findByMerchantAndGame(
     merchantId: string,
     gameId: string,
-    betAmount: number,
-  ): Promise<number> {
-    const amount = new Decimal(betAmount);
-    if (amount.lte(0)) return 0;
-
-    const pool = await this.repositoryTx.findFirst({
+  ): Promise<JackpotPool | null> {
+    const row = await this.repositoryTx.findFirst({
       where: {
         merchant_id: merchantId,
         game_id: gameId,
       },
     });
 
-    // Guard: Jackpot pool is only allowed when it exists and active
-    if (!pool || !pool.is_active) {
+    return row ? JackpotPoolMapper.toDto(row) : null;
+  }
+
+  async incrementPool(
+    merchantId: string,
+    gameId: string,
+    betAmount: number,
+  ): Promise<number> {
+    // Validate input parameters
+    if (!betAmount || Number.isNaN(betAmount)) return 0;
+
+    const amount = new Decimal(betAmount);
+    if (amount.lte(0)) return 0;
+
+    const pool = await this.findByMerchantAndGame(merchantId, gameId);
+
+    if (!pool?.isActive) {
       return 0;
     }
 
     const zero = new Decimal(0);
-    const spaceLeft = pool.max_value.sub(pool.balance);
-    const seedAmount = pool.seed_multiplier.mul(amount);
-
+    const balance = new Decimal(pool.balance);
+    const maxValue = new Decimal(pool.maxValue);
+    const reservedValue = new Decimal(pool.reservedValue);
+    const seedMultiplier = new Decimal(pool.seedMultiplier);
+    const spaceLeft = maxValue.sub(balance);
+    const seedAmount = seedMultiplier.mul(amount);
     const toJackpot = Decimal.max(zero, Decimal.min(spaceLeft, seedAmount));
     const overflow = Decimal.max(zero, seedAmount.sub(toJackpot));
 
     await this.repositoryTx.update({
-      where: { id: pool.id },
+      where: { id: pool.jackpotPoolId },
       data: {
-        balance: pool.balance.add(toJackpot),
-        reserved_value: pool.reserved_value.add(overflow),
+        balance: balance.add(toJackpot),
+        reserved_value: reservedValue.add(overflow),
       },
     });
 

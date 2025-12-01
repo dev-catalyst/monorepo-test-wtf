@@ -16,7 +16,7 @@ export interface GameDifficulty {
 }
 
 export interface BetData {
-  wagerType: string;
+  betType: string;
   betAmount: number;
 }
 

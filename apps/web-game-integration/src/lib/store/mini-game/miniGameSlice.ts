@@ -12,7 +12,7 @@ export enum GameStatus {
 export type MiniGameState = {
   status: GameStatus;
   partnerOrigin: string | null; // origin of the mini-game's domain to accept/post messages
-  wagerType: string | null;
+  betType: string | null;
   roundId: string | null;
   roundResult: string | null;
   transactionId: string | null;
@@ -24,7 +24,7 @@ export type MiniGameState = {
 export const initialMiniGameState: MiniGameState = {
   status: GameStatus.IDLE,
   partnerOrigin: null,
-  wagerType: null,
+  betType: null,
   roundId: null,
   roundResult: null,
   transactionId: null,
@@ -42,10 +42,10 @@ const miniGameStateSlice = createSlice({
     },
     receivedStart(
       state,
-      a: PayloadAction<{ wagerType: string; roundId: string }>,
+      a: PayloadAction<{ betType: string; roundId: string }>,
     ) {
       state.lastError = null;
-      state.wagerType = a.payload.wagerType;
+      state.betType = a.payload.betType;
       state.roundId = a.payload.roundId;
       state.status = GameStatus.AWAITING_START;
     },

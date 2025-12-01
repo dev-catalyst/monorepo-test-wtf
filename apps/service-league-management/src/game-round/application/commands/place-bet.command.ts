@@ -38,6 +38,14 @@ export class BetPayload {
   @IsNumber({}, { message: 'Bet amount must be a valid number' })
   @Min(0, { message: 'Bet amount must be greater than or equal to 0' })
   betAmount: number;
+
+  @ApiProperty({
+    description: 'Bet Type',
+    type: String,
+  })
+  @IsString({ message: 'Bet Type must be a valid non-empty string' })
+  @IsNotEmpty({ message: 'Bet Type is required' })
+  betType: string;
 }
 
 export class PlaceBetCommandInput {
@@ -167,7 +175,9 @@ export class PlaceBetCommand
       );
     }
 
-    if (!gameRound) {
+    if (gameRound) {
+      rngMeta = gameRound.rngMeta;
+    } else {
       // Increment pools
       const jpSeed = await this._dbContext.jackpotPoolRepository.incrementPool(
         merchantId,
@@ -180,84 +190,52 @@ export class PlaceBetCommand
         betAmount,
       );
 
-      // Calculate game difficulty based on game type
-      const gameIdNum = parseInt(gameId);
-      switch (gameIdNum) {
-        case GameID.WTC: {
-          const lastGameResult =
-            await this._dbContext.gameRoundRepository.getLastGameResult<WTCGameResult>(
-              merchantId,
-              gameId,
-              playerId,
-            );
+      // Calculate game difficulty based on game id
+      rngMeta = await this.getGameDifficultyByGameId(
+        gameId,
+        merchantId,
+        playerId,
+        betAmount,
+        prizePool.balance,
+      );
 
-          rngMeta = this._wtcDifficultyService.calculateDifficulty(
-            {
-              previousGamesCount: lastGameResult?.gamesCount ?? 0,
-              firstPlaces: lastGameResult?.firstPlaces ?? 0,
-              secondPlaces: lastGameResult?.secondPlaces ?? 0,
-              thirdPlaces: lastGameResult?.thirdPlaces ?? 0,
-              regularWalletBalance: prizePool.balance,
-              betAmount,
-            },
-            useLegacyRng,
-          );
-          break;
-        }
-        case GameID.STG: {
-          const lastGameResult =
-            await this._dbContext.gameRoundRepository.getLastGameResult<STGGameResult>(
-              merchantId,
-              gameId,
-              playerId,
-            );
-
-          rngMeta = this._stgDifficultyService.calculateDifficulty(
-            {
-              previousGamesCount: lastGameResult?.gamesCount ?? 0,
-              firstPlaces: lastGameResult?.firstPlaces ?? 0,
-              secondPlaces: lastGameResult?.secondPlaces ?? 0,
-              thirdPlaces: lastGameResult?.thirdPlaces ?? 0,
-              regularWalletBalance: prizePool.balance,
-              betAmount,
-            },
-            useLegacyRng,
-          );
-          break;
-        }
-        default:
-          throw new BadRequestException('Unsupported Game Type');
+      if (rngMeta === null) {
+        throw new BadRequestException('Unsupported Game Type');
       }
 
-      // Create new game round with the pre-generated roundId
-      gameRound = await this._dbContext.gameRoundRepository.create(
-        new GameRound({
-          merchantId,
-          gameId,
-          sessionId,
-          playerId,
-          betAmount,
-          prizePoolSeed: ppSeed,
-          jackpotPoolSeed: jpSeed,
-          rngMeta,
-        }),
-      );
-    }
+      // Request to deduct money from Game Integration Service BEFORE creating any records
+      const gameIntegrationUrl =
+        process.env.GAME_INTEGRATION_URL ||
+        'http://localhost:1180/api/transactions/wtf';
 
-    // Request to deduct money from Game Integration Service BEFORE creating any records
-    const gameIntegrationUrl =
-      process.env.GAME_INTEGRATION_URL ||
-      'http://localhost:1180/transactions/wtf';
+      const response = (await this._httpService.post(`${gameIntegrationUrl}`, {
+        action: 'BET',
+        amount: betAmount,
+        session_id: sessionId,
+        round_id: gameRound.gameRoundId,
+      })) as any;
 
-    const response = await this._httpService.post(`${gameIntegrationUrl}`, {
-      action: 'BET',
-      amount: betAmount,
-      session_id: sessionId,
-      round_id: gameRound.gameRoundId,
-    });
-
-    if (!response) {
-      // TODO: GameRoundStatus.CANCELLED
+      if (response) {
+        if (response.status === 'success') {
+          // Only create new game round with the pre-generated roundId when bet is successfully placed
+          gameRound = await this._dbContext.gameRoundRepository.create(
+            new GameRound({
+              merchantId,
+              gameId,
+              sessionId,
+              playerId,
+              betAmount,
+              prizePoolSeed: ppSeed,
+              jackpotPoolSeed: jpSeed,
+              rngMeta,
+            }),
+          );
+        } else {
+          throw new BadRequestException('Bet transaction failed');
+        }
+      } else {
+        throw new BadRequestException('Failed to place bet');
+      }
     }
 
     return {
@@ -265,5 +243,65 @@ export class PlaceBetCommand
       amount: betAmount,
       gameDifficulty: rngMeta,
     };
+  }
+
+  private async getGameDifficultyByGameId(
+    gameId: string,
+    merchantId: string,
+    playerId: string,
+    betAmount: number,
+    prizePoolBalance: number,
+  ): Promise<any> {
+    let rngMeta: any;
+
+    // Calculate game difficulty based on game type
+    switch (gameId) {
+      case GameID.WTC: {
+        const lastGameResult =
+          await this._dbContext.gameRoundRepository.getLastGameResult<WTCGameResult>(
+            merchantId,
+            gameId,
+            playerId,
+          );
+
+        rngMeta = this._wtcDifficultyService.calculateDifficulty(
+          {
+            previousGamesCount: lastGameResult?.gamesCount ?? 0,
+            firstPlaces: lastGameResult?.firstPlaces ?? 0,
+            secondPlaces: lastGameResult?.secondPlaces ?? 0,
+            thirdPlaces: lastGameResult?.thirdPlaces ?? 0,
+            regularWalletBalance: prizePoolBalance,
+            betAmount,
+          },
+          useLegacyRng,
+        );
+        break;
+      }
+      case GameID.STG: {
+        const lastGameResult =
+          await this._dbContext.gameRoundRepository.getLastGameResult<STGGameResult>(
+            merchantId,
+            gameId,
+            playerId,
+          );
+
+        rngMeta = this._stgDifficultyService.calculateDifficulty(
+          {
+            previousGamesCount: lastGameResult?.gamesCount ?? 0,
+            firstPlaces: lastGameResult?.firstPlaces ?? 0,
+            secondPlaces: lastGameResult?.secondPlaces ?? 0,
+            thirdPlaces: lastGameResult?.thirdPlaces ?? 0,
+            regularWalletBalance: prizePoolBalance,
+            betAmount,
+          },
+          useLegacyRng,
+        );
+        break;
+      }
+      default:
+        return null;
+    }
+
+    return rngMeta;
   }
 }

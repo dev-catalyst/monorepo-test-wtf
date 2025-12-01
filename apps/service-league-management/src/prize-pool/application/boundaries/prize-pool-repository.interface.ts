@@ -6,10 +6,10 @@ export interface IPrizePoolRepository {
   // /**
   //  * Find prize pool by merchant and game ID
   //  */
-  // findByMerchantAndGame(
-  //   merchantId: string,
-  //   gameId: string,
-  // ): Promise<PrizePool | null>;
+  findByMerchantAndGame(
+    merchantId: string,
+    gameId: string,
+  ): Promise<PrizePool | null>;
 
   // /**
   //  * Increment prize pool value based on bet amount

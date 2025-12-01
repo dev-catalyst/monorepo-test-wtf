@@ -169,15 +169,15 @@ export const useIframeMessaging = (
         case 'SELECT_ANIMAL':
         case 'SELECT_MODE': {
           debugHandledEvents(type, data);
-          const wagerType = typeof data === 'string' ? data : '';
+          const betType = typeof data === 'string' ? data : '';
           const gameData = await createBetEvent({
-            wagerType,
+            betType,
             betAmount: amount,
           });
           if (gameData) {
             dispatch(
               receivedStart({
-                wagerType,
+                betType,
                 roundId: gameData.roundId,
               }),
             );

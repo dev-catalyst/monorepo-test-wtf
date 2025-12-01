@@ -64,7 +64,7 @@ export class GameRoundMapper {
       ...(gameId && { game_id: gameId }),
       ...(merchantId && { merchant_id: merchantId }),
       ...(sessionId && { session_id: sessionId }),
-      ...(playerId && { user_id: playerId }),
+      ...(playerId && { player_id: playerId }),
       ...(status !== undefined && { status: status }),
       ...(betAmount !== undefined && { bet_amount: betAmount }),
       ...(winAmount !== undefined && { win_amount: winAmount }),

@@ -8,3 +8,67 @@ export const normalizeOrigin = (url: string) => {
 
   return url.slice(0, end);
 };
+
+/**
+ * Checks if an origin is allowed based on the CSV list in NEXT_PUBLIC_ALLOWED_ORIGINS
+ * Supports wildcard patterns:
+ * - "*" allows all origins
+ * - "*.domain.com" allows subdomains and the domain itself
+ * - Exact matches for specific domains
+ * @param origin - The origin URL to check
+ * @returns true if the origin is allowed, false otherwise
+ */
+export function isAllowedIframeOrigin(origin: string): boolean {
+  if (!origin) return false;
+
+  // Get allowed origins from environment variable
+  const allowedOriginsEnv = process.env.NEXT_PUBLIC_ALLOWED_ORIGINS || '';
+
+  // Parse CSV and normalize origins
+  const allowedOrigins = allowedOriginsEnv
+    .split(',')
+    .map((o) => o.trim())
+    .filter((o) => o.length > 0);
+
+  const normalizedOrigin = normalizeOrigin(origin);
+
+  // Helper to check wildcard patterns like "*.domain.com"
+  const matchesWildcard = (pattern: string, candidate: string): boolean => {
+    const domain = pattern.slice(2); // Remove "*."
+    try {
+      const urlObj = new URL(candidate);
+      const hostname = urlObj.hostname;
+      const protocol = urlObj.protocol;
+      if (protocol !== 'https:' && protocol !== 'http:') return false;
+      if (hostname === domain) return true;
+      return (
+        hostname.length > domain.length + 1 && hostname.endsWith(`.${domain}`)
+      );
+    } catch {
+      // Invalid URL, cannot match wildcard
+      return false;
+    }
+  };
+
+  // Check each allowed origin pattern
+  for (const allowedOrigin of allowedOrigins) {
+    if (allowedOrigin === '*') {
+      // Handle universal wildcard - allow all origins
+      return true;
+    }
+
+    if (allowedOrigin.startsWith('*.')) {
+      if (matchesWildcard(allowedOrigin, normalizedOrigin)) {
+        return true;
+      }
+      continue;
+    }
+
+    if (normalizeOrigin(allowedOrigin) === normalizedOrigin) {
+      // Exact match for non-wildcard patterns
+      return true;
+    }
+  }
+
+  return false;
+}

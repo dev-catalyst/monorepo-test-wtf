@@ -1,5 +1,3 @@
-import { normalizeOrigin } from '../utils/dom-utils';
-
 /// TO DO : change to string enum when all games use string IDs
 /// Game IDs must be in sync with the Service Game Management game schema initial data
 /// Source: https://www.uuidgenerator.net/version7 (to generate a ramdom UUIDv7)
@@ -18,13 +16,6 @@ export enum GameID {
 }
 
 export const leaguesWidgetUrl = process.env.NEXT_PUBLIC_LEAGUES_WIDGET_URL;
-
-export const allowedIframeOrigins = new Set([
-  normalizeOrigin(process.env.NEXT_PUBLIC_WTC_GAME_URL),
-  normalizeOrigin(process.env.NEXT_PUBLIC_STG_GAME_URL),
-  normalizeOrigin(process.env.NEXT_PUBLIC_VTS_GAME_URL),
-  normalizeOrigin(process.env.NEXT_PUBLIC_LEAGUES_WIDGET_URL),
-]);
 
 export function getGameUrl(gameId: GameID): string {
   switch (gameId) {
@@ -64,12 +55,9 @@ export function isMiniGame(gameId: GameID): boolean {
 }
 
 export function isLiveLeague(gameId: GameID): boolean {
-  switch (gameId) {
-    case GameID.LIVE:
-      return true;
-    default:
-      return false;
-  }
+  if (gameId === GameID.LIVE) return true;
+
+  return false;
 }
 
 export function getBrowserPermissions(gameId: GameID): string {

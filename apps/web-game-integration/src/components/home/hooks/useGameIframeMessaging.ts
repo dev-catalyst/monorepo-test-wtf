@@ -20,8 +20,7 @@ import {
   receivedStart,
 } from '@/lib/store/mini-game/miniGameSlice';
 import { BetData } from '@/lib/types/game-data';
-import { allowedIframeOrigins } from '@/lib/types/game-type';
-import { normalizeOrigin } from '@/lib/utils/dom-utils';
+import { isAllowedIframeOrigin } from '@/lib/utils/dom-utils';
 
 import { handleDeviceOrientationPermission } from './deviceOrientation';
 
@@ -119,11 +118,10 @@ export const useIframeMessaging = (
 
   useEffect(() => {
     const handleMessage = async (event: MessageEvent<IframeRequestMessage>) => {
-      const origin = normalizeOrigin(event.origin);
-
-      if (!allowedIframeOrigins.has(origin)) {
+      if (!isAllowedIframeOrigin(event.origin)) {
         const warnMsg = `Parent: Message blocked from untrusted origin: ${event.origin}`;
         console.warn(warnMsg);
+        return;
       }
 
       // TO DO: having a 'data' prop inside 'event.data' is not good, change it

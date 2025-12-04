@@ -10,7 +10,7 @@
     "lint": "nx run-many -t lint",
     "prisma:generate": "npx prisma generate --schema libs/prisma/client-game-gateway/schema.prisma && npx prisma generate --schema libs/prisma/client-integration/schema.prisma && npx prisma generate --schema libs/prisma/client-league-management/schema.prisma",
     "prisma:migrate:dev": "npx prisma migrate dev --schema libs/prisma/client-game-gateway/schema.prisma && npx prisma migrate dev --schema libs/prisma/client-integration/schema.prisma && npx prisma migrate dev --schema libs/prisma/client-league-management/schema.prisma",
-    "prisma:migrate:deploy": "npx prisma migrate deploy --schema libs/prisma/client-game-gateway/schema.prisma && npx prisma migrate deploy --schema libs/prisma/client-integration/schema.prisma && npx prisma migrate deploy --schema libs/prisma/client-league-management/schema.prisma"
+    "prisma:migrate:deploy": "npx prisma migrate deploy --schema libs/prisma/client-integration/schema.prisma && npx prisma migrate deploy --schema libs/prisma/client-league-management/schema.prisma"
   },
   "private": true,
   "devDependencies": {

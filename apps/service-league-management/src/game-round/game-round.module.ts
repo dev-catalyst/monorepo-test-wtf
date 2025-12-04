@@ -1,5 +1,7 @@
-import { HttpModule, HttpService } from '@nestjs/axios';
+import { HttpModule } from '@nestjs/axios';
 import { Module } from '@nestjs/common';
+
+import { HttpService } from '@wtfstudios/common';
 
 import { CommandToken, DIToken } from '../common/di-tokens';
 import { GameDifficultyModule } from '../game-difficulty/game-difficulty.module';
@@ -15,7 +17,7 @@ import { GameRoundController } from './infrastructure/api/game-round.controller'
   providers: [
     {
       provide: DIToken.HTTP_SERVICE,
-      useExisting: HttpService,
+      useClass: HttpService,
     },
     {
       provide: CommandToken.GAME_ROUND_PLACE_BET,

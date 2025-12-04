@@ -67,10 +67,12 @@ export class GetBalanceCommand
     };
 
     try {
-      const response = await this._httpService.post<BalanceResponse>(
-        gameIntegrationUrl,
-        requestPayload,
-      );
+      const response = (
+        (await this._httpService.post<BalanceResponse>(
+          gameIntegrationUrl,
+          requestPayload,
+        )) as any
+      ).data;
 
       // Validate response structure
       if (!response || typeof response !== 'object') {

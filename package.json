@@ -8,9 +8,9 @@
     "build": "nx run-many -t build",
     "test": "nx run-many -t test --passWithNoTests",
     "lint": "nx run-many -t lint",
-    "prisma:generate": "npx prisma generate --schema libs/prisma/client-integration/schema.prisma && npx prisma generate --schema libs/prisma/client-league-management/schema.prisma",
-    "prisma:migrate:dev": "npx prisma migrate dev --schema libs/prisma/client-integration/schema.prisma && npx prisma migrate dev --schema libs/prisma/client-league-management/schema.prisma",
-    "prisma:migrate:deploy": "npx prisma migrate deploy --schema libs/prisma/client-integration/schema.prisma && npx prisma migrate deploy --schema libs/prisma/client-league-management/schema.prisma"
+    "prisma:generate": "npx prisma generate --schema libs/prisma/client-game-gateway/schema.prisma && npx prisma generate --schema libs/prisma/client-integration/schema.prisma && npx prisma generate --schema libs/prisma/client-league-management/schema.prisma",
+    "prisma:migrate:dev": "npx prisma migrate dev --schema libs/prisma/client-game-gateway/schema.prisma && npx prisma migrate dev --schema libs/prisma/client-integration/schema.prisma && npx prisma migrate dev --schema libs/prisma/client-league-management/schema.prisma",
+    "prisma:migrate:deploy": "npx prisma migrate deploy --schema libs/prisma/client-game-gateway/schema.prisma && npx prisma migrate deploy --schema libs/prisma/client-integration/schema.prisma && npx prisma migrate deploy --schema libs/prisma/client-league-management/schema.prisma"
   },
   "private": true,
   "devDependencies": {
@@ -44,7 +44,7 @@
     "@testing-library/react": "16.1.0",
     "@trivago/prettier-plugin-sort-imports": "^5.2.2",
     "@types/jest": "^30.0.0",
-    "@types/node": "^18.16.9",
+    "@types/node": "20.19.9",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "autoprefixer": "10.4.13",
@@ -101,7 +101,7 @@
     "@prisma/extension-accelerate": "^2.0.2",
     "@reduxjs/toolkit": "^2.9.0",
     "@sentry/nestjs": "^10.22.0",
-    "@sentry/nextjs": "^10.22.0",
+    "@sentry/nextjs": "^10.28.0",
     "@sentry/profiling-node": "^10.22.0",
     "axios": "^1.6.0",
     "bullmq": "^5.58.2",

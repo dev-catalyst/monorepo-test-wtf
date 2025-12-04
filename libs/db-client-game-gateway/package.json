@@ -1,0 +1,23 @@
+{
+  "name": "@wtfstudios/db-client-game-gateway",
+  "version": "0.0.1",
+  "private": true,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "@wtfstudios/wtf-monorepo": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "require": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "nx": {
+    "name": "db-client-game-gateway"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  }
+}

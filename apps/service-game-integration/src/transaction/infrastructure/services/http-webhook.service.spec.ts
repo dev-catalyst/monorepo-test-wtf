@@ -39,6 +39,7 @@ describe('HttpWebhookService', () => {
 
     beforeEach(() => {
       mockedCrypto.randomBytes.mockReturnValue(
+        // @ts-expect-error ArrayBuffer
         Buffer.from('mockedbytes123456'),
       );
       jest.spyOn(Date, 'now').mockReturnValue(1234567890000);
@@ -168,6 +169,7 @@ describe('HttpWebhookService', () => {
 
       mockedAxios.post.mockResolvedValue(mockResponse);
       mockedCrypto.randomBytes.mockReturnValue(
+        // @ts-expect-error ArrayBuffer
         Buffer.from('mockedbytes123456'),
       );
       jest.spyOn(Date, 'now').mockReturnValue(1234567890000);
@@ -213,7 +215,9 @@ describe('HttpWebhookService', () => {
       const mockPayload = { amount: 100, currency: 'USD' };
 
       mockedCrypto.randomBytes
+        // @ts-expect-error ArrayBuffer
         .mockReturnValueOnce(Buffer.from('first-nonce'))
+        // @ts-expect-error ArrayBuffer
         .mockReturnValueOnce(Buffer.from('second-nonce'));
 
       await service.call(merchant, mockPayload);
@@ -250,6 +254,7 @@ describe('HttpWebhookService', () => {
   describe('integration with different payload types', () => {
     beforeEach(() => {
       mockedCrypto.randomBytes.mockReturnValue(
+        // @ts-expect-error ArrayBuffer
         Buffer.from('mockedbytes123456'),
       );
       jest.spyOn(Date, 'now').mockReturnValue(1234567890000);
@@ -365,6 +370,7 @@ describe('HttpWebhookService', () => {
       // Create a buffer from the hex string to simulate the actual nonce
       const nonceBuffer = Buffer.alloc(16);
       Buffer.from(realNonce, 'hex').copy(nonceBuffer);
+      // @ts-expect-error ArrayBuffer
       mockedCrypto.randomBytes.mockReturnValue(nonceBuffer);
       mockedUtilities.getMerchantSignature.mockReturnValue(expectedSignature);
 

@@ -29,6 +29,15 @@
     },
     {
       "path": "./libs/db-client-league-management"
+    },
+    {
+      "path": "./apps/service-game-gateway-e2e"
+    },
+    {
+      "path": "./apps/service-game-gateway"
+    },
+    {
+      "path": "./libs/db-client-game-gateway"
     }
   ]
 }

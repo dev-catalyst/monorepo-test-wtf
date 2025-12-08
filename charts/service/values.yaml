@@ -74,7 +74,7 @@ deployments:
   service-league-gateway:
     enabled: true
     name: service-league-gateway
-    image: 016115641091.dkr.ecr.eu-west-2.amazonaws.com/service-league-gateway
+    image: 016115641091.dkr.ecr.eu-west-2.amazonaws.com/service-game-gateway
     httpPort: 1280
     replicas: 2
     resources:

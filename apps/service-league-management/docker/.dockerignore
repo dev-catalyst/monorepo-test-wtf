@@ -1,0 +1,40 @@
+# Service-specific dockerignore for service-league-management
+
+# Dependencies
+node_modules
+npm-debug.log*
+
+# Build outputs (exclude other services)
+apps/service-game-aggregator/
+apps/service-game-gateway/
+apps/web-game-integration/
+apps/*-e2e/
+
+# IDE and OS files
+.idea/
+.vscode/
+.DS_Store
+
+# Git
+.git
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+logs/
+
+# Testing and coverage
+coverage/
+.nyc_output/
+
+# Cache
+.nx/cache
+.cache/
+.next/
+
+# Development tools
+.husky/

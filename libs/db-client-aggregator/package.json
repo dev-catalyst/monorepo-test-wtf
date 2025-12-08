@@ -1,5 +1,5 @@
 {
-  "name": "@wtfstudios/db-client-integration",
+  "name": "@wtfstudios/db-client-aggregator",
   "version": "0.0.1",
   "private": true,
   "main": "./dist/index.js",
@@ -15,7 +15,7 @@
     }
   },
   "nx": {
-    "name": "db-client-integration"
+    "name": "db-client-aggregator"
   },
   "dependencies": {
     "tslib": "^2.3.0"

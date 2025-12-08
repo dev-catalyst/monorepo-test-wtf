@@ -1,7 +1,7 @@
 import {
   Merchant as MerchantEntity,
   Prisma,
-} from '@wtfstudios/db-client-integration';
+} from '@wtfstudios/db-client-aggregator';
 
 import { Merchant } from '../../domain/entities/merchant.entity';
 

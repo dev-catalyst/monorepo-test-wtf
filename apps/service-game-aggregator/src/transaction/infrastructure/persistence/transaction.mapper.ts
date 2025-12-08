@@ -2,7 +2,7 @@ import { Currency } from '@wtfstudios/common';
 import {
   Prisma,
   Transaction as TransactionEntity,
-} from '@wtfstudios/db-client-integration';
+} from '@wtfstudios/db-client-aggregator';
 
 import { Transaction } from '../../domain/entities/transaction.entity';
 import { TransactionAction } from '../../domain/enums/transaction-action.enum';

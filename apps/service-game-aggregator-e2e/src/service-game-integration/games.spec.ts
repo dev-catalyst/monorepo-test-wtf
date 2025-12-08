@@ -1,5 +1,5 @@
 import { ApiErrorCode } from '@wtfstudios/common';
-import { Merchant, PrismaClient } from '@wtfstudios/db-client-integration';
+import { Merchant, PrismaClient } from '@wtfstudios/db-client-aggregator';
 
 import { API } from '../support/helpers/axios';
 import { getMerchantHeaders } from '../support/helpers/merchant-authentication';

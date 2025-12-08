@@ -1,5 +1,5 @@
 import { Currency } from '@wtfstudios/common';
-import { Game as GameEntity, Prisma } from '@wtfstudios/db-client-integration';
+import { Game as GameEntity, Prisma } from '@wtfstudios/db-client-aggregator';
 
 import { Game } from '../../domain/entities/game.entity';
 

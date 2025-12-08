@@ -1,6 +1,6 @@
 import { Injectable, Scope } from '@nestjs/common';
 
-import { Prisma } from '@wtfstudios/db-client-integration';
+import { Prisma } from '@wtfstudios/db-client-aggregator';
 
 @Injectable({ scope: Scope.REQUEST })
 export class TransactionContext {

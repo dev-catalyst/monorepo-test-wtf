@@ -25,7 +25,7 @@
       "path": "./libs/common"
     },
     {
-      "path": "./libs/db-client-integration"
+      "path": "./libs/db-client-aggregator"
     },
     {
       "path": "./libs/db-client-league-management"

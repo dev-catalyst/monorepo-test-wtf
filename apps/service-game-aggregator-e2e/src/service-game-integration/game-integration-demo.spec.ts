@@ -4,7 +4,7 @@ import {
   GameSession,
   Merchant,
   PrismaClient,
-} from '@wtfstudios/db-client-integration';
+} from '@wtfstudios/db-client-aggregator';
 
 import { API } from '../support/helpers/axios';
 import { getMerchantHeaders } from '../support/helpers/merchant-authentication';

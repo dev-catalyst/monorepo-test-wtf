@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger, Scope } from '@nestjs/common';
 
-import { Prisma } from '@wtfstudios/db-client-integration';
+import { Prisma } from '@wtfstudios/db-client-aggregator';
 
 import { type IGameRepository } from '../../../game/application/boundaries/game-repository.interface';
 import { type IGameSessionRepository } from '../../../game/application/boundaries/game-session-repository.interface';

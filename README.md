@@ -1,169 +1,48 @@
 # WTF Studios Monorepo
 
-A monorepo containing microservices and web applications for game integration and league management.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## 🏗️ Architecture
+## Project Overview
 
-This project uses:
+WTF Studios Monorepo is a microservices-based platform for game integration and league management built with NX, NestJS, Next.js, Prisma, and containerized services.
 
-- **NX** for monorepo management
-- **Prisma** for database management with multi-database setup
-- **Docker** with docker-compose for local development
-- **Kafka** for message queuing
-- **Redis** for caching
-- **PostgreSQL** for data persistence
+## Key Commands
 
-## 📁 Project Structure
-
-### Applications
-
-- **`apps/service-game-aggregator/`** - NestJS microservice for game integration
-- **`apps/service-league-management/`** - NestJS microservice for league management
-- **`apps/web-game-integration/`** - Next.js web application for game integration UI
-
-### E2E Tests
-
-- **`apps/service-game-aggregator-e2e/`** - End-to-end tests for game integration service
-- **`apps/service-league-management-e2e/`** - End-to-end tests for league management service
-- **`apps/web-game-integration-e2e/`** - Playwright E2E tests for web application
-
-### Libraries
-
-- **`libs/common/`** - Shared utilities and common functionality
-- **`libs/db-client-integration/`** - Generated Prisma client for integration database
-- **`libs/db-client-league-management/`** - Generated Prisma client for league database
-- **`libs/prisma/`** - Database schemas and migrations
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Node.js 18+
-- Docker and Docker Compose
-- PostgreSQL (via Docker)
-
-### 1. Install Dependencies
-
+### Development Setup
 ```bash
+# Install dependencies and generate Prisma clients
 npm install
-```
 
-### 2. Environment Setup
-
-Copy the example environment file and configure it:
-
-```bash
-cp .env.example .env
-```
-
-Edit `.env` with your specific configuration values.
-
-### 3. Start Infrastructure Services
-
-Start PostgreSQL, Redis, Kafka, and other infrastructure services:
-
-```bash
+# Start infrastructure services (PostgreSQL, Redis, Kafka, Zookeeper)
 docker-compose up -d
-```
 
-### 4. Database Setup
-
-Generate Prisma clients and run migrations:
-
-```bash
-# Generate Prisma clients
+# Generate Prisma clients for all databases
 npm run prisma:generate
 
 # Run database migrations
 npm run prisma:migrate:dev
 ```
 
-## 🔧 Development Commands
+### Running Applications
+```bash
+# NestJS Microservices
+nx serve service-game-aggregator     # Game integration service (port 1180)
+nx serve service-game-gateway        # Game gateway service (port 1380)
+nx serve service-league-management   # League management service (port 1280)
 
-### Build & Test
+# Next.js Web Application
+nx dev web-game-integration --turbopack  # Web UI (port 3000)
+```
 
+### Testing & Quality
 ```bash
 # Build all applications
 npm run build
 
-# Run tests for all projects
+# Run all tests
 npm run test
 
-# Run linting
-npm run lint
-```
-
-### Running Applications
-
-#### NX Development Commands
-
-```bash
-# Game Integration Service
-nx serve service-game-aggregator
-
-# League Management Service
-nx serve service-league-management
-
-# Web Game Integration (Next.js)
-nx dev web-game-integration --turbopack
-
-# Run E2E tests
-nx e2e service-game-aggregator-e2e
-nx e2e service-league-management-e2e
-nx e2e web-game-integration-e2e
-```
-
-#### Docker Development
-
-Run the complete stack including services:
-
-```bash
-# Start all services
-docker-compose up
-
-# Start specific service
-docker-compose up service-game-aggregator
-```
-
-### Database Operations
-
-```bash
-# Generate Prisma clients
-npm run prisma:generate
-
-# Run migrations in development
-npm run prisma:migrate:dev
-
-# Deploy migrations to production
-npm run prisma:migrate:deploy
-```
-
-## 🔗 Service Ports
-
-When running locally:
-
-- **PostgreSQL**: `localhost:1000`
-- **Redis**: `localhost:1001`
-- **Kafka**: `localhost:1092` (check `.env` for `KAFKA_LOCAL_PORT`)
-- **Kafka UI**: `localhost:1090` (check `.env` for `KAFKA_UI_LOCAL_SERVER_PORT`)
-- **Zookeeper**: `localhost:2181` (check `.env` for `ZOOKEEPER_LOCAL_CLIENT_PORT`)
-- **Game Integration Service**: `localhost:1180` (check `.env` for `GAME_AGGREGATOR_HTTP_PORT`)
-- **League Management Service**: `localhost:1280` (check `.env` for `LEAGUE_MANAGEMENT_HTTP_PORT`)
-- **Web Game Integration**: `localhost:3000` (Next.js default)
-
-## 🗄️ Database Configuration
-
-The project uses a multi-database setup:
-
-- **Integration Database**: Used by `service-game-aggregator`
-- **League Database**: Used by `service-league-management`
-
-Each database has its own Prisma schema and generated client located in the `libs/` directory.
-
-## 🧪 Testing
-
-```bash
-# Run unit tests
+# Run specific tests
 nx test service-game-aggregator
 nx test service-league-management
 nx test web-game-integration
@@ -172,26 +51,84 @@ nx test web-game-integration
 nx e2e service-game-aggregator-e2e
 nx e2e service-league-management-e2e
 nx e2e web-game-integration-e2e
+
+# Linting
+npm run lint
 ```
 
-## 📦 Available Scripts
+## Architecture & Multi-Database Setup
 
-| Script                          | Description                            |
-| ------------------------------- | -------------------------------------- |
-| `npm run build`                 | Build all applications                 |
-| `npm run test`                  | Run all tests                          |
-| `npm run lint`                  | Run linting across all projects        |
-| `npm run prisma:generate`       | Generate all Prisma clients            |
-| `npm run prisma:migrate:dev`    | Run database migrations in development |
-| `npm run prisma:migrate:deploy` | Deploy migrations to production        |
+### Database Architecture
+The project uses a **multi-database setup** with separate Prisma schemas and clients:
 
-## 🐳 Docker Support
+- **Game Gateway DB** (`DATABASE_URL_GAME_GATEWAY`) - Used by `service-game-gateway`
+- **Integration DB** (`DATABASE_URL_AGGREGATOR`) - Used by `service-game-aggregator`
+- **League DB** (`DATABASE_URL_LEAGUE`) - Used by `service-league-management`
 
-All services include Dockerfile configurations for containerized deployment. The docker-compose.yml provides a complete local development environment.
+### Prisma Client Generation
+Each database has its own generated client:
+- `libs/db-client-aggregator/` - Generated from `libs/prisma/client-aggregator/schema.prisma`
+- `libs/db-client-game-gateway/` - Generated from `libs/prisma/client-game-gateway/schema.prisma`
+- `libs/db-client-league-management/` - Generated from `libs/prisma/client-league-management/schema.prisma`
 
-## 🔧 Development Tips
+**CRITICAL**: Always run `npm run prisma:generate` after modifying any Prisma schema files.
 
-1. **NX Commands**: Use `nx` commands for better performance and caching
-2. **Database Changes**: Always run `npm run prisma:generate` after schema changes
-3. **Infrastructure**: Ensure Docker services are running before starting applications
-4. **Environment Variables**: Check `.env.example` for required configuration
+### Service Communication
+- **Kafka** for async message queuing between services
+- **Redis** for caching and session management
+- Services communicate via HTTP APIs and Kafka topics
+
+## Project Structure
+
+### Applications (`apps/`)
+- `service-game-aggregator/` - NestJS microservice for game data aggregation
+- `service-game-gateway/` - NestJS microservice for game gateway functionality
+- `service-league-management/` - NestJS microservice for league operations
+- `web-game-integration/` - Next.js web application with Tailwind CSS
+- `*-e2e/` - Playwright end-to-end test suites for each application
+
+### Libraries (`libs/`)
+- `common/` - Shared utilities, types, and common functionality
+- `db-client-*/` - Generated Prisma clients (DO NOT manually edit)
+- `prisma/` - Database schemas and migration files
+
+## Infrastructure Services
+
+When developing locally, ensure these services are running via `docker-compose up -d`:
+
+- **PostgreSQL**: localhost:1000 (creates integration, league, and gateway databases)
+- **Redis**: localhost:1001
+- **Kafka**: localhost:1002
+- **Kafka UI**: localhost:1003
+- **Zookeeper**: localhost:1010
+
+## Development Workflow
+
+1. **Database Changes**:
+    - Modify schema in `libs/prisma/client-*/schema.prisma`
+    - Run `npm run prisma:generate` to update clients
+    - Run `npm run prisma:migrate:dev` to apply migrations
+
+2. **Service Development**:
+    - Use `nx serve <service-name>` for hot reloading
+    - Services auto-restart on code changes
+    - Check service health endpoints for debugging
+
+3. **Frontend Development**:
+    - Use `nx dev web-game-integration --turbopack` for fast rebuilds
+    - Configured with Tailwind CSS and Redux Toolkit
+
+## Environment Configuration
+
+Copy `.env.example` to `.env` and configure:
+- Database URLs for each service
+- Kafka/Redis connection details
+- Service port configurations
+- External game URLs and API endpoints
+
+## Deployment Notes
+
+- All services include Dockerfile configurations
+- Uses multi-stage builds for optimized production images
+- Prisma clients are generated during build process
+- Environment variables must be configured for each deployment target

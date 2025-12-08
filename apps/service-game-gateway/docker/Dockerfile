@@ -57,15 +57,15 @@ COPY --from=builder --chown=nestjs:nodejs /app/apps/service-game-gateway/dist ./
 USER nestjs
 
 # Expose the application port
-EXPOSE 1180
+EXPOSE 1380
 
 # Set environment variables
 ENV NODE_ENV=production \
-    PORT=1180
+    PORT=1380
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
-    CMD node -e "require('http').get('http://127.0.0.1:1180/health', (res) => { process.exit(res.statusCode === 200 ? 0 : 1); });"
+    CMD node -e "require('http').get('http://127.0.0.1:1380/health', (res) => { process.exit(res.statusCode === 200 ? 0 : 1); });"
 
 # Use dumb-init to handle signals properly
 ENTRYPOINT ["dumb-init", "--"]

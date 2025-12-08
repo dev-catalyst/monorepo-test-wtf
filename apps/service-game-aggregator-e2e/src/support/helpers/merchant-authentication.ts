@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 
-import { Merchant } from '@wtfstudios/db-client-integration';
+import { Merchant } from '@wtfstudios/db-client-aggregator';
 
 export function getMerchantHeaders(
   merchant: Merchant,

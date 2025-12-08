@@ -1,4 +1,4 @@
-import { Prisma } from '@wtfstudios/db-client-integration';
+import { Prisma } from '@wtfstudios/db';
 
 import { IGameRepository } from '../../game/application/boundaries/game-repository.interface';
 import { IGameSessionRepository } from '../../game/application/boundaries/game-session-repository.interface';

@@ -29,7 +29,7 @@ The RGS Client is a **shared NX library** (`libs/rgs-client`) that provides a un
                             ▼
               ┌───────────────────────────┐
               │   RGS Backend Server      │
-              │ (service-game-integration)│
+              │  (service-game-gateway)   │
               └───────────────────────────┘
 ```
 
@@ -680,7 +680,7 @@ wtf-monorepo/
 │   │   │   └── main.tsx
 │   │   └── project.json
 │   │
-│   └── service-game-integration/   # RGS Backend
+│   └── service-game-aggregator/   # RGS Backend
 │       └── ...
 │
 ├── libs/

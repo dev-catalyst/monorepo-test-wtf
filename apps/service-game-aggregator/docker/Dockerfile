@@ -22,10 +22,10 @@ RUN npm run prisma:generate
 
 # Copy only necessary files for build
 # This improves cache hits - changes to unrelated files won't invalidate this layer
-COPY apps/service-game-integration ./apps/service-game-integration
+COPY apps/service-game-aggregator ./apps/service-game-aggregator
 
 # Build the specific service
-RUN npx nx sync && npx nx build service-game-integration --configuration=production
+RUN npx nx sync && npx nx build service-game-aggregator --configuration=production
 
 # Prune dev dependencies after build
 RUN npm prune --production
@@ -48,10 +48,10 @@ COPY --from=builder --chown=nestjs:nodejs /app/libs ./libs
 
 # Copy built application
 # Adjust the dist path based on your NX output configuration
-COPY --from=builder --chown=nestjs:nodejs /app/apps/service-game-integration/dist ./dist
+COPY --from=builder --chown=nestjs:nodejs /app/apps/service-game-aggregator/dist ./dist
 
 # Copy any additional config files if needed
-# COPY --from=builder --chown=nestjs:nodejs /app/apps/service-game-integration/.env.example ./.env.example
+# COPY --from=builder --chown=nestjs:nodejs /app/apps/service-game-aggregator/.env.example ./.env.example
 
 # Switch to non-root user
 USER nestjs

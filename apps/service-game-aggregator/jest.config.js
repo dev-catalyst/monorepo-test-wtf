@@ -10,13 +10,13 @@ const swcJestConfig = JSON.parse(
 swcJestConfig.swcrc = false;
 
 module.exports = {
-  displayName: 'service-game-integration',
+  displayName: 'service-game-aggregator',
   preset: '../../jest.preset.js',
   testEnvironment: 'node',
   transform: {
     '^.+\\.[tj]s$': ['@swc/jest', swcJestConfig],
   },
   moduleFileExtensions: ['ts', 'js', 'html'],
-  coverageDirectory: '../../coverage/apps/service-game-integration',
+  coverageDirectory: '../../coverage/apps/service-game-aggregator',
   coverageReporters: ['lcov'],
 };

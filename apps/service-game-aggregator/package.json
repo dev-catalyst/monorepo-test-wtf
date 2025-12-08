@@ -1,5 +1,5 @@
 {
-  "name": "service-game-integration",
+  "name": "service-game-aggregator",
   "version": "0.0.1",
   "private": true,
   "nx": {
@@ -28,15 +28,15 @@
           "build"
         ],
         "options": {
-          "buildTarget": "service-game-integration:build",
+          "buildTarget": "service-game-aggregator:build",
           "runBuildTargetDependencies": false
         },
         "configurations": {
           "development": {
-            "buildTarget": "service-game-integration:build:development"
+            "buildTarget": "service-game-aggregator:build:development"
           },
           "production": {
-            "buildTarget": "service-game-integration:build:production"
+            "buildTarget": "service-game-aggregator:build:production"
           }
         }
       },

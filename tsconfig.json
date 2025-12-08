@@ -4,10 +4,10 @@
   "files": [],
   "references": [
     {
-      "path": "./apps/service-game-integration-e2e"
+      "path": "./apps/service-game-aggregator-e2e"
     },
     {
-      "path": "./apps/service-game-integration"
+      "path": "./apps/service-game-aggregator"
     },
     {
       "path": "./apps/web-game-integration-e2e"

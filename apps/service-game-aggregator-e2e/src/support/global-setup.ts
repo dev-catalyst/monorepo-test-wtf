@@ -10,8 +10,8 @@ module.exports = async function () {
   console.log('\nSetting up...\n');
 
   const host = process.env.HOST ?? 'localhost';
-  const port = process.env.GAME_INTEGRATION_HTTP_PORT
-    ? Number(process.env.GAME_INTEGRATION_HTTP_PORT)
+  const port = process.env.GAME_AGGREGATOR_HTTP_PORT
+    ? Number(process.env.GAME_AGGREGATOR_HTTP_PORT)
     : 3000;
   await waitForPortOpen(port, { host });
 

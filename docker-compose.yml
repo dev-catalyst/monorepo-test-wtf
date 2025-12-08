@@ -18,7 +18,7 @@ services:
     environment:
       POSTGRES_PASSWORD: password
       POSTGRES_USER: postgres
-      POSTGRES_DB: integration
+      POSTGRES_DB: aggregator
     ports:
       - '127.0.0.1:1000:5432'
     networks:
@@ -115,10 +115,11 @@ services:
   db-migrations:
     build:
       context: .
-      dockerfile: apps/service-game-integration/docker/Dockerfile
+      dockerfile: apps/service-game-aggregator/docker/Dockerfile
     container_name: db-migrations
     environment:
-      - DATABASE_URL_INTEGRATION=postgresql://postgres:password@postgres:5432/integration
+      - DATABASE_URL_AGGREGATOR=postgresql://postgres:password@postgres:5432/aggregator
+      - DATABASE_URL_GAME_GATEWAY=postgresql://postgres:password@postgres:5432/gateway
       - DATABASE_URL_LEAGUE=postgresql://postgres:password@postgres:5432/league
     networks:
       - wtfstudios
@@ -126,23 +127,45 @@ services:
       postgres:
         condition: service_healthy
     command: sh -c "npm run prisma:migrate:deploy"
-  service-game-integration:
+  service-game-aggregator:
     build:
       context: .
-      dockerfile: apps/service-game-integration/docker/Dockerfile
-    container_name: service-game-integration
+      dockerfile: apps/service-game-aggregator/docker/Dockerfile
+    container_name: service-game-aggregator
     #    restart: unless-stopped
     ports:
-      - '127.0.0.1:${GAME_INTEGRATION_HTTP_PORT}:${GAME_INTEGRATION_HTTP_PORT}'
+      - '127.0.0.1:${GAME_AGGREGATOR_HTTP_PORT}:${GAME_AGGREGATOR_HTTP_PORT}'
     env_file: "./.env"
     environment:
       - NODE_ENV=production
       - NX_DAEMON=false
-      - GAME_INTEGRATION_HTTP_PORT=1180
-      - DATABASE_URL_INTEGRATION=postgresql://postgres:password@postgres:5432/postgres
+      - GAME_AGGREGATOR_HTTP_PORT=1180
+      - DATABASE_URL_AGGREGATOR=postgresql://postgres:password@postgres:5432/postgres
       - KAFKA_BROKERS=kafka:1092
-      - KAFKA_GROUP_ID=service-game-integration
+      - KAFKA_GROUP_ID=service-game-aggregator
       - RGS_REDIS_URL=redis://:@redis:6379
+    networks:
+      - wtfstudios
+    depends_on:
+      - postgres
+      - redis
+      - db-migrations
+  service-game-gateway:
+    build:
+      context: .
+      dockerfile: apps/service-game-gateway/docker/Dockerfile
+    container_name: service-game-gateway
+    #    restart: unless-stopped
+    ports:
+      - '127.0.0.1:${GAME_GATEWAY_HTTP_PORT}:${GAME_GATEWAY_HTTP_PORT}'
+    env_file: "./.env"
+    environment:
+      - NODE_ENV=production
+      - NX_DAEMON=false
+      - GAME_GATEWAY_HTTP_PORT=1380
+      - KAFKA_BROKERS=kafka:1092
+      - KAFKA_GROUP_ID=service-game-gateway
+      - DATABASE_URL_GAME_GATEWAY=postgresql://postgres:password@postgres:5432/gateway
     networks:
       - wtfstudios
     depends_on:

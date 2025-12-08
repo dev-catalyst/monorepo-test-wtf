@@ -35,7 +35,7 @@ jobs:
         - ${{ matrix.runner }}
     strategy:
       matrix:
-        service: [ service-game-integration, service-league-management ]
+        service: [ service-game-aggregator, service-league-management service-game-gateway ]
         runner: [ self-hosted, ubuntu-latest ]
     env:
       AWS_REGION: ${{ vars.AWS_REGION }}
@@ -96,7 +96,7 @@ jobs:
       ECR_REGISTRY: 016115641091.dkr.ecr.eu-west-2.amazonaws.com
     strategy:
       matrix:
-        service: [ service-game-integration, service-league-management ]
+        service: [ service-game-aggregator, service-league-management service-game-gateway ]
     steps:
       - name: Download Digests
         uses: actions/download-artifact@v4

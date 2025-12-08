@@ -21,7 +21,7 @@ configuration:
   awsRegion: eu-west-2
   autoMigration:
     enabled: true
-    image: 016115641091.dkr.ecr.eu-west-2.amazonaws.com/service-game-integration
+    image: 016115641091.dkr.ecr.eu-west-2.amazonaws.com/service-game-aggregator
     resources:
       requests:
         cpu: 250m
@@ -33,10 +33,10 @@ configuration:
 
 
 deployments:
-  service-game-integration:
+  service-game-aggregator:
     enabled: true
-    name: service-game-integration
-    image: 016115641091.dkr.ecr.eu-west-2.amazonaws.com/service-game-integration
+    name: service-game-aggregator
+    image: 016115641091.dkr.ecr.eu-west-2.amazonaws.com/service-game-aggregator
     httpPort: 1180
     replicas: 2
     resources:
@@ -71,3 +71,22 @@ deployments:
     ingress:
       enabled: true
       path: /league-management/*
+  service-league-gateway:
+    enabled: true
+    name: service-league-gateway
+    image: 016115641091.dkr.ecr.eu-west-2.amazonaws.com/service-league-gateway
+    httpPort: 1280
+    replicas: 2
+    resources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+    hpa:
+      enabled: true
+      minReplicas: 2
+      maxReplicas: 4
+      cpuUtilization: 80
+      memoryUtilization: 80
+    ingress:
+      enabled: true
+      path: /gateway/*

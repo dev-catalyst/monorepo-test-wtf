@@ -17,13 +17,13 @@ This project uses:
 
 ### Applications
 
-- **`apps/service-game-integration/`** - NestJS microservice for game integration
+- **`apps/service-game-aggregator/`** - NestJS microservice for game integration
 - **`apps/service-league-management/`** - NestJS microservice for league management
 - **`apps/web-game-integration/`** - Next.js web application for game integration UI
 
 ### E2E Tests
 
-- **`apps/service-game-integration-e2e/`** - End-to-end tests for game integration service
+- **`apps/service-game-aggregator-e2e/`** - End-to-end tests for game integration service
 - **`apps/service-league-management-e2e/`** - End-to-end tests for league management service
 - **`apps/web-game-integration-e2e/`** - Playwright E2E tests for web application
 
@@ -99,7 +99,7 @@ npm run lint
 
 ```bash
 # Game Integration Service
-nx serve service-game-integration
+nx serve service-game-aggregator
 
 # League Management Service
 nx serve service-league-management
@@ -108,7 +108,7 @@ nx serve service-league-management
 nx dev web-game-integration --turbopack
 
 # Run E2E tests
-nx e2e service-game-integration-e2e
+nx e2e service-game-aggregator-e2e
 nx e2e service-league-management-e2e
 nx e2e web-game-integration-e2e
 ```
@@ -122,7 +122,7 @@ Run the complete stack including services:
 docker-compose up
 
 # Start specific service
-docker-compose up service-game-integration
+docker-compose up service-game-aggregator
 ```
 
 ### Database Operations
@@ -147,7 +147,7 @@ When running locally:
 - **Kafka**: `localhost:1092` (check `.env` for `KAFKA_LOCAL_PORT`)
 - **Kafka UI**: `localhost:1090` (check `.env` for `KAFKA_UI_LOCAL_SERVER_PORT`)
 - **Zookeeper**: `localhost:2181` (check `.env` for `ZOOKEEPER_LOCAL_CLIENT_PORT`)
-- **Game Integration Service**: `localhost:1180` (check `.env` for `GAME_INTEGRATION_HTTP_PORT`)
+- **Game Integration Service**: `localhost:1180` (check `.env` for `GAME_AGGREGATOR_HTTP_PORT`)
 - **League Management Service**: `localhost:1280` (check `.env` for `LEAGUE_MANAGEMENT_HTTP_PORT`)
 - **Web Game Integration**: `localhost:3000` (Next.js default)
 
@@ -155,7 +155,7 @@ When running locally:
 
 The project uses a multi-database setup:
 
-- **Integration Database**: Used by `service-game-integration`
+- **Integration Database**: Used by `service-game-aggregator`
 - **League Database**: Used by `service-league-management`
 
 Each database has its own Prisma schema and generated client located in the `libs/` directory.
@@ -164,12 +164,12 @@ Each database has its own Prisma schema and generated client located in the `lib
 
 ```bash
 # Run unit tests
-nx test service-game-integration
+nx test service-game-aggregator
 nx test service-league-management
 nx test web-game-integration
 
 # Run E2E tests
-nx e2e service-game-integration-e2e
+nx e2e service-game-aggregator-e2e
 nx e2e service-league-management-e2e
 nx e2e web-game-integration-e2e
 ```

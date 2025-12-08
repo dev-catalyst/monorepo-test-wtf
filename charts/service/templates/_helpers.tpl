@@ -73,15 +73,15 @@ Define container env
   value: "0"
 - name: NX_DAEMON
   value: "true"
-- name: GAME_INTEGRATION_HTTP_PORT
-  value: {{ index .Values.deployments "service-game-integration" "httpPort" | quote }}
+- name: GAME_AGGREGATOR_HTTP_PORT
+  value: {{ index .Values.deployments "service-game-aggregator" "httpPort" | quote }}
 - name: LEAGUE_MANAGEMENT_HTTP_PORT
   value: {{ index .Values.deployments "service-league-management" "httpPort" | quote }}
 - name: RGS_REDIS_URL
   value: "redis://{{ .Values.configuration.redis.url }}:{{ .Values.configuration.redis.port }}"
 - name: GAME_INTEGRATION_URL
   value: "https://aggregator.fanplay.gg/api/transactions/wtf"
-{{/*  value: "http://service-game-integration.service.svc.cluster.local/api/transactions/wtf"*/}}
+{{/*  value: "http://service-game-aggregator.service.svc.cluster.local/api/transactions/wtf"*/}}
 - name: GAME_LAUNCHER_URL
   value: "{{ .Values.configuration.launcher.url }}"
 - name: LEGACY_BASE_URL

@@ -15,8 +15,8 @@ module.exports = async function () {
   }
 
   // Optionally kill the game integration service port
-  // const port = process.env.GAME_INTEGRATION_HTTP_PORT
-  //   ? Number(process.env.GAME_INTEGRATION_HTTP_PORT)
+  // const port = process.env.GAME_AGGREGATOR_HTTP_PORT
+  //   ? Number(process.env.GAME_AGGREGATOR_HTTP_PORT)
   //   : 3000;
   // await killPort(port);
 };

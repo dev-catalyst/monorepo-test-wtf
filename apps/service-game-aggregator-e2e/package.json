@@ -1,10 +1,10 @@
 {
-  "name": "service-game-integration-e2e",
+  "name": "service-game-aggregator-e2e",
   "version": "0.0.1",
   "private": true,
   "nx": {
     "implicitDependencies": [
-      "service-game-integration"
+      "service-game-aggregator"
     ],
     "targets": {
       "e2e": {
@@ -13,12 +13,12 @@
           "{projectRoot}/test-output/jest/coverage"
         ],
         "options": {
-          "jestConfig": "apps/service-game-integration-e2e/jest.config.js",
+          "jestConfig": "apps/service-game-aggregator-e2e/jest.config.js",
           "passWithNoTests": true
         },
         "dependsOn": [
-          "service-game-integration:build",
-          "service-game-integration:serve"
+          "service-game-aggregator:build",
+          "service-game-aggregator:serve"
         ]
       }
     }

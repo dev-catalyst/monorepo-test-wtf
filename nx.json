@@ -42,7 +42,7 @@
       },
       "exclude": [
         "apps/service-game-gateway-e2e/**/*",
-        "apps/service-game-integration-e2e/**/*",
+        "apps/service-game-aggregator-e2e/**/*",
         "apps/service-league-management-e2e/**/*",
         "apps/web-game-integration-e2e/**/*"
       ]

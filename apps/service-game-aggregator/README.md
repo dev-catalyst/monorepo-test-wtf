@@ -1,6 +1,6 @@
-# WTF Monorepo // service-game-integration
+# WTF Monorepo // service-game-aggregator
 
-Service-Game-Integration Architecture
+service-game-aggregator Architecture
 
 Clean Architecture Implementation
 

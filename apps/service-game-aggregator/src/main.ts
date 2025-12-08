@@ -4,7 +4,7 @@ import './instrument.ts';
 import Launcher from './launcher';
 
 async function bootstrap() {
-  const logger = new ConsoleLogger().setNamespace('service-game-integration');
+  const logger = new ConsoleLogger().setNamespace('service-game-aggregator');
 
   try {
     logger.log(`Starting Application: [env: ${process.env.NODE_ENV}]`);

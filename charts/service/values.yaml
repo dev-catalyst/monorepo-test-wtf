@@ -71,11 +71,11 @@ deployments:
     ingress:
       enabled: true
       path: /league-management/*
-  service-league-gateway:
+  service-game-gateway:
     enabled: true
     name: service-league-gateway
     image: 016115641091.dkr.ecr.eu-west-2.amazonaws.com/service-game-gateway
-    httpPort: 1280
+    httpPort: 1380
     replicas: 2
     resources:
       requests:

@@ -3,7 +3,7 @@ import * as Sentry from '@sentry/nextjs';
 Sentry.init({
   enabled: ['stage', 'production'].includes(process.env.NODE_ENV),
   environment: process.env.NODE_ENV,
-  dsn: 'https://315a5b3326ce917d648709a9347fccca@o4510260527693824.ingest.de.sentry.io/4510262573793360',
+  dsn: 'https://9014c46197075d16ab635d5a927b2dc9@o4510260527693824.ingest.de.sentry.io/4510266894123088',
   // Setting this option to false will prevent sending default PII data to Sentry.
   // For example, automatic IP address collection on events
   sendDefaultPii: false,

@@ -2,10 +2,10 @@
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
 generator client {
-  provider      = "prisma-client"
-  output        = "../../db-client-league-management/src/generated"
-  moduleFormat  = "cjs"
-  binaryTargets = ["native", "rhel-openssl-3.0.x", "darwin-arm64", "linux-musl-arm64-openssl-3.0.x"]
+  provider     = "prisma-client"
+  output       = "../../db-client-league-management/src/generated"
+  moduleFormat = "cjs"
+  // binaryTargets = ["native", "rhel-openssl-3.0.x", "darwin-arm64", "linux-musl-arm64-openssl-3.0.x"]
 }
 
 datasource db {
@@ -36,19 +36,19 @@ model GameRound {
 }
 
 model LiveLeagueRound {
-  id                 String   @id @default(uuid(7))
-  game_round_id      String
-  merchant_id        String
-  game_id            String
-  session_id         String
-  player_id          String
-  status             String
-  bet_amount         Decimal
-  race_id            String
-  bet_id             String
-  game_slug          String
-  created_at         DateTime @default(now())
-  updated_at         DateTime @updatedAt
+  id            String   @id @default(uuid(7))
+  game_round_id String
+  merchant_id   String
+  game_id       String
+  session_id    String
+  player_id     String
+  status        String
+  bet_amount    Decimal
+  race_id       String
+  bet_id        String
+  game_slug     String
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
 
   @@index([id], name: "idx_live_league_round_id")
   @@index([merchant_id, game_id, player_id], name: "idx_live_league_round_merchant_game_player_id")
@@ -56,11 +56,11 @@ model LiveLeagueRound {
 }
 
 model PrizePool {
-  id          String  @id @default(uuid(7))
-  merchant_id String
-  game_id     String
+  id              String  @id @default(uuid(7))
+  merchant_id     String
+  game_id         String
   //   currency_code String @db.Char(4)
-  balance     Decimal @default(0)
+  balance         Decimal @default(0)
   reserved_value  Decimal @default(0) @db.Decimal(18, 2)
   max_value       Decimal @default(1000) @db.Decimal(18, 2)
   seed_multiplier Decimal @default(0.1) @db.Decimal(18, 2)
@@ -77,21 +77,21 @@ model PrizePool {
 }
 
 model JackpotPool {
-  id          String   @id @default(uuid(7))
-  merchant_id String
-  game_id     String
+  id              String   @id @default(uuid(7))
+  merchant_id     String
+  game_id         String
   //   currency_code String @db.Char(4)
   balance         Decimal  @default(0)
-  reserved_value  Decimal @default(0) @db.Decimal(18, 2)
-  max_value       Decimal @default(1000) @db.Decimal(18, 2)
-  seed_multiplier Decimal @default(0.1) @db.Decimal(18, 2)
+  reserved_value  Decimal  @default(0) @db.Decimal(18, 2)
+  max_value       Decimal  @default(1000) @db.Decimal(18, 2)
+  seed_multiplier Decimal  @default(0.1) @db.Decimal(18, 2)
   //
-  is_active   Boolean  @default(true)
+  is_active       Boolean  @default(true)
   //   claimable Boolean @default(true) // can be claimed/payout
   //
   //   type       Int      @default(1)
-  created_at  DateTime @default(now())
-  updated_at  DateTime @updatedAt
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
 
   @@index([merchant_id, game_id], name: "idx_jackpot_pool_merchant_game")
   @@map("jackpot_pools")

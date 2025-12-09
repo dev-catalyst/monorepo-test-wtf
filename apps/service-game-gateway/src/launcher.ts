@@ -50,7 +50,7 @@ export default class Launcher {
 
     this._app.connectMicroservice(getKafkaConfig(configService));
 
-    this._app.setGlobalPrefix('api', {
+    this._app.setGlobalPrefix('gateway', {
       exclude: [
         {
           path: 'health',

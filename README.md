@@ -21,6 +21,9 @@ npm run prisma:generate
 
 # Run database migrations
 npm run prisma:migrate:dev
+
+# For development with live code reloading in Docker
+docker-compose up --build
 ```
 
 ### Running Applications
@@ -97,10 +100,10 @@ Each database has its own generated client:
 When developing locally, ensure these services are running via `docker-compose up -d`:
 
 - **PostgreSQL**: localhost:1000 (creates integration, league, and gateway databases)
-- **Redis**: localhost:1001
-- **Kafka**: localhost:1002
-- **Kafka UI**: localhost:1003
-- **Zookeeper**: localhost:1010
+- **Redis**: localhost:1010
+- **Kafka**: localhost:1020
+- **Kafka UI**: localhost:1023
+- **Zookeeper**: localhost:1030-1033 (client, peer, leader, admin ports)
 
 ## Development Workflow
 

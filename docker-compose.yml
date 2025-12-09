@@ -37,7 +37,7 @@ services:
     environment:
       - REDIS_PASSWORD=password
     ports:
-      - "127.0.0.1:1001:6379"
+      - "127.0.0.1:1010:6379"
     volumes:
       - redis-data:/data
     networks:
@@ -77,22 +77,22 @@ services:
       - zookeeper
     environment:
       - KAFKA_BROKER_ID=1
-      - 'KAFKA_ADVERTISED_LISTENERS=INSIDE://kafka:1093,OUTSIDE://localhost:${KAFKA_LOCAL_PORT}'
+      - 'KAFKA_ADVERTISED_LISTENERS=INSIDE://kafka:9093,OUTSIDE://localhost:${KAFKA_LOCAL_PORT}'
       - KAFKA_INTER_BROKER_LISTENER_NAME=INSIDE
       - KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=INSIDE:PLAINTEXT,OUTSIDE:PLAINTEXT
-      - KAFKA_LISTENERS=INSIDE://:1093,OUTSIDE://:1092
+      - KAFKA_LISTENERS=INSIDE://:9093,OUTSIDE://:9092
       - KAFKA_ZOOKEEPER_CONNECT=zookeeper:2181
       - KAFKA_DELETE_TOPIC_ENABLE=true
       - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1
       - ALLOW_PLAINTEXT_LISTENER=yes
     ports:
-      - '127.0.0.1:${KAFKA_LOCAL_PORT}:1092'
+      - '127.0.0.1:${KAFKA_LOCAL_PORT}:9092'
     volumes:
       - 'kafka:/kafka'
     networks:
       - wtfstudios
     healthcheck:
-      test: [ "CMD", "bash", "-c", "echo > /dev/tcp/localhost/1092" ]
+      test: [ "CMD", "bash", "-c", "echo > /dev/tcp/localhost/9092" ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -141,9 +141,13 @@ services:
       - NX_DAEMON=false
       - GAME_AGGREGATOR_HTTP_PORT=1180
       - DATABASE_URL_AGGREGATOR=postgresql://postgres:password@postgres:5432/postgres
-      - KAFKA_BROKERS=kafka:1092
+      - KAFKA_BROKERS=kafka:9093
       - KAFKA_GROUP_ID=service-game-aggregator
       - RGS_REDIS_URL=redis://:@redis:6379
+    volumes:
+      - ./apps/service-game-aggregator/src:/app/apps/service-game-aggregator/src
+      #      - ./libs:/app/libs
+      - ./node_modules:/app/node_modules
     networks:
       - wtfstudios
     depends_on:
@@ -163,9 +167,13 @@ services:
       - NODE_ENV=production
       - NX_DAEMON=false
       - GAME_GATEWAY_HTTP_PORT=1380
-      - KAFKA_BROKERS=kafka:1092
+      - KAFKA_BROKERS=kafka:9093
       - KAFKA_GROUP_ID=service-game-gateway
       - DATABASE_URL_GAME_GATEWAY=postgresql://postgres:password@postgres:5432/gateway
+    volumes:
+      - ./apps/service-game-gateway/src:/app/apps/service-game-gateway/src
+      #      - ./libs:/app/libs
+      - ./node_modules:/app/node_modules
     networks:
       - wtfstudios
     depends_on:
@@ -185,9 +193,13 @@ services:
       - NODE_ENV=production
       - NX_DAEMON=false
       - LEAGUE_MANAGEMENT_HTTP_PORT=1280
-      - KAFKA_BROKERS=kafka:1092
+      - KAFKA_BROKERS=kafka:9093
       - KAFKA_GROUP_ID=service-league-management
       - DATABASE_URL_LEAGUE=postgresql://postgres:password@postgres:5432/league
+    volumes:
+      - ./apps/service-league-management/src:/app/apps/service-league-management/src
+      #      - ./libs:/app/libs
+      - ./node_modules:/app/node_modules
     networks:
       - wtfstudios
     depends_on:

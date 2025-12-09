@@ -1,0 +1,10 @@
+version: '3.8'
+services:
+  service-game-aggregator:
+    command: npx nx run service-game-aggregator:serve
+    environment:
+      - NODE_ENV=development
+  service-game-gateway:
+    command: npx nx run service-game-gateway:serve
+  service-league-management:
+    command: npx nx run service-league-management:serve

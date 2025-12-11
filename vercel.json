@@ -2,5 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": false
-  }
+  },
+  "functions": {
+    "apps/web-game-integration/.next/server/**/*.js": {
+      "maxDuration": 30
+    }
+  },
+  "outputDirectory": "apps/web-game-integration/.next/standalone"
 }

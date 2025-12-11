@@ -21,6 +21,7 @@ const plugins = [
 ];
 
 module.exports = withSentryConfig(composePlugins(...plugins)(nextConfig), {
+  authToken: process.env.SENTRY_AUTH_TOKEN,
   org: 'wtfstudios',
   project: 'web-game-integration',
 

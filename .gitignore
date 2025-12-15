@@ -54,3 +54,6 @@ out
 # Prisma Generated Client
 libs/**/generated/**
 .vercel
+
+vite.config.*.timestamp*
+vitest.config.*.timestamp*

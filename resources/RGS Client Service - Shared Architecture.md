@@ -4,18 +4,18 @@
 
 ## Overview
 
-The RGS Client is a **shared NX library** (`libs/rgs-client`) that provides a unified interface for all game UIs to communicate with the Remote Gaming Server (RGS). Based on the [Stake Engine](https://stake-engine.com/docs/front-end/flowchart) architecture pattern.
+The RGS Client is a **shared NX library** (`libs/game-client`) that provides a unified interface for all game UIs to communicate with the Remote Gaming Server (RGS). Based on the [Stake Engine](https://stake-engine.com/docs/front-end/flowchart) architecture pattern.
 
 **Key Principle:** Write once, use everywhere.
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                    libs/rgs-client                              │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐           │
-│  │  RGSClient   │  │    Types     │  │ React Hooks  │           │
-│  │  (Core API)  │  │  (Shared)    │  │  (Optional)  │           │
-│  └──────────────┘  └──────────────┘  └──────────────┘           │
-└─────────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────┐
+│                    libs/game-client                          │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐        │
+│  │  RGSClient   │  │    Types     │  │ React Hooks  │        │
+│  │  (Core API)  │  │  (Shared)    │  │  (Optional)  │        │
+│  └──────────────┘  └──────────────┘  └──────────────┘        │
+└──────────────────────────────────────────────────────────────┘
             │               │               │
     ┌───────┴───────┬───────┴───────┬───────┴───────┐
     ▼               ▼               ▼               ▼
@@ -35,9 +35,9 @@ The RGS Client is a **shared NX library** (`libs/rgs-client`) that provides a un
 
 ## What's Shared vs Game-Specific
 
-| Shared (in rgs-client) | Game-Specific |
+| Shared (in game-client) | Game-Specific |
 |------------------------|---------------|
-| `useRGS()` hook | Event type definitions |
+| `useGame()` hook | Event type definitions |
 | `placeBet()`, `endRound()` | UI components & animations |
 | Balance management | Game logic (reels, cards, etc.) |
 | Session handling | Visual rendering |
@@ -48,10 +48,10 @@ The RGS Client is a **shared NX library** (`libs/rgs-client`) that provides a un
 The same pattern is used in every game - Slots, Blackjack, WTC, Crash:
 
 ```tsx
-import { useRGS } from '@wtfstudios/rgs-client';
+import { useGame } from '@wtfstudios/game-client';
 
 function AnyGame() {
-  const { placeBet, endRound, trackEvent } = useRGS();
+  const { placeBet, endRound, trackEvent } = useGame();
   
   const handlePlay = async () => {
     await placeBet(betAmount);           // Same API
@@ -68,7 +68,7 @@ function AnyGame() {
 ### RGS Client Class
 
 ```typescript
-// libs/rgs-client/src/lib/client/rgs-client.ts
+// libs/game-client/src/lib/client/game-client.ts
 
 import { Fetcher } from './fetcher';
 import { AmountConverter } from './amount-converter';
@@ -156,7 +156,7 @@ export class RGSClient {
 ## Shared TypeScript Types
 
 ```typescript
-// libs/rgs-client/src/lib/types/index.ts
+// libs/game-client/src/lib/types/index.ts
 
 // ============ CORE TYPES (Same for all games) ============
 
@@ -230,16 +230,16 @@ export interface StatusResponse {
 
 ## Shared React Hooks
 
-### useRGS Hook
+### useGame Hook
 
 ```typescript
-// libs/rgs-client/src/lib/hooks/useRGS.ts
+// libs/game-client/src/lib/hooks/useGame.ts
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { RGSClient } from '../client/rgs-client';
+import { RGSClient } from '../client/game-client';
 import type { SessionConfig, Balance, BetConfig, RoundState } from '../types';
 
-export interface UseRGSReturn {
+export interface UseGameReturn {
   // State
   isReady: boolean;
   isLoading: boolean;
@@ -260,7 +260,7 @@ export interface UseRGSReturn {
   client: RGSClient;
 }
 
-export function useRGS(): UseRGSReturn {
+export function useGame(): useGameReturn {
   const clientRef = useRef<RGSClient>(new RGSClient());
   const [isReady, setIsReady] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -356,7 +356,7 @@ export function useRGS(): UseRGSReturn {
 ```tsx
 // apps/game-slot-machine/src/app/SlotGame.tsx
 
-import { useRGS, GameEvent } from '@wtfstudios/rgs-client';
+import { useGame, GameEvent } from '@wtfstudios/game-client';
 import { useState } from 'react';
 
 // Game-specific event type
@@ -379,7 +379,7 @@ export function SlotGame() {
     endRound, 
     trackEvent,
     currentRound 
-  } = useRGS();
+  } = useGame();
   
   const [betAmount, setBetAmount] = useState(config?.defaultBetLevel ?? 100);
   const [isSpinning, setIsSpinning] = useState(false);
@@ -436,7 +436,7 @@ export function SlotGame() {
 ```tsx
 // apps/game-blackjack/src/app/BlackjackGame.tsx
 
-import { useRGS, GameEvent } from '@wtfstudios/rgs-client';
+import { useGame, GameEvent } from '@wtfstudios/game-client';
 import { useState } from 'react';
 
 // Game-specific event types for Blackjack
@@ -472,7 +472,7 @@ export function BlackjackGame() {
     placeBet, 
     endRound, 
     trackEvent 
-  } = useRGS();  // SAME HOOK!
+  } = useGame();  // SAME HOOK!
   
   const [gameState, setGameState] = useState<'betting' | 'playing' | 'result'>('betting');
   const [playerCards, setPlayerCards] = useState<Card[]>([]);
@@ -549,7 +549,7 @@ export function BlackjackGame() {
 ```tsx
 // apps/game-what-the-cluck/src/app/WTCGame.tsx
 
-import { useRGS, GameEvent } from '@wtfstudios/rgs-client';
+import { useGame, GameEvent } from '@wtfstudios/game-client';
 import { useState } from 'react';
 
 // Game-specific events for What The Cluck (racing game)
@@ -583,7 +583,7 @@ export function WTCGame() {
     placeBet, 
     endRound, 
     trackEvent 
-  } = useRGS();  // SAME HOOK - different game!
+  } = useGame();  // SAME HOOK - different game!
   
   const [selectedChicken, setSelectedChicken] = useState<string | null>(null);
   const [raceState, setRaceState] = useState<'selecting' | 'racing' | 'finished'>('selecting');
@@ -659,7 +659,7 @@ wtf-monorepo/
 │   ├── game-slot-machine/          # Slot game UI
 │   │   ├── src/
 │   │   │   ├── app/
-│   │   │   │   ├── SlotGame.tsx    # Uses useRGS()
+│   │   │   │   ├── SlotGame.tsx    # Uses useGame()
 │   │   │   │   └── types.ts        # SlotEvent types
 │   │   │   └── main.tsx
 │   │   └── project.json
@@ -684,15 +684,15 @@ wtf-monorepo/
 │       └── ...
 │
 ├── libs/
-│   ├── rgs-client/                 # ⭐ SHARED RGS CLIENT
+│   ├── game-client/                 # ⭐ SHARED RGS CLIENT
 │   │   ├── src/
 │   │   │   ├── lib/
 │   │   │   │   ├── client/
-│   │   │   │   │   ├── rgs-client.ts
+│   │   │   │   │   ├── game-client.ts
 │   │   │   │   │   ├── fetcher.ts
 │   │   │   │   │   └── amount-converter.ts
 │   │   │   │   ├── hooks/
-│   │   │   │   │   ├── useRGS.ts
+│   │   │   │   │   ├── useGame.ts
 │   │   │   │   │   ├── useWallet.ts
 │   │   │   │   │   └── useBetLevels.ts
 │   │   │   │   └── types/
@@ -713,7 +713,7 @@ wtf-monorepo/
 {
   "compilerOptions": {
     "paths": {
-      "@wtfstudios/rgs-client": ["libs/rgs-client/src/index.ts"],
+      "@wtfstudios/game-client": ["libs/game-client/src/index.ts"],
       "@wtfstudios/common": ["libs/common/src/index.ts"]
     }
   }
@@ -759,12 +759,12 @@ Amounts use 6 decimal precision (×1,000,000):
 
 ## Summary Table
 
-| Game | Event Types | Uses from rgs-client | Game-Specific Logic |
+| Game | Event Types | Uses from game-client | Game-Specific Logic |
 |------|-------------|---------------------|---------------------|
-| 🎰 Slots | `SlotSpinEvent` | useRGS(), placeBet(), trackEvent() | Reel animations, payline calculation |
-| 🃏 Blackjack | `CardDealtEvent`, `PlayerActionEvent` | useRGS(), placeBet(), trackEvent() | Card dealing, hand calculation |
-| 🐔 WTC | `RaceStartEvent`, `RaceFinishEvent` | useRGS(), placeBet(), trackEvent() | Race simulation, chicken selection |
-| 📈 Crash | `CrashMultiplierEvent` | useRGS(), placeBet(), trackEvent() | Multiplier curve, cash out timing |
+| 🎰 Slots | `SlotSpinEvent` | useGame(), placeBet(), trackEvent() | Reel animations, payline calculation |
+| 🃏 Blackjack | `CardDealtEvent`, `PlayerActionEvent` | useGame(), placeBet(), trackEvent() | Card dealing, hand calculation |
+| 🐔 WTC | `RaceStartEvent`, `RaceFinishEvent` | useGame(), placeBet(), trackEvent() | Race simulation, chicken selection |
+| 📈 Crash | `CrashMultiplierEvent` | useGame(), placeBet(), trackEvent() | Multiplier curve, cash out timing |
 
 ---
 

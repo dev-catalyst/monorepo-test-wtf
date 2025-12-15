@@ -38,6 +38,9 @@
     },
     {
       "path": "./libs/db-client-game-gateway"
+    },
+    {
+      "path": "./libs/game-client"
     }
   ]
 }

@@ -41,6 +41,12 @@
     },
     {
       "path": "./libs/game-client"
+    },
+    {
+      "path": "./apps/web-game-template"
+    },
+    {
+      "path": "./apps/web-game-template-e2e"
     }
   ]
 }

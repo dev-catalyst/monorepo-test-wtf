@@ -1,7 +1,7 @@
 {
   "name": "@wtfstudios/game-client",
   "version": "0.0.1",
-  "type": "module",
+  "private": true,
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -10,8 +10,14 @@
     ".": {
       "@wtfstudios/wtf-monorepo": "./src/index.ts",
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
+      "require": "./dist/index.js",
       "default": "./dist/index.js"
     }
+  },
+  "nx": {
+    "name": "game-client"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
   }
 }

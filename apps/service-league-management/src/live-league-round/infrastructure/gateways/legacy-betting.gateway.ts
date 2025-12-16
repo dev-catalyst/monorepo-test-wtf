@@ -53,13 +53,14 @@ interface AuthResponse {
 @Injectable()
 export class LegacyBettingGateway implements IBettingGateway {
   private readonly baseUrl = process.env.LEGACY_BASE_URL;
+  public readonly secret = process.env.LEGACY_BETTING_SECRET;
 
   async authenticate(credentials: AuthCredentials): Promise<BettingAuth> {
-    const { merchantId, playerId, secret } = credentials;
+    const { merchantId, playerId } = credentials;
 
     const res = await axios.post<AuthResponse>(
       `${this.baseUrl}/user/casino/auth/${merchantId}`,
-      { playerId, secret },
+      { playerId, secret: this.secret },
       { headers: { 'Content-Type': 'application/json' } },
     );
 
@@ -94,7 +95,6 @@ export class LegacyBettingGateway implements IBettingGateway {
     const authData = await this.authenticate({
       merchantId,
       playerId,
-      secret: 'secret',
     });
 
     const payload = {

@@ -13,7 +13,7 @@ export async function authenticateLeague(
   playerId: string,
   sessionId: string,
 ): Promise<AuthResult | null> {
-  const resp = await post('/league/auth', {
+  const resp = await post('/live-league-round/user', {
     merchantId,
     gameId,
     userId: playerId,

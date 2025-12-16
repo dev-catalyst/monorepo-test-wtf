@@ -20,6 +20,7 @@ export enum ServiceToken {
 }
 
 export enum QueryToken {
+  GET_LEGACY_USER = 'GET_LEGACY_USER',
   GET_JACKPOT_POOL = 'GET_JACKPOT_POOL',
   GET_PENDING_LEAGUE_ROUNDS = 'GET_PENDING_LEAGUE_ROUNDS',
 }

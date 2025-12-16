@@ -7,7 +7,6 @@ export interface BettingAuth {
 export interface AuthCredentials {
   merchantId: string;
   playerId: string;
-  secret: string;
 }
 
 export interface TokenRefresh {

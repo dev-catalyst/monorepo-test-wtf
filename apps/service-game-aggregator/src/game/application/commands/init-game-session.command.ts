@@ -1,4 +1,5 @@
 import { Inject, Injectable, Scope } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { REQUEST } from '@nestjs/core';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -18,6 +19,8 @@ import {
   BusinessLogicException,
   Currency,
   Language,
+  SecurityService,
+  Utilities,
 } from '@wtfstudios/common';
 
 import { Command } from '../../../common/application/command.interface';
@@ -114,6 +117,11 @@ export class InitGameSessionCommand
   extends Command<InitGameCommandInput, InitGameCommandOutput>
   implements IInitGameSessionCommand
 {
+  @Inject(ConfigService)
+  private readonly _configService: ConfigService;
+  @Inject(SecurityService)
+  private readonly _securityService: SecurityService;
+
   constructor(@Inject(REQUEST) private readonly _request: Request) {
     super();
   }
@@ -178,11 +186,26 @@ export class InitGameSessionCommand
 
     session.initializeSession(this._eventDispatcher);
 
-    // Here you would implement the logic to initialize the game.
-    // For now, we return a dummy output.
-    const gameLauncherUrl = process.env.GAME_LAUNCHER_URL;
+    const gameLauncherUrl =
+      this._configService.get<string>('GAME_LAUNCHER_URL');
+    const isSessionEncrypted = this._configService.get<string>(
+      'IS_SESSION_ENCRYPTED',
+    );
+
+    const gameParams = {
+      currency,
+      game_id: game.gameId,
+      player_id,
+      merchant_id: merchantId,
+      session_id: session.gameSessionId,
+    };
+    const hash = this._securityService.encrypt(JSON.stringify(gameParams));
+    const gameUrlParams = Utilities.toQueryString(
+      isSessionEncrypted === 'true' ? { hash } : gameParams,
+    );
+
     return {
-      url: `${gameLauncherUrl}?merchantId=${merchantId}&sessionId=${session.gameSessionId}&playerId=${player_id}&gameId=${game.gameId}&currency=${currency}`,
+      url: `${gameLauncherUrl}?${gameUrlParams}`,
     };
   }
 }

@@ -91,4 +91,49 @@ export class Utilities {
       userAgent,
     );
   }
+
+  /**
+   * Converts a JSON object into a URL query parameter string.
+   * Handles nested objects, arrays, and encodes values properly.
+   *
+   * @param obj - The object to convert
+   * @returns Query parameter string (without leading '?')
+   *
+   * @example
+   * ```
+   * Utilities.toQueryString({ id: 123, name: 'test', active: true })
+   * // Returns: "id=123&name=test&active=true"
+   *
+   * Utilities.toQueryString({ filters: { type: 'game', status: 'active' } })
+   * // Returns: "filters[type]=game&filters[status]=active"
+   * ```
+   */
+  static toQueryString(obj: Record<string, any>): string {
+    const params = new URLSearchParams();
+
+    const flatten = (data: any, prefix = '') => {
+      if (data === null || data === undefined) {
+        return;
+      }
+
+      if (Array.isArray(data)) {
+        let index = 0;
+        for (const item of data) {
+          flatten(item, `${prefix}[${index}]`);
+          index++;
+        }
+      } else if (typeof data === 'object' && !(data instanceof Date)) {
+        for (const key of Object.keys(data)) {
+          const newKey = prefix ? `${prefix}[${key}]` : key;
+          flatten(data[key], newKey);
+        }
+      } else {
+        params.append(prefix, String(data));
+      }
+    };
+
+    flatten(obj);
+
+    return params.toString();
+  }
 }

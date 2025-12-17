@@ -72,3 +72,34 @@ export function isAllowedIframeOrigin(origin: string): boolean {
 
   return false;
 }
+
+/**
+ * Converts a query string (created by toQueryString) back to a flat Record<string, string>.
+ * Preserves bracket notation for nested objects/arrays as flat keys (e.g., "filters[type]"), rather than reconstructing nested objects.
+ *
+ * @param queryString - The query string to parse (with or without leading '?')
+ * @returns Flat record with all parameters as strings
+ *
+ * @example
+ * ```
+ * Utilities.fromQueryString("id=123&name=test&active=true")
+ * // Returns: { id: "123", name: "test", active: "true" }
+ *
+ * Utilities.fromQueryString("filters[type]=game&filters[status]=active")
+ * // Returns: { "filters[type]": "game", "filters[status]": "active" }
+ * ```
+ */
+export function fromQueryString(queryString: string): Record<string, string> {
+  // Remove leading '?' if present
+  const cleanQuery = queryString.startsWith('?')
+    ? queryString.slice(1)
+    : queryString;
+  const params = new URLSearchParams(cleanQuery);
+  const result: Record<string, string> = {};
+
+  for (const [key, value] of params.entries()) {
+    result[key] = value;
+  }
+
+  return result;
+}

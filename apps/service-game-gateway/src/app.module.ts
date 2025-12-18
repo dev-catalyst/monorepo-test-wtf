@@ -13,9 +13,10 @@ import {
 } from '@wtfstudios/common';
 
 import { CommonModule } from './common/common.module';
+import { WalletModule } from './wallet/wallet.module';
 
 @Module({
-  imports: [SentryModule.forRoot(), HttpModule, CommonModule],
+  imports: [SentryModule.forRoot(), HttpModule, CommonModule, WalletModule],
   providers: [EventHandlerService, ShutdownService, SwaggerService],
 })
 export class AppModule implements OnApplicationBootstrap {

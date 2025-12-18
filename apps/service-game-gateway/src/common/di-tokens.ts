@@ -9,6 +9,8 @@ export enum DbContextToken {}
 
 export enum ServiceToken {}
 
-export enum QueryToken {}
+export enum QueryToken {
+  AUTHENTICATE_SESSION = 'AUTHENTICATE_SESSION',
+}
 
 export enum CommandToken {}

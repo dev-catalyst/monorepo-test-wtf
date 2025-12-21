@@ -205,7 +205,7 @@ export class PlaceBetCommand
 
       // Request to deduct money from Game Integration Service BEFORE creating any records
       const gameIntegrationUrl =
-        process.env.GAME_INTEGRATION_URL ||
+        process.env.GAME_AGGREGATOR_URL ||
         'http://localhost:1180/api/transactions/wtf';
 
       const response = (await this._httpService.post(`${gameIntegrationUrl}`, {

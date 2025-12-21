@@ -79,7 +79,7 @@ Define container env
   value: {{ index .Values.deployments "service-league-management" "httpPort" | quote }}
 - name: RGS_REDIS_URL
   value: "redis://{{ .Values.configuration.redis.url }}:{{ .Values.configuration.redis.port }}"
-- name: GAME_INTEGRATION_URL
+- name: GAME_AGGREGATOR_URL
   value: "https://aggregator.fanplay.gg/api/transactions/wtf"
 {{/*  value: "http://service-game-aggregator.service.svc.cluster.local/api/transactions/wtf"*/}}
 - name: GAME_LAUNCHER_URL

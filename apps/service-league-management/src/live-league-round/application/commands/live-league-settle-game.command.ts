@@ -74,7 +74,7 @@ export class LiveLeagueSettleGameCommand
     const { sessionId, roundId, amount } = this._input;
 
     const gameIntegrationUrl =
-      process.env.GAME_INTEGRATION_URL ||
+      process.env.GAME_AGGREGATOR_URL ||
       'http://localhost:1180/transactions/wtf';
 
     // Make the win/bet transaction

@@ -1,7 +1,12 @@
 import { Body, Controller, Inject, Post } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
-import { QueryToken } from '../../../common/di-tokens';
+import { CommandToken, QueryToken } from '../../../common/di-tokens';
+import {
+  type IPlayBetCommand,
+  PlayBetCommandInput,
+  PlayBetCommandOutput,
+} from '../../application/commands/play-bet.command';
 import {
   AuthenticateSessionQueryInput,
   AuthenticateSessionQueryOutput,
@@ -14,6 +19,8 @@ export class WalletController {
   constructor(
     @Inject(QueryToken.AUTHENTICATE_SESSION)
     private readonly _authenticateSessionQuery: IAuthenticateSessionQuery,
+    @Inject(CommandToken.PLAY_BET)
+    private readonly _playBetCommand: IPlayBetCommand,
   ) {}
 
   @Post('authenticate')
@@ -39,5 +46,28 @@ export class WalletController {
     @Body() input: AuthenticateSessionQueryInput,
   ): Promise<AuthenticateSessionQueryOutput> {
     return this._authenticateSessionQuery.execute(input);
+  }
+
+  @Post('play')
+  @ApiOperation({
+    summary: 'Place a bet in the game',
+    description:
+      'Places a bet for the authenticated game session and returns the updated balance',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Bet placed successfully with updated balance',
+    type: PlayBetCommandOutput,
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid bet amount or session',
+  })
+  @ApiResponse({
+    status: 500,
+    description: 'Server error during bet processing',
+  })
+  play(@Body() input: PlayBetCommandInput): Promise<PlayBetCommandOutput> {
+    return this._playBetCommand.execute(input);
   }
 }

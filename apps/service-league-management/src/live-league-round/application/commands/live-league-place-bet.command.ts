@@ -134,7 +134,7 @@ export class LiveLeaguePlaceBetCommand
     });
 
     const gameIntegrationUrl =
-      process.env.GAME_INTEGRATION_URL ||
+      process.env.GAME_AGGREGATOR_URL ||
       'http://localhost:1180/transactions/wtf';
 
     try {

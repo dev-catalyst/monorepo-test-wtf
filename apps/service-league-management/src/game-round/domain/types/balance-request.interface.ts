@@ -1,7 +1,6 @@
 export interface BalanceRequest {
   action: 'BALANCE';
   session_id: string;
-  round_id?: string;
 }
 
 export interface BalanceResponse {

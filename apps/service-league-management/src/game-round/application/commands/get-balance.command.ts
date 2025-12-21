@@ -57,11 +57,11 @@ export class GetBalanceCommand
     const { gameSessionId } = this._input;
 
     // Request balance from Game Integration Service
-    const gameIntegrationUrl =
-      process.env.GAME_INTEGRATION_URL ||
+    const gameAggregatorUrl =
+      process.env.GAME_AGGREGATOR_URL ||
       'http://localhost:1180/transactions/wtf';
 
-    const requestPayload: BalanceRequest = {
+    const request: BalanceRequest = {
       action: 'BALANCE',
       session_id: gameSessionId,
     };
@@ -69,8 +69,8 @@ export class GetBalanceCommand
     try {
       const response = (
         (await this._httpService.post<BalanceResponse>(
-          gameIntegrationUrl,
-          requestPayload,
+          gameAggregatorUrl,
+          request,
         )) as any
       ).data;
 
@@ -107,7 +107,7 @@ export class GetBalanceCommand
 
       throw new BusinessLogicException(
         ApiErrorCode.INTERNAL_SERVICE_ERROR,
-        'Failed to get balance from game integration service',
+        'Failed to get balance from game aggregator service',
         `HTTP request failed: ${(error as Error).message}`,
       );
     }

@@ -16,4 +16,5 @@ export enum QueryToken {
 
 export enum CommandToken {
   PLAY_BET = 'PLAY_BET',
+  END_ROUND = 'END_ROUND',
 }

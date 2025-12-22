@@ -12,7 +12,10 @@ import {
 
 import { Command } from '../../../common/application/command.interface';
 import { DIToken } from '../../../common/di-tokens';
-import { BetRequest, BetResponse } from '../domain/types/bet-request.interface';
+import {
+  BetRequest,
+  BetResponse,
+} from '../../domain/types/round-event.interface';
 
 export class PlayBetCommandInput {
   @ApiProperty({
@@ -93,7 +96,7 @@ export class PlayBetCommand
     const roundId = undefined;
 
     // Prepare request to aggregator
-    const gameAggregatorUrl = this._configService.get<string>(
+    const gameAggregatorUrl = this._configService.getOrThrow<string>(
       'GAME_AGGREGATOR_URL',
     );
 
@@ -125,7 +128,7 @@ export class PlayBetCommand
       if (response.status === 'error' || response.error_code) {
         throw new BusinessLogicException(
           ApiErrorCode.INTERNAL_SERVICE_ERROR,
-          `Game integration service error: ${response.error_description || 'Unknown error'}`,
+          `Game aggregator service error: ${response.error_description || 'Unknown error'}`,
           `Error code: ${response.error_code || 'UNKNOWN'}`,
         );
       }

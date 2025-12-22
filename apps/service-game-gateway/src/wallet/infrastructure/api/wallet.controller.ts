@@ -3,6 +3,11 @@ import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { CommandToken, QueryToken } from '../../../common/di-tokens';
 import {
+  EndRoundCommandInput,
+  EndRoundCommandOutput,
+  type IEndRoundCommand,
+} from '../../application/commands/end-round.command';
+import {
   type IPlayBetCommand,
   PlayBetCommandInput,
   PlayBetCommandOutput,
@@ -21,6 +26,8 @@ export class WalletController {
     private readonly _authenticateSessionQuery: IAuthenticateSessionQuery,
     @Inject(CommandToken.PLAY_BET)
     private readonly _playBetCommand: IPlayBetCommand,
+    @Inject(CommandToken.END_ROUND)
+    private readonly _endRoundCommand: IEndRoundCommand,
   ) {}
 
   @Post('authenticate')
@@ -69,5 +76,30 @@ export class WalletController {
   })
   play(@Body() input: PlayBetCommandInput): Promise<PlayBetCommandOutput> {
     return this._playBetCommand.execute(input);
+  }
+
+  @Post('end-round')
+  @ApiOperation({
+    summary: 'End a game round with event',
+    description:
+      'Completes a game round with WIN action and returns the updated balance',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Round ended successfully with event data',
+    type: EndRoundCommandOutput,
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid event type or session',
+  })
+  @ApiResponse({
+    status: 500,
+    description: 'Server error during round completion',
+  })
+  endRound(
+    @Body() input: EndRoundCommandInput,
+  ): Promise<EndRoundCommandOutput> {
+    return this._endRoundCommand.execute(input);
   }
 }

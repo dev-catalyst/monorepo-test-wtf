@@ -187,7 +187,7 @@ export class InitGameSessionCommand
     session.initializeSession(this._eventDispatcher);
 
     const gameLauncherUrl =
-      this._configService.get<string>('GAME_LAUNCHER_URL');
+      this._configService.getOrThrow<string>('GAME_LAUNCHER_URL');
     const isSessionEncrypted = this._configService.get<string>(
       'IS_SESSION_ENCRYPTED',
     );

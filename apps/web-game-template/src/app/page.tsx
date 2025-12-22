@@ -1,12 +1,12 @@
-import { GameClient } from '@wtfstudios/game-client';
-
 export default async function Index() {
-  const client = new GameClient({
-    hash: 'some-unique-hash',
-    url: 'https://api.example.com/game-endpoint',
-  });
+  // build failing due to static rendering from next
+  // will be implemented in a seperate PR(WTF-7)
+  // const client = new GameClient({
+  //   hash: 'some-unique-hash',
+  //   url: 'https://api.example.com/game-endpoint',
+  // });
 
-  await client.authenticate();
+  // await client.authenticate();
 
   /*
    * Replace the elements below with your own.

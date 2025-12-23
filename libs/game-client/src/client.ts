@@ -1,7 +1,7 @@
 import { Fetcher } from './fetcher';
 import { AuthenticateResponse, GameClientError } from './types';
 
-export interface GameOptions {
+export interface GameClientOptions {
   hash: string;
   url: string;
 }
@@ -14,10 +14,10 @@ export interface GameOptions {
  *   await client.authenticate();
  */
 export class GameClient {
-  private readonly options: GameOptions;
+  private readonly options: GameClientOptions;
   private readonly fetcher: Fetcher;
 
-  constructor(options: GameOptions) {
+  constructor(options: GameClientOptions) {
     if (!options.hash) {
       throw new GameClientError('Session hash is required');
     }
@@ -39,11 +39,9 @@ export class GameClient {
    * @throws GameClientError if authentication fails
    */
   async authenticate(): Promise<AuthenticateResponse> {
-    const response = await this.fetcher.post<AuthenticateResponse>(
+    return await this.fetcher.post<AuthenticateResponse>(
       '/wallet/authenticate',
       { hash: this.options.hash },
     );
-
-    return response;
   }
 }

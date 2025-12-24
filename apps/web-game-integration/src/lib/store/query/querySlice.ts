@@ -26,21 +26,21 @@ export function paramsToQueryState(
     return Array.isArray(v) ? v[0] : v;
   };
 
-  const merchantId = (get('merchantId') ?? '').trim();
+  const merchantId = (get('merchant_id') ?? '').trim();
 
   // TO DO : If encrypted payload is present, decrypt the base64 params
   // const payload = get('payload') ?? '';
 
-  const playerId = get('playerId') ?? null;
-  const sessionId = get('sessionId') ?? null;
+  const playerId = get('player_id') ?? null;
+  const sessionId = get('session_id') ?? null;
   const gameSlug = get('gameSlug') ?? null;
   const langCode = get('langCode') ?? 'en_GB';
-  const currencyCode = get('currencyCode') ?? 'USD';
+  const currencyCode = get('currency') ?? 'USD';
   const demoMode = boolParseParam(get('demoMode'), false);
   const showDashboard = boolParseParam(get('showDashboard'), false);
   const showControls = boolParseParam(get('showControls'), false);
 
-  let gameId = (get('gameId') as GameID) ?? GameID.None;
+  let gameId = (get('game_id') as GameID) ?? GameID.None;
 
   if (isValidParams(gameSlug)) {
     gameId = getGameIdBySlug(gameSlug);

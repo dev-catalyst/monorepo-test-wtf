@@ -73,7 +73,7 @@ deployments:
       path: /league-management/*
   service-game-gateway:
     enabled: true
-    name: service-league-gateway
+    name: service-game-gateway
     image: 016115641091.dkr.ecr.eu-west-2.amazonaws.com/service-game-gateway
     httpPort: 1380
     replicas: 2

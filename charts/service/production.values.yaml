@@ -18,6 +18,11 @@ configuration:
     environment: production
   kafkaBrokers: ~ #to-do change
   nodeEnv: production
+  encryption:
+    key: "todo" #to-do change
+    iv: "todo" #to-do change
+  aggregator:
+    apiUrl: "todo" #to-do change
   launcher:
     url: "todo" #to-do change
     legacyBaseUrl: "todo" #to-do change

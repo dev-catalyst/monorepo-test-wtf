@@ -19,6 +19,11 @@ configuration:
     environment: stage
   kafkaBrokers: b-1.wtfleagues.zwtzs4.c4.kafka.eu-west-2.amazonaws.com:9092,b-2.wtfleagues.zwtzs4.c4.kafka.eu-west-2.amazonaws.com:9092,b-3.wtfleagues.zwtzs4.c4.kafka.eu-west-2.amazonaws.com:9092
   nodeEnv: stage
+  encryption:
+    key: "bXktc3RhZ2UtZW5jcnlwdGlvbi1rZXktMTIzNDU2" # "my-stage-encryption-key-123456" base64 encoded
+    iv: "c3RhZ2UtaW5pdC12ZWN0b3I=" # "stage-init-vector" base64 encoded
+  aggregator:
+    apiUrl: "https://aggregator.fanplay.gg/api/transactions/wtf"
   launcher:
     url: "https://launcher.fanplay.gg"
     legacyBaseUrl: "https://fanplay-staging.fly.dev/api/v1"

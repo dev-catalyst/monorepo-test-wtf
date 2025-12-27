@@ -1,12 +1,12 @@
 ingress:
   external:
     alb:
-      securityGroupIds: [ sg-02343729ec4ee5c38 ]
+      securityGroupIds: [ sg-06f52f86d18e6d08f ]
     hosts:
       - "aggregator.fanplay.gg"
 
 serviceAccount:
-  roleArn: "arn:aws:iam::016115641091:role/EKS-service-role"
+  roleArn: "arn:aws:iam::154645498551:role/EKS-service-role"
 
 
 
@@ -14,10 +14,10 @@ configuration:
   autoMigration:
     enabled: true
   redis:
-    url: wtfleagues-valkey.d4amoi.ng.0001.euw2.cache.amazonaws.com
+    url: wtfleagues-valkey-001.a4v18d.0001.euw2.cache.amazonaws.com
   sentry:
     environment: stage
-  kafkaBrokers: b-1.wtfleagues.zwtzs4.c4.kafka.eu-west-2.amazonaws.com:9092,b-2.wtfleagues.zwtzs4.c4.kafka.eu-west-2.amazonaws.com:9092,b-3.wtfleagues.zwtzs4.c4.kafka.eu-west-2.amazonaws.com:9092
+  kafkaBrokers: b-2.wtfleagues.i4qvn4.c4.kafka.eu-west-2.amazonaws.com:9092,b-1.wtfleagues.i4qvn4.c4.kafka.eu-west-2.amazonaws.com:9092,b-3.wtfleagues.i4qvn4.c4.kafka.eu-west-2.amazonaws.com:9092
   nodeEnv: stage
   encryption:
     key: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"

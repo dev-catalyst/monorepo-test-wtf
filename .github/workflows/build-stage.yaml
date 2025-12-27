@@ -41,7 +41,7 @@ jobs:
       AWS_REGION: ${{ vars.AWS_REGION }}
       AWS_ACCESS_KEY_ID: ${{ vars.AWS_ACCESS_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-      ECR_REGISTRY: 016115641091.dkr.ecr.eu-west-2.amazonaws.com
+      ECR_REGISTRY: ${{ vars.ECR_REGISTRY }}
 
     steps:
       - name: Checkout
@@ -93,7 +93,7 @@ jobs:
       - build
       - set-version
     env:
-      ECR_REGISTRY: 016115641091.dkr.ecr.eu-west-2.amazonaws.com
+      ECR_REGISTRY: ${{ vars.ECR_REGISTRY }}
     strategy:
       matrix:
         service: [ service-game-aggregator, service-league-management, service-game-gateway ]

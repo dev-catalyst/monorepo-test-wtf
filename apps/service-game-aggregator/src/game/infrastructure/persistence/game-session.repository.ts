@@ -19,6 +19,16 @@ export class GameSessionRepository
     super(_client, _transactionContext, 'gameSession');
   }
 
+  async create(args: GameSession): Promise<GameSession> {
+    const data = GameSessionMapper.toCreateEntity(args);
+
+    const gameSession = await this.repositoryTx.create({
+      data,
+    });
+
+    return GameSessionMapper.toDto(gameSession);
+  }
+
   async get(args: Partial<GameSession>): Promise<GameSession | null> {
     const where = GameSessionMapper.toWhereEntity(args);
 
@@ -29,16 +39,6 @@ export class GameSessionRepository
     if (!gameSession) {
       return null;
     }
-
-    return GameSessionMapper.toDto(gameSession);
-  }
-
-  async create(args: GameSession): Promise<GameSession> {
-    const data = GameSessionMapper.toCreateEntity(args);
-
-    const gameSession = await this.repositoryTx.create({
-      data,
-    });
 
     return GameSessionMapper.toDto(gameSession);
   }

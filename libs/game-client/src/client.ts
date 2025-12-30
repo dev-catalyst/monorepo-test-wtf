@@ -1,5 +1,10 @@
 import { Fetcher } from './fetcher';
-import { AuthenticateResponse, GameClientError } from './types';
+import {
+  AuthenticateResponse,
+  GameClientError,
+  PlaceBetRequest,
+  PlaceBetResponse,
+} from './types';
 
 export interface GameClientOptions {
   hash: string;
@@ -43,5 +48,19 @@ export class GameClient {
       '/wallet/authenticate',
       { hash: this.options.hash },
     );
+  }
+
+  async placeBet(payload: PlaceBetRequest): Promise<PlaceBetResponse> {
+    try {
+      return await this.fetcher.post<PlaceBetResponse>('/wallet/play', payload);
+    } catch (error) {
+      if (error instanceof GameClientError) {
+        throw error;
+      }
+
+      throw new GameClientError(
+        error instanceof Error ? error.message : 'Place bet failed',
+      );
+    }
   }
 }

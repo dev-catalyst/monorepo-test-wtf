@@ -10,6 +10,17 @@ export interface AuthenticateResponse {
   session_id: string;
 }
 
+export interface PlaceBetRequest {
+  session_id: string;
+  amount: number;
+}
+
+export interface PlaceBetResponse {
+  balance: number;
+  transaction_id: string;
+  round_id: string;
+}
+
 export interface APIError {
   statusCode: number;
   message: string;

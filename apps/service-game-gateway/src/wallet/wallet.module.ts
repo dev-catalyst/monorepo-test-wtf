@@ -7,6 +7,7 @@ import { CommandToken, DIToken, QueryToken } from '../common/di-tokens';
 import { EndRoundCommand } from './application/commands/end-round.command';
 import { PlayBetCommand } from './application/commands/play-bet.command';
 import { AuthenticateSessionQuery } from './application/queries/authenticate-session.query';
+import { GetBalanceQuery } from './application/queries/balance.query';
 import { WalletController } from './infrastructure/api/wallet.controller';
 
 @Module({
@@ -20,6 +21,10 @@ import { WalletController } from './infrastructure/api/wallet.controller';
     {
       provide: QueryToken.AUTHENTICATE_SESSION,
       useClass: AuthenticateSessionQuery,
+    },
+    {
+      provide: QueryToken.GET_BALANCE,
+      useClass: GetBalanceQuery,
     },
     {
       provide: CommandToken.PLAY_BET,

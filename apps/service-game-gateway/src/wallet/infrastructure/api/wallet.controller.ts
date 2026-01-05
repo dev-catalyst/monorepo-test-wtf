@@ -1,4 +1,4 @@
-import { Body, Controller, Inject, Post } from '@nestjs/common';
+import { Body, Controller, Get, Inject, Post, Query } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { CommandToken, QueryToken } from '../../../common/di-tokens';
@@ -17,6 +17,11 @@ import {
   AuthenticateSessionQueryOutput,
   type IAuthenticateSessionQuery,
 } from '../../application/queries/authenticate-session.query';
+import {
+  GetBalanceQueryInput,
+  GetBalanceQueryOutput,
+  type IGetBalanceQuery,
+} from '../../application/queries/balance.query';
 
 @ApiTags('wallet')
 @Controller('wallet')
@@ -24,6 +29,8 @@ export class WalletController {
   constructor(
     @Inject(QueryToken.AUTHENTICATE_SESSION)
     private readonly _authenticateSessionQuery: IAuthenticateSessionQuery,
+    @Inject(QueryToken.GET_BALANCE)
+    private readonly _getBalanceQuery: IGetBalanceQuery,
     @Inject(CommandToken.PLAY_BET)
     private readonly _playBetCommand: IPlayBetCommand,
     @Inject(CommandToken.END_ROUND)
@@ -53,6 +60,31 @@ export class WalletController {
     @Body() input: AuthenticateSessionQueryInput,
   ): Promise<AuthenticateSessionQueryOutput> {
     return this._authenticateSessionQuery.execute(input);
+  }
+
+  @Get('balance')
+  @ApiOperation({
+    summary: 'Get player balance',
+    description:
+      'Retrieves the current balance for the authenticated game session',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Balance retrieved successfully',
+    type: GetBalanceQueryOutput,
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid session',
+  })
+  @ApiResponse({
+    status: 500,
+    description: 'Server error during balance retrieval',
+  })
+  balance(
+    @Query() input: GetBalanceQueryInput,
+  ): Promise<GetBalanceQueryOutput> {
+    return this._getBalanceQuery.execute(input);
   }
 
   @Post('play')

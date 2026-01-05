@@ -14,7 +14,7 @@ sequenceDiagram
     rect rgb(0, 0, 0, 0)
         Note over Player,Wallet: 🚀 Session Initialization
         Player->>Frontend: Opens Game URL
-        Frontend->>Frontend: Parse URL Params<br/>(sessionID, rgs_url, lang, device, currency)
+        Frontend->>Frontend: Parse URL Params<br/>(currency, gameId, playerId, merchantId, sessionId)
         Frontend->>Store: Initialize Session State
         Frontend->>Client: authenticate(sessionID)
         Client->>RGS: POST /wallet/authenticate

@@ -12,6 +12,7 @@ export enum ServiceToken {}
 
 export enum QueryToken {
   AUTHENTICATE_SESSION = 'AUTHENTICATE_SESSION',
+  GET_BALANCE = 'GET_BALANCE',
 }
 
 export enum CommandToken {

@@ -1,6 +1,8 @@
 import { Fetcher } from './fetcher';
 import {
   AuthenticateResponse,
+  EndRoundRequest,
+  EndRoundResponse,
   GameClientError,
   PlaceBetRequest,
   PlaceBetResponse,
@@ -59,7 +61,23 @@ export class GameClient {
       }
 
       throw new GameClientError(
-        error instanceof Error ? error.message : 'Place bet failed',
+        error instanceof Error ? error.message : 'Place bet Error',
+      );
+    }
+  }
+
+  async endRound(payload: EndRoundRequest): Promise<EndRoundResponse> {
+    try {
+      return await this.fetcher.post<EndRoundResponse>('/wallet/end-round', {
+        sessionID: payload.session_id,
+      });
+    } catch (error) {
+      if (error instanceof GameClientError) {
+        throw error;
+      }
+
+      throw new GameClientError(
+        error instanceof Error ? error.message : 'End round Error',
       );
     }
   }

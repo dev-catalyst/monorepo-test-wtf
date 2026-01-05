@@ -21,6 +21,17 @@ export interface PlaceBetResponse {
   round_id: string;
 }
 
+export interface EndRoundRequest {
+  session_id: string;
+}
+
+export interface EndRoundResponse {
+  success: boolean;
+  balance: number;
+  currency: string;
+  winAmount: number;
+}
+
 export interface APIError {
   statusCode: number;
   message: string;
@@ -37,3 +48,4 @@ export class GameClientError extends Error {
     this.name = 'GameClientError';
   }
 }
+

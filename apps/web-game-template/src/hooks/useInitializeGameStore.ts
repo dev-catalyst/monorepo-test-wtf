@@ -4,9 +4,6 @@ import { useGameStore } from '@/store/useGameStore';
 
 export interface InitialGameData {
   currency: string;
-  gameId: string;
-  playerId: string;
-  merchantId: string;
   sessionId: string;
 }
 

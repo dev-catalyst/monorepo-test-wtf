@@ -35,27 +35,6 @@ export class AuthenticateSessionQueryOutput {
   currency: Currency;
 
   @ApiProperty({
-    description: 'Game identifier',
-    type: String,
-    example: 'game789',
-  })
-  game_id: string;
-
-  @ApiProperty({
-    description: 'Merchant identifier',
-    type: String,
-    example: 'merchant123',
-  })
-  merchant_id: string;
-
-  @ApiProperty({
-    description: 'Player identifier',
-    type: String,
-    example: 'player456',
-  })
-  player_id: string;
-
-  @ApiProperty({
     description: 'Unique identifier for the game session',
     type: String,
     example: '550e8400-e29b-41d4-a716-446655440000',
@@ -93,14 +72,10 @@ export class AuthenticateSessionQuery
       );
     }
 
-    const { currency, game_id, player_id, merchant_id, session_id } =
-      sessionParams;
+    const { currency, session_id } = sessionParams;
 
     const requiredFields = [
       { name: 'currency', value: currency },
-      { name: 'game_id', value: game_id },
-      { name: 'merchant_id', value: merchant_id },
-      { name: 'player_id', value: player_id },
       { name: 'session_id', value: session_id },
     ];
 
@@ -116,9 +91,6 @@ export class AuthenticateSessionQuery
 
     return {
       currency,
-      game_id,
-      merchant_id,
-      player_id,
       session_id,
     };
   }

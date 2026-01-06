@@ -54,7 +54,10 @@ export class GameClient {
 
   async placeBet(payload: PlaceBetRequest): Promise<PlaceBetResponse> {
     try {
-      return await this.fetcher.post<PlaceBetResponse>('/wallet/play', payload);
+      return await this.fetcher.post<PlaceBetResponse>('/wallet/play', {
+        ...payload,
+        hash: this.options.hash,
+      });
     } catch (error) {
       if (error instanceof GameClientError) {
         throw error;
@@ -69,7 +72,8 @@ export class GameClient {
   async endRound(payload: EndRoundRequest): Promise<EndRoundResponse> {
     try {
       return await this.fetcher.post<EndRoundResponse>('/wallet/end-round', {
-        sessionID: payload.session_id,
+        ...payload,
+        hash: this.options.hash,
       });
     } catch (error) {
       if (error instanceof GameClientError) {

@@ -24,7 +24,7 @@ export class GameRound {
     betAmount,
     winAmount,
   }: {
-    gameRoundId: string;
+    gameRoundId?: string;
     currency: Currency;
     gameId: string;
     merchantId: string;

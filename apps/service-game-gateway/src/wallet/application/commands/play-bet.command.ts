@@ -8,10 +8,13 @@ import {
   ApiErrorCode,
   BusinessLogicException,
   type IHttpService,
+  SecurityService,
 } from '@wtfstudios/common';
 
 import { Command } from '../../../common/application/command.interface';
 import { DIToken } from '../../../common/di-tokens';
+import { GameRound } from '../../../game-round/domain/entities/game-round.entity';
+import { GameRoundStatus } from '../../../game-round/domain/enums/game-round.enum';
 import {
   BetRequest,
   BetResponse,
@@ -36,6 +39,16 @@ export class PlayBetCommandInput {
   @IsNumber({}, { message: 'Bet amount must be a valid number' })
   @Min(0.01, { message: 'Bet amount must be greater than zero' })
   amount: number;
+
+  @ApiProperty({
+    description:
+      'Encoded session hash to authenticate. This is the encrypted session token.',
+    type: String,
+    example: 'a1b2c3d4e5f6...',
+  })
+  @IsString({ message: 'Session hash must be a valid string' })
+  @IsNotEmpty({ message: 'Session hash is required' })
+  hash: string;
 }
 
 export class PlayBetCommandOutput {
@@ -84,16 +97,38 @@ export class PlayBetCommand
     @Inject(DIToken.HTTP_SERVICE)
     private readonly _httpService: IHttpService,
     private readonly _configService: ConfigService,
+    private readonly _securityService: SecurityService,
   ) {
     super();
   }
 
   protected async implementation(): Promise<PlayBetCommandOutput> {
-    const { session_id, amount } = this._input;
+    const { session_id, amount, hash } = this._input;
 
-    // TODO: Generate round ID once round table is ready
-    // For now, round_id will be undefined and aggregator will handle it
-    const roundId = undefined;
+    let gameRound: GameRound;
+
+    try {
+      const { currency, game_id, merchant_id, player_id } = JSON.parse(
+        this._securityService.decrypt(hash),
+      );
+
+      gameRound = new GameRound({
+        currency,
+        gameId: game_id,
+        merchantId: merchant_id,
+        playerId: player_id,
+        sessionId: session_id,
+        betAmount: amount,
+      });
+    } catch {
+      throw new BusinessLogicException(
+        ApiErrorCode.GAME_SESSION_INVALID,
+        'Invalid or tampered session hash',
+        'The provided session hash is invalid or has been tampered with',
+      );
+    }
+
+    gameRound = await this._dbContext.gameRoundRepository.create(gameRound);
 
     // Prepare request to aggregator
     const gameAggregatorUrl = this._configService.getOrThrow<string>(
@@ -104,16 +139,14 @@ export class PlayBetCommand
       action: 'BET',
       amount,
       session_id,
-      round_id: roundId,
+      round_id: gameRound.gameRoundId,
     };
 
     try {
-      const response = (
-        (await this._httpService.post<BetResponse>(
-          gameAggregatorUrl,
-          request,
-        )) as any
-      ).data;
+      const response = await this._httpService.post<BetResponse>(
+        gameAggregatorUrl,
+        request,
+      );
 
       // Validate response structure
       if (!response || typeof response !== 'object') {
@@ -133,11 +166,16 @@ export class PlayBetCommand
         );
       }
 
+      await this._dbContext.gameRoundRepository.update({
+        ...gameRound,
+        status: GameRoundStatus.WAGERED,
+      });
+
       // Success response
       return {
-        balance: response.data.balance || 0,
-        transaction_id: response.data.transaction_id || '',
-        round_id: response.data.round_id || '',
+        balance: response.balance || 0,
+        transaction_id: response.transaction_id || '',
+        round_id: gameRound.gameRoundId,
       };
     } catch (error) {
       if (error instanceof BusinessLogicException) {

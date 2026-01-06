@@ -15,13 +15,7 @@ export default async function Index({ searchParams }: PageProps) {
       url: process.env.GAME_GATEWAY_URL || 'http://localhost:1380/gateway',
     });
 
-    const {
-      currency,
-      game_id: gameId,
-      player_id: playerId,
-      merchant_id: merchantId,
-      session_id: sessionId,
-    } = await client.authenticate();
+    const { currency, session_id: sessionId } = await client.authenticate();
 
     /*
      * Replace the elements below with your own.
@@ -32,13 +26,7 @@ export default async function Index({ searchParams }: PageProps) {
       <div>
         <div className="wrapper">
           <div className="container mx-auto p-4">
-            <GameWrapper
-              currency={currency}
-              gameId={gameId}
-              playerId={playerId}
-              merchantId={merchantId}
-              sessionId={sessionId}
-            />
+            <GameWrapper currency={currency} sessionId={sessionId} />
           </div>
         </div>
       </div>

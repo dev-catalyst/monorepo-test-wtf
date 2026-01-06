@@ -167,7 +167,7 @@ export class PlayBetCommand
       }
 
       await this._dbContext.gameRoundRepository.update({
-        ...gameRound,
+        gameRoundId: gameRound.gameRoundId,
         status: GameRoundStatus.WAGERED,
       });
 
@@ -178,6 +178,10 @@ export class PlayBetCommand
         round_id: gameRound.gameRoundId,
       };
     } catch (error) {
+      console.log(
+        '[PlayBetCommand] Error communicating with game aggregator:',
+        error,
+      );
       if (error instanceof BusinessLogicException) {
         throw error;
       }

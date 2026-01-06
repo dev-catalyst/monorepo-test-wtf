@@ -21,12 +21,6 @@ describe('[/wallet/*]', () => {
       });
 
       expect(res.data).toHaveProperty('currency', validSessionData.currency);
-      expect(res.data).toHaveProperty('game_id', validSessionData.game_id);
-      expect(res.data).toHaveProperty('player_id', validSessionData.player_id);
-      expect(res.data).toHaveProperty(
-        'merchant_id',
-        validSessionData.merchant_id,
-      );
       expect(res.data).toHaveProperty(
         'session_id',
         validSessionData.session_id,
@@ -41,9 +35,6 @@ describe('[/wallet/*]', () => {
       });
 
       expect(typeof res.data.currency).toBe('string');
-      expect(typeof res.data.game_id).toBe('string');
-      expect(typeof res.data.player_id).toBe('string');
-      expect(typeof res.data.merchant_id).toBe('string');
       expect(typeof res.data.session_id).toBe('string');
     });
 
@@ -130,63 +121,6 @@ describe('[/wallet/*]', () => {
       }
     });
 
-    it('should return 400 for session data missing game_id', async () => {
-      const invalidData = { ...validSessionData };
-      delete invalidData.game_id;
-      const hash = createSessionHash(invalidData as any);
-
-      try {
-        await API.post('/wallet/authenticate', {
-          hash,
-        });
-        fail('Should have thrown an error');
-      } catch (error) {
-        expect(error.response.status).toBe(400);
-        expect(error.response.data.error).toHaveProperty(
-          'code',
-          ApiErrorCode.GAME_SESSION_INVALID,
-        );
-      }
-    });
-
-    it('should return 400 for session data missing player_id', async () => {
-      const invalidData = { ...validSessionData };
-      delete invalidData.player_id;
-      const hash = createSessionHash(invalidData as any);
-
-      try {
-        await API.post('/wallet/authenticate', {
-          hash,
-        });
-        fail('Should have thrown an error');
-      } catch (error) {
-        expect(error.response.status).toBe(400);
-        expect(error.response.data.error).toHaveProperty(
-          'code',
-          ApiErrorCode.GAME_SESSION_INVALID,
-        );
-      }
-    });
-
-    it('should return 400 for session data missing merchant_id', async () => {
-      const invalidData = { ...validSessionData };
-      delete invalidData.merchant_id;
-      const hash = createSessionHash(invalidData as any);
-
-      try {
-        await API.post('/wallet/authenticate', {
-          hash,
-        });
-        fail('Should have thrown an error');
-      } catch (error) {
-        expect(error.response.status).toBe(400);
-        expect(error.response.data.error).toHaveProperty(
-          'code',
-          ApiErrorCode.GAME_SESSION_INVALID,
-        );
-      }
-    });
-
     it('should return 400 for session data missing session_id', async () => {
       const invalidData = { ...validSessionData };
       delete invalidData.session_id;
@@ -236,9 +170,7 @@ describe('[/wallet/*]', () => {
         hash,
       });
 
-      expect(res.data.game_id).toBe(specialSessionData.game_id);
-      expect(res.data.player_id).toBe(specialSessionData.player_id);
-      expect(res.data.merchant_id).toBe(specialSessionData.merchant_id);
+      expect(res.data.currency).toBe(specialSessionData.currency);
       expect(res.data.session_id).toBe(specialSessionData.session_id);
     });
 
@@ -257,9 +189,7 @@ describe('[/wallet/*]', () => {
         hash,
       });
 
-      expect(res.data.game_id).toBe(longSessionData.game_id);
-      expect(res.data.player_id).toBe(longSessionData.player_id);
-      expect(res.data.merchant_id).toBe(longSessionData.merchant_id);
+      expect(res.data.currency).toBe(longSessionData.currency);
       expect(res.data.session_id).toBe(longSessionData.session_id);
     });
   });

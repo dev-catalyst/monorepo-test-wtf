@@ -6,7 +6,9 @@ export enum DIToken {
   HTTP_SERVICE = 'HTTP_SERVICE',
 }
 
-export enum DbContextToken {}
+export enum DbContextToken {
+  GAME_ROUND_REPOSITORY = 'GAME_ROUND_REPOSITORY',
+}
 
 export enum ServiceToken {}
 

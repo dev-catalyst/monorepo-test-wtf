@@ -7,7 +7,6 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Home from '@/components/home/home';
 import {
   type AuthState,
-  initialAuthState,
   initialMiniGameState,
   paramsToQueryState,
 } from '@/lib/store';
@@ -17,7 +16,12 @@ import { fromQueryString } from '@lib/utils';
 import Providers from './Providers';
 import QuerySync from './QuerySync';
 
-export default function ClientPage() {
+type ClientPageProps = {
+  initialAuthState: AuthState;
+};
+
+export default function ClientPage({ initialAuthState }: ClientPageProps) {
+
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -63,12 +67,10 @@ export default function ClientPage() {
     [decryptedPayload, sp],
   );
 
-  const authState: AuthState = initialAuthState;
-
   return (
     <Providers
       initialQueryState={initialQueryState}
-      initialAuthState={authState}
+      initialAuthState={initialAuthState}
       initialMiniGameState={initialMiniGameState}
     >
       <QuerySync />

@@ -11,6 +11,7 @@ import {
   startGame,
 } from '@/app/actions/mini-game/common';
 import { gamePrefsStorage } from '@/lib/storage';
+import { selectAuth } from '@/lib/store/auth/authSelector';
 import {
   selectCashPlay,
   selectRoundId,
@@ -44,6 +45,7 @@ export const useIframeMessaging = (
 ) => {
   const dispatch = useDispatch();
 
+  const auth = useSelector(selectAuth);
   const cashPlay = useSelector(selectCashPlay);
   const roundId = useSelector(selectRoundId);
 
@@ -139,6 +141,15 @@ export const useIframeMessaging = (
             type: 'GAME_TYPE',
             data: cashPlay,
           });
+
+        case 'GET_AUTH_USER':
+          debugHandledEvents(type, data);
+
+          return postToIframe({
+            type: 'GET_AUTH_USER_SUCCESS',
+            data: { walletAddress: auth.user.walletAddress },
+          });
+
         case 'REQ_GAME_JACKPOT':
           debugHandledEvents(type, data);
 
@@ -261,6 +272,7 @@ export const useIframeMessaging = (
     sessionId,
     playerId,
     createLeagueBet,
+    auth,
   ]);
 
   return { playerBalance };

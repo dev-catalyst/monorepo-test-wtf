@@ -1,28 +1,31 @@
 'use server';
 
-import { GameID } from '@/lib/types/game-type';
-import { post } from '@/lib/utils/http-utils';
+import { API_URL } from '@/lib/constants/api';
 
-export type AuthResult =
-  | { ok: true; user: { id: string; authToken?: string; name?: string } }
-  | { ok: false; error: string };
+export type AuthResult = {
+  merchantId?: string;
+  playerId?: string;
+  walletAddress: string;
+};
 
 export async function authenticateLeague(
   merchantId: string,
-  gameId: GameID,
   playerId: string,
-  sessionId: string,
 ): Promise<AuthResult | null> {
-  const resp = await post('/live-league-round/user', {
+  const params = new URLSearchParams({
     merchantId,
-    gameId,
-    userId: playerId,
-    sessionId,
+    playerId,
   });
 
-  if (!resp.error) {
-    return resp.data;
-  }
+  const resp = await fetch(
+    `${API_URL}/live-league-round/user?${params.toString()}`,
+    {
+      method: 'GET',
+      cache: 'no-store',
+    },
+  );
 
-  return null;
+  if (!resp.ok) return null;
+
+  return resp.json();
 }

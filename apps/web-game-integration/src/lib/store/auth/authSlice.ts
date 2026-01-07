@@ -4,6 +4,7 @@ export type AuthUser = {
   id: string;
   email?: string;
   name?: string;
+  walletAddress?: string;
 } | null;
 
 export type AuthState = {

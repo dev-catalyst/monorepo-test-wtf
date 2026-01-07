@@ -43,6 +43,16 @@ export class PrizePoolRepository
       },
     });
 
+    if (!row) {
+      const created = await this.repositoryTx.create({
+        data: {
+          merchant_id: merchantId,
+          game_id: gameId,
+        },
+      });
+      return PrizePoolMapper.toDto(created);
+    }
+
     return row ? PrizePoolMapper.toDto(row) : null;
   }
 

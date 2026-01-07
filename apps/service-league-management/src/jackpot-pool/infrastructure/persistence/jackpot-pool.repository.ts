@@ -43,6 +43,16 @@ export class JackpotPoolRepository
       },
     });
 
+    if (!row) {
+      const created = await this.repositoryTx.create({
+        data: {
+          merchant_id: merchantId,
+          game_id: gameId,
+        },
+      });
+      return JackpotPoolMapper.toDto(created)
+    }
+
     return row ? JackpotPoolMapper.toDto(row) : null;
   }
 

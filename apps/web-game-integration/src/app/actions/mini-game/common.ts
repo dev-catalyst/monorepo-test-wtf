@@ -60,7 +60,7 @@ export async function startGame(
   const resp = await post(`/game-rounds/start`, {
     merchantId,
     gameId,
-    playerId,
+    userId: playerId,
     sessionId,
     roundId,
   });

@@ -69,10 +69,10 @@ export class GetJackpotQuery
   protected async implementation(): Promise<GetJackpotQueryOutput> {
     const { merchantId, gameId } = this._input;
 
-    const jackpot = await this._dbContext.jackpotPoolRepository.get({
+    const jackpot = await this._dbContext.jackpotPoolRepository.findByMerchantAndGame(
       merchantId,
       gameId,
-    });
+    );
 
     if (!jackpot) {
       throw new ResourceNotFoundException(

@@ -12,7 +12,10 @@ export class UpdateJackpotPoolCommandInput {
     type: String,
   })
   @IsString({ message: 'Jackpot ID must be a valid string' })
-  jackpotId: string;
+  merchantId: string;
+
+  @IsString({ message: 'Jackpot ID must be a valid string' })
+  gameId: string;
 }
 
 export class UpdateJackpotPoolCommandOutput {
@@ -47,17 +50,19 @@ export class UpdateJackpotPoolCommand
   implements IUpdateJackpotPoolCommand
 {
   protected async implementation(): Promise<UpdateJackpotPoolCommandOutput> {
-    const { jackpotId } = this._input;
+    const { merchantId, gameId } = this._input;
 
-    const existingJackpot = await this._dbContext.jackpotRepository.get({
-      jackpotId,
-    });
+    const existingJackpot =
+      await this._dbContext.jackpotPoolRepository.findByMerchantAndGame(
+        merchantId,
+        gameId,
+      );
 
     if (!existingJackpot) {
-      throw new Error(`Jackpot with ID ${jackpotId} not found`);
+      throw new Error(`Jackpot with ID ${existingJackpot.jackpotPoolId} not found`);
     }
 
-    // const updatedJackpot = await this._dbContext.jackpotRepository.update(
+    // // const updatedJackpot = await this._dbContext.jackpotRepository.update(
     //   jackpotId,
     //   {
     //     amount: amountToAdd
@@ -76,7 +81,7 @@ export class UpdateJackpotPoolCommand
     // };
 
     return {
-      id: existingJackpot.jackpotId,
+      id: 'jackpotPoolId',
       // amount: existingJackpot.amount,
       // status: existingJackpot.status,
       // updatedAt: existingJackpot.lastUpdated,

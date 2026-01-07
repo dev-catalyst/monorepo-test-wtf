@@ -89,19 +89,19 @@ export const useIframeMessaging = (
   );
   const createLeagueBet = useCallback(
     async (betData: BetPayload) => {
-      try {
-        const gameData = await placeBetOnLeague(
-          merchantId,
-          gameId,
-          playerId,
-          sessionId,
-          betData,
-        );
-        postToIframe({ type: 'PLACE_LEAGUE_BET_SUCCESS', data: gameData });
-        return gameData;
-      } catch (err) {
-        postToIframe({ type: 'PLACE_LEAGUE_BET_ERROR', data: err });
+      const gameData = await placeBetOnLeague(
+        merchantId,
+        gameId,
+        playerId,
+        sessionId,
+        betData,
+      );
+
+      if (!gameData) {
+        return postToIframe({ type: 'PLACE_LEAGUE_BET_ERROR' });
       }
+
+      postToIframe({ type: 'PLACE_LEAGUE_BET_SUCCESS', data: gameData });
     },
     [merchantId, gameId, playerId, sessionId, postToIframe],
   );
@@ -178,7 +178,7 @@ export const useIframeMessaging = (
         case 'SELECT_ANIMAL':
         case 'SELECT_MODE': {
           debugHandledEvents(type, data);
-          const betType = typeof data === 'string' ? data : '';
+          const betType = typeof data === 'string' ? data : 'GAME';
           const gameData = await createBetEvent({
             betType,
             betAmount: amount,

@@ -43,6 +43,23 @@ export class GameRoundRepository
     return GameRoundMapper.toDto(gameRound);
   }
 
+  async getLatest(args: Partial<GameRound>): Promise<GameRound | null> {
+    const where = GameRoundMapper.toWhereEntity(args);
+
+    const gameRound = await this.repositoryTx.findFirst({
+      where,
+      orderBy: {
+        created_at: 'desc',
+      },
+    });
+
+    if (!gameRound) {
+      return null;
+    }
+
+    return GameRoundMapper.toDto(gameRound);
+  }
+
   async update(args: Partial<GameRound>): Promise<GameRound> {
     if (!args.gameRoundId) {
       throw new Error('ID is required to update a GameRound');

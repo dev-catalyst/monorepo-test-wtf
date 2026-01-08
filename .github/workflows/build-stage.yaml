@@ -175,10 +175,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install Vercel CLI
-        run: npm install -g vercel
+        run: npm install -g --ignore-scripts
       - name: Pull Vercel Environment Information
-        run: vercel pull --yes --environment=stage --token=${{ secrets.VERCEL_TOKEN }}
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: vercel pull --yes --environment=stage --token="$VERCEL_TOKEN"
       - name: Build Project Artifacts
-        run: vercel build --target=stage --token=${{ secrets.VERCEL_TOKEN }}
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: vercel build --target=stage --token="$VERCEL_TOKEN"
       - name: Deploy Project Artifacts to Vercel
-        run: vercel deploy --prebuilt --target=stage --token=${{ secrets.VERCEL_TOKEN }}
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: vercel deploy --prebuilt --target=stage --token="$VERCEL_TOKEN"

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ApiProperty } from '@nestjs/swagger';
 
-import { IsEnum, IsNotEmpty, IsString } from 'class-validator';
+import { IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 import {
   ApiErrorCode,
@@ -11,6 +11,7 @@ import {
 } from '@wtfstudios/common';
 
 import { Query } from '../../../common/application/query.interface';
+import { GameRoundStatus } from '../../../game-round/domain/enums/game-round.enum';
 
 export class AuthenticateSessionQueryInput {
   @ApiProperty({
@@ -22,6 +23,30 @@ export class AuthenticateSessionQueryInput {
   @IsString({ message: 'Session hash must be a valid string' })
   @IsNotEmpty({ message: 'Session hash is required' })
   hash: string;
+}
+
+export class LatestRoundDto {
+  @ApiProperty({
+    description: 'Current status of the round',
+    type: String,
+    example: 'WAGERED',
+    enum: GameRoundStatus,
+  })
+  status: GameRoundStatus;
+
+  @ApiProperty({
+    description: 'Bet amount for this round',
+    type: Number,
+    example: 50,
+  })
+  bet_amount: number;
+
+  @ApiProperty({
+    description: 'Win amount for this round',
+    type: Number,
+    example: 0,
+  })
+  win_amount: number;
 }
 
 export class AuthenticateSessionQueryOutput {
@@ -40,6 +65,15 @@ export class AuthenticateSessionQueryOutput {
     example: '550e8400-e29b-41d4-a716-446655440000',
   })
   session_id: string;
+
+  @ApiProperty({
+    description: 'Latest round details',
+    type: LatestRoundDto,
+    required: false,
+    nullable: true,
+  })
+  @IsOptional()
+  latest_round?: LatestRoundDto;
 }
 
 export interface IAuthenticateSessionQuery {
@@ -60,7 +94,13 @@ export class AuthenticateSessionQuery
   protected async implementation(): Promise<AuthenticateSessionQueryOutput> {
     const { hash } = this._input;
 
-    let sessionParams: AuthenticateSessionQueryOutput;
+    let sessionParams: {
+      currency: Currency;
+      game_id: string;
+      player_id: string;
+      merchant_id: string;
+      session_id: string;
+    };
 
     try {
       sessionParams = JSON.parse(this._securityService.decrypt(hash));
@@ -72,7 +112,8 @@ export class AuthenticateSessionQuery
       );
     }
 
-    const { currency, session_id } = sessionParams;
+    const { currency, game_id, player_id, merchant_id, session_id } =
+      sessionParams;
 
     const requiredFields = [
       { name: 'currency', value: currency },
@@ -89,9 +130,27 @@ export class AuthenticateSessionQuery
       }
     }
 
-    return {
+    const response: AuthenticateSessionQueryOutput = {
       currency,
       session_id,
     };
+
+    const gameRound = await this._dbContext.gameRoundRepository.getLatest({
+      currency,
+      gameId: game_id,
+      playerId: player_id,
+      merchantId: merchant_id,
+      sessionId: session_id,
+    });
+
+    if (gameRound) {
+      response.latest_round = {
+        status: gameRound.status,
+        bet_amount: gameRound.betAmount,
+        win_amount: gameRound.winAmount,
+      };
+    }
+
+    return response;
   }
 }

@@ -115,6 +115,9 @@
   "tui": {
     "enabled": false
   },
+  "projectGraph": {
+    "disableSourceCodeAnalysis": true
+  },
   "sync": {
     "applyChanges": true
   }

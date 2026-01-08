@@ -1,0 +1,40 @@
+name: Deploy production
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deployment:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        environment:
+          - production
+    environment: ${{ matrix.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: set build metadata
+        id: set-version
+        run: |
+          echo "BUILD_VERSION=$(jq '.["."]' -r .github/release-please-manifest.json)" >> "$GITHUB_OUTPUT"
+          echo "BUILD_NAME=$(jq '.["name"]' -r package.json)" >> "$GITHUB_OUTPUT"
+      - uses: bitovi/github-actions-deploy-eks-helm@v1.2.12
+        with:
+          aws-region: ${{ vars.AWS_REGION }}
+          aws-access-key-id: ${{ vars.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          cluster-name: ${{ vars.EKS_CLUSTER_NAME }}
+          config-files: ./charts/service/${{ matrix.environment }}.values.yaml
+          chart-path: ./charts/service/
+          values: |
+            image.tag=${{ steps.set-version.outputs.BUILD_VERSION }}
+          namespace: service
+          name: service
+          atomic: true
+          timeout: 300s

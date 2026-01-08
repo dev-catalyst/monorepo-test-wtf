@@ -1,28 +1,25 @@
 ingress:
   external:
     alb:
-      securityGroupIds: [ sg-00000000000000000 ] #to-do change
+      securityGroupIds: [ sg-0e302cdb912f27b1a ]
     hosts:
       - "aggregator.wtfleagues.com"
 
 serviceAccount:
-  roleArn: "arn:aws:iam::975050287573:role/EKS-platform-role" #to-do change
+  roleArn: "arn:aws:iam::153600892010:role/EKS-service-role"
 
 
 configuration:
   autoMigration:
     enabled: true
   redis:
-    url: ~ #to-do change
+    url: wtfleagues-valkey-001.itmmos.0001.euw2.cache.amazonaws.com
   sentry:
     environment: production
-  kafkaBrokers: ~ #to-do change
+  kafkaBrokers: b-2.wtfleagues.xtq8u7.c3.kafka.eu-west-2.amazonaws.com:9092,b-3.wtfleagues.xtq8u7.c3.kafka.eu-west-2.amazonaws.com:9092,b-1.wtfleagues.xtq8u7.c3.kafka.eu-west-2.amazonaws.com:9092
   nodeEnv: production
-  encryption:
-    key: "todo" #to-do change
-    iv: "todo" #to-do change
   aggregator:
-    apiUrl: "todo" #to-do change
+    apiUrl: "https://aggregator.wtfleagues.com/api/transactions/wtf"
   launcher:
-    url: "todo" #to-do change
-    legacyBaseUrl: "todo" #to-do change
+    url: "https://launcher.wtfleagues.com"
+    legacyBaseUrl: "https://fanplay-staging.fly.dev/api/v1"

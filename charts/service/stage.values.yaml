@@ -19,9 +19,6 @@ configuration:
     environment: stage
   kafkaBrokers: b-2.wtfleagues.i4qvn4.c4.kafka.eu-west-2.amazonaws.com:9092,b-1.wtfleagues.i4qvn4.c4.kafka.eu-west-2.amazonaws.com:9092,b-3.wtfleagues.i4qvn4.c4.kafka.eu-west-2.amazonaws.com:9092
   nodeEnv: stage
-  encryption:
-    key: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
-    iv: "0123456789abcdef0123456789abcdef"
   aggregator:
     apiUrl: "https://aggregator.fanplay.gg/api/transactions/wtf"
   launcher:

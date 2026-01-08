@@ -144,7 +144,7 @@ export default function Home() {
           allow={getBrowserPermissions(gameId)}
           allowFullScreen
           src={getIframeSrc()}
-          // title={`mini-game-frame`}
+          title={`wtf-game-frame`}
         />
       </div>
       {isLoading && <div className="info">Please wait, making payout...</div>}

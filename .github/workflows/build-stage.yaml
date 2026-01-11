@@ -64,7 +64,7 @@ jobs:
         id: build
         uses: docker/build-push-action@v5
         with:
-          file: ./apps/${{ matrix.service }}/docker/Dockerfile
+          file: ./apps/${{ matrix.service }}/Dockerfile
           context: .
           push: true
           provenance: false

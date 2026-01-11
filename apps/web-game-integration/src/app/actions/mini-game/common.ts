@@ -21,7 +21,7 @@ export async function getJackpotBalance(
   );
 
   if (!resp.error) {
-    return resp.data.balance;
+    return resp.data?.balance || 0;
   }
 
   return null;
@@ -55,7 +55,7 @@ export async function startGame(
   gameId: string,
   playerId: string,
   sessionId: string,
-  roundId: string,
+  roundId: string | null,
 ): Promise<string | null> {
   const resp = await post(`/game-rounds/start`, {
     merchantId,
@@ -78,7 +78,7 @@ export async function sendGameResult(
   gameId: string,
   playerId: string,
   sessionId: string,
-  roundId: string,
+  roundId: string | null,
   payload: any,
 ): Promise<GameResult | null> {
   const resp = await post(`/game-rounds/settle`, {

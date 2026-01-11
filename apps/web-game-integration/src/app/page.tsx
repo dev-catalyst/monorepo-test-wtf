@@ -1,16 +1,20 @@
 import { Suspense } from 'react';
 
-import ClientPage from './ClientPage';
-
+import { type AuthState, initialAuthState } from '@/lib/store';
 import { isValidForLeagueLaunch } from '@/lib/store/query/params-helper';
-import { initialAuthState, type AuthState } from '@/lib/store';
 import { GameID } from '@/lib/types/game-type';
 
+import ClientPage from './ClientPage';
 import { authenticateLeague } from './actions/live-league/authenticate';
 
 export const dynamic = 'force-dynamic';
 
-type SearchParams = Record<string, string | string[] | undefined>;
+type SearchParams = {
+  merchantId: string;
+  gameId: string;
+  playerId: string;
+  sessionId: string;
+};
 type IndexProps = Readonly<{
   searchParams: Promise<SearchParams>;
 }>;
@@ -18,10 +22,10 @@ type IndexProps = Readonly<{
 export default async function Index({ searchParams }: IndexProps) {
   const sp = await searchParams;
 
-  const merchantId = sp.merchantId as string | undefined;
-  const gameId = sp.gameId as GameID | undefined;
-  const playerId = sp.playerId as string | undefined;
-  const sessionId = sp.sessionId as string | undefined;
+  const merchantId = sp.merchantId;
+  const gameId = sp.gameId as GameID;
+  const playerId = sp.playerId;
+  const sessionId = sp.sessionId;
 
   let authState: AuthState = initialAuthState;
 

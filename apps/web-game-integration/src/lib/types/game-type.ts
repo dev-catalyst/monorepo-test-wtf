@@ -15,22 +15,23 @@ export enum GameID {
   VTS = '019a35f9-02cd-77a5-a8a5-99b8b56e79f5',
 }
 
-export const leaguesWidgetUrl = process.env.NEXT_PUBLIC_LEAGUES_WIDGET_URL;
+export const leaguesWidgetUrl =
+  process.env.NEXT_PUBLIC_LEAGUES_WIDGET_URL || '';
 
-export function getGameUrl(gameId: GameID): string {
+export function getGameUrl(gameId: GameID | null): string {
   switch (gameId) {
     case GameID.WTC:
-      return process.env.NEXT_PUBLIC_WTC_GAME_URL;
+      return process.env.NEXT_PUBLIC_WTC_GAME_URL || '';
     case GameID.STG:
-      return process.env.NEXT_PUBLIC_STG_GAME_URL;
+      return process.env.NEXT_PUBLIC_STG_GAME_URL || '';
     case GameID.VTS:
-      return process.env.NEXT_PUBLIC_VTS_GAME_URL;
+      return process.env.NEXT_PUBLIC_VTS_GAME_URL || '';
     default:
       return '';
   }
 }
 
-export function getGameIdBySlug(slug: string): GameID {
+export function getGameIdBySlug(slug: string | null): GameID {
   switch (slug) {
     case 'what-the-cluck':
       return GameID.WTC;
@@ -43,7 +44,7 @@ export function getGameIdBySlug(slug: string): GameID {
   }
 }
 
-export function isMiniGame(gameId: GameID): boolean {
+export function isMiniGame(gameId: GameID | null): boolean {
   switch (gameId) {
     case GameID.WTC:
     case GameID.STG:
@@ -54,10 +55,8 @@ export function isMiniGame(gameId: GameID): boolean {
   }
 }
 
-export function isLiveLeague(gameId: GameID): boolean {
-  if (gameId === GameID.LIVE) return true;
-
-  return false;
+export function isLiveLeague(gameId: GameID | null): boolean {
+  return gameId === GameID.LIVE;
 }
 
 export function getBrowserPermissions(gameId: GameID): string {

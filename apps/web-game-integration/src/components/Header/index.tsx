@@ -3,7 +3,13 @@ import React from 'react';
 import WTFLogo from '../../assets/logo.webp';
 import './styles.css';
 
-const Header = ({ balance, currencyCode = 'USD' }) => {
+const Header = ({
+  balance,
+  currencyCode = 'USD',
+}: {
+  balance: number | null;
+  currencyCode: string | null;
+}) => {
   return (
     <div className="balanceHeader">
       <img src={WTFLogo.src} alt="" width={'50px'} />

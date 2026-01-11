@@ -4,3 +4,4 @@
 /.nx/cache
 /.nx/workspace-data
 /libs/**/generated
+next-env.d.ts

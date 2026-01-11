@@ -117,7 +117,7 @@ services:
   db-migrations:
     build:
       context: .
-      dockerfile: apps/service-game-aggregator/docker/Dockerfile
+      dockerfile: apps/service-game-aggregator/Dockerfile
     container_name: db-migrations
     environment:
       - DATABASE_URL_AGGREGATOR=postgresql://postgres:password@postgres:5432/aggregator
@@ -132,7 +132,7 @@ services:
   service-game-aggregator:
     build:
       context: .
-      dockerfile: apps/service-game-aggregator/docker/Dockerfile
+      dockerfile: apps/service-game-aggregator/Dockerfile
     container_name: service-game-aggregator
     #    restart: unless-stopped
     ports:
@@ -159,7 +159,7 @@ services:
   service-game-gateway:
     build:
       context: .
-      dockerfile: apps/service-game-gateway/docker/Dockerfile
+      dockerfile: apps/service-game-gateway/Dockerfile
     container_name: service-game-gateway
     #    restart: unless-stopped
     ports:
@@ -185,7 +185,7 @@ services:
   service-league-management:
     build:
       context: .
-      dockerfile: apps/service-league-management/docker/Dockerfile
+      dockerfile: apps/service-league-management/Dockerfile
     container_name: service-league-management
     #    restart: unless-stopped
     ports:

@@ -31,7 +31,6 @@ import Header from '../Header';
 // TO DO - custom classes
 // import clsx from 'clsx';
 // import stl from './home.module.scss';
-
 import { useIframeMessaging } from './hooks/useGameIframeMessaging';
 
 // TO DO - harden security for iFrame messaging on production phase
@@ -81,10 +80,14 @@ export default function Home() {
   const leaguesUrl = leaguesWidgetUrl;
   const gameUrl = loadMiniGame ? getGameUrl(gameId) : '';
 
+  if (!merchantId || !gameId || !playerId || !sessionId) {
+    return <div>Loading</div>;
+  }
+
   const { playerBalance } = useIframeMessaging(
     iFrameRef,
     merchantId,
-    gameId.toString(),
+    gameId?.toString(),
     playerId,
     sessionId,
   );
@@ -92,8 +95,7 @@ export default function Home() {
   const getIframeSrc = () => {
     if (isValidGameLaunch) return gameUrl;
     if (isValidLeagueLaunch) {
-      const fullLeagueUrl = getLeagueUrl(leaguesUrl, merchantId, playerId);
-      return fullLeagueUrl;
+      return getLeagueUrl(leaguesUrl, merchantId, playerId);
     } else return '';
   };
 

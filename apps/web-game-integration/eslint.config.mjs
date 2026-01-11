@@ -1,31 +1,14 @@
-import { fixupConfigRules } from '@eslint/compat';
-import { FlatCompat } from '@eslint/eslintrc';
-import js from '@eslint/js';
+import nextEslintPluginNext from '@next/eslint-plugin-next';
+
 import nx from '@nx/eslint-plugin';
-import { dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import baseConfig from '../../eslint.config.mjs';
 
-const compat = new FlatCompat({
-  baseDirectory: dirname(fileURLToPath(import.meta.url)),
-  recommendedConfig: js.configs.recommended,
-});
-
 export default [
-  ...fixupConfigRules(compat.extends('next')),
-  ...fixupConfigRules(compat.extends('next/core-web-vitals')),
-  {
-    settings: {
-      next: { rootDir: ['apps/web-game-integration'] },
-    },
-    rules: {
-      'next/no-html-link-for-pages': 'off', // App Router only
-    },
-  },
+  { plugins: { '@next/next': nextEslintPluginNext } },
   ...baseConfig,
   ...nx.configs['flat/react-typescript'],
   {
-    ignores: ['.next/**/*'],
+    ignores: ['.next/**/*', '**/out-tsc'],
   },
 ];

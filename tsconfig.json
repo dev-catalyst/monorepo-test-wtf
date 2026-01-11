@@ -4,22 +4,34 @@
   "files": [],
   "references": [
     {
-      "path": "./apps/service-game-aggregator-e2e"
-    },
-    {
       "path": "./apps/service-game-aggregator"
     },
     {
-      "path": "./apps/web-game-integration-e2e"
+      "path": "./apps/service-game-aggregator-e2e"
     },
     {
-      "path": "./apps/web-game-integration"
+      "path": "./apps/service-game-gateway"
+    },
+    {
+      "path": "./apps/service-game-gateway-e2e"
+    },
+    {
+      "path": "./apps/service-league-management"
     },
     {
       "path": "./apps/service-league-management-e2e"
     },
     {
-      "path": "./apps/service-league-management"
+      "path": "./apps/web-game-integration"
+    },
+    {
+      "path": "./apps/web-game-integration-e2e"
+    },
+    {
+      "path": "./apps/web-game-template"
+    },
+    {
+      "path": "./apps/web-game-template-e2e"
     },
     {
       "path": "./libs/common"
@@ -28,25 +40,13 @@
       "path": "./libs/db-client-aggregator"
     },
     {
-      "path": "./libs/db-client-league-management"
-    },
-    {
-      "path": "./apps/service-game-gateway-e2e"
-    },
-    {
-      "path": "./apps/service-game-gateway"
-    },
-    {
       "path": "./libs/db-client-game-gateway"
     },
     {
+      "path": "./libs/db-client-league-management"
+    },
+    {
       "path": "./libs/game-client"
-    },
-    {
-      "path": "./apps/web-game-template"
-    },
-    {
-      "path": "./apps/web-game-template-e2e"
     }
   ]
 }

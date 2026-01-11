@@ -9,7 +9,7 @@ interface IframePermissionResponse {
 const SESSION_FLAG = 'tiltPermissionGranted';
 
 export function handleDeviceOrientationPermission(
-  iframeRef: React.RefObject<HTMLIFrameElement>,
+  iframeRef: React.RefObject<HTMLIFrameElement | null>,
   origin: string,
 ) {
   const hasDOEvent = typeof DeviceOrientationEvent !== 'undefined';

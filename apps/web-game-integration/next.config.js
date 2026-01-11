@@ -1,4 +1,3 @@
-//@ts-check
 const { withSentryConfig } = require('@sentry/nextjs');
 const { composePlugins, withNx } = require('@nx/next');
 
@@ -9,7 +8,6 @@ const nextConfig = {
   // Use this to set Nx-specific options
   // See: https://nx.dev/recipes/next/next-config-setup
   nx: {},
-  // output: 'standalone',
   env: {
     GAME_LAUNCHER_API: process.env.NEXT_PUBLIC_GAME_LAUNCHER_API,
   },
@@ -25,5 +23,9 @@ module.exports = withSentryConfig(composePlugins(...plugins)(nextConfig), {
   org: 'wtfstudios',
   project: 'web-game-integration',
 
-  disableLogger: true,
+  webpack: {
+    treeshake: {
+      removeDebugLogging: true,
+    },
+  },
 });

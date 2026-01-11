@@ -8,27 +8,24 @@
   "exports": {
     "./package.json": "./package.json",
     ".": {
-      "@wtfstudios/wtf-monorepo": "./src/index.ts",
+      "@wtfstudios/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
-      "require": "./dist/index.js",
+      "import": "./dist/index.js",
       "default": "./dist/index.js"
     }
-  },
-  "nx": {
-    "name": "common"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.0",
     "@nestjs/config": "^4.0.2",
     "@nestjs/core": "^11.0.0",
-    "@nestjs/microservices": "^11.1.6",
     "@nestjs/platform-express": "^11.0.0",
-    "@nestjs/swagger": "^11.2.0",
-    "@sentry/nestjs": "^10.22.0",
+    "@nestjs/swagger": "^11.2.4",
+    "@nestjs/microservices": "^11.0.0",
+    "@sentry/nestjs": "^10.32.1",
     "axios": "^1.6.0",
-    "express": "^5.1.0",
+    "express": "^5.2.1",
     "kafkajs": "^2.2.4",
-    "nestjs-cls": "^6.0.1",
+    "nestjs-cls": "^6.2.0",
     "tslib": "^2.3.0",
     "rxjs": "^7.8.0"
   }

@@ -1,9 +1,15 @@
-import { configureStore } from '@reduxjs/toolkit';
+import { combineReducers, configureStore } from '@reduxjs/toolkit';
 
 import authReducer, { AuthState } from './auth/authSlice';
 import miniGameReducer, { MiniGameState } from './mini-game/miniGameSlice';
 import type { QueryState } from './query/querySlice';
 import queryReducer from './query/querySlice';
+
+const rootReducer = combineReducers({
+  query: queryReducer,
+  auth: authReducer,
+  miniGame: miniGameReducer,
+});
 
 export function makeStore(preloaded?: {
   query?: QueryState;
@@ -11,11 +17,7 @@ export function makeStore(preloaded?: {
   miniGame?: MiniGameState;
 }) {
   return configureStore({
-    reducer: {
-      query: queryReducer,
-      auth: authReducer,
-      miniGame: miniGameReducer,
-    },
+    reducer: rootReducer,
     preloadedState: preloaded,
     devTools: process.env.NODE_ENV !== 'production',
   });

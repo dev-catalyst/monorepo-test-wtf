@@ -4,12 +4,6 @@
   "include": [],
   "references": [
     {
-      "path": "../../libs/db-client-game-gateway"
-    },
-    {
-      "path": "../../libs/common"
-    },
-    {
       "path": "./tsconfig.app.json"
     },
     {

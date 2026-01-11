@@ -37,7 +37,7 @@ function debugHandledEvents(type: string, data: unknown) {
 }
 
 export const useIframeMessaging = (
-  iframeRef: RefObject<HTMLIFrameElement>,
+  iframeRef: RefObject<HTMLIFrameElement | null>,
   merchantId: string,
   gameId: string,
   playerId: string,
@@ -76,14 +76,7 @@ export const useIframeMessaging = (
 
   const createBetEvent = useCallback(
     async (betData: BetData) => {
-      const gameData = await placeBet(
-        merchantId,
-        gameId,
-        playerId,
-        sessionId,
-        betData,
-      );
-      return gameData;
+      return await placeBet(merchantId, gameId, playerId, sessionId, betData);
     },
     [merchantId, gameId, playerId, sessionId],
   );
@@ -147,7 +140,7 @@ export const useIframeMessaging = (
 
           return postToIframe({
             type: 'GET_AUTH_USER_SUCCESS',
-            data: { walletAddress: auth.user.walletAddress },
+            data: { walletAddress: auth?.user?.walletAddress },
           });
 
         case 'REQ_GAME_JACKPOT':

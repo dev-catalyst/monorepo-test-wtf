@@ -5,13 +5,7 @@ export default [
   ...nx.configs['flat/typescript'],
   ...nx.configs['flat/javascript'],
   {
-    ignores: [
-      '**/dist',
-      '**/test-output',
-      '**/generated',
-      '**/vite.config.*.timestamp*',
-      '**/vitest.config.*.timestamp*',
-    ],
+    ignores: ['**/dist'],
   },
   {
     files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
@@ -29,7 +23,6 @@ export default [
           ],
         },
       ],
-      'next/no-html-link-for-pages': 'off', // Use App Router only
     },
   },
   {

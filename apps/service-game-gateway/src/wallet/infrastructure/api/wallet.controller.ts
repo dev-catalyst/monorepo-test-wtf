@@ -2,6 +2,7 @@ import { Body, Controller, Get, Inject, Post, Query } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { CommandToken, QueryToken } from '../../../common/di-tokens';
+import { ValidateSessionHash } from '../../../common/infrastructure/decorators/validate-session-hash.decorator';
 import {
   EndRoundCommandInput,
   EndRoundCommandOutput,
@@ -38,6 +39,7 @@ export class WalletController {
   ) {}
 
   @Post('authenticate')
+  @ValidateSessionHash()
   @ApiOperation({
     summary: 'Authenticate game session',
     description:
@@ -63,6 +65,7 @@ export class WalletController {
   }
 
   @Get('balance')
+  @ValidateSessionHash()
   @ApiOperation({
     summary: 'Get player balance',
     description:
@@ -88,6 +91,7 @@ export class WalletController {
   }
 
   @Post('play')
+  @ValidateSessionHash()
   @ApiOperation({
     summary: 'Place a bet in the game',
     description:

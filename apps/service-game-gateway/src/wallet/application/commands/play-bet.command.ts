@@ -8,11 +8,11 @@ import {
   ApiErrorCode,
   BusinessLogicException,
   type IHttpService,
-  SecurityService,
 } from '@wtfstudios/common';
 
 import { Command } from '../../../common/application/command.interface';
-import { DIToken } from '../../../common/di-tokens';
+import { DIToken, ServiceToken } from '../../../common/di-tokens';
+import { type ISessionContext } from '../../../common/infrastructure/services/session-context.service';
 import { GameRound } from '../../../game-round/domain/entities/game-round.entity';
 import { GameRoundStatus } from '../../../game-round/domain/enums/game-round.enum';
 import {
@@ -28,7 +28,7 @@ export class PlayBetCommandInput {
   })
   @IsString({ message: 'Session ID must be a valid string' })
   @IsNotEmpty({ message: 'Session ID is required' })
-  session_id: string;
+  session_id!: string;
 
   @ApiProperty({
     description: 'Bet amount',
@@ -38,7 +38,7 @@ export class PlayBetCommandInput {
   })
   @IsNumber({}, { message: 'Bet amount must be a valid number' })
   @Min(0.01, { message: 'Bet amount must be greater than zero' })
-  amount: number;
+  amount!: number;
 
   @ApiProperty({
     description:
@@ -48,7 +48,7 @@ export class PlayBetCommandInput {
   })
   @IsString({ message: 'Session hash must be a valid string' })
   @IsNotEmpty({ message: 'Session hash is required' })
-  hash: string;
+  hash!: string;
 }
 
 export class PlayBetCommandOutput {
@@ -57,21 +57,21 @@ export class PlayBetCommandOutput {
     type: Number,
     example: 9950,
   })
-  balance: number;
+  balance!: number;
 
   @ApiProperty({
     description: 'Transaction ID for this bet',
     type: String,
     example: 'tx-123456',
   })
-  transaction_id: string;
+  transaction_id!: string;
 
   @ApiProperty({
     description: 'Round ID for this bet',
     type: String,
     example: 'round-123456',
   })
-  round_id: string;
+  round_id!: string;
 
   @ApiProperty({
     description: 'Error details (if failed)',
@@ -97,36 +97,24 @@ export class PlayBetCommand
     @Inject(DIToken.HTTP_SERVICE)
     private readonly _httpService: IHttpService,
     private readonly _configService: ConfigService,
-    private readonly _securityService: SecurityService,
+    @Inject(ServiceToken.SESSION_CONTEXT)
+    private readonly _sessionContext: ISessionContext,
   ) {
     super();
   }
 
   protected async implementation(): Promise<PlayBetCommandOutput> {
-    const { session_id, amount, hash } = this._input;
+    const { session_id, amount } = this._input;
+    const { currency, gameId, merchantId, playerId } = this._sessionContext;
 
-    let gameRound: GameRound;
-
-    try {
-      const { currency, game_id, merchant_id, player_id } = JSON.parse(
-        this._securityService.decrypt(hash),
-      );
-
-      gameRound = new GameRound({
-        currency,
-        gameId: game_id,
-        merchantId: merchant_id,
-        playerId: player_id,
-        sessionId: session_id,
-        betAmount: amount,
-      });
-    } catch {
-      throw new BusinessLogicException(
-        ApiErrorCode.GAME_SESSION_INVALID,
-        'Invalid or tampered session hash',
-        'The provided session hash is invalid or has been tampered with',
-      );
-    }
+    let gameRound = new GameRound({
+      currency,
+      gameId,
+      merchantId,
+      playerId,
+      sessionId: session_id,
+      betAmount: amount,
+    });
 
     gameRound = await this._dbContext.gameRoundRepository.create(gameRound);
 

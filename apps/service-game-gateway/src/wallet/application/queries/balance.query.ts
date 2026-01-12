@@ -7,13 +7,12 @@ import { IsNotEmpty, IsString } from 'class-validator';
 import {
   ApiErrorCode,
   BusinessLogicException,
-  Currency,
   type IHttpService,
-  SecurityService,
 } from '@wtfstudios/common';
 
 import { Query } from '../../../common/application/query.interface';
-import { DIToken } from '../../../common/di-tokens';
+import { DIToken, ServiceToken } from '../../../common/di-tokens';
+import { type ISessionContext } from '../../../common/infrastructure/services/session-context.service';
 import {
   BalanceRequest,
   BalanceResponse,
@@ -63,33 +62,14 @@ export class GetBalanceQuery
     @Inject(DIToken.HTTP_SERVICE)
     private readonly _httpService: IHttpService,
     private readonly _configService: ConfigService,
-    private readonly _securityService: SecurityService,
+    @Inject(ServiceToken.SESSION_CONTEXT)
+    private readonly _sessionContext: ISessionContext,
   ) {
     super();
   }
 
   protected async implementation(): Promise<GetBalanceQueryOutput> {
-    const { hash } = this._input;
-
-    let sessionParams: {
-      currency: Currency;
-      game_id: string;
-      player_id: string;
-      merchant_id: string;
-      session_id: string;
-    };
-
-    try {
-      sessionParams = JSON.parse(this._securityService.decrypt(hash));
-    } catch {
-      throw new BusinessLogicException(
-        ApiErrorCode.GAME_SESSION_INVALID,
-        'Invalid or tampered session hash',
-        'The provided session hash is invalid or has been tampered with',
-      );
-    }
-
-    const { session_id } = sessionParams;
+    const { sessionId } = this._sessionContext;
 
     // Prepare request to aggregator
     const gameAggregatorUrl = this._configService.getOrThrow<string>(
@@ -98,7 +78,7 @@ export class GetBalanceQuery
 
     const request: BalanceRequest = {
       action: 'BALANCE',
-      session_id,
+      session_id: sessionId,
     };
 
     try {

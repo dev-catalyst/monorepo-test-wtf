@@ -1,16 +1,13 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { ApiProperty } from '@nestjs/swagger';
 
 import { IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
-import {
-  ApiErrorCode,
-  BusinessLogicException,
-  Currency,
-  SecurityService,
-} from '@wtfstudios/common';
+import { Currency } from '@wtfstudios/common';
 
 import { Query } from '../../../common/application/query.interface';
+import { ServiceToken } from '../../../common/di-tokens';
+import { type ISessionContext } from '../../../common/infrastructure/services/session-context.service';
 import { GameRoundStatus } from '../../../game-round/domain/enums/game-round.enum';
 
 export class AuthenticateSessionQueryInput {
@@ -94,60 +91,28 @@ export class AuthenticateSessionQuery
   extends Query<AuthenticateSessionQueryInput, AuthenticateSessionQueryOutput>
   implements IAuthenticateSessionQuery
 {
-  constructor(private readonly _securityService: SecurityService) {
+  constructor(
+    @Inject(ServiceToken.SESSION_CONTEXT)
+    private readonly _sessionContext: ISessionContext,
+  ) {
     super();
   }
 
   protected async implementation(): Promise<AuthenticateSessionQueryOutput> {
-    const { hash } = this._input;
-
-    let sessionParams: {
-      currency: Currency;
-      game_id: string;
-      player_id: string;
-      merchant_id: string;
-      session_id: string;
-    };
-
-    try {
-      sessionParams = JSON.parse(this._securityService.decrypt(hash));
-    } catch {
-      throw new BusinessLogicException(
-        ApiErrorCode.GAME_SESSION_INVALID,
-        'Invalid or tampered session hash',
-        'The provided session hash is invalid or has been tampered with',
-      );
-    }
-
-    const { currency, game_id, player_id, merchant_id, session_id } =
-      sessionParams;
-
-    const requiredFields = [
-      { name: 'currency', value: currency },
-      { name: 'session_id', value: session_id },
-    ];
-
-    for (const { name, value } of requiredFields) {
-      if (!value) {
-        throw new BusinessLogicException(
-          ApiErrorCode.GAME_SESSION_INVALID,
-          'Invalid session data',
-          `Missing required field: ${name}`,
-        );
-      }
-    }
+    const { currency, gameId, playerId, merchantId, sessionId } =
+      this._sessionContext;
 
     const response: AuthenticateSessionQueryOutput = {
       currency,
-      session_id,
+      session_id: sessionId,
     };
 
     const gameRound = await this._dbContext.gameRoundRepository.getLatest({
       currency,
-      gameId: game_id,
-      playerId: player_id,
-      merchantId: merchant_id,
-      sessionId: session_id,
+      gameId,
+      playerId,
+      merchantId,
+      sessionId,
     });
 
     if (gameRound) {

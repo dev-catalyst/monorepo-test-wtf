@@ -10,7 +10,9 @@ export enum DbContextToken {
   GAME_ROUND_REPOSITORY = 'GAME_ROUND_REPOSITORY',
 }
 
-export enum ServiceToken {}
+export enum ServiceToken {
+  SESSION_CONTEXT = 'SESSION_CONTEXT',
+}
 
 export enum QueryToken {
   AUTHENTICATE_SESSION = 'AUTHENTICATE_SESSION',

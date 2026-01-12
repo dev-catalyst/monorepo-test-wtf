@@ -14,10 +14,12 @@ import {
 } from '@wtfstudios/common';
 
 import { EventDispatcher } from './application/event/event.dispatcher';
-import { DIToken } from './di-tokens';
+import { DIToken, ServiceToken } from './di-tokens';
 import { HealthController } from './infrastructure/api/health.controller';
 import { DatabaseClientModule } from './infrastructure/db-client/db-client.module';
+import { SessionHashInterceptor } from './infrastructure/interceptors/session-hash.interceptor';
 import { MessageQueueModule } from './infrastructure/message-queue/message-queue.module';
+import { SessionContext } from './infrastructure/services/session-context.service';
 
 @Global()
 @Module({
@@ -60,6 +62,11 @@ import { MessageQueueModule } from './infrastructure/message-queue/message-queue
   providers: [
     SecurityService,
     {
+      provide: ServiceToken.SESSION_CONTEXT,
+      useClass: SessionContext,
+    },
+    SessionHashInterceptor,
+    {
       provide: DIToken.EVENT_DISPATCHER,
       useClass: EventDispatcher,
     },
@@ -77,6 +84,11 @@ import { MessageQueueModule } from './infrastructure/message-queue/message-queue
   ],
   exports: [
     SecurityService,
+    {
+      provide: ServiceToken.SESSION_CONTEXT,
+      useClass: SessionContext,
+    },
+    SessionHashInterceptor,
     {
       provide: DIToken.EVENT_DISPATCHER,
       useClass: EventDispatcher,

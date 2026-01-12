@@ -4,7 +4,7 @@ import { useGameStore } from '@/store/useGameStore';
 
 import { GameClient } from '@wtfstudios/game-client';
 
-const POLLING_INTERVAL = 10000;
+const POLLING_INTERVAL = 30000;
 
 interface UseBalancePollingOptions {
   client: GameClient;

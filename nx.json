@@ -100,10 +100,7 @@
     }
   },
   "tui": {
-    "enabled": true
-  },
-  "projectGraph": {
-    "disableSourceCodeAnalysis": true
+    "enabled": false
   },
   "sync": {
     "applyChanges": true

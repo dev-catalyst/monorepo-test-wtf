@@ -1,5 +1,13 @@
-import { API } from '../support/helpers/axios';
-import { createSessionHash } from '../support/helpers/encryption';
+import { AxiosError } from 'axios';
+
+
+
+import { API } from '../../support/helpers/axios';
+import { createSessionHash } from '../../support/helpers/encryption';
+
+
+
+
 
 describe('[/wallet/*]', () => {
   describe('POST /wallet/play', () => {
@@ -48,7 +56,7 @@ describe('[/wallet/*]', () => {
           hash,
         });
         fail('Should have thrown an error');
-      } catch (error) {
+      } catch (error: any) {
         expect(error.response.status).toBe(400);
       }
     });
@@ -61,7 +69,7 @@ describe('[/wallet/*]', () => {
           hash,
         });
         fail('Should have thrown an error');
-      } catch (error) {
+      } catch (error: any) {
         expect(error.response.status).toBe(400);
       }
     });
@@ -73,7 +81,7 @@ describe('[/wallet/*]', () => {
           hash,
         });
         fail('Should have thrown an error');
-      } catch (error) {
+      } catch (error: any) {
         expect(error.response.status).toBe(400);
       }
     });
@@ -85,7 +93,7 @@ describe('[/wallet/*]', () => {
           hash,
         });
         fail('Should have thrown an error');
-      } catch (error) {
+      } catch (error: any) {
         expect(error.response.status).toBe(400);
       }
     });
@@ -97,7 +105,7 @@ describe('[/wallet/*]', () => {
           amount: 50,
         });
         fail('Should have thrown an error');
-      } catch (error) {
+      } catch (error: any) {
         expect(error.response.status).toBe(400);
       }
     });
@@ -110,7 +118,7 @@ describe('[/wallet/*]', () => {
           hash,
         });
         fail('Should have thrown an error');
-      } catch (error) {
+      } catch (error: any) {
         expect(error.response.status).toBe(400);
       }
     });
@@ -123,7 +131,7 @@ describe('[/wallet/*]', () => {
           hash,
         });
         fail('Should have thrown an error');
-      } catch (error) {
+      } catch (error: any) {
         expect(error.response.status).toBe(400);
       }
     });
@@ -136,7 +144,7 @@ describe('[/wallet/*]', () => {
           hash,
         });
         fail('Should have thrown an error');
-      } catch (error) {
+      } catch (error: any) {
         expect(error.response.status).toBe(400);
       }
     });
@@ -202,7 +210,7 @@ describe('[/wallet/*]', () => {
           hash: 'invalid-hash-12345',
         });
         fail('Should have thrown an error');
-      } catch (error) {
+      } catch (error: any) {
         expect(error.response.status).toBe(400);
       }
     });

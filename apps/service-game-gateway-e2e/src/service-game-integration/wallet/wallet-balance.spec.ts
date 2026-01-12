@@ -1,4 +1,8 @@
-import { API } from '../support/helpers/axios';
+import { API } from '../../support/helpers/axios';
+
+
+
+
 
 describe('[/wallet/*]', () => {
   describe('GET /wallet/balance', () => {
@@ -18,7 +22,7 @@ describe('[/wallet/*]', () => {
       try {
         await API.get('/wallet/balance');
         fail('Should have thrown an error');
-      } catch (error) {
+      } catch (error: any) {
         expect(error.response.status).toBe(400);
       }
     });
@@ -29,7 +33,7 @@ describe('[/wallet/*]', () => {
           params: { session_id: '' },
         });
         fail('Should have thrown an error');
-      } catch (error) {
+      } catch (error: any) {
         expect(error.response.status).toBe(400);
       }
     });
@@ -50,7 +54,7 @@ describe('[/wallet/*]', () => {
           params: { session_id: null },
         });
         fail('Should have thrown an error');
-      } catch (error) {
+      } catch (error: any) {
         expect(error.response.status).toBe(400);
       }
     });
@@ -61,7 +65,7 @@ describe('[/wallet/*]', () => {
           params: { session_id: undefined },
         });
         fail('Should have thrown an error');
-      } catch (error) {
+      } catch (error: any) {
         expect(error.response.status).toBe(400);
       }
     });
@@ -125,7 +129,7 @@ describe('[/wallet/*]', () => {
       try {
         await API.get('/wallet/balance');
         fail('Should have thrown an error');
-      } catch (error) {
+      } catch (error: any) {
         expect(error.response.status).toBe(400);
       }
     });
@@ -141,7 +145,7 @@ describe('[/wallet/*]', () => {
           },
         });
         fail('Should have thrown an error');
-      } catch (error) {
+      } catch (error: any) {
         expect(error.response.status).toBe(400);
       }
     });

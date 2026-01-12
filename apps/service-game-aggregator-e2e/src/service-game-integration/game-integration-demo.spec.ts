@@ -25,10 +25,10 @@ describe('[Game Integration: Demo]', () => {
 
   beforeAll(async () => {
     // Setup test data
-    merchant = await prisma.merchant.findFirst();
-    testGame = await prisma.game.findFirst({
+    merchant = (await prisma.merchant.findFirst()) as Merchant;
+    testGame = (await prisma.game.findFirst({
       where: { id: '019a5867-fb58-7b6f-b0b1-a14718db3085' },
-    });
+    })) as Game;
 
     if (!merchant) {
       throw new Error('No merchant found in database for testing');
@@ -67,13 +67,13 @@ describe('[Game Integration: Demo]', () => {
       expect(res.data.url).toMatch(/^https?:\/\/.+/);
 
       // Verify session was created in database
-      gameSession = await prisma.gameSession.findFirst({
+      gameSession = (await prisma.gameSession.findFirst({
         where: {
           external_session_id: demoSessionId,
           player_id: demoPlayerId,
           is_demo: true,
         },
-      });
+      })) as GameSession;
 
       expect(gameSession).toBeTruthy();
       expect(gameSession.is_demo).toBe(true);
@@ -92,7 +92,7 @@ describe('[Game Integration: Demo]', () => {
       const updatedSession = await prisma.gameSession.findUnique({
         where: { id: gameSession.id },
       });
-      expect(updatedSession.status).toBe('ACTIVE');
+      expect(updatedSession?.status).toBe('ACTIVE');
     });
   });
 
@@ -141,8 +141,8 @@ describe('[Game Integration: Demo]', () => {
       });
 
       expect(transaction).toBeTruthy();
-      expect(transaction.amount).toBe(betAmount);
-      expect(transaction.action).toBe('BET');
+      expect(transaction?.amount).toBe(betAmount);
+      expect(transaction?.action).toBe('BET');
     });
 
     it('should handle win transaction and update demo balance correctly', async () => {
@@ -174,8 +174,8 @@ describe('[Game Integration: Demo]', () => {
       });
 
       expect(transaction).toBeTruthy();
-      expect(transaction.amount).toBe(winAmount);
-      expect(transaction.action).toBe('WIN');
+      expect(transaction?.amount).toBe(winAmount);
+      expect(transaction?.action).toBe('WIN');
     });
 
     it('should handle multiple bet and win transactions correctly', async () => {
@@ -269,7 +269,7 @@ describe('[Game Integration: Demo]', () => {
       });
 
       expect(transaction).toBeTruthy();
-      expect(transaction.action).toBe('REFUND');
+      expect(transaction?.action).toBe('REFUND');
     });
   });
 
@@ -302,14 +302,14 @@ describe('[Game Integration: Demo]', () => {
       });
 
       await prisma.gameSession.update({
-        where: { id: secondSession.id },
+        where: { id: secondSession?.id },
         data: { status: 'ACTIVE' },
       });
 
       // Check balance on second session (should be 10000)
       const balanceRequest = {
         action: 'balance',
-        session_id: secondSession.id,
+        session_id: secondSession?.id,
         round_id: 'round-1',
       };
 
@@ -356,7 +356,7 @@ describe('[Game Integration: Demo]', () => {
           headers: headers(betRequest),
         });
         fail('Expected request to fail for inactive session');
-      } catch (error) {
+      } catch (error: any) {
         expect(error.response.status).toBe(400);
         expect(error.response.data.error.code).toBe(
           ApiErrorCode.GAME_SESSION_NOT_ACTIVE,
@@ -397,11 +397,11 @@ describe('[Game Integration: Demo]', () => {
       });
 
       expect(realSession).toBeTruthy();
-      expect(realSession.is_demo).toBe(false);
+      expect(realSession?.is_demo).toBe(false);
 
       // Verify that demo and real sessions are properly separated
-      expect(realSession.id).not.toBe(gameSession.id);
-      expect(realSession.is_demo).not.toBe(gameSession.is_demo);
+      expect(realSession?.id).not.toBe(gameSession.id);
+      expect(realSession?.is_demo).not.toBe(gameSession.is_demo);
     });
   });
 

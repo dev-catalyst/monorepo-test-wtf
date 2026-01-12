@@ -25,6 +25,7 @@ export interface CommonResponse {
 
 export interface BalanceResponse extends CommonResponse {
   balance: number;
+  transaction_id?: string;
 }
 
 export interface BetResponse extends CommonResponse {

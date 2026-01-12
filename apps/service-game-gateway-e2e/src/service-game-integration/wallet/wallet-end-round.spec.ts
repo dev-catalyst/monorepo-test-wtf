@@ -1,4 +1,8 @@
-import { API } from '../support/helpers/axios';
+import { API } from '../../support/helpers/axios';
+
+
+
+
 
 describe('[/wallet/*]', () => {
   describe('POST /wallet/end-round', () => {
@@ -30,7 +34,7 @@ describe('[/wallet/*]', () => {
       try {
         await API.post('/wallet/end-round', {});
         fail('Should have thrown an error');
-      } catch (error) {
+      } catch (error: any) {
         expect(error.response.status).toBe(400);
       }
     });
@@ -41,7 +45,7 @@ describe('[/wallet/*]', () => {
           session_id: '',
         });
         fail('Should have thrown an error');
-      } catch (error) {
+      } catch (error: any) {
         expect(error.response.status).toBe(400);
       }
     });
@@ -52,7 +56,7 @@ describe('[/wallet/*]', () => {
           session_id: 12345,
         });
         fail('Should have thrown an error');
-      } catch (error) {
+      } catch (error: any) {
         expect(error.response.status).toBe(400);
       }
     });

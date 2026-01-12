@@ -167,7 +167,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       payload,
     );
 
-    this._logger.error(exception?.message, exception?.stack);
+    this._logger.error(exception?.stack);
   }
 
   private getErrorCodeFromStatus(status: HttpStatus): ApiErrorCode {

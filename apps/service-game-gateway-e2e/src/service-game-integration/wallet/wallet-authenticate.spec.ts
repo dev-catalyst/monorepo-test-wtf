@@ -1,7 +1,7 @@
 import { ApiErrorCode } from '@wtfstudios/common';
 
-import { API } from '../support/helpers/axios';
-import { createSessionHash } from '../support/helpers/encryption';
+import { API } from '../../support/helpers/axios';
+import { createSessionHash } from '../../support/helpers/encryption';
 
 describe('[/wallet/*]', () => {
   describe('POST /wallet/authenticate', () => {
@@ -44,7 +44,7 @@ describe('[/wallet/*]', () => {
           hash: 'invalid-hash-format',
         });
         fail('Should have thrown an error');
-      } catch (error) {
+      } catch (error: any) {
         expect(error.response.status).toBe(400);
         expect(error.response.data.error).toHaveProperty(
           'code',
@@ -62,7 +62,7 @@ describe('[/wallet/*]', () => {
           hash: tamperedHash,
         });
         fail('Should have thrown an error');
-      } catch (error) {
+      } catch (error: any) {
         expect(error.response.status).toBe(400);
         expect(error.response.data.error).toHaveProperty(
           'code',
@@ -75,7 +75,7 @@ describe('[/wallet/*]', () => {
       try {
         await API.post('/wallet/authenticate', {});
         fail('Should have thrown an error');
-      } catch (error) {
+      } catch (error: any) {
         expect(error.response.status).toBe(400);
       }
     });
@@ -86,7 +86,7 @@ describe('[/wallet/*]', () => {
           hash: '',
         });
         fail('Should have thrown an error');
-      } catch (error) {
+      } catch (error: any) {
         expect(error.response.status).toBe(400);
       }
     });
@@ -97,13 +97,13 @@ describe('[/wallet/*]', () => {
           hash: 12345,
         });
         fail('Should have thrown an error');
-      } catch (error) {
+      } catch (error: any) {
         expect(error.response.status).toBe(400);
       }
     });
 
     it('should return 400 for session data missing currency', async () => {
-      const invalidData = { ...validSessionData };
+      const invalidData: { [key: string]: any } = { ...validSessionData };
       delete invalidData.currency;
       const hash = createSessionHash(invalidData as any);
 
@@ -112,7 +112,7 @@ describe('[/wallet/*]', () => {
           hash,
         });
         fail('Should have thrown an error');
-      } catch (error) {
+      } catch (error: any) {
         expect(error.response.status).toBe(400);
         expect(error.response.data.error).toHaveProperty(
           'code',
@@ -122,7 +122,7 @@ describe('[/wallet/*]', () => {
     });
 
     it('should return 400 for session data missing session_id', async () => {
-      const invalidData = { ...validSessionData };
+      const invalidData: { [key: string]: any } = { ...validSessionData };
       delete invalidData.session_id;
       const hash = createSessionHash(invalidData as any);
 
@@ -131,7 +131,7 @@ describe('[/wallet/*]', () => {
           hash,
         });
         fail('Should have thrown an error');
-      } catch (error) {
+      } catch (error: any) {
         expect(error.response.status).toBe(400);
         expect(error.response.data.error).toHaveProperty(
           'code',

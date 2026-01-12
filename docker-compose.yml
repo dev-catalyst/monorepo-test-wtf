@@ -142,7 +142,7 @@ services:
       - NODE_ENV=production
       - NX_DAEMON=false
       - GAME_AGGREGATOR_HTTP_PORT=1180
-      - DATABASE_URL_AGGREGATOR=postgresql://postgres:password@postgres:5432/postgres
+      - DATABASE_URL_AGGREGATOR=postgresql://postgres:password@postgres:5432/aggregator
       - KAFKA_BROKERS=kafka:9093
       - KAFKA_GROUP_ID=service-game-aggregator
       - RGS_REDIS_URL=redis://:@redis:6379

@@ -50,6 +50,8 @@ export default class Launcher {
 
     this._app.connectMicroservice(getKafkaConfig(configService));
 
+    this._app.enableCors(configService.get('app.cors'));
+
     this._app.setGlobalPrefix('gateway', {
       exclude: [
         {

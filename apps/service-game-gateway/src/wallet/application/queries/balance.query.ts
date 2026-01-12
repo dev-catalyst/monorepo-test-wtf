@@ -7,7 +7,9 @@ import { IsNotEmpty, IsString } from 'class-validator';
 import {
   ApiErrorCode,
   BusinessLogicException,
+  Currency,
   type IHttpService,
+  SecurityService,
 } from '@wtfstudios/common';
 
 import { Query } from '../../../common/application/query.interface';
@@ -19,13 +21,14 @@ import {
 
 export class GetBalanceQueryInput {
   @ApiProperty({
-    description: 'Game session ID',
+    description:
+      'Encoded session hash to authenticate. This is the encrypted session token.',
     type: String,
-    example: 'session-abc123',
+    example: 'a1b2c3d4e5f6...',
   })
-  @IsString({ message: 'Session ID must be a valid string' })
-  @IsNotEmpty({ message: 'Session ID is required' })
-  session_id: string;
+  @IsString({ message: 'Session hash must be a valid string' })
+  @IsNotEmpty({ message: 'Session hash is required' })
+  hash!: string;
 }
 
 export class GetBalanceQueryOutput {
@@ -34,7 +37,7 @@ export class GetBalanceQueryOutput {
     type: Number,
     example: 10000,
   })
-  balance: number;
+  balance!: number;
 
   @ApiProperty({
     description: 'Error details (if failed)',
@@ -60,12 +63,33 @@ export class GetBalanceQuery
     @Inject(DIToken.HTTP_SERVICE)
     private readonly _httpService: IHttpService,
     private readonly _configService: ConfigService,
+    private readonly _securityService: SecurityService,
   ) {
     super();
   }
 
   protected async implementation(): Promise<GetBalanceQueryOutput> {
-    const { session_id } = this._input;
+    const { hash } = this._input;
+
+    let sessionParams: {
+      currency: Currency;
+      game_id: string;
+      player_id: string;
+      merchant_id: string;
+      session_id: string;
+    };
+
+    try {
+      sessionParams = JSON.parse(this._securityService.decrypt(hash));
+    } catch {
+      throw new BusinessLogicException(
+        ApiErrorCode.GAME_SESSION_INVALID,
+        'Invalid or tampered session hash',
+        'The provided session hash is invalid or has been tampered with',
+      );
+    }
+
+    const { session_id } = sessionParams;
 
     // Prepare request to aggregator
     const gameAggregatorUrl = this._configService.getOrThrow<string>(
@@ -101,7 +125,6 @@ export class GetBalanceQuery
         );
       }
 
-      // Success response
       return {
         balance: response.balance || 0,
       };

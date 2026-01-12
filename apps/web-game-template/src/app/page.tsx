@@ -1,32 +1,61 @@
 import { GameWrapper } from '@/components/GameWrapper';
 
-import { GameClient } from '@wtfstudios/game-client';
+import {
+  GameClient,
+  LatestRound,
+  LatestRoundResponse,
+} from '@wtfstudios/game-client';
 
 interface PageProps {
   searchParams: Promise<{ hash?: string }>;
 }
 
+function mapLatestRound(
+  response?: LatestRoundResponse,
+): LatestRound | undefined {
+  if (!response) return undefined;
+  return {
+    status: response.status,
+    roundId: response.round_id,
+    betAmount: response.bet_amount,
+    winAmount: response.win_amount,
+  };
+}
+
 export default async function Index({ searchParams }: PageProps) {
   const { hash } = await searchParams;
+  const gameClientURL =
+    process.env.GAME_GATEWAY_URL || 'http://localhost:1380/gateway';
 
   try {
     const client = new GameClient({
       hash: hash || '',
-      url: process.env.GAME_GATEWAY_URL || 'http://localhost:1380/gateway',
+      url: gameClientURL,
     });
 
-    const { currency, session_id: sessionId } = await client.authenticate();
+    const {
+      currency,
+      session_id: sessionId,
+      latest_round,
+    } = await client.authenticate();
 
-    /*
-     * Replace the elements below with your own.
-     *
-     * Note: The corresponding styles are in the ./index.tailwind file.
-     */
+    const latestRound = mapLatestRound(latest_round);
+
+    // Fetch initial balance
+    const { balance } = await client.getBalance();
+
     return (
       <div>
         <div className="wrapper">
           <div className="container mx-auto p-4">
-            <GameWrapper currency={currency} sessionId={sessionId} />
+            <GameWrapper
+              currency={currency}
+              sessionId={sessionId}
+              latestRound={latestRound}
+              balance={balance}
+              hash={hash || ''}
+              gameClientURL={gameClientURL}
+            />
           </div>
         </div>
       </div>

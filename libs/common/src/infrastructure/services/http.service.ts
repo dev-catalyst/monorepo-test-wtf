@@ -1,13 +1,14 @@
 import axios from 'axios';
 
-import { IHttpService } from '../../application/services/http-service.interface';
+import { IHttpService } from '../../application';
 import { ApiErrorCode } from '../../domain';
 import { BusinessLogicException } from '../exceptions';
 
 export class HttpService implements IHttpService {
   async get<T>(url: string, headers?: Record<string, string>): Promise<T> {
     try {
-      return await axios.get(url, { headers });
+      const response = await axios.get<T>(url, { headers });
+      return response.data;
     } catch (e) {
       throw new BusinessLogicException(
         ApiErrorCode.INTERNAL_SERVICE_ERROR,
@@ -22,7 +23,8 @@ export class HttpService implements IHttpService {
     headers?: Record<string, string>,
   ): Promise<T> {
     try {
-      return await axios.post(url, data, { headers });
+      const response = await axios.post<T>(url, data, { headers });
+      return response.data;
     } catch (e) {
       throw new BusinessLogicException(
         ApiErrorCode.INTERNAL_SERVICE_ERROR,
@@ -37,7 +39,8 @@ export class HttpService implements IHttpService {
     headers?: Record<string, string>,
   ): Promise<T> {
     try {
-      return await axios.put(url, data, { headers });
+      const response = await axios.put<T>(url, data, { headers });
+      return response.data;
     } catch (e) {
       throw new BusinessLogicException(
         ApiErrorCode.INTERNAL_SERVICE_ERROR,
@@ -52,7 +55,8 @@ export class HttpService implements IHttpService {
     headers?: Record<string, string>,
   ): Promise<T> {
     try {
-      return await axios.patch(url, data, { headers });
+      const response = await axios.patch<T>(url, data, { headers });
+      return response.data;
     } catch (e) {
       throw new BusinessLogicException(
         ApiErrorCode.INTERNAL_SERVICE_ERROR,
@@ -63,7 +67,8 @@ export class HttpService implements IHttpService {
   }
   async delete<T>(url: string, headers?: Record<string, string>): Promise<T> {
     try {
-      return await axios.delete(url, { headers });
+      const response = await axios.delete<T>(url, { headers });
+      return response.data;
     } catch (e) {
       throw new BusinessLogicException(
         ApiErrorCode.INTERNAL_SERVICE_ERROR,

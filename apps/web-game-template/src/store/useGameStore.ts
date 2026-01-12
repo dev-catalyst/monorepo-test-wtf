@@ -1,19 +1,20 @@
 import { create } from 'zustand';
 
+import { LatestRound } from '@wtfstudios/game-client';
+
 interface GameState {
   isLoading: boolean;
   currency: string | null;
-  gameId: string | null;
-  playerId: string | null;
-  merchantId: string | null;
   sessionId: string | null;
+  latestRound: LatestRound | null;
+  balance: number | null;
   setIsLoading: (isLoading: boolean) => void;
+  setBalance: (balance: number) => void;
   initialize: (data: {
     currency?: string;
-    gameId?: string;
-    playerId?: string;
-    merchantId?: string;
     sessionId?: string;
+    latestRound?: LatestRound;
+    balance?: number;
   }) => void;
   reset: () => void;
 }
@@ -21,27 +22,25 @@ interface GameState {
 export const useGameStore = create<GameState>((set) => ({
   isLoading: true,
   currency: null,
-  gameId: null,
-  playerId: null,
-  merchantId: null,
   sessionId: null,
+  latestRound: null,
+  balance: null,
   setIsLoading: (isLoading) => set({ isLoading }),
+  setBalance: (balance) => set({ balance }),
   initialize: (data) =>
     set({
       isLoading: false,
       currency: data.currency,
-      gameId: data.gameId,
-      playerId: data.playerId,
-      merchantId: data.merchantId,
       sessionId: data.sessionId,
+      latestRound: data.latestRound ?? null,
+      balance: data.balance ?? null,
     }),
   reset: () =>
     set({
       isLoading: true,
       currency: null,
-      gameId: null,
-      playerId: null,
-      merchantId: null,
       sessionId: null,
+      latestRound: null,
+      balance: null,
     }),
 }));

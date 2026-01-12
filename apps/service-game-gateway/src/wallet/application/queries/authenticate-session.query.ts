@@ -22,7 +22,7 @@ export class AuthenticateSessionQueryInput {
   })
   @IsString({ message: 'Session hash must be a valid string' })
   @IsNotEmpty({ message: 'Session hash is required' })
-  hash: string;
+  hash!: string;
 }
 
 export class LatestRoundDto {
@@ -32,21 +32,28 @@ export class LatestRoundDto {
     example: 'WAGERED',
     enum: GameRoundStatus,
   })
-  status: GameRoundStatus;
+  status!: GameRoundStatus;
+
+  @ApiProperty({
+    description: 'Unique identifier for the round',
+    type: String,
+    example: '550e8400-e29b-41d4-a716-446655440000',
+  })
+  round_id!: string;
 
   @ApiProperty({
     description: 'Bet amount for this round',
     type: Number,
     example: 50,
   })
-  bet_amount: number;
+  bet_amount!: number;
 
   @ApiProperty({
     description: 'Win amount for this round',
     type: Number,
     example: 0,
   })
-  win_amount: number;
+  win_amount!: number;
 }
 
 export class AuthenticateSessionQueryOutput {
@@ -57,14 +64,14 @@ export class AuthenticateSessionQueryOutput {
     enum: Currency,
   })
   @IsEnum(Currency, { message: 'Currency must be a valid currency code' })
-  currency: Currency;
+  currency!: Currency;
 
   @ApiProperty({
     description: 'Unique identifier for the game session',
     type: String,
     example: '550e8400-e29b-41d4-a716-446655440000',
   })
-  session_id: string;
+  session_id!: string;
 
   @ApiProperty({
     description: 'Latest round details',
@@ -146,6 +153,7 @@ export class AuthenticateSessionQuery
     if (gameRound) {
       response.latest_round = {
         status: gameRound.status,
+        round_id: gameRound.gameRoundId,
         bet_amount: gameRound.betAmount,
         win_amount: gameRound.winAmount,
       };

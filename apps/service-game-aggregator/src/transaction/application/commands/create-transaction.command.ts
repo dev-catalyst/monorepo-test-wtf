@@ -24,7 +24,7 @@ import { TransactionEvent } from '../../domain/events/transaction.event';
 import { type IGameClientFactory } from '../boundaries/game-client-factory.interface';
 
 export class CreateTransactionCommandInput {
-  headers: Record<string, string>;
+  headers!: Record<string, string>;
 
   @ApiProperty({
     description: 'Game client name',
@@ -33,9 +33,9 @@ export class CreateTransactionCommandInput {
     enum: GameClient,
   })
   @IsEnum(GameClient, { message: 'Game Client name should be provided' })
-  gameClientName: GameClient;
+  gameClientName!: GameClient;
 
-  request: {
+  request!: {
     [key: string]: unknown;
   };
 }

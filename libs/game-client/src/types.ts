@@ -2,12 +2,29 @@ export interface AuthenticateRequest {
   hash: string;
 }
 
+export enum RoundStatus {
+  INITIALIZED = 'INITIALIZED',
+  WAGERED = 'WAGERED',
+}
+
+export interface LatestRoundResponse {
+  status: RoundStatus;
+  round_id: string;
+  bet_amount: number;
+  win_amount: number;
+}
+
+export interface LatestRound {
+  status: RoundStatus;
+  roundId: string;
+  betAmount: number;
+  winAmount: number;
+}
+
 export interface AuthenticateResponse {
   currency: string;
-  game_id: string;
-  player_id: string;
-  merchant_id: string;
   session_id: string;
+  latest_round?: LatestRoundResponse;
 }
 
 export interface PlaceBetRequest {
@@ -32,6 +49,10 @@ export interface EndRoundResponse {
   winAmount: number;
 }
 
+export interface GetBalanceResponse {
+  balance: number;
+}
+
 export interface APIError {
   statusCode: number;
   message: string;
@@ -48,4 +69,3 @@ export class GameClientError extends Error {
     this.name = 'GameClientError';
   }
 }
-

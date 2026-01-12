@@ -1,4 +1,4 @@
-import { HttpException, HttpStatus } from '@nestjs/common';
+import { HttpException, HttpStatus, Logger } from '@nestjs/common';
 
 import {
   ApiErrorDetail,
@@ -8,6 +8,8 @@ import {
 import { ApiErrorCode } from '../../domain';
 
 export class WtfApiException extends HttpException {
+  private readonly _logger = new Logger(WtfApiException.name);
+
   constructor(
     errorCode: ApiErrorCode,
     message: string,
@@ -31,6 +33,8 @@ export class WtfApiException extends HttpException {
     };
 
     super(response, statusCode);
+
+    this._logger.error(details);
   }
 }
 

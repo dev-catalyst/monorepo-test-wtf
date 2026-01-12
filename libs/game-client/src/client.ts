@@ -4,6 +4,7 @@ import {
   EndRoundRequest,
   EndRoundResponse,
   GameClientError,
+  GetBalanceResponse,
   PlaceBetRequest,
   PlaceBetResponse,
 } from './types';
@@ -82,6 +83,22 @@ export class GameClient {
 
       throw new GameClientError(
         error instanceof Error ? error.message : 'End round Error',
+      );
+    }
+  }
+
+  async getBalance(): Promise<GetBalanceResponse> {
+    try {
+      return await this.fetcher.get<GetBalanceResponse>('/wallet/balance', {
+        hash: this.options.hash,
+      });
+    } catch (error) {
+      if (error instanceof GameClientError) {
+        throw error;
+      }
+
+      throw new GameClientError(
+        error instanceof Error ? error.message : 'Get balance Error',
       );
     }
   }

@@ -10,6 +10,8 @@ import { Request } from 'express';
 import {
   GlobalExceptionFilter,
   LoggingInterceptor,
+  MetricsInterceptor,
+  MetricsModule,
   SecurityService,
 } from '@wtfstudios/common';
 
@@ -55,6 +57,11 @@ import { MessageQueueModule } from './infrastructure/message-queue/message-queue
     }),
     DatabaseClientModule,
     MessageQueueModule,
+    MetricsModule.forRoot({
+      prefix: 'game_aggregator_',
+      appName: 'service-game-aggregator',
+      path: '/metrics',
+    }),
   ],
   controllers: [HealthController],
   providers: [
@@ -69,6 +76,10 @@ import { MessageQueueModule } from './infrastructure/message-queue/message-queue
         return new LoggingInterceptor(securityService);
       },
       inject: [SecurityService],
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: MetricsInterceptor,
     },
     {
       provide: APP_FILTER,

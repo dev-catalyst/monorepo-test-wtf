@@ -1,10 +1,4 @@
-import {
-  BadRequestException,
-  Inject,
-  Injectable,
-  Logger,
-  Scope,
-} from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
 import { ApiProperty } from '@nestjs/swagger';
 
 import { Type } from 'class-transformer';
@@ -97,8 +91,6 @@ export class LiveLeaguePlaceBetCommand
   >
   implements ILiveLeaguePlaceBetCommand
 {
-  private readonly _logger = new Logger(LiveLeaguePlaceBetCommand.name);
-
   constructor(
     @Inject(DIToken.HTTP_SERVICE) private readonly _httpService: IHttpService,
     @Inject(DIToken.BETTING_GATEWAY)
@@ -113,44 +105,46 @@ export class LiveLeaguePlaceBetCommand
 
     if (betAmount <= 0) throw new BadRequestException('Invalid bet amount');
 
+    // Pre-generate roundId
+    const roundId = `llr_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+
+    const gameIntegrationUrl =
+      process.env.GAME_AGGREGATOR_URL ||
+      'http://localhost:1180/transactions/wtf';
+
+    // Notify integration service first
+    const response = (await this._httpService.post(`${gameIntegrationUrl}`, {
+      action: 'BET',
+      amount: betAmount,
+      session_id: sessionId,
+      round_id: roundId, // use the same roundId
+    })) as any;
+
+    if (!response.data || response.data.status !== 'success') {
+      throw new BadRequestException('Aggregator Error: Failed to place bet');
+    }
+
+    // Place bet via betting gateway
     const betResponse = await this._bettingGateway.placeBet({
-      raceId: raceId,
+      raceId,
       betSpec: { horsePicks: [Number(selectedOptionId)] },
       amount: betAmount * 1e6,
-      gameSlug: gameSlug,
-      merchantId: merchantId,
-      playerId: playerId,
-      sessionId: sessionId,
+      gameSlug,
+      merchantId,
+      playerId,
+      sessionId,
     });
 
+    // Only now create the round in DB
     const leagueRound = await this._dbContext.liveLeagueRoundRepository.create({
       merchantId,
       gameId,
       sessionId,
       playerId,
       ...payload,
-      gameRoundId: `llr_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+      gameRoundId: roundId, // reuse same roundId
       betId: betResponse?.data?.id,
     });
-
-    const gameIntegrationUrl =
-      process.env.GAME_AGGREGATOR_URL ||
-      'http://localhost:1180/transactions/wtf';
-
-    try {
-      await this._httpService.post(`${gameIntegrationUrl}`, {
-        action: 'BET',
-        amount: betAmount,
-        session_id: sessionId,
-        round_id: leagueRound.gameRoundId,
-      });
-    } catch (e) {
-      this._logger.error(
-        `Failed to notify game integration service: ${e.message}`,
-      );
-    }
-
-    // TODO: Handle response and errors appropriately
 
     return {
       roundId: leagueRound.gameRoundId,

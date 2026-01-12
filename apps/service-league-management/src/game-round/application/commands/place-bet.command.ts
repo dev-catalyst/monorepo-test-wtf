@@ -164,17 +164,17 @@ export class PlaceBetCommand
     let rngMeta: any;
 
     // Fetch prize pool
-    const prizePool = await this._dbContext.prizePoolRepository.get({
-      merchantId,
-      gameId,
-    });
+    const prizePool =
+      await this._dbContext.prizePoolRepository.findByMerchantAndGame(
+        merchantId,
+        gameId,
+      );
 
     if (!prizePool) {
       throw new BadRequestException(
         'Prize pool not found for this merchant/game',
       );
     }
-
     if (gameRound) {
       rngMeta = gameRound.rngMeta;
     } else {
@@ -208,34 +208,34 @@ export class PlaceBetCommand
         process.env.GAME_AGGREGATOR_URL ||
         'http://localhost:1180/api/transactions/wtf';
 
+      const gameRoundId =
+        gameRound?.gameRoundId ||
+        `gr_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+
       const response = (await this._httpService.post(`${gameIntegrationUrl}`, {
         action: 'BET',
         amount: betAmount,
         session_id: sessionId,
-        round_id: gameRound.gameRoundId,
+        round_id: gameRoundId,
       })) as any;
 
-      if (response) {
-        if (response.status === 'success') {
-          // Only create new game round with the pre-generated roundId when bet is successfully placed
-          gameRound = await this._dbContext.gameRoundRepository.create(
-            new GameRound({
-              merchantId,
-              gameId,
-              sessionId,
-              playerId,
-              betAmount,
-              prizePoolSeed: ppSeed,
-              jackpotPoolSeed: jpSeed,
-              rngMeta,
-            }),
-          );
-        } else {
-          throw new BadRequestException('Bet transaction failed');
-        }
-      } else {
-        throw new BadRequestException('Failed to place bet');
+      if (!response.data || response.data.status !== 'success') {
+        throw new BadRequestException('Aggregator Error: Failed to place bet');
       }
+
+      gameRound = await this._dbContext.gameRoundRepository.create(
+        new GameRound({
+          merchantId,
+          gameId,
+          sessionId,
+          playerId,
+          betAmount,
+          prizePoolSeed: ppSeed,
+          jackpotPoolSeed: jpSeed,
+          rngMeta,
+          gameRoundId,
+        }),
+      );
     }
 
     return {

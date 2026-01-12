@@ -84,7 +84,7 @@ export async function sendGameResult(
   const resp = await post(`/game-rounds/settle`, {
     merchantId,
     gameId,
-    playerId,
+    userId: playerId,
     sessionId,
     roundId,
     payload,

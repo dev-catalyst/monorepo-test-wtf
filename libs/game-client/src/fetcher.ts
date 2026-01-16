@@ -1,123 +1,79 @@
+import axios, { AxiosError, AxiosInstance } from 'axios';
+
 import { APIError, GameClientError } from './types';
 
 export class Fetcher {
-  constructor(private readonly baseUrl: string) {
+  private readonly client: AxiosInstance;
+
+  constructor(baseUrl: string) {
     if (!baseUrl) {
       throw new GameClientError('Base URL is required for Fetcher');
     }
+
+    this.client = axios.create({
+      baseURL: baseUrl,
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
   }
 
   async get<T>(endpoint: string, params?: Record<string, string>): Promise<T> {
-    const url = new URL(`${this.baseUrl}${endpoint}`);
-    if (params) {
-      Object.entries(params).forEach(([key, value]) => {
-        url.searchParams.append(key, value);
-      });
-    }
-
     try {
-      const response = await fetch(url.toString(), {
-        method: 'GET',
-      });
-
-      let data: T | APIError;
-      try {
-        data = (await response.json()) as T | APIError;
-      } catch (parseError) {
-        throw new GameClientError(
-          `Failed to parse response from ${endpoint}`,
-          response.status,
-          parseError,
-        );
-      }
-
-      if (!response.ok) {
-        const apiError = data as APIError;
-        throw new GameClientError(
-          apiError.message || `HTTP ${response.status}: ${response.statusText}`,
-          response.status,
-          apiError,
-        );
-      }
-
-      return data as T;
+      const response = await this.client.get<T>(endpoint, { params });
+      return response.data;
     } catch (error) {
-      if (error instanceof GameClientError) {
-        throw error;
-      }
-
-      if (error instanceof TypeError) {
-        throw new GameClientError(
-          `Network error: Failed to connect to ${url}`,
-          undefined,
-          error,
-        );
-      }
-
-      throw new GameClientError(
-        `Unexpected error during GET ${endpoint}`,
-        undefined,
-        error,
-      );
+      throw this.handleError(error, 'GET', endpoint);
     }
   }
 
   async post<T>(endpoint: string, body: unknown): Promise<T> {
-    const url = `${this.baseUrl}${endpoint}`;
-
     try {
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(body),
-      });
-
-      // Parse response body
-      let data: T | APIError;
-      try {
-        data = (await response.json()) as T | APIError;
-      } catch (parseError) {
-        throw new GameClientError(
-          `Failed to parse response from ${endpoint}`,
-          response.status,
-          parseError,
-        );
-      }
-
-      // Handle non-2xx responses
-      if (!response.ok) {
-        const apiError = data as APIError;
-        throw new GameClientError(
-          apiError.message || `HTTP ${response.status}: ${response.statusText}`,
-          response.status,
-          apiError,
-        );
-      }
-
-      return data as T;
+      const response = await this.client.post<T>(endpoint, body);
+      return response.data;
     } catch (error) {
-      // Re-throw GameClientError as-is
-      if (error instanceof GameClientError) {
-        throw error;
-      }
+      throw this.handleError(error, 'POST', endpoint);
+    }
+  }
 
-      // Wrap network errors
-      if (error instanceof TypeError) {
-        throw new GameClientError(
-          `Network error: Failed to connect to ${url}`,
+  private handleError(
+    error: unknown,
+    method: string,
+    endpoint: string,
+  ): GameClientError {
+    if (error instanceof GameClientError) {
+      return error;
+    }
+
+    if (axios.isAxiosError(error)) {
+      const axiosError = error as AxiosError<APIError>;
+
+      // Network error (no response)
+      if (!axiosError.response) {
+        return new GameClientError(
+          `Network error: Failed to connect to ${endpoint}`,
           undefined,
           error,
         );
       }
 
-      // Wrap unknown errors
-      throw new GameClientError(
-        `Unexpected error during POST ${endpoint}`,
-        undefined,
-        error,
+      // API error response
+      const apiError = axiosError.response.data;
+      const statusCode = axiosError.response.status;
+
+      return new GameClientError(
+        apiError?.message ||
+          `HTTP ${statusCode}: ${axiosError.response.statusText}`,
+        statusCode,
+        apiError,
       );
     }
+
+    // Unknown error
+    return new GameClientError(
+      `Unexpected error during ${method} ${endpoint}`,
+      undefined,
+      error,
+    );
   }
 }

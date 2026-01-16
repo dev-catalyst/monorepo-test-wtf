@@ -25,12 +25,12 @@ describe('[Game Integration]', () => {
 
   beforeAll(async () => {
     // Setup test data
-    merchant = await prisma.merchant.findFirst({
+    merchant = (await prisma.merchant.findFirst({
       where: {
         name: 'E2E Merchant',
       },
-    });
-    testGame = await prisma.game.findFirst();
+    })) as Merchant;
+    testGame = (await prisma.game.findFirst()) as Game;
 
     if (!merchant) {
       throw new Error('No merchant found in database for testing');
@@ -66,13 +66,13 @@ describe('[Game Integration]', () => {
       expect(res.data.url).toMatch(/^https?:\/\/.+/);
 
       // Verify session was created in database
-      gameSession = await prisma.gameSession.findFirst({
+      gameSession = (await prisma.gameSession.findFirst({
         where: {
           external_session_id: sessionId,
           player_id: playerId,
           is_demo: false,
         },
-      });
+      })) as GameSession;
 
       expect(gameSession).toBeTruthy();
       expect(gameSession.is_demo).toBe(false);
@@ -91,7 +91,7 @@ describe('[Game Integration]', () => {
       const updatedSession = await prisma.gameSession.findUnique({
         where: { id: gameSession.id },
       });
-      expect(updatedSession.status).toBe('ACTIVE');
+      expect(updatedSession?.status).toBe('ACTIVE');
     });
   });
 
@@ -215,7 +215,7 @@ describe('[Game Integration]', () => {
           headers: headers(largeBetRequest),
         });
         fail('Expected request to fail for insufficient funds');
-      } catch (error) {
+      } catch (error: any) {
         // The API should return an error response
         expect(error.response).toBeDefined();
         expect(error.response.status).toBeGreaterThanOrEqual(400);
@@ -244,7 +244,7 @@ describe('[Game Integration]', () => {
           headers: headers(balanceRequest),
         });
         fail('Expected request to fail for internal error');
-      } catch (error) {
+      } catch (error: any) {
         // The API should return an error response
         expect(error.response).toBeDefined();
         expect(error.response.status).toBeGreaterThanOrEqual(400);

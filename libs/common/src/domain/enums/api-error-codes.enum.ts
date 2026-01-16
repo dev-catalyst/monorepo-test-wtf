@@ -37,6 +37,11 @@ export enum ApiErrorCode {
   // Business Logic - Merchant (4xxx)
   MERCHANT_NOT_FOUND = 'WTF-4401',
 
+  // Business Logic - Rounds (4xxx)
+  ROUND_NOT_FOUND = 'WTF-4501',
+  INVALID_ROUND_STATUS = 'WTF-4502',
+  SESSION_MISMATCH = 'WTF-4503',
+
   // System & Infrastructure (5xxx)
   INTERNAL_SERVICE_ERROR = 'WTF-5001',
   DATABASE_UNAVAILABLE = 'WTF-5002',

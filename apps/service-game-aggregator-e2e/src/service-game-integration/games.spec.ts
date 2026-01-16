@@ -13,7 +13,7 @@ function headers(params?: Record<string, any>): Record<string, string> {
 describe('[/games/*]', () => {
   describe('GET /games', () => {
     it('should return list of games with pagination', async () => {
-      merchant = await prisma.merchant.findFirst();
+      merchant = (await prisma.merchant.findFirst()) as Merchant;
       const res = await API.get('/games', {
         headers: headers(),
       });
@@ -46,7 +46,7 @@ describe('[/games/*]', () => {
     it('should return 401 when merchant id is missing', async () => {
       try {
         await API.get('/games');
-      } catch (error) {
+      } catch (error: any) {
         expect(error.response.status).toBe(401);
       }
     });
@@ -73,7 +73,7 @@ describe('[/games/*]', () => {
     it('should initialize game session successfully', async () => {
       const game = await prisma.game.findFirst();
       const initData = {
-        id: game.id,
+        id: game?.id,
         player_id: 'test-player-123',
         currency: 'USD',
         session_id: 'test-session-456',
@@ -106,7 +106,7 @@ describe('[/games/*]', () => {
         await API.post('/games/init', invalidData, {
           headers: headers(invalidData),
         });
-      } catch (error) {
+      } catch (error: any) {
         expect(error.response.status).toBe(400);
       }
     });
@@ -124,7 +124,7 @@ describe('[/games/*]', () => {
 
       try {
         await API.post('/games/init', initData);
-      } catch (error) {
+      } catch (error: any) {
         expect(error.response.status).toBe(401);
       }
     });
@@ -132,7 +132,7 @@ describe('[/games/*]', () => {
     it('should handle demo mode initialization', async () => {
       const game = await prisma.game.findFirst();
       const demoData = {
-        id: game.id,
+        id: game?.id,
         player_id: 'demo-player-123',
         currency: 'USD',
         session_id: 'demo-session-456',
@@ -164,7 +164,7 @@ describe('[/games/*]', () => {
         await API.post('/games/init', initData, {
           headers: headers(initData),
         });
-      } catch (error) {
+      } catch (error: any) {
         expect(error.response.status).toBe(400);
         expect(error.response.data.error).toHaveProperty(
           'code',
@@ -182,7 +182,7 @@ describe('[/games/*]', () => {
         await API.post('/games/init', incompleteData, {
           headers: headers(incompleteData),
         });
-      } catch (error) {
+      } catch (error: any) {
         expect(error.response.status).toBe(400);
       }
     });

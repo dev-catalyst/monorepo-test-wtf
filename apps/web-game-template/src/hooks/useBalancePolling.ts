@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react';
 
+import { RoundViewState } from '@/store/types/round.types';
 import { useGameStore } from '@/store/useGameStore';
 
 import { GameClient } from '@wtfstudios/game-client';
 
-const POLLING_INTERVAL = 30000;
+const IDLE_POLLING_INTERVAL = 30000; // 30s when no active round
+const ACTIVE_POLLING_INTERVAL = 5000; // 5s during active round
 
 interface UseBalancePollingOptions {
   client: GameClient;
@@ -12,13 +14,17 @@ interface UseBalancePollingOptions {
 }
 
 /**
- * Hook to poll balance from the game client every 10 seconds
+ * Hook to poll balance from the game client.
+ * Uses dynamic intervals based on game state:
+ * - 5s during active rounds (more frequent updates)
+ * - 30s when idle (less frequent)
  */
 export function useBalancePolling({
   client,
   sessionId,
 }: UseBalancePollingOptions) {
   const setBalance = useGameStore((state) => state.setBalance);
+  const currentViewState = useGameStore((state) => state.currentViewState);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
@@ -31,14 +37,21 @@ export function useBalancePolling({
       }
     };
 
+    // Immediate fetch
     fetchBalance();
 
-    intervalRef.current = setInterval(fetchBalance, POLLING_INTERVAL);
+    // Dynamic interval based on game state
+    const interval =
+      currentViewState === RoundViewState.ROUND_ACTIVE
+        ? ACTIVE_POLLING_INTERVAL
+        : IDLE_POLLING_INTERVAL;
+
+    intervalRef.current = setInterval(fetchBalance, interval);
 
     return () => {
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
       }
     };
-  }, [client, sessionId, setBalance]);
+  }, [client, sessionId, setBalance, currentViewState]);
 }

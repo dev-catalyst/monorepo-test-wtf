@@ -3,7 +3,7 @@ import { Currency } from '@wtfstudios/common';
 import { GameRoundStatus } from '../enums/game-round.enum';
 
 export class GameRound {
-  private readonly _gameRoundId: string;
+  private readonly _gameRoundId!: string;
   private readonly _currency: Currency;
   private readonly _gameId: string;
   private readonly _merchantId: string;
@@ -34,7 +34,9 @@ export class GameRound {
     betAmount?: number;
     winAmount?: number;
   }) {
-    this._gameRoundId = gameRoundId;
+    if (gameRoundId) {
+      this._gameRoundId = gameRoundId;
+    }
     this._currency = currency;
     this._gameId = gameId;
     this._merchantId = merchantId;

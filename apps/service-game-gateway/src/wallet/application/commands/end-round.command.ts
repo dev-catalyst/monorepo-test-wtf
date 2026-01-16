@@ -12,6 +12,7 @@ import {
 
 import { Command } from '../../../common/application/command.interface';
 import { DIToken } from '../../../common/di-tokens';
+import { GameRoundStatus } from '../../../game-round/domain/enums/game-round.enum';
 import {
   WinRequest,
   WinResponse,
@@ -25,16 +26,26 @@ export class EndRoundCommandInput {
   })
   @IsString({ message: 'Session ID must be a valid string' })
   @IsNotEmpty({ message: 'Session ID is required' })
-  session_id: string;
+  session_id!: string;
 
   @ApiProperty({
     description: 'Round ID',
     type: String,
-    required: false,
     example: 'round-xyz789',
   })
   @IsString({ message: 'Round ID must be a valid string' })
-  round_id: string;
+  @IsNotEmpty({ message: 'Round ID is required' })
+  round_id!: string;
+
+  @ApiProperty({
+    description:
+      'Encoded session hash to authenticate. This is the encrypted session token.',
+    type: String,
+    example: 'a1b2c3d4e5f6...',
+  })
+  @IsString({ message: 'Session hash must be a valid string' })
+  @IsNotEmpty({ message: 'Session hash is required' })
+  hash!: string;
 }
 
 export class EndRoundCommandOutput {
@@ -43,21 +54,28 @@ export class EndRoundCommandOutput {
     type: Number,
     example: 10050,
   })
-  balance: number;
+  balance!: number;
 
   @ApiProperty({
     description: 'Transaction ID for this event',
     type: String,
     example: 'tx-123456',
   })
-  transaction_id: string;
+  transaction_id!: string;
 
   @ApiProperty({
     description: 'Round ID that was completed',
     type: String,
     example: 'round-123456',
   })
-  round_id: string;
+  round_id!: string;
+
+  @ApiProperty({
+    description: 'Win amount credited to player',
+    type: Number,
+    example: 100,
+  })
+  win_amount!: number;
 
   @ApiProperty({
     description: 'Error details (if failed)',
@@ -90,10 +108,37 @@ export class EndRoundCommand
   protected async implementation(): Promise<EndRoundCommandOutput> {
     const { session_id, round_id } = this._input;
 
-    // TODO: Fetch round details from round table once it's ready
-    // Query: SELECT amount, status FROM rounds WHERE round_id = ?
-    // The round table should store the win amount and round metadata
-    const amount = 0;
+    // Fetch round by round_id
+    const gameRound = await this._dbContext.gameRoundRepository.get({
+      gameRoundId: round_id,
+    });
+
+    // Validate round exists
+    if (!gameRound) {
+      throw new BusinessLogicException(
+        ApiErrorCode.ROUND_NOT_FOUND,
+        'Round not found',
+        `No round found with ID: ${round_id}`,
+      );
+    }
+
+    // Validate round is in correct status
+    if (gameRound.status !== GameRoundStatus.WAGERED) {
+      throw new BusinessLogicException(
+        ApiErrorCode.INVALID_ROUND_STATUS,
+        'Invalid round status',
+        `Round ${round_id} is in ${gameRound.status} status, expected ${GameRoundStatus.WAGERED}`,
+      );
+    }
+
+    // Validate session matches
+    if (gameRound.sessionId !== session_id) {
+      throw new BusinessLogicException(
+        ApiErrorCode.SESSION_MISMATCH,
+        'Session mismatch',
+        `Round ${round_id} does not belong to session ${session_id}`,
+      );
+    }
 
     // Prepare request to aggregator
     const gameAggregatorUrl = this._configService.getOrThrow<string>(
@@ -102,18 +147,16 @@ export class EndRoundCommand
 
     const request: WinRequest = {
       action: 'WIN',
-      amount,
+      amount: gameRound.winAmount,
       session_id,
       round_id,
     };
 
     try {
-      const response = (
-        (await this._httpService.post<WinResponse>(
-          gameAggregatorUrl,
-          request,
-        )) as any
-      ).data;
+      const response = await this._httpService.post<WinResponse>(
+        gameAggregatorUrl,
+        request,
+      );
 
       // Validate response structure
       if (!response || typeof response !== 'object') {
@@ -133,11 +176,18 @@ export class EndRoundCommand
         );
       }
 
+      // Update round status to COMPLETED
+      await this._dbContext.gameRoundRepository.update({
+        gameRoundId: round_id,
+        status: GameRoundStatus.COMPLETED,
+      });
+
       // Success response
       return {
-        balance: response.data.balance || 0,
-        transaction_id: response.data.transaction_id || '',
-        round_id: response.data.round_id || '',
+        balance: response.balance || 0,
+        transaction_id: response.transaction_id || '',
+        round_id: round_id,
+        win_amount: gameRound.winAmount,
       };
     } catch (error) {
       if (error instanceof BusinessLogicException) {

@@ -5,6 +5,10 @@ export interface AuthenticateRequest {
 export enum RoundStatus {
   INITIALIZED = 'INITIALIZED',
   WAGERED = 'WAGERED',
+  SETTLED = 'SETTLED',
+  CANCELED = 'CANCELED',
+  REFUNDED = 'REFUNDED',
+  COMPLETED = 'COMPLETED',
 }
 
 export interface LatestRoundResponse {
@@ -40,13 +44,14 @@ export interface PlaceBetResponse {
 
 export interface EndRoundRequest {
   session_id: string;
+  round_id: string;
 }
 
 export interface EndRoundResponse {
-  success: boolean;
   balance: number;
-  currency: string;
-  winAmount: number;
+  transaction_id: string;
+  round_id: string;
+  win_amount: number;
 }
 
 export interface GetBalanceResponse {

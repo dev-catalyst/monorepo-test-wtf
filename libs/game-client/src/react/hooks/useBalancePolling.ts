@@ -1,0 +1,47 @@
+import { useEffect, useRef } from 'react';
+
+import { GameClient } from '../../client';
+
+const POLLING_INTERVAL = 30000; // 30s
+
+export interface UseBalancePollingOptions {
+  client: GameClient;
+  onBalanceUpdate: (balance: number) => void;
+}
+
+/**
+ * Hook to poll balance from the game client.
+ * Fetches balance every 30 seconds.
+ */
+export function useBalancePolling({
+  client,
+  onBalanceUpdate,
+}: UseBalancePollingOptions) {
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const onBalanceUpdateRef = useRef(onBalanceUpdate);
+
+  // Keep the callback ref up to date
+  useEffect(() => {
+    onBalanceUpdateRef.current = onBalanceUpdate;
+  }, [onBalanceUpdate]);
+
+  useEffect(() => {
+    const fetchBalance = async () => {
+      try {
+        const { balance } = await client.getBalance();
+        onBalanceUpdateRef.current(balance);
+      } catch (error) {
+        // TODO: Error handling
+        console.error('Failed to fetch balance:', error);
+      }
+    };
+
+    intervalRef.current = setInterval(fetchBalance, POLLING_INTERVAL);
+
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+    };
+  }, [client]);
+}

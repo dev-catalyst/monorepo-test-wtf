@@ -2,7 +2,6 @@
 
 import { useCallback, useMemo } from 'react';
 
-import { useBalancePolling } from '@/hooks/useBalancePolling';
 import {
   InitialGameData,
   useInitializeGameStore,
@@ -10,6 +9,7 @@ import {
 import { useGameStore } from '@/store/useGameStore';
 
 import { GameClient } from '@wtfstudios/game-client';
+import { Balance } from '@wtfstudios/game-client/react';
 
 import { LAYOUT_PRESETS, LayoutConfig, MultiRoundLayout } from './rounds';
 import { LoadingView, ReadyView } from './views';
@@ -49,9 +49,6 @@ export function GameWrapper({
 
   // Initialize store with server data
   useInitializeGameStore(initialData);
-
-  // Poll balance with dynamic intervals based on game state
-  useBalancePolling({ client, sessionId });
 
   // Store state
   const {
@@ -116,7 +113,7 @@ export function GameWrapper({
   return (
     <div className="game-container min-h-[400px] p-4">
       {/* Header with balance */}
-      <GameHeader />
+      <GameHeader client={client} onBalanceUpdate={setBalance} />
 
       {/* Multi-round layout */}
       <MultiRoundLayout
@@ -129,18 +126,24 @@ export function GameWrapper({
   );
 }
 
-function GameHeader() {
+interface GameHeaderProps {
+  client: GameClient;
+  onBalanceUpdate: (balance: number) => void;
+}
+
+function GameHeader({ client, onBalanceUpdate }: GameHeaderProps) {
   const { balance, currency } = useGameStore();
 
   return (
     <div className="flex items-center justify-between mb-4 pb-4 border-b">
       <h1 className="text-xl font-bold">Game Template</h1>
-      <div className="text-right">
-        <p className="text-sm text-gray-500">Balance</p>
-        <p className="text-lg font-semibold">
-          {balance} {currency}
-        </p>
-      </div>
+      <Balance
+        balance={balance}
+        currency={currency}
+        client={client}
+        onBalanceUpdate={onBalanceUpdate}
+        className="text-right"
+      />
     </div>
   );
 }

@@ -1,13 +1,7 @@
 import { AxiosError } from 'axios';
 
-
-
 import { API } from '../../support/helpers/axios';
 import { createSessionHash } from '../../support/helpers/encryption';
-
-
-
-
 
 describe('[/wallet/*]', () => {
   describe('POST /wallet/play', () => {

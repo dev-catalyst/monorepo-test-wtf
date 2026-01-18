@@ -1,9 +1,5 @@
 import { API } from '../../support/helpers/axios';
 
-
-
-
-
 describe('[/wallet/*]', () => {
   describe('POST /wallet/end-round', () => {
     const validSessionId = 'test-session-abc';

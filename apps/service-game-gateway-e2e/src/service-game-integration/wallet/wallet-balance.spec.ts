@@ -1,9 +1,5 @@
 import { API } from '../../support/helpers/axios';
 
-
-
-
-
 describe('[/wallet/*]', () => {
   describe('GET /wallet/balance', () => {
     const validSessionId = 'test-session-abc';

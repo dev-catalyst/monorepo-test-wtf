@@ -22,13 +22,16 @@ export class MetricsInterceptor implements NestInterceptor {
     const response = context.switchToHttp().getResponse();
     const startTime = Date.now();
 
+    // Get the route path, falling back to URL without query parameters
+    const routePath = this.getRoutePath(request);
+
     return next.handle().pipe(
       tap({
         next: () => {
           const duration = (Date.now() - startTime) / 1000; // Convert to seconds
           this.metricsService.recordHttpRequest(
             request.method,
-            this.normalizeRoute(request.route?.path || request.url),
+            this.normalizeRoute(routePath),
             response.statusCode,
             duration,
           );
@@ -37,13 +40,28 @@ export class MetricsInterceptor implements NestInterceptor {
           const duration = (Date.now() - startTime) / 1000; // Convert to seconds
           this.metricsService.recordHttpRequest(
             request.method,
-            this.normalizeRoute(request.route?.path || request.url),
+            this.normalizeRoute(routePath),
             response.statusCode || 500,
             duration,
           );
         },
       }),
     );
+  }
+
+  /**
+   * Get the route path, preferring request.route.path and stripping query parameters
+   * from request.url as a fallback
+   */
+  private getRoutePath(request: any): string {
+    // Prefer the route path from NestJS if available
+    if (request.route?.path) {
+      return request.route.path;
+    }
+
+    // Fallback to request.url, but strip query parameters to prevent high cardinality
+    const url = request.url || '/';
+    return url.split('?')[0];
   }
 
   /**

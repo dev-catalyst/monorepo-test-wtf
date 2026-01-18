@@ -72,7 +72,10 @@ export class MetricsInterceptor implements NestInterceptor {
     // If we have a route path from NestJS, use it (e.g., /api/transactions/:client)
     // Otherwise, use the URL and normalize common patterns
     return path
-      .replace(/\/[0-9a-f-]{36}/g, '/:uuid') // Replace UUIDs
+      .replace(
+        /\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g,
+        '/:uuid',
+      ) // Replace UUIDs
       .replace(/\/[0-9a-f]{24}/g, '/:objectId') // Replace MongoDB ObjectIds
       .replace(/\/\d+/g, '/:id'); // Replace numeric IDs
   }

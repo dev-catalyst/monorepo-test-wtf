@@ -12,6 +12,7 @@ export interface UseBalancePollingOptions {
 /**
  * Hook to poll balance from the game client.
  * Fetches balance every 30 seconds.
+ * Pauses polling when the window is not visible.
  */
 export function useBalancePolling({
   client,
@@ -36,12 +37,37 @@ export function useBalancePolling({
       }
     };
 
-    intervalRef.current = setInterval(fetchBalance, POLLING_INTERVAL);
+    const startPolling = () => {
+      if (intervalRef.current) return;
+      intervalRef.current = setInterval(fetchBalance, POLLING_INTERVAL);
+    };
 
-    return () => {
+    const stopPolling = () => {
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
+        intervalRef.current = null;
       }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        stopPolling();
+      } else {
+        fetchBalance();
+        startPolling();
+      }
+    };
+
+    // Start polling if page is visible
+    if (!document.hidden) {
+      startPolling();
+    }
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      stopPolling();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, [client]);
 }

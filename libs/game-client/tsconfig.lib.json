@@ -8,6 +8,7 @@
     "emitDeclarationOnly": false,
     "forceConsistentCasingInFileNames": true,
     "strict": true,
+    "lib": ["ES2021", "DOM"],
     "types": ["node"],
     "module": "nodenext",
     "target": "es2021",

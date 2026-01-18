@@ -17,7 +17,7 @@ export class WtfGameClientAdapter implements IGameClientAdapter {
     headers: Record<string, string>,
     data: unknown,
   ): Promise<void> {
-    this._logger.log(`validateRequest; // TODO:`);
+    // this._logger.log(`validateRequest; // TODO:`);
 
     // TODO: Implement authentication/authorization validation using data from headers
 
@@ -33,9 +33,14 @@ export class WtfGameClientAdapter implements IGameClientAdapter {
   }
 
   transformRequest(request: { [key: string]: unknown }): GameAdapterRequest {
-    this._logger.log(`transformRequest; ${JSON.stringify(request)}`);
+    // this._logger.log(`transformRequest; ${JSON.stringify(request)}`);
 
-    const { action, amount, session_id, round_id } = request as {
+    const {
+      action,
+      amount = 0,
+      session_id,
+      round_id,
+    } = request as {
       action: string;
       amount?: number;
       session_id: string;
@@ -44,17 +49,17 @@ export class WtfGameClientAdapter implements IGameClientAdapter {
 
     // Map string action to enum
     let transactionAction: TransactionAction;
-    switch (action?.toLowerCase()) {
-      case 'bet':
+    switch (action?.toUpperCase()) {
+      case TransactionAction.BET:
         transactionAction = TransactionAction.BET;
         break;
-      case 'win':
+      case TransactionAction.WIN:
         transactionAction = TransactionAction.WIN;
         break;
-      case 'refund':
+      case TransactionAction.REFUND:
         transactionAction = TransactionAction.REFUND;
         break;
-      case 'balance':
+      case TransactionAction.BALANCE:
       default:
         transactionAction = TransactionAction.BALANCE;
         break;

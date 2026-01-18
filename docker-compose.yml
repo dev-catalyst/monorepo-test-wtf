@@ -139,7 +139,7 @@ services:
       - '127.0.0.1:${GAME_AGGREGATOR_HTTP_PORT}:${GAME_AGGREGATOR_HTTP_PORT}'
     env_file: "./.env"
     environment:
-      - NODE_ENV=production
+      - NODE_ENV=local
       - NX_DAEMON=false
       - GAME_AGGREGATOR_HTTP_PORT=1180
       - DATABASE_URL_AGGREGATOR=postgresql://postgres:password@postgres:5432/aggregator
@@ -166,12 +166,13 @@ services:
       - '127.0.0.1:${GAME_GATEWAY_HTTP_PORT}:${GAME_GATEWAY_HTTP_PORT}'
     env_file: "./.env"
     environment:
-      - NODE_ENV=production
+      - NODE_ENV=local
       - NX_DAEMON=false
       - GAME_GATEWAY_HTTP_PORT=1380
       - KAFKA_BROKERS=kafka:9093
       - KAFKA_GROUP_ID=service-game-gateway
       - DATABASE_URL_GAME_GATEWAY=postgresql://postgres:password@postgres:5432/gateway
+      - GAME_AGGREGATOR_URL=http://service-game-aggregator:1180/api/transactions/wtf
     volumes:
       - ./apps/service-game-gateway/src:/app/apps/service-game-gateway/src
       #      - ./libs:/app/libs
@@ -192,7 +193,7 @@ services:
       - '127.0.0.1:${LEAGUE_MANAGEMENT_HTTP_PORT}:${LEAGUE_MANAGEMENT_HTTP_PORT}'
     env_file: "./.env"
     environment:
-      - NODE_ENV=production
+      - NODE_ENV=local
       - NX_DAEMON=false
       - LEAGUE_MANAGEMENT_HTTP_PORT=1280
       - KAFKA_BROKERS=kafka:9093

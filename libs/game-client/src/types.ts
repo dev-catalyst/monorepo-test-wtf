@@ -32,7 +32,6 @@ export interface AuthenticateResponse {
 }
 
 export interface PlaceBetRequest {
-  session_id: string;
   amount: number;
 }
 
@@ -43,7 +42,6 @@ export interface PlaceBetResponse {
 }
 
 export interface EndRoundRequest {
-  session_id: string;
   round_id: string;
 }
 

@@ -71,7 +71,6 @@ export function GameWrapper({
 
       try {
         const response = await client.endRound({
-          session_id: sessionId,
           round_id: roundId,
         });
 

@@ -16,6 +16,7 @@ export interface LatestRoundResponse {
   round_id: string;
   bet_amount: number;
   win_amount: number;
+  is_round_closed: boolean;
 }
 
 export interface LatestRound {
@@ -23,6 +24,7 @@ export interface LatestRound {
   roundId: string;
   betAmount: number;
   winAmount: number;
+  isRoundClosed: boolean;
 }
 
 export interface AuthenticateResponse {
@@ -54,6 +56,22 @@ export interface EndRoundResponse {
 
 export interface GetBalanceResponse {
   balance: number;
+}
+
+export type GameEventType = 'SPIN_START';
+
+export interface TrackEventRequest {
+  round_id: string;
+  event_type: GameEventType;
+  data?: Record<string, unknown>;
+}
+
+export interface TrackEventResponse {
+  event_id: string;
+  round_id: string;
+  event_type: string;
+  timestamp: string;
+  is_round_closed: boolean;
 }
 
 export interface APIError {

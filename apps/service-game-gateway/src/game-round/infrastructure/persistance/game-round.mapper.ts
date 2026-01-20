@@ -23,6 +23,7 @@ export class GameRoundMapper {
       status,
       bet_amount,
       win_amount,
+      is_round_closed,
     } = entity;
     return new GameRound({
       gameRoundId: id,
@@ -34,6 +35,7 @@ export class GameRoundMapper {
       status: status as GameRoundStatus,
       betAmount: bet_amount.toNumber(),
       winAmount: win_amount.toNumber(),
+      isRoundClosed: is_round_closed,
     });
   }
 
@@ -48,6 +50,7 @@ export class GameRoundMapper {
       status,
       betAmount,
       winAmount,
+      isRoundClosed,
     } = dto;
 
     return {
@@ -60,6 +63,7 @@ export class GameRoundMapper {
       ...(status && { status: status }),
       ...(betAmount !== undefined && { bet_amount: betAmount }),
       ...(winAmount !== undefined && { win_amount: winAmount }),
+      ...(isRoundClosed !== undefined && { is_round_closed: isRoundClosed }),
     };
   }
 
@@ -74,6 +78,7 @@ export class GameRoundMapper {
       status,
       betAmount,
       winAmount,
+      isRoundClosed,
     } = dto;
 
     return {
@@ -86,6 +91,7 @@ export class GameRoundMapper {
       status: status,
       bet_amount: betAmount,
       win_amount: winAmount,
+      is_round_closed: isRoundClosed,
     };
   }
 
@@ -99,6 +105,7 @@ export class GameRoundMapper {
       status,
       betAmount,
       winAmount,
+      isRoundClosed,
     } = dto;
 
     return {
@@ -110,6 +117,7 @@ export class GameRoundMapper {
       ...(status && { status: status }),
       ...(betAmount !== undefined && { bet_amount: betAmount }),
       ...(winAmount !== undefined && { win_amount: winAmount }),
+      ...(isRoundClosed !== undefined && { is_round_closed: isRoundClosed }),
     };
   }
 }

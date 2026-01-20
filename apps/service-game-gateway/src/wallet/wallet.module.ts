@@ -4,6 +4,7 @@ import { Module } from '@nestjs/common';
 import { HttpService } from '@wtfstudios/common';
 
 import { CommandToken, DIToken, QueryToken } from '../common/di-tokens';
+import { BetEventCommand } from './application/commands/bet-event.command';
 import { EndRoundCommand } from './application/commands/end-round.command';
 import { PlayBetCommand } from './application/commands/play-bet.command';
 import { AuthenticateSessionQuery } from './application/queries/authenticate-session.query';
@@ -33,6 +34,10 @@ import { WalletController } from './infrastructure/api/wallet.controller';
     {
       provide: CommandToken.END_ROUND,
       useClass: EndRoundCommand,
+    },
+    {
+      provide: CommandToken.BET_EVENT,
+      useClass: BetEventCommand,
     },
   ],
 })

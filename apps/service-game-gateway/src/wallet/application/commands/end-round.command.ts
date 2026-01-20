@@ -11,7 +11,8 @@ import {
 } from '@wtfstudios/common';
 
 import { Command } from '../../../common/application/command.interface';
-import { DIToken } from '../../../common/di-tokens';
+import { DIToken, ServiceToken } from '../../../common/di-tokens';
+import type { ISessionContext } from '../../../common/infrastructure/services/session-context.service';
 import { GameRoundStatus } from '../../../game-round/domain/enums/game-round.enum';
 import {
   WinRequest,
@@ -19,15 +20,6 @@ import {
 } from '../../domain/types/round-event.interface';
 
 export class EndRoundCommandInput {
-  @ApiProperty({
-    description: 'Game session ID',
-    type: String,
-    example: 'session-abc123',
-  })
-  @IsString({ message: 'Session ID must be a valid string' })
-  @IsNotEmpty({ message: 'Session ID is required' })
-  session_id!: string;
-
   @ApiProperty({
     description: 'Round ID',
     type: String,
@@ -101,12 +93,15 @@ export class EndRoundCommand
     @Inject(DIToken.HTTP_SERVICE)
     private readonly _httpService: IHttpService,
     private readonly _configService: ConfigService,
+    @Inject(ServiceToken.SESSION_CONTEXT)
+    private readonly _sessionContext: ISessionContext,
   ) {
     super();
   }
 
   protected async implementation(): Promise<EndRoundCommandOutput> {
-    const { session_id, round_id } = this._input;
+    const { round_id } = this._input;
+    const { sessionId } = this._sessionContext;
 
     // Fetch round by round_id
     const gameRound = await this._dbContext.gameRoundRepository.get({
@@ -132,11 +127,11 @@ export class EndRoundCommand
     }
 
     // Validate session matches
-    if (gameRound.sessionId !== session_id) {
+    if (gameRound.sessionId !== sessionId) {
       throw new BusinessLogicException(
         ApiErrorCode.SESSION_MISMATCH,
         'Session mismatch',
-        `Round ${round_id} does not belong to session ${session_id}`,
+        `Round ${round_id} does not belong to session ${sessionId}`,
       );
     }
 
@@ -148,7 +143,7 @@ export class EndRoundCommand
     const request: WinRequest = {
       action: 'WIN',
       amount: gameRound.winAmount,
-      session_id,
+      session_id: sessionId,
       round_id,
     };
 

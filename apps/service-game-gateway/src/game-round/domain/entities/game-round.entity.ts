@@ -12,6 +12,7 @@ export class GameRound {
   private readonly _status: GameRoundStatus = GameRoundStatus.INITIALIZED;
   private readonly _betAmount: number = 0;
   private readonly _winAmount: number = 0;
+  private readonly _isRoundClosed: boolean = false;
 
   constructor({
     gameRoundId,
@@ -23,6 +24,7 @@ export class GameRound {
     status,
     betAmount,
     winAmount,
+    isRoundClosed,
   }: {
     gameRoundId?: string;
     currency: Currency;
@@ -33,6 +35,7 @@ export class GameRound {
     status?: GameRoundStatus;
     betAmount?: number;
     winAmount?: number;
+    isRoundClosed?: boolean;
   }) {
     if (gameRoundId) {
       this._gameRoundId = gameRoundId;
@@ -50,6 +53,9 @@ export class GameRound {
     }
     if (winAmount) {
       this._winAmount = winAmount;
+    }
+    if (isRoundClosed !== undefined) {
+      this._isRoundClosed = isRoundClosed;
     }
   }
 
@@ -87,5 +93,9 @@ export class GameRound {
 
   get winAmount(): number {
     return this._winAmount;
+  }
+
+  get isRoundClosed(): boolean {
+    return this._isRoundClosed;
   }
 }

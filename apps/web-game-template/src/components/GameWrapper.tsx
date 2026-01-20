@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import {
   InitialGameData,
@@ -92,6 +92,29 @@ export function GameWrapper({
     ],
   );
 
+  // Handle track event (e.g., SPIN_START) and auto-end round if closed
+  const handleTrackEvent = useCallback(
+    async (roundId: string) => {
+      const round = getRound(roundId);
+      if (!round) return;
+
+      try {
+        const response = await client.trackEvent({
+          round_id: roundId,
+          event_type: 'SPIN_START',
+        });
+
+        // If round is closed, automatically call end-round
+        if (response.is_round_closed) {
+          await handleEndRound(roundId);
+        }
+      } catch (error) {
+        console.error('Failed to track event:', error);
+      }
+    },
+    [client, getRound, handleEndRound],
+  );
+
   // Handle dismiss/remove completed round
   const handleDismissRound = useCallback(
     (roundId: string) => {
@@ -99,6 +122,20 @@ export function GameWrapper({
     },
     [removeRound],
   );
+
+  // Auto-end round on page reload if round was closed
+  const autoEndTriggered = useRef(false);
+  useEffect(() => {
+    if (
+      !isLoading &&
+      !autoEndTriggered.current &&
+      latestRound?.isRoundClosed &&
+      latestRound.roundId
+    ) {
+      autoEndTriggered.current = true;
+      handleEndRound(latestRound.roundId);
+    }
+  }, [isLoading, latestRound, handleEndRound]);
 
   // Render loading state
   if (isLoading) {
@@ -119,7 +156,9 @@ export function GameWrapper({
         config={layout}
         onEndRound={handleEndRound}
         onDismissRound={handleDismissRound}
-        renderNewRoundSlot={() => <NewRoundPanel client={client} />}
+        renderNewRoundSlot={() => (
+          <NewRoundPanel client={client} onTrackEvent={handleTrackEvent} />
+        )}
       />
     </div>
   );
@@ -149,12 +188,13 @@ function GameHeader({ client, onBalanceUpdate }: GameHeaderProps) {
 
 interface NewRoundPanelProps {
   client: GameClient;
+  onTrackEvent?: (roundId: string) => void;
 }
 
-function NewRoundPanel({ client }: NewRoundPanelProps) {
+function NewRoundPanel({ client, onTrackEvent }: NewRoundPanelProps) {
   return (
     <div className="p-4">
-      <ReadyView client={client} />
+      <ReadyView client={client} onTrackEvent={onTrackEvent} />
     </div>
   );
 }

@@ -4,6 +4,11 @@ import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { CommandToken, QueryToken } from '../../../common/di-tokens';
 import { ValidateSessionHash } from '../../../common/infrastructure/decorators/validate-session-hash.decorator';
 import {
+  BetEventCommandInput,
+  BetEventCommandOutput,
+  type IBetEventCommand,
+} from '../../application/commands/bet-event.command';
+import {
   EndRoundCommandInput,
   EndRoundCommandOutput,
   type IEndRoundCommand,
@@ -36,6 +41,8 @@ export class WalletController {
     private readonly _playBetCommand: IPlayBetCommand,
     @Inject(CommandToken.END_ROUND)
     private readonly _endRoundCommand: IEndRoundCommand,
+    @Inject(CommandToken.BET_EVENT)
+    private readonly _betEventCommand: IBetEventCommand,
   ) {}
 
   @Post('authenticate')
@@ -115,6 +122,7 @@ export class WalletController {
   }
 
   @Post('end-round')
+  @ValidateSessionHash()
   @ApiOperation({
     summary: 'End a game round with event',
     description:
@@ -137,5 +145,31 @@ export class WalletController {
     @Body() input: EndRoundCommandInput,
   ): Promise<EndRoundCommandOutput> {
     return this._endRoundCommand.execute(input);
+  }
+
+  @Post('event')
+  @ValidateSessionHash()
+  @ApiOperation({
+    summary: 'Track a game event during a round',
+    description:
+      'Records a game event (e.g., SPIN_START) during an active round',
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Event tracked successfully',
+    type: BetEventCommandOutput,
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid event type or session',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Round not found',
+  })
+  trackEvent(
+    @Body() input: BetEventCommandInput,
+  ): Promise<BetEventCommandOutput> {
+    return this._betEventCommand.execute(input);
   }
 }

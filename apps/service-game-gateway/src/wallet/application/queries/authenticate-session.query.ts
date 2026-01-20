@@ -51,6 +51,13 @@ export class LatestRoundDto {
     example: 0,
   })
   win_amount!: number;
+
+  @ApiProperty({
+    description: 'Whether the round is closed and ready for settlement',
+    type: Boolean,
+    example: false,
+  })
+  is_round_closed!: boolean;
 }
 
 export class AuthenticateSessionQueryOutput {
@@ -121,6 +128,7 @@ export class AuthenticateSessionQuery
         round_id: gameRound.gameRoundId,
         bet_amount: gameRound.betAmount,
         win_amount: gameRound.winAmount,
+        is_round_closed: gameRound.isRoundClosed,
       };
     }
 

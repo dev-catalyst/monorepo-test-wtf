@@ -19,6 +19,7 @@ function mapLatestRound(
     roundId: response.round_id,
     betAmount: response.bet_amount,
     winAmount: response.win_amount,
+    isRoundClosed: response.is_round_closed,
   };
 }
 

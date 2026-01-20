@@ -22,15 +22,6 @@ import {
 
 export class PlayBetCommandInput {
   @ApiProperty({
-    description: 'Game session ID',
-    type: String,
-    example: 'session-abc123',
-  })
-  @IsString({ message: 'Session ID must be a valid string' })
-  @IsNotEmpty({ message: 'Session ID is required' })
-  session_id!: string;
-
-  @ApiProperty({
     description: 'Bet amount',
     type: Number,
     example: 50,
@@ -104,15 +95,16 @@ export class PlayBetCommand
   }
 
   protected async implementation(): Promise<PlayBetCommandOutput> {
-    const { session_id, amount } = this._input;
-    const { currency, gameId, merchantId, playerId } = this._sessionContext;
+    const { amount } = this._input;
+    const { currency, gameId, merchantId, playerId, sessionId } =
+      this._sessionContext;
 
     let gameRound = new GameRound({
       currency,
       gameId,
       merchantId,
       playerId,
-      sessionId: session_id,
+      sessionId,
       betAmount: amount,
     });
 
@@ -126,7 +118,7 @@ export class PlayBetCommand
     const request: BetRequest = {
       action: 'BET',
       amount,
-      session_id,
+      session_id: sessionId,
       round_id: gameRound.gameRoundId,
     };
 

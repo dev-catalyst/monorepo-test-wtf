@@ -7,6 +7,8 @@ import {
   GetBalanceResponse,
   PlaceBetRequest,
   PlaceBetResponse,
+  TrackEventRequest,
+  TrackEventResponse,
 } from './types';
 
 export interface GameClientOptions {
@@ -99,6 +101,23 @@ export class GameClient {
 
       throw new GameClientError(
         error instanceof Error ? error.message : 'Get balance Error',
+      );
+    }
+  }
+
+  async trackEvent(payload: TrackEventRequest): Promise<TrackEventResponse> {
+    try {
+      return await this.fetcher.post<TrackEventResponse>('/wallet/event', {
+        ...payload,
+        hash: this.options.hash,
+      });
+    } catch (error) {
+      if (error instanceof GameClientError) {
+        throw error;
+      }
+
+      throw new GameClientError(
+        error instanceof Error ? error.message : 'Track event Error',
       );
     }
   }

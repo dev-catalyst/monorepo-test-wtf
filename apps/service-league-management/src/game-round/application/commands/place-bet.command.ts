@@ -37,7 +37,7 @@ export class BetPayload {
   })
   @IsNumber({}, { message: 'Bet amount must be a valid number' })
   @Min(0, { message: 'Bet amount must be greater than or equal to 0' })
-  betAmount: number;
+  betAmount!: number;
 
   @ApiProperty({
     description: 'Bet Type',
@@ -45,7 +45,7 @@ export class BetPayload {
   })
   @IsString({ message: 'Bet Type must be a valid non-empty string' })
   @IsNotEmpty({ message: 'Bet Type is required' })
-  betType: string;
+  betType!: string;
 }
 
 export class PlaceBetCommandInput {
@@ -55,7 +55,7 @@ export class PlaceBetCommandInput {
   })
   @IsString({ message: 'Merchant ID must be a valid string' })
   @IsNotEmpty({ message: 'Merchant ID is required' })
-  merchantId: string;
+  merchantId!: string;
 
   @ApiProperty({
     description: 'Game ID',
@@ -63,7 +63,7 @@ export class PlaceBetCommandInput {
   })
   @IsString({ message: 'Game ID must be a valid string' })
   @IsNotEmpty({ message: 'Game ID is required' })
-  gameId: string;
+  gameId!: string;
 
   @ApiProperty({
     description: 'Session ID',
@@ -71,7 +71,7 @@ export class PlaceBetCommandInput {
   })
   @IsString({ message: 'Session ID must be a valid string' })
   @IsNotEmpty({ message: 'Session ID is required' })
-  sessionId: string;
+  sessionId!: string;
 
   @ApiProperty({
     description: 'Player ID',
@@ -79,7 +79,7 @@ export class PlaceBetCommandInput {
   })
   @IsString({ message: 'Player ID must be a valid string' })
   @IsNotEmpty({ message: 'Player ID is required' })
-  playerId: string;
+  playerId!: string;
 
   @ApiProperty({
     description: 'Round ID',
@@ -96,7 +96,7 @@ export class PlaceBetCommandInput {
   })
   @ValidateNested()
   @Type(() => BetPayload)
-  payload: BetPayload;
+  payload!: BetPayload;
 }
 
 export class PlaceBetCommandOutput {
@@ -104,13 +104,13 @@ export class PlaceBetCommandOutput {
     description: 'Round ID',
     type: String,
   })
-  roundId: string;
+  roundId!: string;
 
   @ApiProperty({
     description: 'Bet amount',
     type: Number,
   })
-  amount: number;
+  amount!: number;
 
   @ApiProperty({
     description: 'Game difficulty metadata',
@@ -208,9 +208,7 @@ export class PlaceBetCommand
         process.env.GAME_AGGREGATOR_URL ||
         'http://localhost:1180/api/transactions/wtf';
 
-      const gameRoundId =
-        gameRound?.gameRoundId ||
-        `gr_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+      const gameRoundId = `gr_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
 
       const response = (await this._httpService.post(`${gameIntegrationUrl}`, {
         action: 'BET',

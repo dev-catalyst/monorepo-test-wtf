@@ -20,7 +20,7 @@ export class GetBalanceCommandInput {
   })
   @IsString({ message: 'Game Session ID must be a valid string' })
   @IsNotEmpty({ message: 'Game Session ID is required' })
-  gameSessionId: string;
+  gameSessionId!: string;
 }
 
 export class GetBalanceCommandOutput {
@@ -28,13 +28,13 @@ export class GetBalanceCommandOutput {
     description: 'Player balance',
     type: Number,
   })
-  balance: number;
+  balance!: number;
 
   @ApiProperty({
     description: 'Currency code',
     type: String,
   })
-  currency: string;
+  currency!: string;
 }
 
 export interface IGetBalanceCommand {
@@ -67,12 +67,10 @@ export class GetBalanceCommand
     };
 
     try {
-      const response = (
-        (await this._httpService.post<BalanceResponse>(
-          gameAggregatorUrl,
-          request,
-        )) as any
-      ).data;
+      const response = await this._httpService.post<BalanceResponse>(
+        gameAggregatorUrl,
+        request,
+      );
 
       // Validate response structure
       if (!response || typeof response !== 'object') {

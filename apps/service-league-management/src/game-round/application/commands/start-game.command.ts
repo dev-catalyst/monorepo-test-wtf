@@ -15,7 +15,7 @@ export class StartGameCommandInput {
   })
   @IsString({ message: 'Merchant ID must be a valid string' })
   @IsNotEmpty({ message: 'Merchant ID is required' })
-  merchantId: string;
+  merchantId!: string;
 
   @ApiProperty({
     description: 'Game ID',
@@ -23,7 +23,7 @@ export class StartGameCommandInput {
   })
   @IsString({ message: 'Game ID must be a valid string' })
   @IsNotEmpty({ message: 'Game ID is required' })
-  gameId: string;
+  gameId!: string;
 
   @ApiProperty({
     description: 'User ID',
@@ -31,7 +31,7 @@ export class StartGameCommandInput {
   })
   @IsString({ message: 'User ID must be a valid string' })
   @IsNotEmpty({ message: 'User ID is required' })
-  userId: string;
+  userId!: string;
 
   @ApiProperty({
     description: 'Session ID',
@@ -39,7 +39,7 @@ export class StartGameCommandInput {
   })
   @IsString({ message: 'Session ID must be a valid string' })
   @IsNotEmpty({ message: 'Session ID is required' })
-  sessionId: string;
+  sessionId!: string;
 
   @ApiProperty({
     description: 'Round ID',
@@ -47,7 +47,7 @@ export class StartGameCommandInput {
   })
   @IsString({ message: 'Round ID must be a valid string' })
   @IsNotEmpty({ message: 'Round ID is required' })
-  roundId: string;
+  roundId!: string;
 }
 
 export class StartGameCommandOutput {
@@ -55,18 +55,18 @@ export class StartGameCommandOutput {
     description: 'Round ID',
     type: String,
   })
-  id: string;
+  id!: string;
 
   @ApiProperty({
     description: 'Game status',
   })
-  status: GameRoundStatus;
+  status!: GameRoundStatus;
 
   @ApiProperty({
     description: 'Update timestamp',
     type: Date,
   })
-  updatedAt: Date;
+  updatedAt!: Date;
 }
 
 export interface IStartGameCommand {

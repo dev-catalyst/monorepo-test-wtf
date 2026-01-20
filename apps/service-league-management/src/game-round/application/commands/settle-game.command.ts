@@ -36,7 +36,7 @@ export class SettleGameCommandInput {
   })
   @IsString({ message: 'Merchant ID must be a valid string' })
   @IsNotEmpty({ message: 'Merchant ID is required' })
-  merchantId: string;
+  merchantId!: string;
 
   @ApiProperty({
     description: 'Game ID',
@@ -44,7 +44,7 @@ export class SettleGameCommandInput {
   })
   @IsString({ message: 'Game ID must be a valid string' })
   @IsNotEmpty({ message: 'Game ID is required' })
-  gameId: string;
+  gameId!: string;
 
   @ApiProperty({
     description: 'User ID',
@@ -52,7 +52,7 @@ export class SettleGameCommandInput {
   })
   @IsString({ message: 'User ID must be a valid string' })
   @IsNotEmpty({ message: 'User ID is required' })
-  userId: string;
+  userId!: string;
 
   @ApiProperty({
     description: 'Session ID',
@@ -60,7 +60,7 @@ export class SettleGameCommandInput {
   })
   @IsString({ message: 'Session ID must be a valid string' })
   @IsNotEmpty({ message: 'Session ID is required' })
-  sessionId: string;
+  sessionId!: string;
 
   @ApiProperty({
     description: 'Round ID',
@@ -68,7 +68,7 @@ export class SettleGameCommandInput {
   })
   @IsString({ message: 'Round ID must be a valid string' })
   @IsNotEmpty({ message: 'Round ID is required' })
-  roundId: string;
+  roundId!: string;
 
   @ApiProperty({
     description: 'Encrypted game result payload',
@@ -76,7 +76,7 @@ export class SettleGameCommandInput {
   })
   @IsString({ message: 'Payload must be a valid string' })
   @IsNotEmpty({ message: 'Payload is required' })
-  payload: string;
+  payload!: string;
 }
 
 export class GamePrize {
@@ -84,19 +84,19 @@ export class GamePrize {
     description: 'Whether jackpot was won',
     type: Boolean,
   })
-  jackpotWon: boolean;
+  jackpotWon!: boolean;
 
   @ApiProperty({
     description: 'Jackpot amount won',
     type: Number,
   })
-  jackpotAmount: number;
+  jackpotAmount!: number;
 
   @ApiProperty({
     description: 'Regular prize amount',
     type: Number,
   })
-  regularPrize: number;
+  regularPrize!: number;
 }
 
 export class SettleGameCommandOutput {
@@ -104,19 +104,19 @@ export class SettleGameCommandOutput {
     description: 'Transaction ID',
     type: String,
   })
-  transactionId: string;
+  transactionId!: string;
 
   @ApiProperty({
     description: 'Round ID',
     type: String,
   })
-  roundId: string;
+  roundId!: string;
 
   @ApiProperty({
     description: 'Game prize information',
     type: GamePrize,
   })
-  gamePrize: GamePrize | null;
+  gamePrize!: GamePrize | null;
 }
 
 export interface ISettleGameCommand {
@@ -249,7 +249,7 @@ export class SettleGameCommand
 
           winLoss = winLossResult.payout;
           jackpotPayout = this._stgResultService.calculateJackpot(
-            parsedGameResult.gameAccuracy,
+            parsedGameResult.gameAccuracy || 0,
             mode,
             jackpotPool.balance,
           );

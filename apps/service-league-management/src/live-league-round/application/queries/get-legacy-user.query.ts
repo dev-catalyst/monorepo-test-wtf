@@ -1,4 +1,9 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  Logger,
+} from '@nestjs/common';
 import { ApiProperty } from '@nestjs/swagger';
 
 import { IsString } from 'class-validator';
@@ -54,10 +59,9 @@ export class GetLegacyUserQuery extends Query<
       });
 
       if (!user) {
-        this._logger.warn(
+        throw new BadRequestException(
           `User not found for merchant=${merchantId} player=${playerId}`,
         );
-        return null;
       }
 
       this._logger.debug(`Fetched user ${playerId} for merchant ${merchantId}`);

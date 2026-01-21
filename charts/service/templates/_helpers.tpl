@@ -88,4 +88,6 @@ Define container env
   value: "{{ .Values.configuration.launcher.url }}"
 - name: LEGACY_BASE_URL
   value: "{{ .Values.configuration.launcher.legacyBaseUrl }}"
+- name: GAME_RESULT_ENCRYPTION_KEY
+  value: "OKGkUWqYTp9bOUiz"
 {{- end }}

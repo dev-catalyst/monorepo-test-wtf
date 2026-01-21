@@ -4,13 +4,34 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-WTF Studios Monorepo is a microservices-based platform for game integration and league management built with NX, NestJS, Next.js, Prisma, and containerized services.
+WTF Studios Monorepo is a **Remote Gaming System (RGS)** platform for game integration and real-money gaming operations. Built with NX, NestJS, Next.js, Prisma, Kafka, and containerized services following Clean Architecture and CQRS patterns.
+
+### RGS Architecture
+
+```
+┌─────────────────┐     ┌────────────────────────┐
+│   Game Client   │────▶│  service-game-gateway  │
+│ (web-game-*)    │     │       (RGS)            │
+└─────────────────┘     └────────────────────────┘
+        │                         │
+        │                         ▼
+        │               ┌─────────────────────────┐     ┌─────────────────┐
+        │               │ service-game-aggregator │────▶│   Merchant API  │
+        │               │    (Transaction Hub)    │     │   (Webhook)     │
+        │               └─────────────────────────┘     └─────────────────┘
+        │                         │
+        ▼                         ▼
+┌─────────────────┐     ┌──────────────────────┐
+│   game-client   │     │    Kafka / Redis     │
+│     (SDK)       │     │   (Message Queue)    │
+└─────────────────┘     └──────────────────────┘
+```
 
 ## Key Commands
 
 ### Development Setup
 ```bash
-# Install dependencies and generate Prisma clients
+# Install dependencies
 npm install
 
 # Start infrastructure services (PostgreSQL, Redis, Kafka, Zookeeper)
@@ -29,12 +50,12 @@ docker-compose up --build
 ### Running Applications
 ```bash
 # NestJS Microservices
-nx serve service-game-aggregator     # Game integration service (port 1180)
-nx serve service-game-gateway        # Game gateway service (port 1380)
-nx serve service-league-management   # League management service (port 1280)
+nx serve service-game-aggregator     # Transaction aggregator service (port 1180)
+nx serve service-game-gateway        # RGS gateway service (port 1380)
 
-# Next.js Web Application
-nx dev web-game-integration --turbopack  # Web UI (port 3000)
+# Next.js Web Applications
+nx dev web-game-template --turbopack  # Game template (port 3000)
+nx dev web-game-integration --turbopack  # Game integration UI (port 3000)
 ```
 
 ### Testing & Quality
@@ -47,13 +68,13 @@ npm run test
 
 # Run specific tests
 nx test service-game-aggregator
-nx test service-league-management
-nx test web-game-integration
+nx test service-game-gateway
+nx test game-client
 
 # Run E2E tests
 nx e2e service-game-aggregator-e2e
-nx e2e service-league-management-e2e
-nx e2e web-game-integration-e2e
+nx e2e service-game-gateway-e2e
+nx e2e web-game-template-e2e
 
 # Linting
 npm run lint
@@ -64,9 +85,11 @@ npm run lint
 ### Database Architecture
 The project uses a **multi-database setup** with separate Prisma schemas and clients:
 
-- **Game Gateway DB** (`DATABASE_URL_GAME_GATEWAY`) - Used by `service-game-gateway`
-- **Integration DB** (`DATABASE_URL_AGGREGATOR`) - Used by `service-game-aggregator`
-- **League DB** (`DATABASE_URL_LEAGUE`) - Used by `service-league-management`
+| Database | Environment Variable | Service |
+|----------|---------------------|---------|
+| Aggregator DB | `DATABASE_URL_AGGREGATOR` | service-game-aggregator |
+| Gateway DB | `DATABASE_URL_GAME_GATEWAY` | service-game-gateway |
+| League DB | `DATABASE_URL_LEAGUE` | service-league-management (deprecated) |
 
 ### Prisma Client Generation
 Each database has its own generated client:
@@ -77,57 +100,162 @@ Each database has its own generated client:
 **CRITICAL**: Always run `npm run prisma:generate` after modifying any Prisma schema files.
 
 ### Service Communication
-- **Kafka** for async message queuing between services
-- **Redis** for caching and session management
-- Services communicate via HTTP APIs and Kafka topics
+- **Kafka** for async message queuing between services (transaction events)
+- **Redis** for caching (configured, ready for use)
+- **HTTP** for synchronous service-to-service and merchant webhook calls
+- **HMAC-SHA256** for merchant request authentication
 
 ## Project Structure
 
 ### Applications (`apps/`)
-- `service-game-aggregator/` - NestJS microservice for game data aggregation
-- `service-game-gateway/` - NestJS microservice for game gateway functionality
-- `service-league-management/` - NestJS microservice for league operations
-- `web-game-integration/` - Next.js web application with Tailwind CSS
-- `*-e2e/` - Playwright end-to-end test suites for each application
+
+| Application | Description | Port |
+|-------------|-------------|------|
+| `service-game-aggregator/` | Transaction aggregator - handles merchant webhooks, transaction processing | 1180 |
+| `service-game-gateway/` | RGS Gateway - session management, wallet operations, game rounds | 1380 |
+| `service-league-management/` | League operations (deprecated - functionality moving to aggregator) | 1280 |
+| `web-game-template/` | Next.js 16 + React 19 game template for building RGS-integrated games | 3000 |
+| `web-game-integration/` | Next.js web application for game integration management | 3000 |
+| `*-e2e/` | Playwright end-to-end test suites for each application | - |
 
 ### Libraries (`libs/`)
-- `common/` - Shared utilities, types, and common functionality
-- `db-client-*/` - Generated Prisma clients (DO NOT manually edit)
-- `prisma/` - Database schemas and migration files
+
+| Library | Description |
+|---------|-------------|
+| `game-client/` | **RGS Client SDK** - TypeScript client for game-to-RGS communication |
+| `game-client/react` | React hooks and components (Balance, useBalancePolling, useBet) |
+| `common/` | Shared utilities, types, decorators, and infrastructure code |
+| `db-client-*/` | Generated Prisma clients (DO NOT manually edit) |
+| `prisma/` | Database schemas and migration files |
+
+### Game Client SDK (`@wtfstudios/game-client`)
+
+The game-client library provides everything needed to integrate a game with the RGS:
+
+```typescript
+import { GameClient } from '@wtfstudios/game-client';
+import { Balance, useBalancePolling } from '@wtfstudios/game-client/react';
+
+// Initialize client
+const client = new GameClient({
+  hash: sessionHash,  // Encrypted session token from URL
+  url: rgsUrl         // service-game-gateway URL
+});
+
+// Authenticate session
+const session = await client.authenticate();
+
+// Place bet
+const betResult = await client.placeBet({ amount: 10 });
+
+// End round with win
+const roundResult = await client.endRound({
+  round_id: betResult.round_id,
+  win_amount: 50
+});
+
+// Get balance
+const balance = await client.getBalance();
+```
+
+## Security Configuration
+
+The RGS uses AES-256-CBC encryption for session tokens:
+
+```bash
+# .env configuration
+ENCRYPTION_ALGORITHM=aes-256-cbc
+ENCRYPTION_KEY=<32-byte-hex-key>  # Generate: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+ENCRYPTION_IV=<16-byte-hex-iv>    # Generate: node -e "console.log(require('crypto').randomBytes(16).toString('hex'))"
+IS_SESSION_ENCRYPTED=true         # Enable in production
+```
+
+Merchant webhook authentication uses HMAC-SHA256 signatures with headers:
+- `x-merchant-id` - Merchant identifier
+- `x-timestamp` - Request timestamp
+- `x-nonce` - Unique request identifier
+- `x-sign` - HMAC signature
 
 ## Infrastructure Services
 
 When developing locally, ensure these services are running via `docker-compose up -d`:
 
-- **PostgreSQL**: localhost:1000 (creates integration, league, and gateway databases)
-- **Redis**: localhost:1010
-- **Kafka**: localhost:1020
-- **Kafka UI**: localhost:1023
-- **Zookeeper**: localhost:1030-1033 (client, peer, leader, admin ports)
+| Service | Local Port | Description |
+|---------|------------|-------------|
+| PostgreSQL | 1000 | Creates aggregator, gateway, and league databases |
+| Redis | 1010 | Caching and session storage |
+| Kafka | 1020 | Message queue for async events |
+| Kafka UI | 1023 | Web UI for Kafka monitoring |
+| Zookeeper | 1030-1033 | Kafka coordination (client, peer, leader, admin) |
 
 ## Development Workflow
 
 1. **Database Changes**:
-    - Modify schema in `libs/prisma/client-*/schema.prisma`
-    - Run `npm run prisma:generate` to update clients
-    - Run `npm run prisma:migrate:dev` to apply migrations
+   - Modify schema in `libs/prisma/client-*/schema.prisma`
+   - Run `npm run prisma:generate` to update clients
+   - Run `npm run prisma:migrate:dev` to apply migrations
 
 2. **Service Development**:
-    - Use `nx serve <service-name>` for hot reloading
-    - Services auto-restart on code changes
-    - Check service health endpoints for debugging
+   - Use `nx serve <service-name>` for hot reloading
+   - Services auto-restart on code changes
+   - Check service health endpoints: `GET /health`
 
-3. **Frontend Development**:
-    - Use `nx dev web-game-integration --turbopack` for fast rebuilds
-    - Configured with Tailwind CSS and Redux Toolkit
+3. **Game Development**:
+   - Use `web-game-template` as a starting point
+   - Import `@wtfstudios/game-client` for RGS integration
+   - Use React components from `@wtfstudios/game-client/react`
+
+4. **Frontend Development**:
+   - Use `nx dev <app-name> --turbopack` for fast rebuilds
+   - Configured with Tailwind CSS
 
 ## Environment Configuration
 
 Copy `.env.example` to `.env` and configure:
-- Database URLs for each service
-- Kafka/Redis connection details
-- Service port configurations
-- External game URLs and API endpoints
+
+```bash
+# Database URLs
+DATABASE_URL_AGGREGATOR=postgresql://postgres:password@127.0.0.1:1000/aggregator
+DATABASE_URL_GAME_GATEWAY=postgresql://postgres:password@127.0.0.1:1000/gateway
+
+# Service URLs
+GAME_AGGREGATOR_URL=http://localhost:1180/api/transactions/wtf
+GAME_GATEWAY_URL=http://localhost:1380/gateway
+
+# Kafka
+KAFKA_BROKERS=127.0.0.1:1020
+KAFKA_GROUP_ID=wtfstudios
+
+# Redis
+RGS_REDIS_URL=redis://:@127.0.0.1:1010
+
+# Security (generate new keys for production!)
+ENCRYPTION_KEY=<your-32-byte-hex-key>
+ENCRYPTION_IV=<your-16-byte-hex-iv>
+```
+
+## API Endpoints
+
+### service-game-gateway (RGS)
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/wallet/authenticate` | POST | Validate session hash, return session details |
+| `/wallet/balance` | GET | Get player balance from merchant |
+| `/wallet/play` | POST | Place a bet, create game round |
+| `/wallet/end-round` | POST | Complete round with win amount |
+| `/wallet/event` | POST | Track game events |
+| `/health` | GET | Service health check |
+
+### service-game-aggregator
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/transactions/wtf` | POST | Process transaction requests (BET, WIN, BALANCE, REFUND) |
+| `/api/merchants` | CRUD | Merchant management |
+| `/api/games` | CRUD | Game configuration |
+| `/api/sessions` | POST | Create game sessions |
+| `/health` | GET | Service health check |
 
 ## Deployment Notes
 
@@ -135,3 +263,8 @@ Copy `.env.example` to `.env` and configure:
 - Uses multi-stage builds for optimized production images
 - Prisma clients are generated during build process
 - Environment variables must be configured for each deployment target
+- Kafka UI connects to local, staging, and production clusters
+
+## Deprecated
+
+- `service-league-management` - League functionality is being consolidated into other services

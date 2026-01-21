@@ -120,7 +120,7 @@ export class LiveLeaguePlaceBetCommand
       round_id: roundId, // use the same roundId
     })) as any;
 
-    if (!response.data || response.data.status !== 'success') {
+    if (!response || response.status !== 'success') {
       throw new BadRequestException('Aggregator Error: Failed to place bet');
     }
 

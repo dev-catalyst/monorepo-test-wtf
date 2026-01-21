@@ -217,7 +217,8 @@ export class PlaceBetCommand
         round_id: gameRoundId,
       })) as any;
 
-      if (!response.data || response.data.status !== 'success') {
+      console.log({ response });
+      if (!response || response.status !== 'success') {
         throw new BadRequestException('Aggregator Error: Failed to place bet');
       }
 

@@ -1,5 +1,40 @@
 # Changelog
 
+## [1.1.0](https://github.com/wtfstudios1/wtf-monorepo/compare/v1.0.0...v1.1.0) (2026-01-27)
+
+
+### 🚀 Features
+
+* **balance:** add Balance component with polling and integrate into … ([#118](https://github.com/wtfstudios1/wtf-monorepo/issues/118)) ([4086f63](https://github.com/wtfstudios1/wtf-monorepo/commit/4086f63020620b9e99d67b72cbd97820f157f789))
+* **bet:** introduce Bet component for handling bet placement and val… ([#119](https://github.com/wtfstudios1/wtf-monorepo/issues/119)) ([a771a98](https://github.com/wtfstudios1/wtf-monorepo/commit/a771a981435f4cf1f94f55663687cd30d35cff2a))
+* **game-events:** implement BetEvent command and track event endpoint ([#121](https://github.com/wtfstudios1/wtf-monorepo/issues/121)) ([04b7f0e](https://github.com/wtfstudios1/wtf-monorepo/commit/04b7f0ec14e537d53c311a460a0d6e6fb65c0fe6))
+* **game-round:** add getLatest method to retrieve the most recent ga… ([#104](https://github.com/wtfstudios1/wtf-monorepo/issues/104)) ([944bf93](https://github.com/wtfstudios1/wtf-monorepo/commit/944bf93255db5348a4a3a85e4d7096d9e55daec3))
+* **game-ui:** implement game client components and theme provider setup ([#123](https://github.com/wtfstudios1/wtf-monorepo/issues/123)) ([4265139](https://github.com/wtfstudios1/wtf-monorepo/commit/42651398879edf5ec72cd5cd847208889272cd00))
+* **game:** implement round states and views in GameWrapper component ([#116](https://github.com/wtfstudios1/wtf-monorepo/issues/116)) ([21406ee](https://github.com/wtfstudios1/wtf-monorepo/commit/21406ee6ff82fe4c2997a6d1e234e10c51275763))
+* **metrics:** add Prometheus metrics module and interceptor for HTTP… ([#99](https://github.com/wtfstudios1/wtf-monorepo/issues/99)) ([b816f0c](https://github.com/wtfstudios1/wtf-monorepo/commit/b816f0ce6c2a6383af29f17633f7e292395055d8))
+* **session:** implement session hash validation and context management ([#111](https://github.com/wtfstudios1/wtf-monorepo/issues/111)) ([8853eb0](https://github.com/wtfstudios1/wtf-monorepo/commit/8853eb087c21703eca90550b22cac4982b8ea4c5))
+* **web game template:** update balance and round state from /play re… ([#97](https://github.com/wtfstudios1/wtf-monorepo/issues/97)) ([afe05ee](https://github.com/wtfstudios1/wtf-monorepo/commit/afe05ee5512770cbffd01cebb0d7d220a49ebeff))
+
+
+### 🐛 Bugfixes
+
+* **build:** correct Dockerfile path in build-stage.yaml ([674a7c1](https://github.com/wtfstudios1/wtf-monorepo/commit/674a7c178b740da3eaab21e3c5f7183815a8de32))
+* **build:** update Vercel CLI installation command in build-stage.yaml ([08b02ff](https://github.com/wtfstudios1/wtf-monorepo/commit/08b02ff411b43743dd75eea3582e73de4fcb9b39))
+* **chore:** Aggregator - response format ([#122](https://github.com/wtfstudios1/wtf-monorepo/issues/122)) ([3ae8c1b](https://github.com/wtfstudios1/wtf-monorepo/commit/3ae8c1b0fd5e6a7466f2a367608040f699f53c55))
+* **ci:** reset Nx state before running commands in CI pipeline ([f6d216d](https://github.com/wtfstudios1/wtf-monorepo/commit/f6d216d141ac7749788ecb71393bf37c1e9e63da))
+* **docker:** change NODE_ENV to local and update prisma commands order ([a17f96b](https://github.com/wtfstudios1/wtf-monorepo/commit/a17f96bf7bac60c84b7f02a78fb607c06e10571e))
+* **metrics:** strip query parameters to prevent high cardinality in Prometheus metrics ([#109](https://github.com/wtfstudios1/wtf-monorepo/issues/109)) ([69fdc90](https://github.com/wtfstudios1/wtf-monorepo/commit/69fdc90436c1243ff438756025ff6471868affb1))
+* **nx:** disable source code analysis in project graph configuration ([dd0c1ad](https://github.com/wtfstudios1/wtf-monorepo/commit/dd0c1ad3daef4e01c1d9b6dc6ccf3666d8b9f1e9))
+* **nx:** disable TUI and update project graph configuration ([0a19fbb](https://github.com/wtfstudios1/wtf-monorepo/commit/0a19fbb75b4435388cc9b47bbf7d705288288a83))
+* **user-query:** throw BadRequestException for missing user in get-legacy-user query ([972cfe0](https://github.com/wtfstudios1/wtf-monorepo/commit/972cfe07425742dee609260a335e34c64a7ed80c))
+
+
+### 🧰 Maintenance
+
+* **dependencies:** update @nx/eslint and related packages to version 22.3.3 ([0ad5ae7](https://github.com/wtfstudios1/wtf-monorepo/commit/0ad5ae756eb07e0cde12321c80a9f3e717db8001))
+* **dependencies:** update baseline-browser-mapping to version 2.9.13 and adjust Nx commands to disable daemon ([29e9554](https://github.com/wtfstudios1/wtf-monorepo/commit/29e95544c550e15a0ddd40b514b678e9cd9df82a))
+* **README:** update project overview and architecture details for RGS ([07e5d51](https://github.com/wtfstudios1/wtf-monorepo/commit/07e5d514d714edff71549b7166c474bee51e404a))
+
 ## 1.0.0 (2026-01-08)
 
 

@@ -1,24 +1,44 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { ReactNode, useCallback, useEffect, useMemo, useRef } from 'react';
 
-import {
-  InitialGameData,
-  useInitializeGameStore,
-} from '@/hooks/useInitializeGameStore';
-import { useGameStore } from '@/store/useGameStore';
-
-import { GameClient } from '@wtfstudios/game-client';
+import { GameClient, LatestRound } from '@wtfstudios/game-client';
 import { Balance } from '@wtfstudios/game-client/react';
 
-import { LAYOUT_PRESETS, LayoutConfig, MultiRoundLayout } from './rounds';
-import { LoadingView, ReadyView } from './views';
+import { useInitializeGameStore } from '../../hooks';
+import { useGameStore } from '../../store';
+import { LAYOUT_PRESETS, LayoutConfig, MultiRoundLayout } from '../rounds';
+import { LoadingView, ReadyView } from '../views';
 
-interface GameWrapperProps extends InitialGameData {
+/**
+ * Props passed to custom game content
+ */
+export interface GameContentProps {
+  roundId: string;
+  betAmount: number;
+  client: GameClient;
+  onEndRound: () => void;
+}
+
+export interface GameWrapperProps {
+  /** Currency code (e.g., 'USD', 'EUR') */
+  currency: string;
+  /** Session identifier */
+  sessionId: string;
+  /** Latest round data from server */
+  latestRound?: LatestRound;
+  /** Initial balance */
+  balance?: number;
+  /** Authentication hash */
   hash: string;
+  /** Game client API URL */
   gameClientURL: string;
   /** Layout configuration - defaults to activeAndCompleted */
   layout?: LayoutConfig;
+  /** Custom title for the game header */
+  title?: string;
+  /** Render custom game content when a round is active */
+  renderGame?: (props: GameContentProps) => ReactNode;
 }
 
 /**
@@ -34,6 +54,8 @@ export function GameWrapper({
   hash,
   gameClientURL,
   layout = LAYOUT_PRESETS.activeAndCompleted,
+  title = 'Game',
+  renderGame,
 }: GameWrapperProps) {
   // Memoize the initial data object to prevent unnecessary re-renders
   const initialData = useMemo(
@@ -58,6 +80,7 @@ export function GameWrapper({
     removeRound,
     setBalance,
     getRound,
+    getActiveRound,
   } = useGameStore();
 
   // Handle end round action for a specific round
@@ -82,14 +105,7 @@ export function GameWrapper({
         // On error, could transition back to ROUND_ACTIVE or show error
       }
     },
-    [
-      client,
-      sessionId,
-      getRound,
-      setAwaitingResults,
-      completeRound,
-      setBalance,
-    ],
+    [client, getRound, setAwaitingResults, completeRound, setBalance],
   );
 
   // Handle track event (e.g., SPIN_START) and auto-end round if closed
@@ -146,10 +162,25 @@ export function GameWrapper({
     );
   }
 
+  // Get active round for custom game rendering
+  const activeRound = getActiveRound();
+
   return (
     <div className="game-container min-h-[400px] p-4">
       {/* Header with balance */}
-      <GameHeader client={client} onBalanceUpdate={setBalance} />
+      <GameHeader title={title} client={client} onBalanceUpdate={setBalance} />
+
+      {/* Custom game content when active round exists and renderGame provided */}
+      {renderGame && activeRound && (
+        <div className="game-content mb-4">
+          {renderGame({
+            roundId: activeRound.roundId,
+            betAmount: activeRound.betAmount,
+            client,
+            onEndRound: () => handleEndRound(activeRound.roundId),
+          })}
+        </div>
+      )}
 
       {/* Multi-round layout */}
       <MultiRoundLayout
@@ -165,16 +196,17 @@ export function GameWrapper({
 }
 
 interface GameHeaderProps {
+  title: string;
   client: GameClient;
   onBalanceUpdate: (balance: number) => void;
 }
 
-function GameHeader({ client, onBalanceUpdate }: GameHeaderProps) {
+function GameHeader({ title, client, onBalanceUpdate }: GameHeaderProps) {
   const { balance, currency } = useGameStore();
 
   return (
     <div className="flex items-center justify-between mb-4 pb-4 border-b">
-      <h1 className="text-xl font-bold">Game Template</h1>
+      <h1 className="text-xl font-bold">{title}</h1>
       <Balance
         balance={balance}
         currency={currency}

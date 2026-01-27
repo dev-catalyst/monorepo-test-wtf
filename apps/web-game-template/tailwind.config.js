@@ -14,7 +14,10 @@ module.exports = {
   content: [
     './{src,pages,components,app}/**/*.{ts,tsx,js,jsx,html}',
     '!./{src,pages,components,app}/**/*.{stories,spec}.{ts,tsx,js,jsx,html}',
-    //     ...createGlobPatternsForDependencies(__dirname)
+    // Include game-ui library components
+    '../../libs/game-ui/src/**/*.{ts,tsx,js,jsx}',
+    // Include game-client react components
+    '../../libs/game-client/src/react/**/*.{ts,tsx,js,jsx}',
   ],
   theme: {
     extend: {},

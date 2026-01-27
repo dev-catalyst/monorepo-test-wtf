@@ -1,6 +1,6 @@
 'use client';
 
-import { useGameStore } from '@/store/useGameStore';
+import { useGameStore } from '../../store';
 
 export function AwaitingResultsView() {
   const { currency, getActiveRound } = useGameStore();

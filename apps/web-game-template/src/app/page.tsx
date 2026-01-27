@@ -1,4 +1,4 @@
-import { GameWrapper } from '@/components/GameWrapper';
+import { GameWrapper } from '@/components/GameClient';
 
 import {
   GameClient,
@@ -56,6 +56,7 @@ export default async function Index({ searchParams }: PageProps) {
               balance={balance}
               hash={hash || ''}
               gameClientURL={gameClientURL}
+              title="Game Template"
             />
           </div>
         </div>

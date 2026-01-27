@@ -1,9 +1,9 @@
 'use client';
 
-import { useGameStore } from '@/store/useGameStore';
-
 import { GameClient } from '@wtfstudios/game-client';
 import { Bet, BetPlacedResult } from '@wtfstudios/game-client/react';
+
+import { useGameStore } from '../../store';
 
 interface ReadyViewProps {
   client: GameClient;

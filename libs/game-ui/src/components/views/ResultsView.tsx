@@ -1,7 +1,7 @@
 'use client';
 
-import { RoundViewState } from '@/store/types/round.types';
-import { useGameStore } from '@/store/useGameStore';
+import { RoundViewState } from '../../store';
+import { useGameStore } from '../../store';
 
 interface ResultsViewProps {
   onPlayAgain: () => void;

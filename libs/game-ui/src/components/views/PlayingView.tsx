@@ -1,15 +1,19 @@
 'use client';
 
-import { useGameStore } from '@/store/useGameStore';
+import { ReactNode } from 'react';
 
 import { GameClient } from '@wtfstudios/game-client';
 
-interface PlayingViewProps {
+import { useGameStore } from '../../store';
+
+export interface PlayingViewProps {
   client: GameClient;
   onEndRound: () => void;
+  /** Optional custom game content to render */
+  children?: ReactNode;
 }
 
-export function PlayingView({ client, onEndRound }: PlayingViewProps) {
+export function PlayingView({ onEndRound, children }: PlayingViewProps) {
   const { currency, balance, getActiveRound } = useGameStore();
 
   const activeRound = getActiveRound();
@@ -35,11 +39,14 @@ export function PlayingView({ client, onEndRound }: PlayingViewProps) {
         </p>
       </div>
 
-      {/* Game content placeholder - replace with actual game */}
-      <div className="game-area mb-6 p-8 border-2 border-dashed border-gray-300 rounded-lg">
-        <p className="text-gray-500">Game content goes here</p>
-        {/* Track events, animations, etc. */}
-      </div>
+      {/* Custom game content or default placeholder */}
+      {children ? (
+        <div className="game-content mb-6">{children}</div>
+      ) : (
+        <div className="game-area mb-6 p-8 border-2 border-dashed border-gray-300 rounded-lg">
+          <p className="text-gray-500">Game content goes here</p>
+        </div>
+      )}
 
       <button
         onClick={onEndRound}

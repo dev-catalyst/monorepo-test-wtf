@@ -49,6 +49,9 @@
   "references": [
     {
       "path": "../../libs/game-client"
+    },
+    {
+      "path": "../../libs/game-ui"
     }
   ]
 }

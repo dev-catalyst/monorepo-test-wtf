@@ -2,20 +2,16 @@ import { create } from 'zustand';
 
 import { LatestRound, RoundStatus } from '@wtfstudios/game-client';
 
-import {
-  GameRoundState,
-  RoundViewState,
-  mapStatusToViewState,
-} from './types/round.types';
+import { GameRoundState, RoundViewState, mapStatusToViewState } from './types';
 
-interface InitializeData {
+export interface InitializeData {
   currency?: string;
   sessionId?: string;
   latestRound?: LatestRound;
   balance?: number;
 }
 
-interface GameState {
+export interface GameState {
   // Session state
   isLoading: boolean;
   currency: string | null;

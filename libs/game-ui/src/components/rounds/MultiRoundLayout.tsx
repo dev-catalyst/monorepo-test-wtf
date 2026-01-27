@@ -2,10 +2,9 @@
 
 import { ReactNode } from 'react';
 
-import { GameRoundState, RoundViewState } from '@/store/types/round.types';
-import { useGameStore } from '@/store/useGameStore';
-
-import { RoundCard } from './RoundCard';
+import { GameRoundState, RoundViewState } from '../../store';
+import { useGameStore } from '../../store';
+import { RoundCard } from './RoundCard.js';
 
 /**
  * Slot configuration for displaying rounds
@@ -51,7 +50,6 @@ export function MultiRoundLayout({
   config,
   onEndRound,
   onDismissRound,
-  onStartNewRound,
   renderNewRoundSlot,
 }: MultiRoundLayoutProps) {
   const { getAllRounds } = useGameStore();

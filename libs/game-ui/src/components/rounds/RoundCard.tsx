@@ -1,7 +1,7 @@
 'use client';
 
-import { GameRoundState, RoundViewState } from '@/store/types/round.types';
-import { useGameStore } from '@/store/useGameStore';
+import { GameRoundState, RoundViewState } from '../../store';
+import { useGameStore } from '../../store';
 
 interface RoundCardProps {
   round: GameRoundState;

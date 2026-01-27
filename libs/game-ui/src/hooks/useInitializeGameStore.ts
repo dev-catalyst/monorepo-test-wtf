@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 
-import { useGameStore } from '@/store/useGameStore';
-
 import { LatestRound } from '@wtfstudios/game-client';
+
+import { useGameStore } from '../store';
 
 export interface InitialGameData {
   currency: string;

@@ -50,6 +50,12 @@
     },
     {
       "path": "./libs/game-ui"
+    },
+    {
+      "path": "./games/web-game-royal-flush-e2e"
+    },
+    {
+      "path": "./games/web-game-royal-flush"
     }
   ]
 }

@@ -58,12 +58,17 @@ export interface GetBalanceResponse {
   balance: number;
 }
 
-export type GameEventType = 'SPIN_START';
+export type GameEventType = 'SPIN_START' | 'PLINKO_DROP';
 
 export interface TrackEventRequest {
   round_id: string;
   event_type: GameEventType;
   data?: Record<string, unknown>;
+}
+
+export interface GameResult {
+  result: number;
+  multiplier: number;
 }
 
 export interface TrackEventResponse {
@@ -72,6 +77,7 @@ export interface TrackEventResponse {
   event_type: string;
   timestamp: string;
   is_round_closed: boolean;
+  round_results?: GameResult;
 }
 
 export interface APIError {

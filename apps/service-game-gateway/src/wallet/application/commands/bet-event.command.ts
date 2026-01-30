@@ -1,11 +1,14 @@
-import { Injectable, Scope } from '@nestjs/common';
+import { Inject, Injectable, Scope } from '@nestjs/common';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { IsNotEmpty, IsObject, IsOptional, IsString } from 'class-validator';
+import { randomUUID } from 'crypto';
 
 import { ApiErrorCode, BusinessLogicException } from '@wtfstudios/common';
 
 import { Command } from '../../../common/application/command.interface';
+import { ServiceToken } from '../../../common/di-tokens';
+import type { IMathModelService } from '../../../game-round/application/boundaries/math-model.interface';
 import { GameRoundStatus } from '../../../game-round/domain/enums/game-round.enum';
 
 export class BetEventCommandInput {
@@ -21,8 +24,8 @@ export class BetEventCommandInput {
   @ApiProperty({
     description: 'Event type',
     type: String,
-    enum: ['SPIN_START'],
-    example: 'SPIN_START',
+    enum: ['SPIN_START', 'PLINKO_DROP'],
+    example: 'PLINKO_DROP',
   })
   @IsString({ message: 'Event type must be a valid string' })
   @IsNotEmpty({ message: 'Event type is required' })
@@ -47,6 +50,22 @@ export class BetEventCommandInput {
   hash!: string;
 }
 
+export class GameResultOutput {
+  @ApiProperty({
+    description: 'Result slot index',
+    type: Number,
+    example: 7,
+  })
+  result!: number;
+
+  @ApiProperty({
+    description: 'Multiplier for the result',
+    type: Number,
+    example: 1.5,
+  })
+  multiplier!: number;
+}
+
 export class BetEventCommandOutput {
   @ApiProperty({
     description: 'Event ID',
@@ -65,7 +84,7 @@ export class BetEventCommandOutput {
   @ApiProperty({
     description: 'Event type',
     type: String,
-    example: 'SPIN_START',
+    example: 'PLINKO_DROP',
   })
   event_type!: string;
 
@@ -82,6 +101,12 @@ export class BetEventCommandOutput {
     example: true,
   })
   is_round_closed!: boolean;
+
+  @ApiPropertyOptional({
+    description: 'Round results from the math model',
+    type: GameResultOutput,
+  })
+  round_results?: GameResultOutput;
 }
 
 export interface IBetEventCommand {
@@ -96,6 +121,13 @@ export class BetEventCommand
   private static readonly ALLOWED_STATUSES: GameRoundStatus[] = [
     GameRoundStatus.WAGERED,
   ];
+
+  constructor(
+    @Inject(ServiceToken.MATH_MODEL)
+    private readonly _mathModelService: IMathModelService,
+  ) {
+    super();
+  }
 
   protected async implementation(): Promise<BetEventCommandOutput> {
     const { round_id, event_type } = this._input;
@@ -123,29 +155,34 @@ export class BetEventCommand
       );
     }
 
-    // TODO: Integrate math model and event processing here.
-    // NOTE: Until the math model and full event processing are implemented,
-    // this command MUST NOT mutate the game round state (e.g. close rounds or
-    // set win amounts). That logic should be implemented in a dedicated
-    // domain/service layer and invoked from here.
+    // Compute game result via math model service
+    const gameResult = this._mathModelService.computeResult(
+      event_type,
+      gameRound.betAmount,
+    );
 
-    // Generate event response (purely informational for now)
-    const eventId = 'uuid';
-    const timestamp = new Date().toISOString();
-    const win = 0;
+    const winAmount = gameRound.betAmount * gameResult.multiplier;
+
+    console.log('GAME RESULT:', gameResult);
+    console.log('GAME ROUND:', gameRound.betAmount, gameResult.multiplier);
+    console.log('WIN AMOUNT:', winAmount);
 
     await this._dbContext.gameRoundRepository.update({
       gameRoundId: round_id,
-      winAmount: win,
+      winAmount,
       isRoundClosed: true,
     });
 
     return {
-      event_id: eventId,
-      round_id: round_id,
-      event_type: event_type,
-      timestamp: timestamp,
+      event_id: randomUUID(),
+      round_id,
+      event_type,
+      timestamp: new Date().toISOString(),
       is_round_closed: true,
+      round_results: {
+        result: gameResult.result,
+        multiplier: gameResult.multiplier,
+      },
     };
   }
 }

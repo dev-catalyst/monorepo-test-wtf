@@ -19,6 +19,7 @@ export function useBalancePolling({
   onBalanceUpdate,
 }: UseBalancePollingOptions) {
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const initialized = useRef(false);
   const onBalanceUpdateRef = useRef(onBalanceUpdate);
 
   // Keep the callback ref up to date
@@ -49,17 +50,24 @@ export function useBalancePolling({
       }
     };
 
+    const resume = () => {
+      fetchBalance();
+      startPolling();
+    };
+
     const handleVisibilityChange = () => {
       if (document.hidden) {
         stopPolling();
       } else {
-        fetchBalance();
-        startPolling();
+        resume();
       }
     };
 
-    // Start polling if page is visible
     if (!document.hidden) {
+      if (!initialized.current) {
+        initialized.current = true;
+        fetchBalance();
+      }
       startPolling();
     }
 

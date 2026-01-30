@@ -3,7 +3,8 @@ import { Module } from '@nestjs/common';
 
 import { HttpService } from '@wtfstudios/common';
 
-import { DIToken } from '../common/di-tokens';
+import { DIToken, ServiceToken } from '../common/di-tokens';
+import { PlinkoMathModelService } from './infrastructure/services/plinko-math-model.service';
 
 @Module({
   imports: [HttpModule],
@@ -13,7 +14,16 @@ import { DIToken } from '../common/di-tokens';
       provide: DIToken.HTTP_SERVICE,
       useClass: HttpService,
     },
+    {
+      provide: ServiceToken.MATH_MODEL,
+      useClass: PlinkoMathModelService,
+    },
   ],
-  exports: [],
+  exports: [
+    {
+      provide: ServiceToken.MATH_MODEL,
+      useClass: PlinkoMathModelService,
+    },
+  ],
 })
 export class GameRoundModule {}

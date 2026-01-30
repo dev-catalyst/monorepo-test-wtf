@@ -12,6 +12,7 @@ export enum DbContextToken {
 
 export enum ServiceToken {
   SESSION_CONTEXT = 'SESSION_CONTEXT',
+  MATH_MODEL = 'MATH_MODEL',
 }
 
 export enum QueryToken {

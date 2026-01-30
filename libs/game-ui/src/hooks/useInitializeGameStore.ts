@@ -1,13 +1,10 @@
 import { useEffect, useRef } from 'react';
 
-import { LatestRound } from '@wtfstudios/game-client';
-
 import { useGameStore } from '../store';
 
 export interface InitialGameData {
   currency: string;
   sessionId: string;
-  latestRound?: LatestRound;
   balance?: number;
 }
 

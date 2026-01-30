@@ -4,6 +4,7 @@ import { Module } from '@nestjs/common';
 import { HttpService } from '@wtfstudios/common';
 
 import { CommandToken, DIToken, QueryToken } from '../common/di-tokens';
+import { GameRoundModule } from '../game-round/game-round.module';
 import { BetEventCommand } from './application/commands/bet-event.command';
 import { EndRoundCommand } from './application/commands/end-round.command';
 import { PlayBetCommand } from './application/commands/play-bet.command';
@@ -12,7 +13,7 @@ import { GetBalanceQuery } from './application/queries/balance.query';
 import { WalletController } from './infrastructure/api/wallet.controller';
 
 @Module({
-  imports: [HttpModule],
+  imports: [HttpModule, GameRoundModule],
   controllers: [WalletController],
   providers: [
     {

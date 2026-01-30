@@ -123,5 +123,6 @@
   },
   "sync": {
     "applyChanges": true
-  }
+  },
+  "useDaemonProcess": false
 }

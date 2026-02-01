@@ -30,7 +30,7 @@ spec:
     spec:
       serviceAccountName: {{ include "service.fullname" $ }}
       containers:
-        - name: app
+        - name: app-{{ $configuration.name }}
           image: {{ printf "%s:%s" $configuration.image ($.Values.image.tag | default $.Chart.AppVersion) }}
           imagePullPolicy: Always
           envFrom:

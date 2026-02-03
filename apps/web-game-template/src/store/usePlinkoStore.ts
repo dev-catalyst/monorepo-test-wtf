@@ -37,7 +37,7 @@ interface PlinkoState {
 }
 
 export const usePlinkoStore = create<PlinkoState>((set) => ({
-  config: { maxConcurrentRounds: 1 },
+  config: { maxConcurrentRounds: 5 },
   rounds: {},
 
   setConfig: (partial) =>

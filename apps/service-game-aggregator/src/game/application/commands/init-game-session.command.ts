@@ -37,7 +37,7 @@ export class InitGameCommandInput {
   @IsNotEmpty({ message: 'Game ID is required' })
   @MinLength(3, { message: 'Game ID must be at least 3 characters long' })
   @MaxLength(50, { message: 'Game ID must not exceed 50 characters' })
-  id: string;
+  id!: string;
 
   @ApiProperty({
     description: 'Unique identifier for the player',
@@ -48,7 +48,7 @@ export class InitGameCommandInput {
   @IsNotEmpty({ message: 'Player ID is required' })
   @MinLength(3, { message: 'Player ID must be at least 3 characters long' })
   @MaxLength(100, { message: 'Player ID must not exceed 100 characters' })
-  player_id: string;
+  player_id!: string;
 
   @ApiProperty({
     description: 'Currency code for the game session',
@@ -57,7 +57,7 @@ export class InitGameCommandInput {
     enum: Currency,
   })
   @IsEnum(Currency, { message: 'Currency must be a valid currency code' })
-  currency: Currency;
+  currency!: Currency;
 
   @ApiProperty({
     description: 'Session identifier for the game session',
@@ -68,7 +68,7 @@ export class InitGameCommandInput {
   @IsNotEmpty({ message: 'Session ID is required' })
   @MinLength(3, { message: 'Session ID must be at least 3 characters long' })
   @MaxLength(100, { message: 'Session ID must not exceed 100 characters' })
-  session_id: string;
+  session_id!: string;
 
   @ApiProperty({
     description: 'URL to return to after the game session ends',
@@ -78,7 +78,7 @@ export class InitGameCommandInput {
   @IsString({ message: 'Return URL must be a valid string' })
   @IsNotEmpty({ message: 'Return URL is required' })
   @IsUrl({}, { message: 'Return URL must be a valid URL format' })
-  return_url: string;
+  return_url!: string;
 
   @ApiProperty({
     description: 'Language code for the game session',
@@ -87,7 +87,7 @@ export class InitGameCommandInput {
     enum: Language,
   })
   @IsEnum(Language, { message: 'Language must be a valid language code' })
-  language: Language;
+  language!: Language;
 
   @ApiProperty({
     description: 'Flag indicating if the game is in demo mode',
@@ -105,7 +105,7 @@ export class InitGameCommandOutput {
     type: String,
     example: 'https://example.com/games/game123',
   })
-  url: string;
+  url!: string;
 }
 
 export interface IInitGameSessionCommand {
@@ -117,12 +117,13 @@ export class InitGameSessionCommand
   extends Command<InitGameCommandInput, InitGameCommandOutput>
   implements IInitGameSessionCommand
 {
-  @Inject(ConfigService)
-  private readonly _configService: ConfigService;
-  @Inject(SecurityService)
-  private readonly _securityService: SecurityService;
-
-  constructor(@Inject(REQUEST) private readonly _request: Request) {
+  constructor(
+    @Inject(REQUEST) private readonly _request: Request,
+    @Inject(ConfigService)
+    private readonly _configService: ConfigService,
+    @Inject(SecurityService)
+    private readonly _securityService: SecurityService,
+  ) {
     super();
   }
 
@@ -147,6 +148,7 @@ export class InitGameSessionCommand
       );
     }
 
+    // @ts-expect-error header exists after validation middleware
     const merchantId = this._request.headers['x-merchant-id'] as string;
     const merchant = await this._dbContext.merchantRepository.get({
       merchantId,
@@ -166,7 +168,7 @@ export class InitGameSessionCommand
         currency,
         externalSessionId: session_id,
         gameId: game.gameId,
-        isDemo: is_demo,
+        isDemo: is_demo || false,
         language: language,
         merchantId,
         playerId: player_id,

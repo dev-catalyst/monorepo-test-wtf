@@ -85,3 +85,12 @@ export class InternalServerException extends WtfApiException {
     super(errorCode, message, HttpStatus.INTERNAL_SERVER_ERROR, details);
   }
 }
+
+export class SessionExpiredException extends AuthenticationException {
+  constructor() {
+    super(
+      ApiErrorCode.SESSION_EXPIRED,
+      'Session has expired. Please start a new game session.',
+    );
+  }
+}

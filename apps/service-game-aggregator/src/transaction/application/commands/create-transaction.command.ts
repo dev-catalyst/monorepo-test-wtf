@@ -13,7 +13,12 @@ import {
 } from '@wtfstudios/common';
 
 import { Command } from '../../../common/application/command.interface';
+import { type IJobQueue } from '../../../common/application/job-queue.interface';
 import type { IMessageQueue } from '../../../common/application/message-queue.interface';
+import {
+  SESSION_EXPIRY_JOB,
+  SESSION_TIMEOUT_MS,
+} from '../../../common/application/session.config';
 import { DIToken } from '../../../common/di-tokens';
 import { EventType } from '../../../common/domain/event.interface';
 import { GameSessionStatus } from '../../../game/domain/enums/game-session.enum';
@@ -59,6 +64,8 @@ export class CreateTransactionCommand
     private readonly _gameClientFactory: IGameClientFactory,
     @Inject(DIToken.MESSAGE_QUEUE_SERVICE)
     private readonly _messageQueueService: IMessageQueue,
+    @Inject(DIToken.JOB_QUEUE_SERVICE)
+    private readonly _jobQueue: IJobQueue,
   ) {
     super();
   }
@@ -85,12 +92,7 @@ export class CreateTransactionCommand
       );
     }
 
-    // TODO: keep only ACTIVE
-    if (
-      ![GameSessionStatus.ACTIVE, GameSessionStatus.INITIATED].includes(
-        gameSession.status,
-      )
-    ) {
+    if (gameSession.status !== GameSessionStatus.ACTIVE) {
       throw new BusinessLogicException(
         ApiErrorCode.GAME_SESSION_NOT_ACTIVE,
         `Game session with ID ${gameSessionId} is not active`,
@@ -161,6 +163,15 @@ export class CreateTransactionCommand
         `Transaction processing failed for transaction ID ${transaction.transactionId} with error code ${response.error_code} and description: ${response.error_description}`,
       );
     }
+
+    await this._jobQueue.add(
+      SESSION_EXPIRY_JOB,
+      { sessionId: gameSessionId },
+      {
+        delay: SESSION_TIMEOUT_MS,
+        jobId: `${SESSION_EXPIRY_JOB}-${gameSessionId}`,
+      },
+    );
 
     return gameAdapter.transformResponse({ transaction, response });
   }

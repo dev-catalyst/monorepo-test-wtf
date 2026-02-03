@@ -6,13 +6,13 @@ import { DIToken } from '../di-tokens';
 import { type IDbContext } from './db-context.interface';
 
 export abstract class Command<TInput = void, TOutput = void> {
-  protected _input: TInput;
+  protected _input!: TInput;
 
   @Inject(DIToken.EVENT_DISPATCHER)
-  protected _eventDispatcher: IEventDispatcher;
+  protected _eventDispatcher!: IEventDispatcher;
 
   @Inject(DIToken.DB_CONTEXT)
-  protected _dbContext: IDbContext;
+  protected _dbContext!: IDbContext;
 
   async execute(input: TInput): Promise<TOutput> {
     this._input = input;

@@ -5,7 +5,7 @@ import { GameSessionStatus } from '../enums/game-session.enum';
 import { GameSessionInitEvent } from '../events/game-session-init.event';
 
 export class GameSession {
-  private readonly _gameSessionId: string;
+  private readonly _gameSessionId!: string;
   private readonly _merchantId: string;
   private readonly _gameId: string;
   private readonly _playerId: string;
@@ -39,7 +39,9 @@ export class GameSession {
     isDemo: boolean;
     status: GameSessionStatus;
   }) {
-    this._gameSessionId = gameSessionId;
+    if (gameSessionId) {
+      this._gameSessionId = gameSessionId;
+    }
     this._merchantId = merchantId;
     this._gameId = gameId;
     this._playerId = playerId;

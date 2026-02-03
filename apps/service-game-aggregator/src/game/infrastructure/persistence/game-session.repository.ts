@@ -5,6 +5,7 @@ import { PrismaRepository } from '../../../common/infrastructure/db-client/prism
 import { TransactionContext } from '../../../common/infrastructure/db-client/transaction-context';
 import { IGameSessionRepository } from '../../application/boundaries/game-session-repository.interface';
 import { GameSession } from '../../domain/entities/game-session.entity';
+import { GameSessionStatus } from '../../domain/enums/game-session.enum';
 import { GameSessionMapper } from './game-session.mapper';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -41,5 +42,15 @@ export class GameSessionRepository
     }
 
     return GameSessionMapper.toDto(gameSession);
+  }
+
+  async updateStatus(
+    gameSessionId: string,
+    status: GameSessionStatus,
+  ): Promise<void> {
+    await this.repositoryTx.update({
+      where: { id: gameSessionId },
+      data: { status },
+    });
   }
 }

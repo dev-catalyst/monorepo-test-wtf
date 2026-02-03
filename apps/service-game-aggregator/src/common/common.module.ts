@@ -19,6 +19,7 @@ import { EventDispatcher } from './application/event/event.dispatcher';
 import { DIToken } from './di-tokens';
 import { HealthController } from './infrastructure/api/health.controller';
 import { DatabaseClientModule } from './infrastructure/db-client/db-client.module';
+import { JobQueueModule } from './infrastructure/job-queue/job-queue.module';
 import { MessageQueueModule } from './infrastructure/message-queue/message-queue.module';
 
 @Global()
@@ -56,6 +57,7 @@ import { MessageQueueModule } from './infrastructure/message-queue/message-queue
       logger: ConsoleLogger,
     }),
     DatabaseClientModule,
+    JobQueueModule,
     MessageQueueModule,
     MetricsModule.forRoot({
       prefix: 'game_aggregator_',

@@ -166,6 +166,7 @@ jobs:
           timeout: 300s
   vercel:
     name: Vercel Stage Deployment
+    needs: [ deployment ]
     if: ${{ startsWith(github.head_ref, 'release-please--') }}
     env:
       VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}

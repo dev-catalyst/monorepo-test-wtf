@@ -60,4 +60,4 @@ libs/**/generated/**
 vite.config.*.timestamp*
 vitest.config.*.timestamp*
 
-wtf-monorepo
+resources/wtf-royal-flush-game-migrate-to-pixijs

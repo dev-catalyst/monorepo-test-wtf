@@ -2,7 +2,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 
 import type Redis from 'ioredis';
 
-import { DIToken } from '../../../common/di-tokens';
+import { DIToken, DbContextToken } from '../../../common/di-tokens';
 import { ShutdownCheckResult } from '../../domain/dtos/shutdown-check-result.dto';
 import { ShutdownState } from '../../domain/entities/shutdown-state.entity';
 import { ShutdownLevel } from '../../domain/enums/shutdown-level.enum';
@@ -17,7 +17,7 @@ export class ShutdownCacheService {
   constructor(
     @Inject(DIToken.REDIS_CLIENT)
     private readonly redis: Redis,
-    @Inject('SHUTDOWN_REPOSITORY')
+    @Inject(DbContextToken.SHUTDOWN_REPOSITORY)
     private readonly shutdownRepository: IShutdownRepository,
   ) {}
 
@@ -89,27 +89,36 @@ export class ShutdownCacheService {
     await this.redis.del(key);
   }
 
-  // Check if shutdown is active (checks all applicable levels)
+  // Check if shutdown is active (checks all applicable levels based on available context)
   async isShutdown(
-    gameId: string,
-    merchantId: string,
+    gameId?: string,
+    merchantId?: string,
   ): Promise<ShutdownCheckResult> {
-    // Check in order of priority: system > game > merchant > game_merchant
-    const checks = [
+    // Build checks based on available context; SYSTEM is always checked
+    const checks: { key: string; level: ShutdownLevel }[] = [
       { key: this.buildKey(ShutdownLevel.SYSTEM), level: ShutdownLevel.SYSTEM },
-      {
+    ];
+
+    if (gameId) {
+      checks.push({
         key: this.buildKey(ShutdownLevel.GAME, gameId),
         level: ShutdownLevel.GAME,
-      },
-      {
+      });
+    }
+
+    if (merchantId) {
+      checks.push({
         key: this.buildKey(ShutdownLevel.MERCHANT, undefined, merchantId),
         level: ShutdownLevel.MERCHANT,
-      },
-      {
+      });
+    }
+
+    if (gameId && merchantId) {
+      checks.push({
         key: this.buildKey(ShutdownLevel.GAME_MERCHANT, gameId, merchantId),
         level: ShutdownLevel.GAME_MERCHANT,
-      },
-    ];
+      });
+    }
 
     for (const check of checks) {
       const cached = await this.redis.get(check.key);

@@ -15,6 +15,7 @@ import {
 import { CommonModule } from './common/common.module';
 import { AdminGuard } from './common/infrastructure/guards/admin.guard';
 import { MerchantGuard } from './common/infrastructure/guards/merchant.guard';
+import { ShutdownGuard } from './common/infrastructure/guards/shutdown.guard';
 import { GameModule } from './game/game.module';
 import { MerchantModule } from './merchant/merchant.module';
 import { ShutdownModule } from './shutdown/shutdown.module';
@@ -36,6 +37,7 @@ import { TransactionModule } from './transaction/transaction.module';
     SwaggerService,
     MerchantGuard,
     AdminGuard,
+    ShutdownGuard,
   ],
 })
 export class AppModule implements OnApplicationBootstrap {

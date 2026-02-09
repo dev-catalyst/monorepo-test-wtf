@@ -1,20 +1,24 @@
 import {
-  BadRequestException,
   Body,
   Controller,
   Get,
+  Inject,
   Post,
   Query,
   UseGuards,
 } from '@nestjs/common';
 import { ApiResponse, ApiTags } from '@nestjs/swagger';
 
+import { CommandToken, QueryToken } from '../../../common/di-tokens';
 import { AdminUser } from '../../../common/infrastructure/decorators/admin-user.decorator';
 import type { AdminUserContext } from '../../../common/infrastructure/decorators/admin-user.decorator';
 import { AdminGuard } from '../../../common/infrastructure/guards/admin.guard';
-import { ShutdownService } from '../../application/services/shutdown.service';
+import type { ILiftShutdownCommand } from '../../application/commands/lift-shutdown.command';
+import type { ITriggerShutdownCommand } from '../../application/commands/trigger-shutdown.command';
+import type { IGetActiveShutdownsQuery } from '../../application/queries/get-active-shutdowns.query';
+import type { IGetShutdownHistoryQuery } from '../../application/queries/get-shutdown-history.query';
+import type { IGetShutdownStatusQuery } from '../../application/queries/get-shutdown-status.query';
 import { ShutdownState } from '../../domain/entities/shutdown-state.entity';
-import { ShutdownLevel } from '../../domain/enums/shutdown-level.enum';
 import { LiftShutdownDto } from './dto/lift-shutdown.dto';
 import { ShutdownHistoryQueryDto } from './dto/shutdown-history-query.dto';
 import { ShutdownResponse } from './dto/shutdown-response.dto';
@@ -26,7 +30,18 @@ import { TriggerShutdownDto } from './dto/trigger-shutdown.dto';
 @Controller('admin/shutdown')
 @UseGuards(AdminGuard)
 export class ShutdownController {
-  constructor(private readonly shutdownService: ShutdownService) {}
+  constructor(
+    @Inject(CommandToken.TRIGGER_SHUTDOWN)
+    private readonly _triggerCommand: ITriggerShutdownCommand,
+    @Inject(CommandToken.LIFT_SHUTDOWN)
+    private readonly _liftCommand: ILiftShutdownCommand,
+    @Inject(QueryToken.GET_SHUTDOWN_STATUS)
+    private readonly _getStatusQuery: IGetShutdownStatusQuery,
+    @Inject(QueryToken.GET_ACTIVE_SHUTDOWNS)
+    private readonly _getActiveQuery: IGetActiveShutdownsQuery,
+    @Inject(QueryToken.GET_SHUTDOWN_HISTORY)
+    private readonly _getHistoryQuery: IGetShutdownHistoryQuery,
+  ) {}
 
   @Post('trigger')
   @ApiResponse({
@@ -38,19 +53,13 @@ export class ShutdownController {
     @Body() dto: TriggerShutdownDto,
     @AdminUser() admin: AdminUserContext,
   ): Promise<ShutdownResponse> {
-    // Require confirmation for system-wide shutdown
-    if (dto.level === ShutdownLevel.SYSTEM && !dto.confirmSystemShutdown) {
-      throw new BadRequestException(
-        'System-wide shutdown requires confirmSystemShutdown=true',
-      );
-    }
-
-    const result = await this.shutdownService.trigger({
+    const result = await this._triggerCommand.execute({
       level: dto.level,
       gameId: dto.gameId,
       merchantId: dto.merchantId,
       reason: dto.reason,
       initiatedBy: admin.userId,
+      confirmSystemShutdown: dto.confirmSystemShutdown,
     });
 
     return {
@@ -69,7 +78,7 @@ export class ShutdownController {
     @Body() dto: LiftShutdownDto,
     @AdminUser() admin: AdminUserContext,
   ): Promise<ShutdownResponse> {
-    const result = await this.shutdownService.lift({
+    const result = await this._liftCommand.execute({
       level: dto.level,
       gameId: dto.gameId,
       merchantId: dto.merchantId,
@@ -91,10 +100,10 @@ export class ShutdownController {
   async getStatus(
     @Query() query: ShutdownStatusQueryDto,
   ): Promise<ShutdownStatusResponse> {
-    const status = await this.shutdownService.getStatus(
-      query.gameId,
-      query.merchantId,
-    );
+    const status = await this._getStatusQuery.execute({
+      gameId: query.gameId,
+      merchantId: query.merchantId,
+    });
 
     return status as ShutdownStatusResponse;
   }
@@ -106,7 +115,7 @@ export class ShutdownController {
     type: [ShutdownState],
   })
   async getActiveShutdowns(): Promise<ShutdownState[]> {
-    return this.shutdownService.getAllActive();
+    return this._getActiveQuery.execute();
   }
 
   @Get('history')
@@ -118,6 +127,6 @@ export class ShutdownController {
   async getHistory(
     @Query() query: ShutdownHistoryQueryDto,
   ): Promise<ShutdownState[]> {
-    return this.shutdownService.getHistory(query);
+    return this._getHistoryQuery.execute(query);
   }
 }

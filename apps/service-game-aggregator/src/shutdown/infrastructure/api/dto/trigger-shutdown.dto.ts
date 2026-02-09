@@ -56,13 +56,4 @@ export class TriggerShutdownDto {
   @IsOptional()
   @IsBoolean()
   confirmSystemShutdown?: boolean;
-
-  @ApiProperty({
-    description: 'Auto-refund pending bets',
-    required: false,
-    default: false,
-  })
-  @IsOptional()
-  @IsBoolean()
-  refundPendingBets?: boolean;
 }

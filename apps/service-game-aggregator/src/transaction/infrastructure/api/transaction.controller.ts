@@ -1,7 +1,16 @@
-import { Body, Controller, Headers, Inject, Param, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Headers,
+  Inject,
+  Param,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiParam, ApiResponse } from '@nestjs/swagger';
 
 import { CommandToken } from '../../../common/di-tokens';
+import { ShutdownGuard } from '../../../common/infrastructure/guards/shutdown.guard';
 import {
   CreateTransactionCommandOutput,
   type ICreateTransactionCommand,
@@ -9,6 +18,7 @@ import {
 import { GameClient } from '../../domain/enums/game-client.enum';
 
 @Controller('transactions')
+@UseGuards(ShutdownGuard)
 export class TransactionController {
   constructor(
     @Inject(CommandToken.CREATE_TRANSACTION)
@@ -25,8 +35,13 @@ export class TransactionController {
   })
   @ApiResponse({
     status: 200,
-    description: 'URL to access the initialized game',
+    description:
+      'Transaction processed successfully. Returns transaction details and updated balance',
     type: CreateTransactionCommandOutput,
+  })
+  @ApiResponse({
+    status: 503,
+    description: 'Service unavailable during emergency shutdown (BET blocked)',
   })
   async createTransactions(
     @Headers() headers: Record<string, string>,

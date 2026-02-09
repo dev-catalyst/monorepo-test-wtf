@@ -32,15 +32,15 @@ export class TransactionMapper {
       transactionId: id,
       action: action as TransactionAction,
       amount,
-      betTransactionId: bet_transaction_id,
+      betTransactionId: bet_transaction_id || undefined,
       currency: currency as Currency,
       gameId: game_id,
       isRoundClosed: is_round_closed,
       playerId: player_id,
-      roundId: round_id,
+      roundId: round_id || undefined,
       sessionId: session_id,
       externalSessionId: external_session_id,
-      externalTransactionId: external_transaction_id,
+      externalTransactionId: external_transaction_id || undefined,
     });
   }
 
@@ -89,7 +89,7 @@ export class TransactionMapper {
     };
   }
 
-  static toCreateEntity(dto: Partial<Transaction>): TransactionCreateInput {
+  static toCreateEntity(dto: Transaction): TransactionCreateInput {
     const {
       action,
       amount,
@@ -105,23 +105,19 @@ export class TransactionMapper {
     } = dto;
 
     return {
-      ...(action && { action }),
-      ...(amount !== undefined && { amount }),
+      action,
+      amount,
       ...(currency && { currency }),
-      ...(gameId && {
-        game: {
-          connect: { id: gameId },
-        },
-      }),
+      game: {
+        connect: { id: gameId },
+      },
       ...(isRoundClosed !== undefined && { is_round_closed: isRoundClosed }),
-      ...(playerId && { player_id: playerId }),
+      player_id: playerId,
       ...(roundId && { round_id: roundId }),
-      ...(sessionId && {
-        session: {
-          connect: { id: sessionId },
-        },
-      }),
-      ...(externalSessionId && { external_session_id: externalSessionId }),
+      session: {
+        connect: { id: sessionId },
+      },
+      external_session_id: externalSessionId,
       ...{
         external_transaction_id: externalTransactionId || '',
       },

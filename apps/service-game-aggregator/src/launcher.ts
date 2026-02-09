@@ -13,7 +13,8 @@ import { json, urlencoded } from 'express';
 import { SwaggerService, getKafkaConfig } from '@wtfstudios/common';
 
 import { AppModule } from './app.module';
-import { ShutdownCacheService } from './shutdown/application/services/shutdown-cache.service';
+import { ServiceToken } from './common/di-tokens';
+import type { IShutdownCacheService } from './shutdown/application/boundaries/shutdown-cache-service.interface';
 
 const env = process.env;
 
@@ -92,8 +93,9 @@ export default class Launcher {
   async initShutdownCache(): Promise<void> {
     try {
       this._logger.log('Initializing shutdown cache from database...');
-      const shutdownCacheService =
-        this._app.get<ShutdownCacheService>(ShutdownCacheService);
+      const shutdownCacheService = this._app.get<IShutdownCacheService>(
+        ServiceToken.SHUTDOWN_CACHE,
+      );
       await shutdownCacheService.syncFromDatabase();
       this._logger.log('Shutdown cache initialized successfully');
     } catch (error) {

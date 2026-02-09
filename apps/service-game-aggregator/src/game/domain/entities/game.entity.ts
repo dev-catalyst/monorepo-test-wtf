@@ -1,7 +1,7 @@
 import { Currency } from '@wtfstudios/common';
 
 export class Game {
-  private readonly _gameId: string;
+  private readonly _gameId!: string;
   private readonly _name: string;
   private readonly _image: string;
   private readonly _type: string;
@@ -14,13 +14,15 @@ export class Game {
     type,
     currencies,
   }: {
-    gameId: string;
+    gameId?: string;
     name: string;
-    image?: string;
-    type?: string;
+    image: string;
+    type: string;
     currencies?: Currency[];
   }) {
-    this._gameId = gameId;
+    if (gameId) {
+      this._gameId = gameId;
+    }
     this._name = name;
     this._image = image;
     this._type = type;

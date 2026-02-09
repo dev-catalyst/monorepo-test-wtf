@@ -13,8 +13,6 @@ import { DIToken } from '../../di-tokens';
 export class MessageQueueKafkaService implements IMessageQueue {
   private readonly _logger = new Logger(MessageQueueKafkaService.name);
 
-  @Inject(SecurityService)
-  private readonly _securityService!: SecurityService;
   private _loggingHelper!: LoggingHelper;
 
   constructor(

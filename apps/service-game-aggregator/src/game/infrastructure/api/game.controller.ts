@@ -11,6 +11,7 @@ import { ApiResponse } from '@nestjs/swagger';
 
 import { CommandToken, QueryToken } from '../../../common/di-tokens';
 import { MerchantGuard } from '../../../common/infrastructure/guards/merchant.guard';
+import { ShutdownGuard } from '../../../common/infrastructure/guards/shutdown.guard';
 import {
   type IInitGameSessionCommand,
   InitGameCommandInput,
@@ -44,12 +45,16 @@ export class GameController {
     return this._listGamesQuery.execute(query);
   }
 
-  @UseGuards(MerchantGuard)
+  @UseGuards(MerchantGuard, ShutdownGuard)
   @Post('init')
   @ApiResponse({
     status: 200,
     description: 'URL to access the initialized game',
     type: InitGameCommandOutput,
+  })
+  @ApiResponse({
+    status: 503,
+    description: 'Service unavailable during emergency shutdown',
   })
   initGame(
     @Body() input: InitGameCommandInput,

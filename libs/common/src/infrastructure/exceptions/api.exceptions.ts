@@ -94,3 +94,13 @@ export class SessionExpiredException extends AuthenticationException {
     );
   }
 }
+
+export class EmergencyShutdownException extends ServiceUnavailableException {
+  constructor(level: string, reason?: string) {
+    super(
+      ApiErrorCode.EMERGENCY_SHUTDOWN,
+      'Service temporarily unavailable due to emergency shutdown',
+      `Shutdown level: ${level}${reason ? `, Reason: ${reason}` : ''}`,
+    );
+  }
+}

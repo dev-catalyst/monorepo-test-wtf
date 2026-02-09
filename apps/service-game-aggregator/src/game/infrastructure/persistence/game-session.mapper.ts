@@ -70,7 +70,6 @@ export class GameSessionMapper {
 
   static toCreateEntity(dto: GameSession): GameSessionCreateInput {
     const {
-      gameSessionId,
       merchantId,
       gameId,
       playerId,
@@ -83,7 +82,6 @@ export class GameSessionMapper {
     } = dto;
 
     return {
-      ...(gameSessionId && { id: gameSessionId }),
       merchant: {
         connect: { id: merchantId },
       },

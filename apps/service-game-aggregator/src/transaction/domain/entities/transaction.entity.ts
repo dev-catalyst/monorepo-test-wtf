@@ -3,7 +3,7 @@ import { Currency } from '@wtfstudios/common';
 import { TransactionAction } from '../enums/transaction-action.enum';
 
 export class Transaction {
-  private readonly _transactionId: string;
+  private readonly _transactionId!: string;
   private readonly _action: TransactionAction;
   private readonly _amount: number = 0;
   private readonly _currency: Currency;
@@ -43,7 +43,9 @@ export class Transaction {
     externalSessionId: string;
     externalTransactionId?: string;
   }) {
-    this._transactionId = transactionId;
+    if (transactionId) {
+      this._transactionId = transactionId;
+    }
     this._action = action;
     this._amount = amount || 0;
     this._betTransactionId = betTransactionId;

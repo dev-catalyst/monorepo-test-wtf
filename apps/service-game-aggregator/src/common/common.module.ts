@@ -4,8 +4,8 @@ import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { TerminusModule } from '@nestjs/terminus';
 import { ClsModule } from 'nestjs-cls';
 
-import { randomUUID } from 'crypto';
 import { Request } from 'express';
+import { randomUUID } from 'node:crypto';
 
 import {
   GlobalExceptionFilter,

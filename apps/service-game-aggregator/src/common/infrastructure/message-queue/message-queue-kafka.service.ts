@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ClientKafka } from '@nestjs/microservices';
 
-import * as crypto from 'crypto';
+import { randomUUID } from 'node:crypto';
 import { Observable } from 'rxjs';
 
 import { Event, LoggingHelper, SecurityService } from '@wtfstudios/common';
@@ -13,6 +13,8 @@ import { DIToken } from '../../di-tokens';
 export class MessageQueueKafkaService implements IMessageQueue {
   private readonly _logger = new Logger(MessageQueueKafkaService.name);
 
+  @Inject(SecurityService)
+  private readonly _securityService!: SecurityService;
   private _loggingHelper!: LoggingHelper;
 
   constructor(
@@ -61,7 +63,7 @@ export class MessageQueueKafkaService implements IMessageQueue {
     if (typeof value === 'object' && value !== null && 'context' in value) {
       return value.context as string;
     }
-    return crypto.randomUUID();
+    return randomUUID();
   }
 
   private getLoggingHelper(): LoggingHelper {

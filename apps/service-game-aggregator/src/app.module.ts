@@ -13,6 +13,7 @@ import {
 } from '@wtfstudios/common';
 
 import { CommonModule } from './common/common.module';
+import { AdminGuard } from './common/infrastructure/guards/admin.guard';
 import { MerchantGuard } from './common/infrastructure/guards/merchant.guard';
 import { GameModule } from './game/game.module';
 import { MerchantModule } from './merchant/merchant.module';
@@ -34,6 +35,7 @@ import { TransactionModule } from './transaction/transaction.module';
     ShutdownService,
     SwaggerService,
     MerchantGuard,
+    AdminGuard,
   ],
 })
 export class AppModule implements OnApplicationBootstrap {

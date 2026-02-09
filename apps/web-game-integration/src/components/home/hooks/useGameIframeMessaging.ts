@@ -23,8 +23,6 @@ import {
 import { BetData } from '@/lib/types/game-data';
 import { isAllowedIframeOrigin } from '@/lib/utils/dom-utils';
 
-import { handleDeviceOrientationPermission } from './deviceOrientation';
-
 interface IframeRequestMessage {
   type: string;
   data?: any;
@@ -123,10 +121,6 @@ export const useIframeMessaging = (
       const { type, data } = event.data;
 
       switch (type) {
-        case 'REQUEST_DEVICE_ORIENTATION_PERMISSION':
-          debugHandledEvents(type, data);
-
-          return handleDeviceOrientationPermission(iframeRef, origin);
         case 'REQ_GAME_TYPE':
           debugHandledEvents(type, data);
 

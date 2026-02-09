@@ -5,6 +5,7 @@ import { useSelector } from 'react-redux';
 
 import { useRouter } from 'next/navigation';
 
+import PermissionBridgeProvider from '@/app/PermissionBridgeProvider';
 import {
   selectIsAuthenticated,
   selectUser,
@@ -131,25 +132,31 @@ export default function Home() {
   if (isValidLeagueLaunch && leaguesUrl === '') return null;
 
   return (
-    <div className="containerWrapper">
-      {/* Balance Header Overlay */}
+    <PermissionBridgeProvider
+      onDenied={(perm, reason) => alert(`${perm} denied: ${reason}`)}
+    >
+      <div className="containerWrapper">
+        {/* Balance Header Overlay */}
 
-      <Header balance={playerBalance} currencyCode={currencyCode} />
+        <Header balance={playerBalance} currencyCode={currencyCode} />
 
-      <p>Auth Status: {isAuthed ? 'authenticated' : 'guest'}</p>
-      {isAuthed && <p>User: {user?.name ?? user?.email ?? user?.id}</p>}
-      <hr />
+        <p>Auth Status: {isAuthed ? 'authenticated' : 'guest'}</p>
+        {isAuthed && <p>User: {user?.name ?? user?.email ?? user?.id}</p>}
+        <hr />
 
-      <div>
-        <iframe
-          ref={iFrameRef}
-          allow={getBrowserPermissions(gameId)}
-          allowFullScreen
-          src={getIframeSrc()}
-          title={`wtf-game-frame`}
-        />
+        <div>
+          <iframe
+            ref={iFrameRef}
+            allow={getBrowserPermissions(gameId)
+              .map((f) => `${f} 'src'`)
+              .join('; ')}
+            allowFullScreen
+            src={getIframeSrc()}
+            title={`wtf-game-frame`}
+          />
+        </div>
+        {isLoading && <div className="info">Please wait, making payout...</div>}
       </div>
-      {isLoading && <div className="info">Please wait, making payout...</div>}
-    </div>
+    </PermissionBridgeProvider>
   );
 }

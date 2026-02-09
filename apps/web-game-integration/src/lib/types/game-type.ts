@@ -59,15 +59,15 @@ export function isLiveLeague(gameId: GameID | null): boolean {
   return gameId === GameID.LIVE;
 }
 
-export function getBrowserPermissions(gameId: GameID): string {
+export function getBrowserPermissions(gameId: GameID): string[] {
   // Explicitly delegate target permissions to the iframe's src origin.
   // This improves reliability in embedded/nested iframe scenarios.
   switch (gameId) {
     case GameID.WTC:
-      return "microphone 'src'; camera 'src';";
+      return ['microphone', 'camera'];
     case GameID.STG:
-      return "accelerometer 'src'; gyroscope 'src';";
+      return ['accelerometer', 'gyroscope'];
     default:
-      return '';
+      return [];
   }
 }

@@ -10,10 +10,10 @@ import { authenticateLeague } from './actions/live-league/authenticate';
 export const dynamic = 'force-dynamic';
 
 type SearchParams = {
-  merchantId: string;
-  gameId: string;
-  playerId: string;
-  sessionId: string;
+  merchant_id: string;
+  game_id: string;
+  player_id: string;
+  session_id: string;
 };
 type IndexProps = Readonly<{
   searchParams: Promise<SearchParams>;
@@ -22,10 +22,10 @@ type IndexProps = Readonly<{
 export default async function Index({ searchParams }: IndexProps) {
   const sp = await searchParams;
 
-  const merchantId = sp.merchantId;
-  const gameId = sp.gameId as GameID;
-  const playerId = sp.playerId;
-  const sessionId = sp.sessionId;
+  const merchantId = sp.merchant_id;
+  const gameId = sp.game_id as GameID;
+  const playerId = sp.player_id;
+  const sessionId = sp.session_id;
 
   let authState: AuthState = initialAuthState;
 

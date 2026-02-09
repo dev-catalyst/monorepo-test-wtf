@@ -18,6 +18,7 @@ interface PendingRound {
 @Injectable()
 export class LiveLeagueSettleCronService implements OnModuleInit {
   private readonly logger = new Logger(LiveLeagueSettleCronService.name);
+  private isRunning = false;
 
   constructor(
     @Inject(DIToken.BETTING_GATEWAY)
@@ -58,8 +59,12 @@ export class LiveLeagueSettleCronService implements OnModuleInit {
       const raceGroups = new Map<string, PendingRound[]>();
       for (const round of pendingRounds) {
         if (!round.raceId) continue;
-        if (!raceGroups.has(round.raceId)) raceGroups.set(round.raceId, []);
-        raceGroups.get(round.raceId).push(round);
+        let raceRounds = raceGroups.get(round.raceId);
+        if (!raceRounds) {
+          raceRounds = [];
+          raceGroups.set(round.raceId, raceRounds);
+        }
+        raceRounds.push(round);
       }
 
       this.logger.debug(`Found ${raceGroups.size} races to process.`);
@@ -76,34 +81,36 @@ export class LiveLeagueSettleCronService implements OnModuleInit {
         const winnerMap = new Map(winnersList.map((w) => [w.betId, w]));
 
         this.logger.debug(
-          `✅ Race ${raceId} resolved with winners=${winnerMap}`,
+          `✅ Race ${raceId} resolved with winners=${JSON.stringify(winnerMap)}`,
+          winnerMap,
         );
 
-        // Settle each round belonging to this race
-        await Promise.allSettled(
-          rounds.map(async (r) => {
-            try {
-              const res = winnerMap.get(r.betId);
+        for (const r of rounds) {
+          try {
+            const res = winnerMap.get(r.betId);
 
-              await settleGameCommand.execute({
-                merchantId: r.merchantId,
-                gameId: r.gameId,
-                sessionId: r.sessionId,
-                playerId: r.playerId,
-                roundId: r.roundId,
-                amount: Number(res.totalPayout) / 1e6,
-              });
-              this.logger.debug(`💰 Settled round ${r.roundId}`);
-            } catch (err) {
-              this.logger.error(
-                `❌ Error settling round ${r.roundId}: ${err.message}`,
-              );
+            await settleGameCommand.execute({
+              merchantId: r.merchantId,
+              gameId: r.gameId,
+              sessionId: r.sessionId,
+              playerId: r.playerId,
+              roundId: r.roundId,
+              amount: res ? Number(res.totalPayout) / 1e6 : 0,
+            });
+
+            this.logger.debug(`💰 Settled round ${r.roundId}`);
+          } catch (err) {
+            const msg = (err as Error).message || '';
+            if (!msg.toLowerCase().includes('already')) {
+              this.logger.error(`❌ Error settling round ${r.roundId}: ${msg}`);
             }
-          }),
-        );
+          }
+        }
       }
     } catch (err) {
-      this.logger.error(`❌ Cron failed: ${err.message}`);
+      this.logger.error(`❌ Cron failed: ${(err as Error).message}`);
+    } finally {
+      this.isRunning = false;
     }
   }
 }

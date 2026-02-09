@@ -1,9 +1,18 @@
-import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  Logger,
+  Scope,
+} from '@nestjs/common';
 import { ApiProperty } from '@nestjs/swagger';
 
 import { IsNotEmpty, IsString } from 'class-validator';
 
-import type { IHttpService } from '@wtfstudios/common';
+import type {
+  AggregatorAPIService,
+  AggregatorWinResponse,
+} from '@wtfstudios/common';
 
 import { Command } from '../../../common/application/command.interface';
 import { DIToken } from '../../../common/di-tokens';
@@ -13,41 +22,41 @@ export class LiveLeagueSettleGameCommandInput {
   @ApiProperty({ description: 'Merchant ID', type: String })
   @IsString()
   @IsNotEmpty()
-  merchantId: string;
+  merchantId!: string;
 
   @ApiProperty({ description: 'Game ID', type: String })
   @IsString()
   @IsNotEmpty()
-  gameId: string;
+  gameId!: string;
 
   @ApiProperty({ description: 'Session ID', type: String })
   @IsString()
   @IsNotEmpty()
-  sessionId: string;
+  sessionId!: string;
 
   @ApiProperty({ description: 'Player ID', type: String })
   @IsString()
   @IsNotEmpty()
-  playerId: string;
+  playerId!: string;
 
   @ApiProperty({ description: 'Round ID', type: String })
   @IsString()
   @IsNotEmpty()
-  roundId: string;
+  roundId!: string;
 
   @ApiProperty({ description: 'Win amount', type: Number })
-  amount: number;
+  amount!: number;
 }
 
 export class LiveLeagueSettleGameCommandOutput {
   @ApiProperty({ description: 'Result: WIN or LOSE', type: String })
-  result: string;
+  result!: string;
 
   @ApiProperty({ description: 'Round ID', type: String })
-  roundId: string;
+  roundId!: string;
 
   @ApiProperty({ description: 'Win amount', type: Number })
-  amount: number;
+  amount!: number;
 }
 
 export interface ILiveLeagueSettleGameCommand {
@@ -64,8 +73,11 @@ export class LiveLeagueSettleGameCommand
   >
   implements ILiveLeagueSettleGameCommand
 {
+  private readonly _logger = new Logger(LiveLeagueSettleGameCommand.name);
+
   constructor(
-    @Inject(DIToken.HTTP_SERVICE) private readonly _httpService: IHttpService,
+    @Inject(DIToken.AGGREGATOR_SERVICE)
+    private readonly _aggregatorService: AggregatorAPIService,
   ) {
     super();
   }
@@ -73,17 +85,21 @@ export class LiveLeagueSettleGameCommand
   protected async implementation() {
     const { sessionId, roundId, amount } = this._input;
 
-    const gameIntegrationUrl =
-      process.env.GAME_AGGREGATOR_URL ||
-      'http://localhost:1180/transactions/wtf';
-
-    // Make the win/bet transaction
-    await this._httpService.post(`${gameIntegrationUrl}`, {
-      gameSessionId: sessionId,
-      roundId,
-      amount,
-      action: amount > 0 ? 'WIN' : 'LOSE',
+    const response: AggregatorWinResponse = await this._aggregatorService.call({
+      action: 'WIN',
+      amount: amount,
+      session_id: sessionId,
+      round_id: roundId,
     });
+
+    if (!response || response.status !== 'success') {
+      this._logger.error('Aggregator settlement failed', {
+        response,
+        roundId,
+        sessionId,
+      });
+      throw new BadRequestException('Settle Game transaction failed');
+    }
 
     // Find the round by gameRoundId to get the internal round ID
     const liveLeagueRound = await this._dbContext.liveLeagueRoundRepository.get(
@@ -92,7 +108,7 @@ export class LiveLeagueSettleGameCommand
       },
     );
 
-    if (!liveLeagueRound) {
+    if (!liveLeagueRound || !liveLeagueRound.id) {
       throw new BadRequestException(
         `Live league round not found for roundId=${roundId}`,
       );

@@ -92,9 +92,11 @@ export class GameRoundMapper {
       jackpotAmount,
       rngMeta,
       resultMeta,
+      gameRoundId,
     } = dto;
 
     return {
+      id: gameRoundId,
       game_id: gameId,
       merchant_id: merchantId,
       session_id: sessionId,

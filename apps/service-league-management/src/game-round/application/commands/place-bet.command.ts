@@ -12,8 +12,8 @@ import {
 } from 'class-validator';
 
 import {
+  AggregatorAPIService,
   ApiErrorCode,
-  type IHttpService,
   ValidationException,
 } from '@wtfstudios/common';
 
@@ -129,8 +129,8 @@ export class PlaceBetCommand
   implements IPlaceBetCommand
 {
   constructor(
-    @Inject(DIToken.HTTP_SERVICE)
-    private readonly _httpService: IHttpService,
+    @Inject(DIToken.AGGREGATOR_SERVICE)
+    private readonly _aggregatorService: AggregatorAPIService,
     private readonly _wtcDifficultyService: WtcDifficultyService,
     private readonly _stgDifficultyService: StgDifficultyService,
   ) {
@@ -161,7 +161,7 @@ export class PlaceBetCommand
     });
 
     // Only proceed with database operations if payment was successful
-    let rngMeta: any;
+    let rngMeta;
 
     // Fetch prize pool
     const prizePool =
@@ -203,23 +203,17 @@ export class PlaceBetCommand
         throw new BadRequestException('Unsupported Game Type');
       }
 
-      // Request to deduct money from Game Integration Service BEFORE creating any records
-      const gameIntegrationUrl =
-        process.env.GAME_AGGREGATOR_URL ||
-        'http://localhost:1180/api/transactions/wtf';
-
       const gameRoundId = `gr_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
 
-      const response = (await this._httpService.post(`${gameIntegrationUrl}`, {
+      const response = await this._aggregatorService.call({
         action: 'BET',
         amount: betAmount,
         session_id: sessionId,
         round_id: gameRoundId,
-      })) as any;
+      });
 
-      console.log({ response });
       if (!response || response.status !== 'success') {
-        throw new BadRequestException('Aggregator Error: Failed to place bet');
+        throw new BadRequestException(response ?? 'Aggregator Error');
       }
 
       gameRound = await this._dbContext.gameRoundRepository.create(

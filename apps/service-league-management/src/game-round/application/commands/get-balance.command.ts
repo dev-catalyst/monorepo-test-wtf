@@ -3,7 +3,7 @@ import { ApiProperty } from '@nestjs/swagger';
 
 import { IsNotEmpty, IsString } from 'class-validator';
 
-import type { IHttpService } from '@wtfstudios/common';
+import type { AggregatorAPIService } from '@wtfstudios/common';
 import { ApiErrorCode, BusinessLogicException } from '@wtfstudios/common';
 
 import { Command } from '../../../common/application/command.interface';
@@ -47,8 +47,8 @@ export class GetBalanceCommand
   implements IGetBalanceCommand
 {
   constructor(
-    @Inject(DIToken.HTTP_SERVICE)
-    private readonly _httpService: IHttpService,
+    @Inject(DIToken.AGGREGATOR_SERVICE)
+    private readonly _aggregatorService: AggregatorAPIService,
   ) {
     super();
   }
@@ -56,21 +56,14 @@ export class GetBalanceCommand
   protected async implementation(): Promise<GetBalanceCommandOutput> {
     const { gameSessionId } = this._input;
 
-    // Request balance from Game Integration Service
-    const gameAggregatorUrl =
-      process.env.GAME_AGGREGATOR_URL ||
-      'http://localhost:1180/transactions/wtf';
-
     const request: BalanceRequest = {
       action: 'BALANCE',
       session_id: gameSessionId,
     };
 
     try {
-      const response = await this._httpService.post<BalanceResponse>(
-        gameAggregatorUrl,
-        request,
-      );
+      const response =
+        await this._aggregatorService.call<BalanceResponse>(request);
 
       // Validate response structure
       if (!response || typeof response !== 'object') {

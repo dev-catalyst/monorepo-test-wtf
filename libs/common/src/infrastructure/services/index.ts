@@ -1,3 +1,4 @@
+export * from './aggregator-api.service';
 export * from './console-logger.service';
 export * from './event-handler.service';
 export * from './http.service';

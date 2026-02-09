@@ -8,11 +8,11 @@ import {
 import { ApiProperty } from '@nestjs/swagger';
 
 import { IsNotEmpty, IsString } from 'class-validator';
-import { randomUUID } from 'crypto';
 
 import {
+  AggregatorAPIService,
+  AggregatorWinResponse,
   ApiErrorCode,
-  type IHttpService,
   ValidationException,
 } from '@wtfstudios/common';
 
@@ -131,8 +131,8 @@ export class SettleGameCommand
   private readonly _logger = new Logger(SettleGameCommand.name);
 
   constructor(
-    @Inject(DIToken.HTTP_SERVICE)
-    private readonly _httpService: IHttpService,
+    @Inject(DIToken.AGGREGATOR_SERVICE)
+    private readonly _aggregatorService: AggregatorAPIService,
     private readonly _wtcResultService: WtcResultService,
     private readonly _stgResultService: StgResultService,
   ) {
@@ -191,7 +191,7 @@ export class SettleGameCommand
 
     // Calculate game results
     let gamePrize: GamePrize | null = null;
-    let resultMeta: any = {};
+    let resultMeta = {};
     let winLoss = 0;
     let jackpotPayout = 0;
     let payout = 0;
@@ -199,6 +199,12 @@ export class SettleGameCommand
     try {
       // Decrypt and parse game result
       const decryptedPayload = decryptBase64(gameResultEncryptionKey, payload);
+
+      this._logger.debug('Decrypted Payload', {
+        gameResultEncryptionKey,
+        payload,
+        decryptedPayload,
+      });
 
       switch (gameId) {
         case GameID.WTC: {
@@ -274,47 +280,49 @@ export class SettleGameCommand
 
       payout = Math.max(winLoss, 0);
 
-      // Create game prize response
       gamePrize = {
         jackpotWon: jackpotPayout > 0,
         jackpotAmount: jackpotPayout,
         regularPrize: payout,
       };
     } catch (e) {
-      this._logger.error('Failed to parse game result', e);
+      this._logger.error('Failed to process game result', e);
       throw new BadRequestException('Failed to process game result');
     }
-    // Settle with game integration service
 
-    // Request to deduct money from Game Integration Service BEFORE creating any records
-    const gameIntegrationUrl =
-      process.env.GAME_AGGREGATOR_URL ||
-      'http://localhost:1180/api/transactions/wtf';
+    try {
+      const response: AggregatorWinResponse =
+        await this._aggregatorService.call({
+          action: 'WIN',
+          amount: payout,
+          session_id: sessionId,
+          round_id: currentRound.id,
+        });
 
-    const response = (await this._httpService.post(`${gameIntegrationUrl}`, {
-      action: 'WIN',
-      amount: payout,
-      session_id: sessionId,
-      round_id: roundId,
-    })) as any;
-
-    // TODO: Replace with actual game integration service call
-    const transactionId = randomUUID();
-
-    if (response) {
-      if (response.status === 'success') {
-        // Do something with response if needed
-      } else {
+      if (!response || response.status !== 'success') {
+        this._logger.error('Aggregator settlement failed', {
+          response,
+          roundId,
+          sessionId,
+        });
         throw new BadRequestException('Settle Game transaction failed');
       }
-    } else {
-      throw new BadRequestException('Failed to settle game');
-    }
 
-    return {
-      transactionId,
-      roundId,
-      gamePrize,
-    };
+      return {
+        transactionId: response.transaction_id,
+        roundId,
+        gamePrize,
+      };
+    } catch (err) {
+      this._logger.error(
+        'Aggregator service call failed',
+        JSON.stringify({
+          error: err,
+          roundId,
+          sessionId,
+        }),
+      );
+      throw new BadRequestException('Game settlement service unavailable');
+    }
   }
 }

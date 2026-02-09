@@ -89,6 +89,7 @@ export class LiveLeagueRoundMapper {
     } = dto;
 
     return {
+      id: gameRoundId,
       game_round_id: gameRoundId,
       merchant_id: merchantId,
       game_id: gameId,

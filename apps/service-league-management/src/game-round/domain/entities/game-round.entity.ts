@@ -16,7 +16,7 @@ export class GameRound {
   private readonly _resultMeta: object;
 
   constructor(params: {
-    gameRoundId?: string;
+    gameRoundId: string;
     gameId: string;
     merchantId: string;
     sessionId: string;

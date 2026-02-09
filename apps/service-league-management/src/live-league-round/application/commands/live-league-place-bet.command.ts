@@ -10,7 +10,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 
-import type { IHttpService } from '@wtfstudios/common';
+import type { AggregatorAPIService } from '@wtfstudios/common';
 
 import { Command } from '../../../common/application/command.interface';
 import { DIToken } from '../../../common/di-tokens';
@@ -20,43 +20,43 @@ export class LiveLeagueBetPayload {
   @ApiProperty({ description: 'Race ID', type: String })
   @IsString()
   @IsNotEmpty()
-  raceId: string;
+  raceId!: string;
 
   @ApiProperty({ description: 'Selected option ID', type: String })
   @IsNumber()
   @IsNotEmpty()
-  selectedOptionId: string;
+  selectedOptionId!: string;
 
   @ApiProperty({ description: 'Game slug', type: String })
   @IsString()
   @IsNotEmpty()
-  gameSlug: string;
+  gameSlug!: string;
 
   @ApiProperty({ description: 'Bet amount', type: Number })
   @IsNumber()
-  betAmount: number;
+  betAmount!: number;
 }
 
 export class LiveLeaguePlaceBetCommandInput {
   @ApiProperty({ description: 'Merchant ID', type: String })
   @IsString()
   @IsNotEmpty()
-  merchantId: string;
+  merchantId!: string;
 
   @ApiProperty({ description: 'Game ID', type: String })
   @IsString()
   @IsNotEmpty()
-  gameId: string;
+  gameId!: string;
 
   @ApiProperty({ description: 'Session ID', type: String })
   @IsString()
   @IsNotEmpty()
-  sessionId: string;
+  sessionId!: string;
 
   @ApiProperty({ description: 'Player ID', type: String })
   @IsString()
   @IsNotEmpty()
-  playerId: string;
+  playerId!: string;
 
   @ApiProperty({ description: 'Round ID', type: String, required: false })
   @IsString()
@@ -66,15 +66,15 @@ export class LiveLeaguePlaceBetCommandInput {
   @ApiProperty({ description: 'Bet payload', type: LiveLeagueBetPayload })
   @ValidateNested()
   @Type(() => LiveLeagueBetPayload)
-  payload: LiveLeagueBetPayload;
+  payload!: LiveLeagueBetPayload;
 }
 
 export class LiveLeaguePlaceBetCommandOutput {
   @ApiProperty({ description: 'Round ID', type: String })
-  roundId: string;
+  roundId!: string;
 
   @ApiProperty({ description: 'Bet amount', type: Number })
-  amount: number;
+  amount!: number;
 }
 
 export interface ILiveLeaguePlaceBetCommand {
@@ -92,7 +92,8 @@ export class LiveLeaguePlaceBetCommand
   implements ILiveLeaguePlaceBetCommand
 {
   constructor(
-    @Inject(DIToken.HTTP_SERVICE) private readonly _httpService: IHttpService,
+    @Inject(DIToken.AGGREGATOR_SERVICE)
+    private readonly _aggregatorService: AggregatorAPIService,
     @Inject(DIToken.BETTING_GATEWAY)
     private readonly _bettingGateway: IBettingGateway,
   ) {
@@ -108,20 +109,15 @@ export class LiveLeaguePlaceBetCommand
     // Pre-generate roundId
     const roundId = `llr_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
 
-    const gameIntegrationUrl =
-      process.env.GAME_AGGREGATOR_URL ||
-      'http://localhost:1180/transactions/wtf';
-
-    // Notify integration service first
-    const response = (await this._httpService.post(`${gameIntegrationUrl}`, {
+    const response = await this._aggregatorService.call({
       action: 'BET',
       amount: betAmount,
       session_id: sessionId,
-      round_id: roundId, // use the same roundId
-    })) as any;
+      round_id: roundId,
+    });
 
     if (!response || response.status !== 'success') {
-      throw new BadRequestException('Aggregator Error: Failed to place bet');
+      throw new BadRequestException(response ?? 'Aggregator Error');
     }
 
     // Place bet via betting gateway
@@ -143,7 +139,7 @@ export class LiveLeaguePlaceBetCommand
       playerId,
       ...payload,
       gameRoundId: roundId, // reuse same roundId
-      betId: betResponse?.data?.id,
+      betId: betResponse.data ? betResponse.data.id : '',
     });
 
     return {

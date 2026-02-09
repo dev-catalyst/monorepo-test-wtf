@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ScheduleModule } from '@nestjs/schedule';
 
-import { HttpService } from '@wtfstudios/common';
+import { AggregatorAPIService, HttpService } from '@wtfstudios/common';
 
 import { CommandToken, DIToken, QueryToken } from '../common/di-tokens';
 import { LiveLeaguePlaceBetCommand } from './application/commands/live-league-place-bet.command';
@@ -18,8 +18,8 @@ import { LegacyBettingGateway } from './infrastructure/gateways/legacy-betting.g
   providers: [
     LiveLeagueSettleCronService,
     {
-      provide: DIToken.HTTP_SERVICE,
-      useClass: HttpService,
+      provide: DIToken.AGGREGATOR_SERVICE,
+      useClass: AggregatorAPIService,
     },
     {
       provide: DIToken.BETTING_GATEWAY,

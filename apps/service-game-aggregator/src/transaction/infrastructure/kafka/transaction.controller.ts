@@ -6,6 +6,7 @@ import { MessageQueuePayload } from '@wtfstudios/common';
 import { CommandToken } from '../../../common/di-tokens';
 import { EventType } from '../../../common/domain/event.interface';
 import { TransactionFailedRequestOutput } from '../../application/commands/dto/transaction-failed-request.dto';
+import { type IRefundPendingTransactionsCommand } from '../../application/commands/refund-pending-transactions.command';
 import {
   type ITransactionBalanceRequestCommand,
   TransactionBalanceRequestCommandInput,
@@ -38,6 +39,8 @@ export class TransactionControllerKafka {
     private readonly _winRequestCommand: ITransactionWinRequestCommand,
     @Inject(CommandToken.TRANSACTION_REFUND_REQUEST)
     private readonly _refundRequestCommand: ITransactionRefundRequestCommand,
+    @Inject(CommandToken.REFUND_PENDING_TRANSACTIONS)
+    private readonly _refundPendingTransactionsCommand: IRefundPendingTransactionsCommand,
   ) {}
 
   @MessagePattern(EventType.TRANSACTION_BALANCE_REQUEST)
@@ -74,5 +77,14 @@ export class TransactionControllerKafka {
     TransactionRefundRequestCommandOutput | TransactionFailedRequestOutput
   > {
     return this._refundRequestCommand.execute(payload);
+  }
+
+  @MessagePattern(EventType.GAME_SESSION_INVALIDATED)
+  async handleGameSessionInvalidated(
+    @MessageQueuePayload() payload: { id: string },
+  ): Promise<void> {
+    await this._refundPendingTransactionsCommand.execute({
+      sessionId: payload.id,
+    });
   }
 }

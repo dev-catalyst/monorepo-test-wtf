@@ -9,6 +9,7 @@ import {
 } from '../common/di-tokens';
 import { EventType } from '../common/domain/event.interface';
 import { CreateTransactionCommand } from './application/commands/create-transaction.command';
+import { RefundPendingTransactionsCommand } from './application/commands/refund-pending-transactions.command';
 import { TransactionBalanceRequestCommand } from './application/commands/transaction-balance-request.command';
 import { TransactionBetRequestCommand } from './application/commands/transaction-bet-request.command';
 import { TransactionRefundRequestCommand } from './application/commands/transaction-refund-request.command';
@@ -56,6 +57,10 @@ import { HttpWebhookService } from './infrastructure/services/http-webhook.servi
     {
       provide: CommandToken.TRANSACTION_WIN_REQUEST,
       useClass: TransactionWinRequestCommand,
+    },
+    {
+      provide: CommandToken.REFUND_PENDING_TRANSACTIONS,
+      useClass: RefundPendingTransactionsCommand,
     },
   ],
   exports: [],

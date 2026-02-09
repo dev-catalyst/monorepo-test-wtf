@@ -9,6 +9,7 @@ import { TransactionAction } from '../../domain/enums/transaction-action.enum';
 
 import TransactionWhereInput = Prisma.TransactionWhereInput;
 import TransactionCreateInput = Prisma.TransactionCreateInput;
+import TransactionUpdateInput = Prisma.TransactionUpdateInput;
 
 export class TransactionMapper {
   static toDto(entity: TransactionEntity): Transaction {
@@ -74,6 +75,17 @@ export class TransactionMapper {
       ...{
         external_transaction_id: externalTransactionId || '',
       },
+    };
+  }
+
+  static toUpdateEntity(dto: Partial<Transaction>): TransactionUpdateInput {
+    return {
+      ...(dto.isRoundClosed !== undefined && {
+        is_round_closed: dto.isRoundClosed,
+      }),
+      ...(dto.externalTransactionId !== undefined && {
+        external_transaction_id: dto.externalTransactionId,
+      }),
     };
   }
 

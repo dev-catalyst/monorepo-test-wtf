@@ -47,10 +47,28 @@ export class GameSessionRepository
   async updateStatus(
     gameSessionId: string,
     status: GameSessionStatus,
-  ): Promise<void> {
-    await this.repositoryTx.update({
+  ): Promise<GameSession> {
+    const gameSession = await this.repositoryTx.update({
       where: { id: gameSessionId },
       data: { status },
     });
+
+    return GameSessionMapper.toDto(gameSession);
+  }
+
+  async updateStatusIfNot(
+    gameSessionId: string,
+    newStatus: GameSessionStatus,
+  ): Promise<GameSession | null> {
+    const result = await this.repositoryTx.updateMany({
+      where: { id: gameSessionId, status: { not: newStatus } },
+      data: { status: newStatus },
+    });
+
+    if (result.count === 0) {
+      return null;
+    }
+
+    return this.get({ gameSessionId });
   }
 }

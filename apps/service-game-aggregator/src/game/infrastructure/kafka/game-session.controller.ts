@@ -11,7 +11,7 @@ import {
 } from '../../application/commands/update-game-session.command';
 
 @Controller()
-export class GameControllerKafka {
+export class GameSessionControllerKafka {
   constructor(
     @Inject(CommandToken.UPDATE_GAME_SESSION)
     private readonly _updateGameSessionCommand: IUpdateGameSessionCommand,

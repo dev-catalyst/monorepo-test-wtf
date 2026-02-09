@@ -45,6 +45,20 @@ export class TransactionRepository
     return transactions.map(TransactionMapper.toDto);
   }
 
+  async update(
+    transactionId: string,
+    args: Partial<Transaction>,
+  ): Promise<Transaction> {
+    const data = TransactionMapper.toUpdateEntity(args);
+
+    const transaction = await this.repositoryTx.update({
+      where: { id: transactionId },
+      data,
+    });
+
+    return TransactionMapper.toDto(transaction);
+  }
+
   async create(args: Partial<Transaction>): Promise<Transaction> {
     const data = TransactionMapper.toCreateEntity(args);
 

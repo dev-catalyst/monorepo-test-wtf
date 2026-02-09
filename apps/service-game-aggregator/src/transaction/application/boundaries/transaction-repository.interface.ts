@@ -6,4 +6,9 @@ export interface ITransactionRepository {
   list(args: Partial<Transaction>): Promise<Transaction[]>;
 
   create(args: Transaction): Promise<Transaction>;
+
+  update(
+    transactionId: string,
+    args: Partial<Transaction>,
+  ): Promise<Transaction>;
 }

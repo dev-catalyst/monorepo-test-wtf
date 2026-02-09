@@ -3,6 +3,7 @@ import { Currency, IEventDispatcher, Language } from '@wtfstudios/common';
 import { EventType } from '../../../common/domain/event.interface';
 import { GameSessionStatus } from '../enums/game-session.enum';
 import { GameSessionInitEvent } from '../events/game-session-init.event';
+import { GameSessionInvalidatedEvent } from '../events/game-session-invalidated.event';
 
 export class GameSession {
   private readonly _gameSessionId!: string;
@@ -96,6 +97,14 @@ export class GameSession {
   initializeSession(eventDispatcher: IEventDispatcher) {
     eventDispatcher.register(
       new GameSessionInitEvent(EventType.GAME_SESSION_INITIALIZED, {
+        id: this._gameSessionId,
+      }),
+    );
+  }
+
+  invalidateSession(eventDispatcher: IEventDispatcher) {
+    eventDispatcher.register(
+      new GameSessionInvalidatedEvent(EventType.GAME_SESSION_INVALIDATED, {
         id: this._gameSessionId,
       }),
     );

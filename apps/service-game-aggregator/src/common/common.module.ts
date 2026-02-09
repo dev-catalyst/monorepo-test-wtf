@@ -21,6 +21,7 @@ import { HealthController } from './infrastructure/api/health.controller';
 import { DatabaseClientModule } from './infrastructure/db-client/db-client.module';
 import { JobQueueModule } from './infrastructure/job-queue/job-queue.module';
 import { MessageQueueModule } from './infrastructure/message-queue/message-queue.module';
+import { RedisModule } from './infrastructure/redis/redis.module';
 
 @Global()
 @Module({
@@ -59,6 +60,7 @@ import { MessageQueueModule } from './infrastructure/message-queue/message-queue
     DatabaseClientModule,
     JobQueueModule,
     MessageQueueModule,
+    RedisModule,
     MetricsModule.forRoot({
       prefix: 'game_aggregator_',
       appName: 'service-game-aggregator',

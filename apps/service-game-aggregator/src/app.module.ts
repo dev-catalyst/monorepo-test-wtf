@@ -16,6 +16,7 @@ import { CommonModule } from './common/common.module';
 import { MerchantGuard } from './common/infrastructure/guards/merchant.guard';
 import { GameModule } from './game/game.module';
 import { MerchantModule } from './merchant/merchant.module';
+import { ShutdownModule } from './shutdown/shutdown.module';
 import { TransactionModule } from './transaction/transaction.module';
 
 @Module({
@@ -26,6 +27,7 @@ import { TransactionModule } from './transaction/transaction.module';
     GameModule,
     MerchantModule,
     TransactionModule,
+    ShutdownModule,
   ],
   providers: [
     EventHandlerService,

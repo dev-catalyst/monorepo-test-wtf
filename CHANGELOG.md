@@ -1,5 +1,38 @@
 # Changelog
 
+## [1.2.0](https://github.com/wtfstudios1/wtf-monorepo/compare/v1.1.0...v1.2.0) (2026-02-12)
+
+
+### 🚀 Features
+
+* add session invalidation ([#127](https://github.com/wtfstudios1/wtf-monorepo/issues/127)) ([120ba4e](https://github.com/wtfstudios1/wtf-monorepo/commit/120ba4ec483a9927f55369fddb274842c0f6c6a7))
+* added application suffix to container name ([#132](https://github.com/wtfstudios1/wtf-monorepo/issues/132)) ([d9724d7](https://github.com/wtfstudios1/wtf-monorepo/commit/d9724d72869691218f816424b12443db1eff2170))
+* AggregatorAPIService added , GameRound mapper issues fixed ([#134](https://github.com/wtfstudios1/wtf-monorepo/issues/134)) ([979684a](https://github.com/wtfstudios1/wtf-monorepo/commit/979684ab822f98621be44d5e864a21a30c3ecce9))
+* **app:** initialize web game project with basic structure and configurations ([#124](https://github.com/wtfstudios1/wtf-monorepo/issues/124)) ([48b418d](https://github.com/wtfstudios1/wtf-monorepo/commit/48b418dcfe1cf2c256bb54664e0b8a922c5a1802))
+* **core:** PermissionBridge added ([#135](https://github.com/wtfstudios1/wtf-monorepo/issues/135)) ([6d27f6c](https://github.com/wtfstudios1/wtf-monorepo/commit/6d27f6c77cf7406fdab08b821bf742a5dc976741))
+* **game-royal-flush:** implement GameWrapper component for game client integration ([f98da37](https://github.com/wtfstudios1/wtf-monorepo/commit/f98da3770768235dfff453d9b0e39dcfe2a77b16))
+* implement loading screen and asset management for game ([#136](https://github.com/wtfstudios1/wtf-monorepo/issues/136)) ([ac30159](https://github.com/wtfstudios1/wtf-monorepo/commit/ac30159abae82b52a6beb6148ea09c49fc75b0f6))
+* LiveLeague Cron Settle fixes ([#140](https://github.com/wtfstudios1/wtf-monorepo/issues/140)) WTF-142 ([3c1bb10](https://github.com/wtfstudios1/wtf-monorepo/commit/3c1bb10584a4a7b5ed130667cb9abd35ab27036f))
+* migrate to sweeden ([#142](https://github.com/wtfstudios1/wtf-monorepo/issues/142)) ([8af9e23](https://github.com/wtfstudios1/wtf-monorepo/commit/8af9e23fc8047224b3ab73beba5f2dba5ccc8eb8))
+* **session:** implement session expiration and timeout handling ([#126](https://github.com/wtfstudios1/wtf-monorepo/issues/126)) ([944d438](https://github.com/wtfstudios1/wtf-monorepo/commit/944d43889143db76b8c6665c7241c6eaaf12c636))
+* **shutdown:** enhance shutdown guard and transaction handling ([#139](https://github.com/wtfstudios1/wtf-monorepo/issues/139)) WTF-128 ([3f2c671](https://github.com/wtfstudios1/wtf-monorepo/commit/3f2c671cb5b177657493854d32a410262ccb877a))
+* **shutdown:** Implement shutdown state storage and Redis cache ([#128](https://github.com/wtfstudios1/wtf-monorepo/issues/128)) WTF-126 ([661f4d7](https://github.com/wtfstudios1/wtf-monorepo/commit/661f4d789e103e1892533d006fec518db9568823))
+* **shutdown:** WTF-127 Create shutdown admin API endpoints ([#137](https://github.com/wtfstudios1/wtf-monorepo/issues/137)) ([4469649](https://github.com/wtfstudios1/wtf-monorepo/commit/44696491e8a562a3ef14b28cc648f4db7b28a054))
+
+
+### 🐛 Bugfixes
+
+* Fixed ECR url ([#144](https://github.com/wtfstudios1/wtf-monorepo/issues/144)) ([a95c7d3](https://github.com/wtfstudios1/wtf-monorepo/commit/a95c7d3843c327b4b2622503e131949c1fe78306))
+* Moved Vercel deployment to end of pipeline ([#131](https://github.com/wtfstudios1/wtf-monorepo/issues/131)) ([a034bb5](https://github.com/wtfstudios1/wtf-monorepo/commit/a034bb54d22dcf4ef37740c8b94278b6c672e176))
+* **shutdown:** integrate shutdown repository into db context and commands ([832dc9f](https://github.com/wtfstudios1/wtf-monorepo/commit/832dc9f32aa251692ea6c2e7f5f5aa95ca173c00))
+
+
+### 🧰 Maintenance
+
+* Pixi game template ([#133](https://github.com/wtfstudios1/wtf-monorepo/issues/133)) ([00898f0](https://github.com/wtfstudios1/wtf-monorepo/commit/00898f00b343d96a923e1fde8485b377dc542392))
+* **webpack:** remove unnecessary configurations ([9f12301](https://github.com/wtfstudios1/wtf-monorepo/commit/9f12301a5a163eff8236cdbc97c142f9c697dabb))
+* **webpack:** remove unnecessary configurations ([efb127c](https://github.com/wtfstudios1/wtf-monorepo/commit/efb127c8bc48e44693a12e38ac3946ba08a792ab))
+
 ## [1.1.0](https://github.com/wtfstudios1/wtf-monorepo/compare/v1.0.0...v1.1.0) (2026-01-27)
 
 

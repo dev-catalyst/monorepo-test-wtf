@@ -1,10 +1,8 @@
-import { Inject, Injectable, Scope } from '@nestjs/common';
+import { Injectable, Scope } from '@nestjs/common';
 
 import { Query } from '../../../common/application/query.interface';
-import { DbContextToken } from '../../../common/di-tokens';
 import { ShutdownState } from '../../domain/entities/shutdown-state.entity';
 import { ShutdownLevel } from '../../domain/enums/shutdown-level.enum';
-import type { IShutdownRepository } from '../boundaries/shutdown-repository.interface';
 
 export class GetShutdownHistoryQueryInput {
   level?: ShutdownLevel;
@@ -22,14 +20,11 @@ export class GetShutdownHistoryQuery
   extends Query<GetShutdownHistoryQueryInput, ShutdownState[]>
   implements IGetShutdownHistoryQuery
 {
-  constructor(
-    @Inject(DbContextToken.SHUTDOWN_REPOSITORY)
-    private readonly _shutdownRepository: IShutdownRepository,
-  ) {
+  constructor() {
     super();
   }
 
   protected async implementation(): Promise<ShutdownState[]> {
-    return this._shutdownRepository.findHistory(this._input);
+    return this._dbContext.shutdownRepository.findHistory(this._input);
   }
 }

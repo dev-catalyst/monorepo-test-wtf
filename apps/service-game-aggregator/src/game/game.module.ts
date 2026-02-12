@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { CommandToken, QueryToken } from '../common/di-tokens';
 import { MerchantModule } from '../merchant/merchant.module';
 import { InitGameSessionCommand } from './application/commands/init-game-session.command';
+import { InvalidateSessionCommand } from './application/commands/invalidate-session.command';
 import { UpdateGameSessionCommand } from './application/commands/update-game-session.command';
 import { ListGamesQuery } from './application/queries/list-games.query';
 import { GameSessionController } from './infrastructure/api/game-session.controller';
@@ -29,6 +30,10 @@ import { GameSessionControllerKafka } from './infrastructure/kafka/game-session.
     {
       provide: CommandToken.UPDATE_GAME_SESSION,
       useClass: UpdateGameSessionCommand,
+    },
+    {
+      provide: CommandToken.INVALIDATE_GAME_SESSION,
+      useClass: InvalidateSessionCommand,
     },
     SessionExpirationProcessor,
   ],

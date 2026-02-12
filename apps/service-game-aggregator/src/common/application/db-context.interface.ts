@@ -1,8 +1,9 @@
-import { Prisma } from '@wtfstudios/db';
+import { Prisma } from '@wtfstudios/db-client-aggregator';
 
 import { IGameRepository } from '../../game/application/boundaries/game-repository.interface';
 import { IGameSessionRepository } from '../../game/application/boundaries/game-session-repository.interface';
 import { IMerchantRepository } from '../../merchant/application/boundaries/merchant-repository.interface';
+import type { IShutdownRepository } from '../../shutdown/application/boundaries/shutdown-repository.interface';
 import { ITransactionRepository } from '../../transaction/application/boundaries/transaction-repository.interface';
 
 export interface IDbContext {
@@ -13,6 +14,8 @@ export interface IDbContext {
   get merchantRepository(): IMerchantRepository;
 
   get transactionRepository(): ITransactionRepository;
+
+  get shutdownRepository(): IShutdownRepository;
 
   get transactionClient(): Prisma.TransactionClient | null;
 

@@ -109,9 +109,9 @@ services:
       - KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS=kafka:9093
       - KAFKA_CLUSTERS_0_ZOOKEEPER=zookeeper:2181
       - KAFKA_CLUSTERS_1_NAME=stage
-      - KAFKA_CLUSTERS_1_BOOTSTRAPSERVERS=b-1.wtfleagues.i4qvn4.c4.kafka.eu-west-2.amazonaws.com:9092,b-2.wtfleagues.i4qvn4.c4.kafka.eu-west-2.amazonaws.com:9092,b-3.wtfleagues.i4qvn4.c4.kafka.eu-west-2.amazonaws.com:9092
+      - KAFKA_CLUSTERS_1_BOOTSTRAPSERVERS=b-1.wtfleagues.zeyi1g.c4.kafka.eu-north-1.amazonaws.com:9092,b-3.wtfleagues.zeyi1g.c4.kafka.eu-north-1.amazonaws.com:9092,b-2.wtfleagues.zeyi1g.c4.kafka.eu-north-1.amazonaws.com:9092
       - KAFKA_CLUSTERS_2_NAME=production
-      - KAFKA_CLUSTERS_2_BOOTSTRAPSERVERS=b-2.wtfleagues.xtq8u7.c3.kafka.eu-west-2.amazonaws.com:9092,b-3.wtfleagues.xtq8u7.c3.kafka.eu-west-2.amazonaws.com:9092,b-1.wtfleagues.xtq8u7.c3.kafka.eu-west-2.amazonaws.com:9092
+      - KAFKA_CLUSTERS_2_BOOTSTRAPSERVERS=b-1.wtfleagues.ii4gwl.c3.kafka.eu-north-1.amazonaws.com:9092,b-3.wtfleagues.ii4gwl.c3.kafka.eu-north-1.amazonaws.com:9092,b-2.wtfleagues.ii4gwl.c3.kafka.eu-north-1.amazonaws.com:9092
     networks:
       - wtfstudios
   db-migrations:

@@ -2,11 +2,11 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 
 import type Redis from 'ioredis';
 
-import { DIToken, DbContextToken } from '../../../common/di-tokens';
+import { type IDbContext } from '../../../common/application/db-context.interface';
+import { DIToken } from '../../../common/di-tokens';
 import { ShutdownCheckResult } from '../../domain/dtos/shutdown-check-result.dto';
 import { ShutdownState } from '../../domain/entities/shutdown-state.entity';
 import { ShutdownLevel } from '../../domain/enums/shutdown-level.enum';
-import type { IShutdownRepository } from '../boundaries/shutdown-repository.interface';
 
 @Injectable()
 export class ShutdownCacheService {
@@ -17,8 +17,10 @@ export class ShutdownCacheService {
   constructor(
     @Inject(DIToken.REDIS_CLIENT)
     private readonly redis: Redis,
-    @Inject(DbContextToken.SHUTDOWN_REPOSITORY)
-    private readonly shutdownRepository: IShutdownRepository,
+    // @Inject(DbContextToken.SHUTDOWN_REPOSITORY)
+    // private readonly shutdownRepository: IShutdownRepository,
+    @Inject(DIToken.DB_CONTEXT)
+    private readonly _dbContext: IDbContext,
   ) {}
 
   // Build cache key based on level
@@ -151,7 +153,8 @@ export class ShutdownCacheService {
 
   // Sync cache from database (for startup or recovery)
   async syncFromDatabase(): Promise<void> {
-    const activeShutdowns = await this.shutdownRepository.findAllActive();
+    const activeShutdowns =
+      await this._dbContext.shutdownRepository.findAllActive();
     for (const shutdown of activeShutdowns) {
       await this.setShutdown(shutdown);
     }

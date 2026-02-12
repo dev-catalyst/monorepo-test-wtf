@@ -3,11 +3,10 @@ import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 
 import { Command } from '../../../common/application/command.interface';
-import { DbContextToken } from '../../../common/di-tokens';
+import { ServiceToken } from '../../../common/di-tokens';
 import { ShutdownState } from '../../domain/entities/shutdown-state.entity';
 import { ShutdownLevel } from '../../domain/enums/shutdown-level.enum';
 import { ShutdownLiftedEvent } from '../../domain/events/shutdown-lifted.event';
-import type { IShutdownRepository } from '../boundaries/shutdown-repository.interface';
 import { ShutdownCacheService } from '../services/shutdown-cache.service';
 
 export class LiftShutdownCommandInput {
@@ -27,8 +26,7 @@ export class LiftShutdownCommand
   implements ILiftShutdownCommand
 {
   constructor(
-    @Inject(DbContextToken.SHUTDOWN_REPOSITORY)
-    private readonly _shutdownRepository: IShutdownRepository,
+    @Inject(ServiceToken.SHUTDOWN_CACHE)
     private readonly _shutdownCache: ShutdownCacheService,
   ) {
     super();
@@ -37,7 +35,7 @@ export class LiftShutdownCommand
   protected async implementation(): Promise<ShutdownState> {
     const { level, gameId, merchantId, liftedBy } = this._input;
 
-    const shutdown = await this._shutdownRepository.findActive(
+    const shutdown = await this._dbContext.shutdownRepository.findActive(
       level,
       gameId,
       merchantId,
@@ -48,7 +46,10 @@ export class LiftShutdownCommand
     }
 
     // Update database
-    const lifted = await this._shutdownRepository.lift(shutdown.id, liftedBy);
+    const lifted = await this._dbContext.shutdownRepository.lift(
+      shutdown.id,
+      liftedBy,
+    );
 
     // Clear cache
     await this._shutdownCache.clearShutdown(level, gameId, merchantId);

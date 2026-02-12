@@ -1,10 +1,9 @@
 import { Inject, Injectable, Scope } from '@nestjs/common';
 
 import { Query } from '../../../common/application/query.interface';
-import { DbContextToken } from '../../../common/di-tokens';
+import { ServiceToken } from '../../../common/di-tokens';
 import { ShutdownCheckResult } from '../../domain/dtos/shutdown-check-result.dto';
 import { ShutdownState } from '../../domain/entities/shutdown-state.entity';
-import type { IShutdownRepository } from '../boundaries/shutdown-repository.interface';
 import { ShutdownCacheService } from '../services/shutdown-cache.service';
 
 export class GetShutdownStatusQueryInput {
@@ -28,8 +27,7 @@ export class GetShutdownStatusQuery
   implements IGetShutdownStatusQuery
 {
   constructor(
-    @Inject(DbContextToken.SHUTDOWN_REPOSITORY)
-    private readonly _shutdownRepository: IShutdownRepository,
+    @Inject(ServiceToken.SHUTDOWN_CACHE)
     private readonly _shutdownCache: ShutdownCacheService,
   ) {
     super();
@@ -42,7 +40,7 @@ export class GetShutdownStatusQuery
       return this._shutdownCache.isShutdown(gameId, merchantId);
     }
 
-    const active = await this._shutdownRepository.findAllActive();
+    const active = await this._dbContext.shutdownRepository.findAllActive();
     return {
       isShutdown: active.length > 0,
       activeShutdowns: active,

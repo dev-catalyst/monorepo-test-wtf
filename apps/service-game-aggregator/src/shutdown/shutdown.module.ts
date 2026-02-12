@@ -1,11 +1,6 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 
-import {
-  CommandToken,
-  DbContextToken,
-  QueryToken,
-  ServiceToken,
-} from '../common/di-tokens';
+import { CommandToken, QueryToken, ServiceToken } from '../common/di-tokens';
 import { LiftShutdownCommand } from './application/commands/lift-shutdown.command';
 import { TriggerShutdownCommand } from './application/commands/trigger-shutdown.command';
 import { GetActiveShutdownsQuery } from './application/queries/get-active-shutdowns.query';
@@ -13,20 +8,15 @@ import { GetShutdownHistoryQuery } from './application/queries/get-shutdown-hist
 import { GetShutdownStatusQuery } from './application/queries/get-shutdown-status.query';
 import { ShutdownCacheService } from './application/services/shutdown-cache.service';
 import { ShutdownController } from './infrastructure/api/shutdown.controller';
-import { ShutdownRepository } from './infrastructure/persistence/shutdown.repository';
 
+@Global()
 @Module({
   imports: [],
   controllers: [ShutdownController],
   providers: [
-    ShutdownCacheService,
     {
       provide: ServiceToken.SHUTDOWN_CACHE,
-      useExisting: ShutdownCacheService,
-    },
-    {
-      provide: DbContextToken.SHUTDOWN_REPOSITORY,
-      useClass: ShutdownRepository,
+      useClass: ShutdownCacheService,
     },
     {
       provide: CommandToken.TRIGGER_SHUTDOWN,
@@ -49,6 +39,11 @@ import { ShutdownRepository } from './infrastructure/persistence/shutdown.reposi
       useClass: GetShutdownHistoryQuery,
     },
   ],
-  exports: [ServiceToken.SHUTDOWN_CACHE, DbContextToken.SHUTDOWN_REPOSITORY],
+  exports: [
+    {
+      provide: ServiceToken.SHUTDOWN_CACHE,
+      useClass: ShutdownCacheService,
+    },
+  ],
 })
 export class ShutdownModule {}

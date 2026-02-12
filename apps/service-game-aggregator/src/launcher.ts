@@ -13,8 +13,6 @@ import { json, urlencoded } from 'express';
 import { SwaggerService, getKafkaConfig } from '@wtfstudios/common';
 
 import { AppModule } from './app.module';
-import { ServiceToken } from './common/di-tokens';
-import type { IShutdownCacheService } from './shutdown/application/boundaries/shutdown-cache-service.interface';
 
 const env = process.env;
 
@@ -40,7 +38,6 @@ export default class Launcher {
 
     this.initMiddleware();
     this.initSwagger();
-    await this.initShutdownCache();
 
     const port = env.GAME_AGGREGATOR_HTTP_PORT || 1180;
     this._app.enableShutdownHooks();
@@ -88,20 +85,6 @@ export default class Launcher {
       description: 'API for WTF Game Integration Service',
       version: '1.0',
     });
-  }
-
-  async initShutdownCache(): Promise<void> {
-    try {
-      this._logger.log('Initializing shutdown cache from database...');
-      const shutdownCacheService = this._app.get<IShutdownCacheService>(
-        ServiceToken.SHUTDOWN_CACHE,
-      );
-      await shutdownCacheService.syncFromDatabase();
-      this._logger.log('Shutdown cache initialized successfully');
-    } catch (error) {
-      this._logger.error('Failed to initialize shutdown cache:', error);
-      throw error;
-    }
   }
 
   private _nestOptions() {

@@ -1,7 +1,7 @@
 ingress:
   external:
     alb:
-      securityGroupIds: [ sg-0e302cdb912f27b1a ]
+      securityGroupIds: [ sg-0a3b50fe21183e1cd ]
     hosts:
       - "aggregator.wtfleagues.com"
 
@@ -13,10 +13,10 @@ configuration:
   autoMigration:
     enabled: true
   redis:
-    url: wtfleagues-valkey-001.itmmos.0001.euw2.cache.amazonaws.com
+    url: wtfleagues-valkey-001.amezqc.0001.eun1.cache.amazonaws.com
   sentry:
     environment: production
-  kafkaBrokers: b-2.wtfleagues.xtq8u7.c3.kafka.eu-west-2.amazonaws.com:9092,b-3.wtfleagues.xtq8u7.c3.kafka.eu-west-2.amazonaws.com:9092,b-1.wtfleagues.xtq8u7.c3.kafka.eu-west-2.amazonaws.com:9092
+  kafkaBrokers: b-1.wtfleagues.ii4gwl.c3.kafka.eu-north-1.amazonaws.com:9092,b-3.wtfleagues.ii4gwl.c3.kafka.eu-north-1.amazonaws.com:9092,b-2.wtfleagues.ii4gwl.c3.kafka.eu-north-1.amazonaws.com:9092
   nodeEnv: production
   aggregator:
     apiUrl: "https://aggregator.wtfleagues.com/api/transactions/wtf"

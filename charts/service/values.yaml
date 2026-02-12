@@ -18,7 +18,7 @@ configuration:
   redis:
     url: ~
     port: 6379
-  awsRegion: eu-west-2
+  awsRegion: eu-north-1
   autoMigration:
     enabled: true
     image: 154645498551.dkr.ecr.eu-west-2.amazonaws.com/service-game-aggregator

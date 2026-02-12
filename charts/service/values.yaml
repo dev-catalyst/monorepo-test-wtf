@@ -21,7 +21,7 @@ configuration:
   awsRegion: eu-north-1
   autoMigration:
     enabled: true
-    image: 154645498551.dkr.ecr.eu-west-2.amazonaws.com/service-game-aggregator
+    image: 154645498551.dkr.ecr.eu-north-1.amazonaws.com/service-game-aggregator
     resources:
       requests:
         cpu: 250m
@@ -36,7 +36,7 @@ deployments:
   service-game-aggregator:
     enabled: true
     name: service-game-aggregator
-    image: 154645498551.dkr.ecr.eu-west-2.amazonaws.com/service-game-aggregator
+    image: 154645498551.dkr.ecr.eu-north-1.amazonaws.com/service-game-aggregator
     httpPort: 1180
     replicas: 2
     resources:
@@ -55,7 +55,7 @@ deployments:
   service-league-management:
     enabled: true
     name: service-league-management
-    image: 154645498551.dkr.ecr.eu-west-2.amazonaws.com/service-league-management
+    image: 154645498551.dkr.ecr.eu-north-1.amazonaws.com/service-league-management
     httpPort: 1280
     replicas: 2
     resources:
@@ -74,7 +74,7 @@ deployments:
   service-game-gateway:
     enabled: true
     name: service-game-gateway
-    image: 154645498551.dkr.ecr.eu-west-2.amazonaws.com/service-game-gateway
+    image: 154645498551.dkr.ecr.eu-north-1.amazonaws.com/service-game-gateway
     httpPort: 1380
     replicas: 2
     resources:

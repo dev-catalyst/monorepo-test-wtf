@@ -1,122 +1,100 @@
-import {
-  BadRequestException,
-  ConflictException,
-  Inject,
-  Injectable,
-  Scope,
-} from '@nestjs/common';
+import { ConflictException, Injectable, Scope } from '@nestjs/common';
 
-import { randomUUID } from 'node:crypto';
+import {
+  IsEnum,
+  IsNotEmpty,
+  IsString,
+  IsUUID,
+  ValidateIf,
+} from 'class-validator';
 
 import { Command } from '../../../common/application/command.interface';
-import { ServiceToken } from '../../../common/di-tokens';
-import { ShutdownState } from '../../domain/entities/shutdown-state.entity';
+import { Shutdown } from '../../domain/entities/shutdown.entity';
 import { ShutdownLevel } from '../../domain/enums/shutdown-level.enum';
-import { ShutdownTriggeredEvent } from '../../domain/events/shutdown-triggered.event';
-import { ShutdownCacheService } from '../services/shutdown-cache.service';
 
 export class TriggerShutdownCommandInput {
+  @IsEnum(ShutdownLevel)
   level!: ShutdownLevel;
-  gameId?: string;
-  merchantId?: string;
+
+  @ValidateIf(
+    (o) =>
+      o.level === ShutdownLevel.GAME || o.level === ShutdownLevel.GAME_MERCHANT,
+  )
+  @IsNotEmpty({
+    message: 'game_id is required for GAME and GAME_MERCHANT levels',
+  })
+  @IsUUID(undefined, { message: 'game_id must be a valid UUID' })
+  game_id?: string;
+
+  @ValidateIf(
+    (o) =>
+      o.level === ShutdownLevel.MERCHANT ||
+      o.level === ShutdownLevel.GAME_MERCHANT,
+  )
+  @IsNotEmpty({
+    message: 'merchant_id is required for MERCHANT and GAME_MERCHANT levels',
+  })
+  @IsUUID(undefined, { message: 'merchant_id must be a valid UUID' })
+  merchant_id?: string;
+
+  @IsString()
+  @IsNotEmpty()
   reason!: string;
-  initiatedBy!: string;
-  confirmSystemShutdown?: boolean;
+}
+
+export class TriggerShutdownCommandOutput {
+  id!: string;
+  level!: ShutdownLevel;
+  reason!: string;
 }
 
 export interface ITriggerShutdownCommand {
-  execute(input: TriggerShutdownCommandInput): Promise<ShutdownState>;
+  execute(
+    input: TriggerShutdownCommandInput,
+  ): Promise<TriggerShutdownCommandOutput>;
 }
 
 @Injectable({ scope: Scope.REQUEST })
 export class TriggerShutdownCommand
-  extends Command<TriggerShutdownCommandInput, ShutdownState>
+  extends Command<TriggerShutdownCommandInput, TriggerShutdownCommandOutput>
   implements ITriggerShutdownCommand
 {
-  constructor(
-    @Inject(ServiceToken.SHUTDOWN_CACHE)
-    private readonly _shutdownCache: ShutdownCacheService,
-  ) {
+  constructor() {
     super();
   }
 
-  protected async implementation(): Promise<ShutdownState> {
-    const { level, gameId, merchantId, reason, initiatedBy } = this._input;
-
-    // Require confirmation for system-wide shutdown
-    if (level === ShutdownLevel.SYSTEM && !this._input.confirmSystemShutdown) {
-      throw new BadRequestException(
-        'System-wide shutdown requires confirmSystemShutdown=true',
-      );
-    }
-
-    // Validate level-specific requirements
-    this.validateTriggerData();
+  protected async implementation(): Promise<TriggerShutdownCommandOutput> {
+    const { level, game_id, merchant_id, reason } = this._input;
 
     // Check if already shutdown at this level
     const existing = await this._dbContext.shutdownRepository.findActive(
       level,
-      gameId,
-      merchantId,
+      game_id,
+      merchant_id,
     );
 
     if (existing) {
-      throw new ConflictException('Shutdown already active at this level');
+      throw new ConflictException(`SHUTDOWN:${level}; Already active.`);
     }
 
     // Create shutdown record
-    const shutdown = await this._dbContext.shutdownRepository.create({
-      level,
-      gameId,
-      merchantId,
-      reason,
-      initiatedBy,
-    });
-
-    // Update cache
-    await this._shutdownCache.setShutdown(shutdown);
-
-    // Register event (dispatched automatically by Command base class after commit)
-    this._eventDispatcher.register(
-      new ShutdownTriggeredEvent(randomUUID(), {
-        shutdownId: shutdown.id,
-        level: shutdown.level,
-        gameId: shutdown.gameId,
-        merchantId: shutdown.merchantId,
-        reason: shutdown.reason,
-        initiatedBy: shutdown.initiatedBy,
-        initiatedAt: shutdown.initiatedAt,
+    const shutdown = await this._dbContext.shutdownRepository.create(
+      new Shutdown({
+        level,
+        gameId: game_id,
+        merchantId: merchant_id,
+        isActive: true,
+        reason,
       }),
     );
 
-    return shutdown;
-  }
+    // Kafka consumer handles cache update via SHUTDOWN_INITIALIZED event
+    shutdown.initializeShutdown(this._eventDispatcher);
 
-  private validateTriggerData(): void {
-    const { level, gameId, merchantId } = this._input;
-
-    switch (level) {
-      case ShutdownLevel.SYSTEM:
-        break;
-      case ShutdownLevel.GAME:
-        if (!gameId) {
-          throw new BadRequestException('gameId required for GAME level');
-        }
-        break;
-      case ShutdownLevel.MERCHANT:
-        if (!merchantId) {
-          throw new BadRequestException(
-            'merchantId required for MERCHANT level',
-          );
-        }
-        break;
-      case ShutdownLevel.GAME_MERCHANT:
-        if (!gameId || !merchantId) {
-          throw new BadRequestException(
-            'Both gameId and merchantId required for GAME_MERCHANT level',
-          );
-        }
-        break;
-    }
+    return {
+      id: shutdown.shutdownId,
+      level: shutdown.level,
+      reason: shutdown.reason,
+    };
   }
 }

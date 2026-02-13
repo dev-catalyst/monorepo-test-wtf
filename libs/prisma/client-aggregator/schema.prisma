@@ -90,22 +90,25 @@ model Transaction {
   @@map("transactions")
 }
 
-model ShutdownStates {
-  id           String      @id @default(uuid(7))
-  level        String    @db.VarChar(30)   // SYSTEM, GAME, MERCHANT, GAME_MERCHANT
-  game_id      String?   @db.Uuid
-  merchant_id  String?   @db.Uuid
-  is_active    Boolean   @default(true)
-  reason       String    @db.VarChar(500)
-  initiated_by String    @db.VarChar(255)  // Admin user ID or SYSTEM
-  initiated_at DateTime  @default(now()) @db.Timestamptz(6)
-  lifted_at    DateTime? @db.Timestamptz(6)
-  lifted_by    String?   @db.VarChar(255)
-  metadata     Json?                        // Additional context
+model Shutdowns {
+  id          String   @id @default(uuid(7))
+  level       String   @db.VarChar(30) // SYSTEM, GAME, MERCHANT, GAME_MERCHANT
+  game_id     String?  @db.Uuid
+  merchant_id String?  @db.Uuid
+  is_active   Boolean  @default(true)
+  reason      String   @db.VarChar(500)
+  // initiated_by String    @db.VarChar(255) // Admin user ID or SYSTEM
+  // initiated_at DateTime  @default(now()) @db.Timestamptz(6)
+  // lifted_at    DateTime? @db.Timestamptz(6)
+  // lifted_by    String?   @db.VarChar(255)
+  metadata    Json? // Additional context
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
 
   @@unique([level, game_id, merchant_id, is_active])
   @@index([is_active])
   @@index([game_id])
   @@index([merchant_id])
   @@index([level])
+  @@map("shutdowns")
 }

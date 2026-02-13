@@ -94,8 +94,6 @@ export class FakeMerchantServer {
         const body = await this.parseBody(req);
         const request = body as MerchantRequest;
 
-        console.log(`[FakeMerchantServer] Received webhook request:`, request);
-
         // Validate required fields based on action type
         if (!request.action) {
           this.sendJson(res, 200, {
@@ -131,11 +129,6 @@ export class FakeMerchantServer {
 
         // Process the request using the fake merchant API
         const response = await fakeMerchantAPI.processRequest(request);
-
-        console.log(
-          `[FakeMerchantServer] Processed ${request.action} for player ${request.player_id}:`,
-          response,
-        );
 
         // Return the response (always with HTTP 200 as per merchant API spec)
         this.sendJson(res, 200, response);
@@ -248,9 +241,6 @@ export class FakeMerchantServer {
           console.log(`[FakeMerchantServer] Started on port ${this.port}`);
           console.log(
             `[FakeMerchantServer] Webhook endpoint: http://localhost:${this.port}/webhook`,
-          );
-          console.log(
-            `[FakeMerchantServer] Health check: http://localhost:${this.port}/health`,
           );
           resolve();
         });

@@ -17,14 +17,8 @@ export class AdminGuard implements CanActivate {
     const adminApiKey = this._configService.get<string>('ADMIN_API_KEY');
 
     if (!apiKey || !adminApiKey || apiKey !== adminApiKey) {
-      throw new UnauthorizedException('Invalid admin credentials');
+      throw new UnauthorizedException('Invalid credentials');
     }
-
-    // Set admin context
-    request.adminUser = {
-      userId: 'admin',
-      apiKey: apiKey,
-    };
 
     return true;
   }

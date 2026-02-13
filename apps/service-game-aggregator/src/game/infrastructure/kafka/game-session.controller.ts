@@ -24,6 +24,11 @@ export class GameSessionControllerKafka {
     const input = new UpdateGameSessionCommandInput();
     input.gameSessionId = payload.id;
 
-    await this._updateGameSessionCommand.execute(input);
+    try {
+      await this._updateGameSessionCommand.execute(input);
+    } catch (e) {
+      // TODO: Implement proper error handling and logging here
+      console.log(e);
+    }
   }
 }

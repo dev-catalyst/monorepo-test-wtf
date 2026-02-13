@@ -29,20 +29,22 @@ export class SessionExpirationProcessor extends WorkerHost {
     }
 
     const { sessionId } = job.data;
-    this._logger.log(`Processing session expiration for session ${sessionId}`);
+    this._logger.log(`JOB_DISPATCHER:${job.id}; Processing`);
 
     const session = await this._databaseClient.gameSession.findUnique({
       where: { id: sessionId },
     });
 
     if (!session) {
-      this._logger.warn(`Session ${sessionId} not found, skipping expiration`);
+      this._logger.warn(
+        `JOB_DISPATCHER:${job.id}; Session ${sessionId} not found`,
+      );
       return;
     }
 
     if (session.status !== GameSessionStatus.ACTIVE) {
       this._logger.debug(
-        `Session ${sessionId} is not ACTIVE (status: ${session.status}), skipping`,
+        `JOB_DISPATCHER:${job.id}; Session ${sessionId} is not ACTIVE (status: ${session.status})`,
       );
       return;
     }
@@ -58,6 +60,6 @@ export class SessionExpirationProcessor extends WorkerHost {
       }),
     );
 
-    this._logger.log(`Session ${sessionId} expired successfully`);
+    this._logger.log(`JOB_DISPATCHER:${job.id}; Session ${sessionId} expired`);
   }
 }

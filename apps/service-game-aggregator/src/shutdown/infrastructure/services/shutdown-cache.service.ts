@@ -5,7 +5,7 @@ import type Redis from 'ioredis';
 import { type IDbContext } from '../../../common/application/db-context.interface';
 import { DIToken } from '../../../common/di-tokens';
 import { ShutdownCheckResult } from '../../domain/dtos/shutdown-check-result.dto';
-import { ShutdownState } from '../../domain/entities/shutdown-state.entity';
+import { Shutdown } from '../../domain/entities/shutdown.entity';
 import { ShutdownLevel } from '../../domain/enums/shutdown-level.enum';
 
 @Injectable()
@@ -62,7 +62,7 @@ export class ShutdownCacheService {
 
   // Set shutdown state in cache
   // If the shutdown is inactive, it removes the cache entry instead of storing it
-  async setShutdown(state: ShutdownState): Promise<void> {
+  async setShutdown(state: Shutdown): Promise<void> {
     if (!state.isActive) {
       // Don't cache inactive shutdowns - remove them from cache instead
       await this.clearShutdown(state.level, state.gameId, state.merchantId);
@@ -76,7 +76,6 @@ export class ShutdownCacheService {
       JSON.stringify({
         isActive: state.isActive,
         reason: state.reason,
-        initiatedAt: state.initiatedAt,
       }),
     );
   }

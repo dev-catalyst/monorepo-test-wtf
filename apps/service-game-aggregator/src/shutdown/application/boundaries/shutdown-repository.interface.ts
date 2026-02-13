@@ -1,16 +1,15 @@
-import { CreateShutdownDto } from '../../domain/dtos/create-shutdown.dto';
 import { ShutdownHistoryFilters } from '../../domain/dtos/shutdown-history-filters.dto';
-import { ShutdownState } from '../../domain/entities/shutdown-state.entity';
+import { Shutdown } from '../../domain/entities/shutdown.entity';
 import { ShutdownLevel } from '../../domain/enums/shutdown-level.enum';
 
 export interface IShutdownRepository {
-  create(data: CreateShutdownDto): Promise<ShutdownState>;
+  create(args: Shutdown): Promise<Shutdown>;
   findActive(
     level: ShutdownLevel,
     gameId?: string,
     merchantId?: string,
-  ): Promise<ShutdownState | null>;
-  findAllActive(): Promise<ShutdownState[]>;
-  lift(id: string, liftedBy: string): Promise<ShutdownState>;
-  findHistory(filters: ShutdownHistoryFilters): Promise<ShutdownState[]>;
+  ): Promise<Shutdown | null>;
+  findAllActive(): Promise<Shutdown[]>;
+  lift(id: string): Promise<Shutdown>;
+  findHistory(filters: ShutdownHistoryFilters): Promise<Shutdown[]>;
 }

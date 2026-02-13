@@ -25,14 +25,14 @@ export class JobQueueBullMQService implements IJobQueue {
       if (existingJob) {
         await existingJob.remove();
         this._logger.debug(
-          `Removed existing job ${options.jobId} for reschedule`,
+          `JOB_DISPATCHER:${options.jobId}; Clean up existing job.`,
         );
       }
     }
 
     await this._queue.add(jobName, data, options);
     this._logger.log(
-      `Job added: ${jobName}${options?.jobId ? ` (id: ${options.jobId})` : ''}${options?.delay ? ` (delay: ${options.delay}ms)` : ''}`,
+      `JOB_DISPATCHER:${options?.jobId}; added, ${options?.delay ? ` (delay: ${options.delay}ms)` : ''}`,
     );
   }
 
@@ -40,7 +40,7 @@ export class JobQueueBullMQService implements IJobQueue {
     const job = await this._queue.getJob(jobId);
     if (job) {
       await job.remove();
-      this._logger.log(`Job removed: ${jobId}`);
+      this._logger.log(`JOB_DISPATCHER:${jobId}; Removed.`);
     }
   }
 }

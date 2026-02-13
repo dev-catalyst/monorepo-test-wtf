@@ -1,39 +1,47 @@
-import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
+import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 
-import { randomUUID } from 'node:crypto';
+import { IsEnum, IsOptional, IsUUID } from 'class-validator';
 
 import { Command } from '../../../common/application/command.interface';
-import { ServiceToken } from '../../../common/di-tokens';
-import { ShutdownState } from '../../domain/entities/shutdown-state.entity';
 import { ShutdownLevel } from '../../domain/enums/shutdown-level.enum';
-import { ShutdownLiftedEvent } from '../../domain/events/shutdown-lifted.event';
-import { ShutdownCacheService } from '../services/shutdown-cache.service';
 
 export class LiftShutdownCommandInput {
+  @IsEnum(ShutdownLevel)
+  level!: ShutdownLevel;
+
+  @IsOptional()
+  @IsUUID()
+  gameId?: string;
+
+  @IsOptional()
+  @IsUUID()
+  merchantId?: string;
+}
+
+export class LiftShutdownCommandOutput {
+  shutdownId!: string;
   level!: ShutdownLevel;
   gameId?: string;
   merchantId?: string;
-  liftedBy!: string;
+  isActive!: boolean;
+  reason!: string;
 }
 
 export interface ILiftShutdownCommand {
-  execute(input: LiftShutdownCommandInput): Promise<ShutdownState>;
+  execute(input: LiftShutdownCommandInput): Promise<LiftShutdownCommandOutput>;
 }
 
 @Injectable({ scope: Scope.REQUEST })
 export class LiftShutdownCommand
-  extends Command<LiftShutdownCommandInput, ShutdownState>
+  extends Command<LiftShutdownCommandInput, LiftShutdownCommandOutput>
   implements ILiftShutdownCommand
 {
-  constructor(
-    @Inject(ServiceToken.SHUTDOWN_CACHE)
-    private readonly _shutdownCache: ShutdownCacheService,
-  ) {
+  constructor() {
     super();
   }
 
-  protected async implementation(): Promise<ShutdownState> {
-    const { level, gameId, merchantId, liftedBy } = this._input;
+  protected async implementation(): Promise<LiftShutdownCommandOutput> {
+    const { level, gameId, merchantId } = this._input;
 
     const shutdown = await this._dbContext.shutdownRepository.findActive(
       level,
@@ -47,25 +55,18 @@ export class LiftShutdownCommand
 
     // Update database
     const lifted = await this._dbContext.shutdownRepository.lift(
-      shutdown.id,
-      liftedBy,
+      shutdown.shutdownId,
     );
 
-    // Clear cache
-    await this._shutdownCache.clearShutdown(level, gameId, merchantId);
+    lifted.liftShutdown(this._eventDispatcher);
 
-    // Register event (dispatched automatically by Command base class after commit)
-    this._eventDispatcher.register(
-      new ShutdownLiftedEvent(randomUUID(), {
-        shutdownId: lifted.id,
-        level: lifted.level,
-        gameId: lifted.gameId,
-        merchantId: lifted.merchantId,
-        liftedBy,
-        liftedAt: lifted.liftedAt!,
-      }),
-    );
-
-    return lifted;
+    return {
+      shutdownId: lifted.shutdownId,
+      level: lifted.level,
+      gameId: lifted.gameId,
+      merchantId: lifted.merchantId,
+      isActive: lifted.isActive,
+      reason: lifted.reason,
+    };
   }
 }

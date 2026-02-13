@@ -3,18 +3,17 @@ import { Event } from '@wtfstudios/common';
 import { EventType } from '../../../common/domain/event.interface';
 import { ShutdownLevel } from '../enums/shutdown-level.enum';
 
-export interface ShutdownLiftedEventPayload {
+export interface ShutdownLiftedPayload {
   shutdownId: string;
   level: ShutdownLevel;
   gameId?: string;
   merchantId?: string;
-  liftedBy: string;
-  liftedAt: Date;
+  reason: string;
 }
 
 export class ShutdownLiftedEvent extends Event<
   EventType,
-  ShutdownLiftedEventPayload
+  ShutdownLiftedPayload
 > {
   eventType = EventType.SHUTDOWN_LIFTED;
 }

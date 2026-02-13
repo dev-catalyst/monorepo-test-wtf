@@ -1,9 +1,9 @@
 import { ShutdownCheckResult } from '../../domain/dtos/shutdown-check-result.dto';
-import { ShutdownState } from '../../domain/entities/shutdown-state.entity';
+import { Shutdown } from '../../domain/entities/shutdown.entity';
 import { ShutdownLevel } from '../../domain/enums/shutdown-level.enum';
 
 export interface IShutdownCacheService {
-  setShutdown(state: ShutdownState): Promise<void>;
+  setShutdown(state: Shutdown): Promise<void>;
   clearShutdown(
     level: ShutdownLevel,
     gameId?: string,

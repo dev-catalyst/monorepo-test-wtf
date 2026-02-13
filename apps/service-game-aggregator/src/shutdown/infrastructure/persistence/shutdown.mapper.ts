@@ -1,24 +1,44 @@
-import { shutdown_states } from '@wtfstudios/db-client-aggregator';
+import {
+  Prisma,
+  Shutdowns as ShutdownEntity,
+} from '@wtfstudios/db-client-aggregator';
 
-import { ShutdownState } from '../../domain/entities/shutdown-state.entity';
+import { Shutdown } from '../../domain/entities/shutdown.entity';
 import { ShutdownLevel } from '../../domain/enums/shutdown-level.enum';
 
+import ShutdownsCreateInput = Prisma.ShutdownsCreateInput;
+
 export class ShutdownMapper {
-  static toDto(prismaShutdown: shutdown_states): ShutdownState {
-    return new ShutdownState({
-      id: prismaShutdown.id,
-      level: prismaShutdown.level as ShutdownLevel,
-      gameId: prismaShutdown.game_id || undefined,
-      merchantId: prismaShutdown.merchant_id || undefined,
-      isActive: prismaShutdown.is_active,
-      reason: prismaShutdown.reason,
-      initiatedBy: prismaShutdown.initiated_by,
-      initiatedAt: prismaShutdown.initiated_at,
-      liftedAt: prismaShutdown.lifted_at || undefined,
-      liftedBy: prismaShutdown.lifted_by || undefined,
-      metadata: prismaShutdown.metadata
-        ? (prismaShutdown.metadata as Record<string, unknown>)
+  static toDto(entity: ShutdownEntity): Shutdown {
+    const { id, level } = entity;
+
+    return new Shutdown({
+      shutdownId: id,
+      level: level as ShutdownLevel,
+      gameId: entity.game_id || undefined,
+      merchantId: entity.merchant_id || undefined,
+      isActive: entity.is_active,
+      reason: entity.reason,
+      // initiatedBy: entity.initiated_by,
+      // initiatedAt: entity.initiated_at,
+      // liftedAt: entity.lifted_at || undefined,
+      // liftedBy: entity.lifted_by || undefined,
+      metadata: entity.metadata
+        ? (entity.metadata as Record<string, unknown>)
         : undefined,
     });
+  }
+
+  static toCreateEntity(dto: Shutdown): ShutdownsCreateInput {
+    const { level, gameId, merchantId, isActive, reason, metadata } = dto;
+
+    return {
+      level,
+      ...(gameId && { game_id: gameId }),
+      ...(merchantId && { merchant_id: merchantId }),
+      is_active: isActive,
+      reason,
+      ...(metadata && { metadata: metadata as Prisma.InputJsonValue }),
+    };
   }
 }

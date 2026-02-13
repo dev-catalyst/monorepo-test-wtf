@@ -1,19 +1,35 @@
 import { Inject, Injectable, Scope } from '@nestjs/common';
 
+import { IsOptional, IsUUID } from 'class-validator';
+
 import { Query } from '../../../common/application/query.interface';
 import { ServiceToken } from '../../../common/di-tokens';
 import { ShutdownCheckResult } from '../../domain/dtos/shutdown-check-result.dto';
-import { ShutdownState } from '../../domain/entities/shutdown-state.entity';
-import { ShutdownCacheService } from '../services/shutdown-cache.service';
+import { ShutdownLevel } from '../../domain/enums/shutdown-level.enum';
+import { ShutdownCacheService } from '../../infrastructure/services/shutdown-cache.service';
 
 export class GetShutdownStatusQueryInput {
+  @IsOptional()
+  @IsUUID()
+  gameId?: string;
+
+  @IsOptional()
+  @IsUUID()
+  merchantId?: string;
+}
+
+export class ShutdownStatusItem {
+  shutdownId!: string;
+  level!: ShutdownLevel;
   gameId?: string;
   merchantId?: string;
+  isActive!: boolean;
+  reason!: string;
 }
 
 export type GetShutdownStatusQueryOutput =
   | ShutdownCheckResult
-  | { isShutdown: boolean; activeShutdowns: ShutdownState[] };
+  | { isShutdown: boolean; shutdowns: ShutdownStatusItem[] };
 
 export interface IGetShutdownStatusQuery {
   execute(
@@ -43,7 +59,14 @@ export class GetShutdownStatusQuery
     const active = await this._dbContext.shutdownRepository.findAllActive();
     return {
       isShutdown: active.length > 0,
-      activeShutdowns: active,
+      shutdowns: active.map((s) => ({
+        shutdownId: s.shutdownId,
+        level: s.level,
+        gameId: s.gameId,
+        merchantId: s.merchantId,
+        isActive: s.isActive,
+        reason: s.reason,
+      })),
     };
   }
 }

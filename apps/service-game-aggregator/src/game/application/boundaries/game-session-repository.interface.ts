@@ -4,6 +4,8 @@ import { GameSessionStatus } from '../../domain/enums/game-session.enum';
 export interface IGameSessionRepository {
   get(args: Partial<GameSession>): Promise<GameSession | null>;
   create(args: GameSession): Promise<GameSession>;
+  countActiveSessions(playerId: string, merchantId: string): Promise<number>;
+  closeAllPlayerSessions(playerId: string, merchantId: string): Promise<number>;
   updateStatus(
     gameSessionId: string,
     status: GameSessionStatus,

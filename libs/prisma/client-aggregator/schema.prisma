@@ -52,14 +52,15 @@ model GameSession {
 }
 
 model Merchant {
-  id          String        @id @default(uuid(7))
-  name        String        @unique
-  currencies  String[]
-  secret_key  String        @default(uuid(7))
-  webhook_url String
-  created_at  DateTime      @default(now())
-  updated_at  DateTime      @updatedAt
-  gameSession GameSession[]
+  id                      String        @id @default(uuid(7))
+  name                    String        @unique
+  currencies              String[]
+  secret_key              String        @default(uuid(7))
+  webhook_url             String
+  max_concurrent_sessions Int           @default(3)
+  created_at              DateTime      @default(now())
+  updated_at              DateTime      @updatedAt
+  gameSession             GameSession[]
 
   @@index([id], name: "idx_merchant_id")
   @@index([name], name: "idx_merchant_name")

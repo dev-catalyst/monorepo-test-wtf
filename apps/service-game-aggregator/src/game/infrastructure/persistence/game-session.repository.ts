@@ -71,4 +71,39 @@ export class GameSessionRepository
 
     return this.get({ gameSessionId });
   }
+
+  async countActiveSessions(
+    playerId: string,
+    merchantId: string,
+  ): Promise<number> {
+    return this.repositoryTx.count({
+      where: {
+        player_id: playerId,
+        merchant_id: merchantId,
+        status: {
+          in: [GameSessionStatus.INITIATED, GameSessionStatus.ACTIVE],
+        },
+      },
+    });
+  }
+
+  async closeAllPlayerSessions(
+    playerId: string,
+    merchantId: string,
+  ): Promise<number> {
+    const result = await this.repositoryTx.updateMany({
+      where: {
+        player_id: playerId,
+        merchant_id: merchantId,
+        status: {
+          in: [GameSessionStatus.INITIATED, GameSessionStatus.ACTIVE],
+        },
+      },
+      data: {
+        status: GameSessionStatus.CLOSED,
+      },
+    });
+
+    return result.count;
+  }
 }

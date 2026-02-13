@@ -1,7 +1,9 @@
 import { Module } from '@nestjs/common';
 
 import { CommandToken, QueryToken } from '../common/di-tokens';
+import { AdminGuard } from '../common/infrastructure/guards/admin.guard';
 import { MerchantModule } from '../merchant/merchant.module';
+import { CloseAllPlayerSessionsCommand } from './application/commands/close-all-player-sessions.command';
 import { InitGameSessionCommand } from './application/commands/init-game-session.command';
 import { InvalidateSessionCommand } from './application/commands/invalidate-session.command';
 import { UpdateGameSessionCommand } from './application/commands/update-game-session.command';
@@ -32,10 +34,15 @@ import { GameSessionControllerKafka } from './infrastructure/kafka/game-session.
       useClass: UpdateGameSessionCommand,
     },
     {
+      provide: CommandToken.CLOSE_ALL_PLAYER_SESSIONS,
+      useClass: CloseAllPlayerSessionsCommand,
+    },
+    {
       provide: CommandToken.INVALIDATE_GAME_SESSION,
       useClass: InvalidateSessionCommand,
     },
     SessionExpirationProcessor,
+    AdminGuard,
   ],
   exports: [],
 })

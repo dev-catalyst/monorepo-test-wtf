@@ -1,15 +1,19 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Inject,
   Param,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
-import { ApiResponse } from '@nestjs/swagger';
+import { ApiOperation, ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
 
 import { CommandToken } from '../../../common/di-tokens';
+import { AdminGuard } from '../../../common/infrastructure/guards/admin.guard';
 import { MerchantGuard } from '../../../common/infrastructure/guards/merchant.guard';
+import { type ICloseAllPlayerSessionsCommand } from '../../application/commands/close-all-player-sessions.command';
 import {
   type IInvalidateSessionCommand,
   InvalidateSessionCommandInput,
@@ -21,6 +25,8 @@ export class GameSessionController {
   constructor(
     @Inject(CommandToken.INVALIDATE_GAME_SESSION)
     private readonly _invalidateSessionCommand: IInvalidateSessionCommand,
+    @Inject(CommandToken.CLOSE_ALL_PLAYER_SESSIONS)
+    private readonly _closeAllPlayerSessionsCommand: ICloseAllPlayerSessionsCommand,
   ) {}
 
   @UseGuards(MerchantGuard)
@@ -49,6 +55,46 @@ export class GameSessionController {
     return this._invalidateSessionCommand.execute({
       sessionId,
       ...body,
+    });
+  }
+
+  @UseGuards(AdminGuard)
+  @Post('players/:playerId/invalidate')
+  @ApiOperation({
+    summary: 'Force close all sessions for a player',
+    description:
+      'Admin endpoint to close all active sessions for a specific player',
+  })
+  @ApiParam({
+    name: 'playerId',
+    description: 'The player ID to close sessions for',
+    type: String,
+  })
+  @ApiQuery({
+    name: 'merchant_id',
+    description: 'The merchant ID',
+    type: String,
+    required: true,
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Sessions closed successfully',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - Invalid or missing admin API key',
+  })
+  async closeAllPlayerSessions(
+    @Param('playerId') playerId: string,
+    @Query('merchant_id') merchantId: string,
+  ) {
+    if (!merchantId) {
+      throw new BadRequestException('merchant_id query parameter is required');
+    }
+
+    return this._closeAllPlayerSessionsCommand.execute({
+      playerId,
+      merchantId,
     });
   }
 }

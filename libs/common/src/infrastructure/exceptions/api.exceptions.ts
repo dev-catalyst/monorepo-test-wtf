@@ -94,13 +94,22 @@ export class SessionExpiredException extends AuthenticationException {
     );
   }
 }
-
+      
 export class EmergencyShutdownException extends ServiceUnavailableException {
   constructor(level: string, reason?: string) {
     super(
       ApiErrorCode.EMERGENCY_SHUTDOWN,
       'Service temporarily unavailable due to emergency shutdown',
       `Shutdown level: ${level}${reason ? `, Reason: ${reason}` : ''}`,
+    );
+  }
+}
+
+export class MaxConcurrentSessionsException extends BusinessLogicException {
+  constructor(maxSessions: number) {
+    super(
+      ApiErrorCode.MAX_CONCURRENT_SESSIONS,
+      `Maximum concurrent sessions (${maxSessions}) reached. Please close an existing session first.`,
     );
   }
 }

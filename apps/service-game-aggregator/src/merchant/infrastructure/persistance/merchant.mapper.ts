@@ -9,12 +9,14 @@ import MerchantWhereInput = Prisma.MerchantWhereInput;
 
 export class MerchantMapper {
   static toDto(entity: MerchantEntity): Merchant {
-    const { id, name, secret_key, webhook_url } = entity;
+    const { id, name, secret_key, webhook_url, max_concurrent_sessions } =
+      entity;
     return new Merchant({
       merchantId: id,
       name,
       secretKey: secret_key,
       webhookUrl: webhook_url,
+      maxConcurrentSessions: max_concurrent_sessions,
     });
   }
 

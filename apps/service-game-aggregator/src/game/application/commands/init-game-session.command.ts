@@ -19,6 +19,7 @@ import {
   BusinessLogicException,
   Currency,
   Language,
+  MaxConcurrentSessionsException,
   SecurityService,
   Utilities,
 } from '@wtfstudios/common';
@@ -160,6 +161,17 @@ export class InitGameSessionCommand
         'Merchant not found or invalid merchant ID',
         'Authentication failed. Please provide a valid merchant ID.',
       );
+    }
+
+    // Check concurrent session limit
+    const activeSessions =
+      await this._dbContext.gameSessionRepository.countActiveSessions(
+        player_id,
+        merchantId,
+      );
+
+    if (activeSessions >= merchant.maxConcurrentSessions) {
+      throw new MaxConcurrentSessionsException(merchant.maxConcurrentSessions);
     }
 
     let session: GameSession;

@@ -1,5 +1,6 @@
+import { ShutdownLevel } from '@wtfstudios/common';
+
 import { EventType } from '../../../common/domain/event.interface';
-import { ShutdownLevel } from '../enums/shutdown-level.enum';
 import { ShutdownInitEvent } from '../events/shutdown-init.event';
 import { ShutdownLiftedEvent } from '../events/shutdown-lifted.event';
 import { Shutdown } from './shutdown.entity';

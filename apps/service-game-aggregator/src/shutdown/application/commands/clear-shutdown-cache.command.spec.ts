@@ -1,4 +1,5 @@
-import { ShutdownLevel } from '../../domain/enums/shutdown-level.enum';
+import { ShutdownLevel } from '@wtfstudios/common';
+
 import { ClearShutdownCacheCommand } from './clear-shutdown-cache.command';
 
 describe('ClearShutdownCacheCommand', () => {

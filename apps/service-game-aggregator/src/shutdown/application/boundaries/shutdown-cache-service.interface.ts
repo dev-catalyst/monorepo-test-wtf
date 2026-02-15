@@ -1,6 +1,7 @@
+import { ShutdownLevel } from '@wtfstudios/common';
+
 import { ShutdownCheckResult } from '../../domain/dtos/shutdown-check-result.dto';
 import { Shutdown } from '../../domain/entities/shutdown.entity';
-import { ShutdownLevel } from '../../domain/enums/shutdown-level.enum';
 
 export interface IShutdownCacheService {
   setShutdown(state: Shutdown): Promise<void>;

@@ -1,4 +1,4 @@
-import { ShutdownLevel } from '../enums/shutdown-level.enum';
+import { ShutdownLevel } from '@wtfstudios/common';
 
 export interface ShutdownHistoryFilters {
   level?: ShutdownLevel;

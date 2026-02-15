@@ -1,7 +1,8 @@
 import { ConflictException } from '@nestjs/common';
 
+import { ShutdownLevel } from '@wtfstudios/common';
+
 import { Shutdown } from '../../domain/entities/shutdown.entity';
-import { ShutdownLevel } from '../../domain/enums/shutdown-level.enum';
 import { TriggerShutdownCommand } from './trigger-shutdown.command';
 
 describe('TriggerShutdownCommand', () => {

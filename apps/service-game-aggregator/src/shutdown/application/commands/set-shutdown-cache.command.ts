@@ -1,9 +1,10 @@
 import { Inject, Injectable, Scope } from '@nestjs/common';
 
+import { ShutdownLevel } from '@wtfstudios/common';
+
 import { Command } from '../../../common/application/command.interface';
 import { ServiceToken } from '../../../common/di-tokens';
 import { Shutdown } from '../../domain/entities/shutdown.entity';
-import { ShutdownLevel } from '../../domain/enums/shutdown-level.enum';
 import type { IShutdownCacheService } from '../boundaries/shutdown-cache-service.interface';
 
 export class SetShutdownCacheCommandInput {

@@ -1,5 +1,6 @@
+import { ShutdownLevel } from '@wtfstudios/common';
+
 import { Shutdown } from '../../domain/entities/shutdown.entity';
-import { ShutdownLevel } from '../../domain/enums/shutdown-level.enum';
 import { GetShutdownHistoryQuery } from './get-shutdown-history.query';
 
 describe('GetShutdownHistoryQuery', () => {

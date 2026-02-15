@@ -2,8 +2,9 @@ import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 
 import { IsEnum, IsOptional, IsUUID } from 'class-validator';
 
+import { ShutdownLevel } from '@wtfstudios/common';
+
 import { Command } from '../../../common/application/command.interface';
-import { ShutdownLevel } from '../../domain/enums/shutdown-level.enum';
 
 export class LiftShutdownCommandInput {
   @IsEnum(ShutdownLevel)

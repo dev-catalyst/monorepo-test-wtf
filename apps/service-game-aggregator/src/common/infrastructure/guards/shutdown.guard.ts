@@ -5,84 +5,62 @@ import {
   Injectable,
 } from '@nestjs/common';
 
-import { Request } from 'express';
-
 import { EmergencyShutdownException } from '@wtfstudios/common';
 
-import type { IShutdownCacheService } from '../../../shutdown/application/boundaries/shutdown-cache-service.interface';
-import { TransactionAction } from '../../../transaction/domain/enums/transaction-action.enum';
+import { ShutdownCacheService } from '../../../shutdown/infrastructure/services/shutdown-cache.service';
 import { ServiceToken } from '../../di-tokens';
-
-// Actions allowed during shutdown (to complete rounds)
-const ALLOWED_ACTIONS_DURING_SHUTDOWN = [
-  TransactionAction.WIN,
-  TransactionAction.REFUND,
-  TransactionAction.BALANCE,
-] as const;
 
 @Injectable()
 export class ShutdownGuard implements CanActivate {
   constructor(
     @Inject(ServiceToken.SHUTDOWN_CACHE)
-    private readonly _shutdownCacheService: IShutdownCacheService,
+    private readonly _shutdownCacheService: ShutdownCacheService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const request: Request = context.switchToHttp().getRequest();
+    const request = context.switchToHttp().getRequest();
 
-    // Check action type - allow WIN, REFUND, BALANCE during shutdown
-    const action = (request.body as Record<string, unknown>)?.action;
+    // Extract action from request body
+    const action = request.body?.action;
 
-    if (typeof action === 'string') {
-      const normalizedAction = String(action).toUpperCase();
-      if (
-        (ALLOWED_ACTIONS_DURING_SHUTDOWN as readonly string[]).includes(
-          normalizedAction,
-        )
-      ) {
-        return true;
-      }
+    // Normalize action to uppercase if it's a string for case-insensitive comparison
+    const normalizedAction =
+      typeof action === 'string' ? action.toUpperCase() : null;
+
+    // Allow all non-BET actions (WIN, REFUND, BALANCE, etc.) and requests without action
+    if (!normalizedAction || normalizedAction !== 'BET') {
+      return true;
     }
 
-    // Extract game and merchant IDs from request
-    const gameId = this.extractGameId(request);
-    const merchantId = this.extractMerchantId(request);
+    // For BET actions, check shutdown status
+    // Extract gameId from multiple sources (priority order)
+    const rawGameId =
+      request.body?.game_id ||
+      request.body?.id ||
+      request.params?.gameId ||
+      request.query?.game_id;
+    const gameId = typeof rawGameId === 'string' ? rawGameId : undefined;
 
-    // Check shutdown status from cache (always checks SYSTEM level,
-    // plus GAME/MERCHANT/GAME_MERCHANT when IDs are available)
-    const shutdownStatus = await this._shutdownCacheService.isShutdown(
+    // Extract merchantId from multiple sources
+    const rawMerchantId =
+      request.merchant?.merchantId || request.headers?.['x-merchant-id'];
+    const merchantId =
+      typeof rawMerchantId === 'string' ? rawMerchantId : undefined;
+
+    // Always check shutdown status for BET actions, even with partial context
+    // This ensures SYSTEM-level shutdowns are enforced even without game/merchant info
+    const status = await this._shutdownCacheService.isShutdown(
       gameId,
       merchantId,
     );
 
-    if (shutdownStatus.isShutdown) {
+    if (status.isShutdown) {
       throw new EmergencyShutdownException(
-        shutdownStatus.level || 'UNKNOWN',
-        shutdownStatus.reason,
+        status.level || 'UNKNOWN',
+        status.reason,
       );
     }
 
     return true;
-  }
-
-  private extractGameId(request: Request): string | undefined {
-    const body = request.body as Record<string, unknown>;
-    const params = request.params as Record<string, unknown>;
-    const query = request.query as Record<string, unknown>;
-
-    const value = body?.game_id ?? body?.id ?? params?.gameId ?? query?.game_id;
-    return typeof value === 'string' ? value : undefined;
-  }
-
-  private extractMerchantId(request: Request): string | undefined {
-    // MerchantGuard sets request.merchant (Merchant entity with merchantId getter)
-    const req = request as unknown as { merchant?: { merchantId: string } };
-    if (req.merchant?.merchantId) {
-      return req.merchant.merchantId;
-    }
-
-    // Fallback to header (e.g. transaction endpoint)
-    const header = request.headers['x-merchant-id'];
-    return typeof header === 'string' ? header : undefined;
   }
 }

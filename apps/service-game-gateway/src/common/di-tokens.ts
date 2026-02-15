@@ -4,6 +4,7 @@ export enum DIToken {
   MESSAGE_QUEUE_CLIENT = 'MESSAGE_QUEUE_CLIENT',
   MESSAGE_QUEUE_SERVICE = 'MESSAGE_QUEUE_SERVICE',
   HTTP_SERVICE = 'HTTP_SERVICE',
+  REDIS_CLIENT = 'REDIS_CLIENT',
 }
 
 export enum DbContextToken {
@@ -13,6 +14,7 @@ export enum DbContextToken {
 export enum ServiceToken {
   SESSION_CONTEXT = 'SESSION_CONTEXT',
   MATH_MODEL = 'MATH_MODEL',
+  SHUTDOWN_STATE = 'SHUTDOWN_STATE',
 }
 
 export enum QueryToken {

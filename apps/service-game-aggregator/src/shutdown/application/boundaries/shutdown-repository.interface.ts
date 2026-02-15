@@ -1,6 +1,6 @@
+import { ShutdownLevel } from '@wtfstudios/common';
 import { ShutdownHistoryFilters } from '../../domain/dtos/shutdown-history-filters.dto';
 import { Shutdown } from '../../domain/entities/shutdown.entity';
-import { ShutdownLevel } from '../../domain/enums/shutdown-level.enum';
 
 export interface IShutdownRepository {
   create(args: Shutdown): Promise<Shutdown>;

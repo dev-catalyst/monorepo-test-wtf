@@ -2,9 +2,9 @@ import {
   Prisma,
   Shutdowns as ShutdownEntity,
 } from '@wtfstudios/db-client-aggregator';
+import { ShutdownLevel } from '@wtfstudios/common';
 
 import { Shutdown } from '../../domain/entities/shutdown.entity';
-import { ShutdownLevel } from '../../domain/enums/shutdown-level.enum';
 
 import ShutdownsCreateInput = Prisma.ShutdownsCreateInput;
 

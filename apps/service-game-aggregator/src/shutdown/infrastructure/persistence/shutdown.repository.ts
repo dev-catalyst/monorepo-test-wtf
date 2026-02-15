@@ -1,12 +1,13 @@
 import { Injectable, Scope } from '@nestjs/common';
 
+import { ShutdownLevel } from '@wtfstudios/common';
+
 import { DatabaseClient } from '../../../common/infrastructure/db-client/db-client';
 import { PrismaRepository } from '../../../common/infrastructure/db-client/prisma.repository';
 import { TransactionContext } from '../../../common/infrastructure/db-client/transaction-context';
 import type { IShutdownRepository } from '../../application/boundaries/shutdown-repository.interface';
 import { ShutdownHistoryFilters } from '../../domain/dtos/shutdown-history-filters.dto';
 import { Shutdown } from '../../domain/entities/shutdown.entity';
-import { ShutdownLevel } from '../../domain/enums/shutdown-level.enum';
 import { ShutdownMapper } from './shutdown.mapper';
 
 @Injectable({ scope: Scope.REQUEST })

@@ -8,9 +8,10 @@ import {
   ValidateIf,
 } from 'class-validator';
 
+import { ShutdownLevel } from '@wtfstudios/common';
+
 import { Command } from '../../../common/application/command.interface';
 import { Shutdown } from '../../domain/entities/shutdown.entity';
-import { ShutdownLevel } from '../../domain/enums/shutdown-level.enum';
 
 export class TriggerShutdownCommandInput {
   @IsEnum(ShutdownLevel)

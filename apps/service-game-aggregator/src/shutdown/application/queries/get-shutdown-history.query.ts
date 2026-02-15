@@ -3,8 +3,9 @@ import { ApiProperty } from '@nestjs/swagger';
 
 import { IsBoolean, IsEnum, IsOptional, IsUUID } from 'class-validator';
 
+import { ShutdownLevel } from '@wtfstudios/common';
+
 import { Query } from '../../../common/application/query.interface';
-import { ShutdownLevel } from '../../domain/enums/shutdown-level.enum';
 
 export class GetShutdownHistoryQueryInput {
   @ApiProperty({

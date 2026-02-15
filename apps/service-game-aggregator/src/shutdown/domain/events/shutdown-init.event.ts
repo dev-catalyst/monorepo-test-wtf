@@ -1,7 +1,6 @@
-import { Event } from '@wtfstudios/common';
+import { Event, ShutdownLevel } from '@wtfstudios/common';
 
 import { EventType } from '../../../common/domain/event.interface';
-import { ShutdownLevel } from '../enums/shutdown-level.enum';
 
 export interface ShutdownInitPayload {
   shutdownId: string;

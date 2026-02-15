@@ -1,0 +1,6 @@
+{
+  "sonarlint.connectedMode.project": {
+    "connectionId": "wtfstudios1",
+    "projectKey": "wtfstudios1_wtf-monorepo"
+  }
+}

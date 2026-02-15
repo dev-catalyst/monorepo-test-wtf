@@ -1,6 +1,5 @@
-import { EmergencyShutdownException } from '@wtfstudios/common';
+import { EmergencyShutdownException, ShutdownLevel } from '@wtfstudios/common';
 
-import { ShutdownLevel } from '../../../shutdown/domain/enums/shutdown-level.enum';
 import { ShutdownGuard } from './shutdown.guard';
 
 describe('ShutdownGuard', () => {
@@ -50,6 +49,21 @@ describe('ShutdownGuard', () => {
         expect(shutdownCacheService.isShutdown).not.toHaveBeenCalled();
       },
     );
+
+    it.each(['win', 'refund', 'balance'])(
+      'allows lowercase %s action (not BET)',
+      async (action) => {
+        const context = createContext({
+          body: { action, game_id: 'game-1' },
+          merchant: { merchantId: 'merchant-1' },
+        });
+
+        const result = await guard.canActivate(context);
+
+        expect(result).toBe(true);
+        expect(shutdownCacheService.isShutdown).not.toHaveBeenCalled();
+      },
+    );
   });
 
   describe('blocked actions during shutdown', () => {
@@ -83,6 +97,52 @@ describe('ShutdownGuard', () => {
       const result = await guard.canActivate(context);
 
       expect(result).toBe(true);
+    });
+
+    it('blocks lowercase "bet" during shutdown (case-insensitive)', async () => {
+      shutdownCacheService.isShutdown.mockResolvedValue({
+        isShutdown: true,
+        level: ShutdownLevel.SYSTEM,
+        reason: 'Critical maintenance',
+      });
+
+      const context = createContext({
+        body: { action: 'bet', game_id: 'game-1' },
+        merchant: { merchantId: 'merchant-1' },
+      });
+
+      await expect(guard.canActivate(context)).rejects.toThrow(
+        EmergencyShutdownException,
+      );
+    });
+
+    it('blocks mixed case "Bet" during shutdown (case-insensitive)', async () => {
+      shutdownCacheService.isShutdown.mockResolvedValue({
+        isShutdown: true,
+        level: ShutdownLevel.SYSTEM,
+        reason: 'Critical maintenance',
+      });
+
+      const context = createContext({
+        body: { action: 'Bet', game_id: 'game-1' },
+        merchant: { merchantId: 'merchant-1' },
+      });
+
+      await expect(guard.canActivate(context)).rejects.toThrow(
+        EmergencyShutdownException,
+      );
+    });
+
+    it('allows non-string action values', async () => {
+      const context = createContext({
+        body: { action: 123, game_id: 'game-1' },
+        merchant: { merchantId: 'merchant-1' },
+      });
+
+      const result = await guard.canActivate(context);
+
+      expect(result).toBe(true);
+      expect(shutdownCacheService.isShutdown).not.toHaveBeenCalled();
     });
 
     it('allows request with no action when shutdown is not active', async () => {
@@ -186,7 +246,7 @@ describe('ShutdownGuard', () => {
 
     it('extracts gameId from body.game_id', async () => {
       const context = createContext({
-        body: { game_id: 'game-from-body' },
+        body: { action: 'BET', game_id: 'game-from-body' },
         merchant: { merchantId: 'merchant-1' },
       });
 
@@ -200,7 +260,7 @@ describe('ShutdownGuard', () => {
 
     it('extracts gameId from body.id', async () => {
       const context = createContext({
-        body: { id: 'game-from-id' },
+        body: { action: 'BET', id: 'game-from-id' },
         merchant: { merchantId: 'merchant-1' },
       });
 
@@ -214,6 +274,7 @@ describe('ShutdownGuard', () => {
 
     it('extracts gameId from params.gameId', async () => {
       const context = createContext({
+        body: { action: 'BET' },
         params: { gameId: 'game-from-params' },
         merchant: { merchantId: 'merchant-1' },
       });
@@ -228,6 +289,7 @@ describe('ShutdownGuard', () => {
 
     it('extracts gameId from query.game_id', async () => {
       const context = createContext({
+        body: { action: 'BET' },
         query: { game_id: 'game-from-query' },
         merchant: { merchantId: 'merchant-1' },
       });
@@ -248,7 +310,7 @@ describe('ShutdownGuard', () => {
 
     it('extracts merchantId from request.merchant', async () => {
       const context = createContext({
-        body: { game_id: 'game-1' },
+        body: { action: 'BET', game_id: 'game-1' },
         merchant: { merchantId: 'merchant-from-obj' },
       });
 
@@ -262,7 +324,7 @@ describe('ShutdownGuard', () => {
 
     it('extracts merchantId from x-merchant-id header', async () => {
       const context = createContext({
-        body: { game_id: 'game-1' },
+        body: { action: 'BET', game_id: 'game-1' },
         headers: { 'x-merchant-id': 'merchant-from-header' },
       });
 
@@ -271,6 +333,96 @@ describe('ShutdownGuard', () => {
       expect(shutdownCacheService.isShutdown).toHaveBeenCalledWith(
         'game-1',
         'merchant-from-header',
+      );
+    });
+  });
+
+  describe('non-string value validation', () => {
+    beforeEach(() => {
+      shutdownCacheService.isShutdown.mockResolvedValue({ isShutdown: false });
+    });
+
+    it('treats non-string gameId as undefined', async () => {
+      const context = createContext({
+        body: { action: 'BET', game_id: 123 },
+        merchant: { merchantId: 'merchant-1' },
+      });
+
+      await guard.canActivate(context);
+
+      expect(shutdownCacheService.isShutdown).toHaveBeenCalledWith(
+        undefined,
+        'merchant-1',
+      );
+    });
+
+    it('treats object gameId as undefined', async () => {
+      const context = createContext({
+        body: { action: 'BET', game_id: { id: 'game-1' } },
+        merchant: { merchantId: 'merchant-1' },
+      });
+
+      await guard.canActivate(context);
+
+      expect(shutdownCacheService.isShutdown).toHaveBeenCalledWith(
+        undefined,
+        'merchant-1',
+      );
+    });
+
+    it('treats array gameId as undefined', async () => {
+      const context = createContext({
+        body: { action: 'BET', game_id: ['game-1', 'game-2'] },
+        merchant: { merchantId: 'merchant-1' },
+      });
+
+      await guard.canActivate(context);
+
+      expect(shutdownCacheService.isShutdown).toHaveBeenCalledWith(
+        undefined,
+        'merchant-1',
+      );
+    });
+
+    it('treats non-string merchantId as undefined', async () => {
+      const context = createContext({
+        body: { action: 'BET', game_id: 'game-1' },
+        merchant: { merchantId: 456 as any },
+      });
+
+      await guard.canActivate(context);
+
+      expect(shutdownCacheService.isShutdown).toHaveBeenCalledWith(
+        'game-1',
+        undefined,
+      );
+    });
+
+    it('treats object merchantId as undefined', async () => {
+      const context = createContext({
+        body: { action: 'BET', game_id: 'game-1' },
+        merchant: { merchantId: { id: 'merchant-1' } as any },
+      });
+
+      await guard.canActivate(context);
+
+      expect(shutdownCacheService.isShutdown).toHaveBeenCalledWith(
+        'game-1',
+        undefined,
+      );
+    });
+
+    it('handles both non-string gameId and merchantId', async () => {
+      const context = createContext({
+        body: { action: 'BET', game_id: 123 },
+        merchant: { merchantId: 456 as any },
+      });
+
+      await guard.canActivate(context);
+
+      expect(shutdownCacheService.isShutdown).toHaveBeenCalledWith(
+        undefined,
+        undefined,
       );
     });
   });

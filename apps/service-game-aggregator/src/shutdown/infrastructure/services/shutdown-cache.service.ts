@@ -2,11 +2,12 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 
 import type Redis from 'ioredis';
 
+import { ShutdownLevel } from '@wtfstudios/common';
+
 import { type IDbContext } from '../../../common/application/db-context.interface';
 import { DIToken } from '../../../common/di-tokens';
 import { ShutdownCheckResult } from '../../domain/dtos/shutdown-check-result.dto';
 import { Shutdown } from '../../domain/entities/shutdown.entity';
-import { ShutdownLevel } from '../../domain/enums/shutdown-level.enum';
 
 @Injectable()
 export class ShutdownCacheService {

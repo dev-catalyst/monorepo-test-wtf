@@ -2,10 +2,11 @@ import { Inject, Injectable, Scope } from '@nestjs/common';
 
 import { IsOptional, IsUUID } from 'class-validator';
 
+import { ShutdownLevel } from '@wtfstudios/common';
+
 import { Query } from '../../../common/application/query.interface';
 import { ServiceToken } from '../../../common/di-tokens';
 import { ShutdownCheckResult } from '../../domain/dtos/shutdown-check-result.dto';
-import { ShutdownLevel } from '../../domain/enums/shutdown-level.enum';
 import { ShutdownCacheService } from '../../infrastructure/services/shutdown-cache.service';
 
 export class GetShutdownStatusQueryInput {

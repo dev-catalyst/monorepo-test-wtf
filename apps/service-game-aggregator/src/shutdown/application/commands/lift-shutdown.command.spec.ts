@@ -1,7 +1,8 @@
 import { NotFoundException } from '@nestjs/common';
 
+import { ShutdownLevel } from '@wtfstudios/common';
+
 import { Shutdown } from '../../domain/entities/shutdown.entity';
-import { ShutdownLevel } from '../../domain/enums/shutdown-level.enum';
 import { LiftShutdownCommand } from './lift-shutdown.command';
 
 describe('LiftShutdownCommand', () => {

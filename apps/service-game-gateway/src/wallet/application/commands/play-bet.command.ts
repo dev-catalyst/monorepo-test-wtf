@@ -88,7 +88,7 @@ export class PlayBetCommand
     @Inject(DIToken.HTTP_SERVICE)
     private readonly _httpService: IHttpService,
     private readonly _configService: ConfigService,
-    @Inject(ServiceToken.SESSION_CONTEXT)
+    @Inject(ServiceToken.SESSION_CONTEXT_SERVICE)
     private readonly _sessionContext: ISessionContext,
   ) {
     super();

@@ -5,16 +5,18 @@ import {
   Injectable,
 } from '@nestjs/common';
 
-import { EmergencyShutdownException } from '@wtfstudios/common';
+import {
+  EmergencyShutdownException,
+  type IShutdownStateService,
+} from '@wtfstudios/common';
 
-import { ShutdownCacheService } from '../../../shutdown/infrastructure/services/shutdown-cache.service';
 import { ServiceToken } from '../../di-tokens';
 
 @Injectable()
 export class ShutdownGuard implements CanActivate {
   constructor(
-    @Inject(ServiceToken.SHUTDOWN_CACHE)
-    private readonly _shutdownCacheService: ShutdownCacheService,
+    @Inject(ServiceToken.SHUTDOWN_STATE_SERVICE)
+    private readonly _shutdownCacheService: IShutdownStateService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {

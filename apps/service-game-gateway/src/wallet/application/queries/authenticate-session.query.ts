@@ -99,7 +99,7 @@ export class AuthenticateSessionQuery
   implements IAuthenticateSessionQuery
 {
   constructor(
-    @Inject(ServiceToken.SESSION_CONTEXT)
+    @Inject(ServiceToken.SESSION_CONTEXT_SERVICE)
     private readonly _sessionContext: ISessionContext,
   ) {
     super();

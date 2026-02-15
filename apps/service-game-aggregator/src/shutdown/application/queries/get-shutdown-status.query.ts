@@ -2,12 +2,14 @@ import { Inject, Injectable, Scope } from '@nestjs/common';
 
 import { IsOptional, IsUUID } from 'class-validator';
 
-import { ShutdownLevel } from '@wtfstudios/common';
+import {
+  type IShutdownStateService,
+  type ShutdownCheckResult,
+  ShutdownLevel,
+} from '@wtfstudios/common';
 
 import { Query } from '../../../common/application/query.interface';
 import { ServiceToken } from '../../../common/di-tokens';
-import { ShutdownCheckResult } from '../../domain/dtos/shutdown-check-result.dto';
-import { ShutdownCacheService } from '../../infrastructure/services/shutdown-cache.service';
 
 export class GetShutdownStatusQueryInput {
   @IsOptional()
@@ -44,8 +46,8 @@ export class GetShutdownStatusQuery
   implements IGetShutdownStatusQuery
 {
   constructor(
-    @Inject(ServiceToken.SHUTDOWN_CACHE)
-    private readonly _shutdownCache: ShutdownCacheService,
+    @Inject(ServiceToken.SHUTDOWN_STATE_SERVICE)
+    private readonly _shutdownCache: IShutdownStateService,
   ) {
     super();
   }

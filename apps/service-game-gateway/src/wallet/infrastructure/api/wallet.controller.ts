@@ -2,6 +2,7 @@ import { Body, Controller, Get, Inject, Post, Query } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { CommandToken, QueryToken } from '../../../common/di-tokens';
+import { CheckShutdown } from '../../../common/infrastructure/decorators/check-shutdown.decorator';
 import { ValidateSessionHash } from '../../../common/infrastructure/decorators/validate-session-hash.decorator';
 import {
   BetEventCommandInput,
@@ -99,6 +100,7 @@ export class WalletController {
 
   @Post('play')
   @ValidateSessionHash()
+  @CheckShutdown()
   @ApiOperation({
     summary: 'Place a bet in the game',
     description:
@@ -149,6 +151,7 @@ export class WalletController {
 
   @Post('event')
   @ValidateSessionHash()
+  @CheckShutdown()
   @ApiOperation({
     summary: 'Track a game event during a round',
     description:

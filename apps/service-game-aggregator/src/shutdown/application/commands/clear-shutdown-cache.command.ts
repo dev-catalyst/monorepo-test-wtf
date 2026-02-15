@@ -1,10 +1,9 @@
 import { Inject, Injectable, Scope } from '@nestjs/common';
 
-import { ShutdownLevel } from '@wtfstudios/common';
+import { type IShutdownStateService, ShutdownLevel } from '@wtfstudios/common';
 
 import { Command } from '../../../common/application/command.interface';
 import { ServiceToken } from '../../../common/di-tokens';
-import type { IShutdownCacheService } from '../boundaries/shutdown-cache-service.interface';
 
 export class ClearShutdownCacheCommandInput {
   level!: ShutdownLevel;
@@ -22,8 +21,8 @@ export class ClearShutdownCacheCommand
   implements IClearShutdownCacheCommand
 {
   constructor(
-    @Inject(ServiceToken.SHUTDOWN_CACHE)
-    private readonly _shutdownCache: IShutdownCacheService,
+    @Inject(ServiceToken.SHUTDOWN_STATE_SERVICE)
+    private readonly _shutdownCache: IShutdownStateService,
   ) {
     super();
   }

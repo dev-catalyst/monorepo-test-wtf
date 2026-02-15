@@ -7,7 +7,6 @@ import { lastValueFrom } from 'rxjs';
 import {
   ApiErrorCode,
   BusinessLogicException,
-  EmergencyShutdownException,
   IntegrationErrorCode,
   InternalServerException,
   ResourceNotFoundException,
@@ -20,10 +19,9 @@ import {
   SESSION_EXPIRY_JOB,
   SESSION_TIMEOUT_MS,
 } from '../../../common/application/session.config';
-import { DIToken, ServiceToken } from '../../../common/di-tokens';
+import { DIToken } from '../../../common/di-tokens';
 import { EventType } from '../../../common/domain/event.interface';
 import { GameSessionStatus } from '../../../game/domain/enums/game-session.enum';
-import type { IShutdownCacheService } from '../../../shutdown/application/boundaries/shutdown-cache-service.interface';
 import { Transaction } from '../../domain/entities/transaction.entity';
 import { GameClient } from '../../domain/enums/game-client.enum';
 import { TransactionAction } from '../../domain/enums/transaction-action.enum';
@@ -68,8 +66,6 @@ export class CreateTransactionCommand
     private readonly _messageQueueService: IMessageQueue,
     @Inject(DIToken.JOB_QUEUE_SERVICE)
     private readonly _jobQueue: IJobQueue,
-    @Inject(ServiceToken.SHUTDOWN_CACHE)
-    private readonly _shutdownCacheService: IShutdownCacheService,
   ) {
     super();
   }
@@ -102,22 +98,6 @@ export class CreateTransactionCommand
         `Game session with ID ${gameSessionId} is not active`,
         `Game session status is '${gameSession.status}' (expected 'ACTIVE') for ID ${gameSessionId}`,
       );
-    }
-
-    // Check GAME/GAME_MERCHANT shutdown levels using session context
-    // (SYSTEM and MERCHANT levels are already enforced by ShutdownGuard)
-    if (action === TransactionAction.BET) {
-      const shutdownStatus = await this._shutdownCacheService.isShutdown(
-        gameSession.gameId,
-        gameSession.merchantId,
-      );
-
-      if (shutdownStatus.isShutdown) {
-        throw new EmergencyShutdownException(
-          shutdownStatus.level || 'UNKNOWN',
-          shutdownStatus.reason,
-        );
-      }
     }
 
     const transaction = await this._dbContext.transactionRepository.create(

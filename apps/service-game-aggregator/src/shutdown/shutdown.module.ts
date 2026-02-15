@@ -1,5 +1,7 @@
 import { Global, Module } from '@nestjs/common';
 
+import { ShutdownStateService } from '@wtfstudios/common';
+
 import { CommandToken, QueryToken, ServiceToken } from '../common/di-tokens';
 import { ClearShutdownCacheCommand } from './application/commands/clear-shutdown-cache.command';
 import { LiftShutdownCommand } from './application/commands/lift-shutdown.command';
@@ -10,7 +12,6 @@ import { GetShutdownHistoryQuery } from './application/queries/get-shutdown-hist
 import { GetShutdownStatusQuery } from './application/queries/get-shutdown-status.query';
 import { ShutdownController } from './infrastructure/api/shutdown.controller';
 import { ShutdownControllerKafka } from './infrastructure/kafka/shutdown.controller.kafka';
-import { ShutdownCacheService } from './infrastructure/services/shutdown-cache.service';
 
 @Global()
 @Module({
@@ -18,8 +19,8 @@ import { ShutdownCacheService } from './infrastructure/services/shutdown-cache.s
   controllers: [ShutdownController, ShutdownControllerKafka],
   providers: [
     {
-      provide: ServiceToken.SHUTDOWN_CACHE,
-      useClass: ShutdownCacheService,
+      provide: ServiceToken.SHUTDOWN_STATE_SERVICE,
+      useClass: ShutdownStateService,
     },
     {
       provide: CommandToken.TRIGGER_SHUTDOWN,
@@ -52,8 +53,8 @@ import { ShutdownCacheService } from './infrastructure/services/shutdown-cache.s
   ],
   exports: [
     {
-      provide: ServiceToken.SHUTDOWN_CACHE,
-      useClass: ShutdownCacheService,
+      provide: ServiceToken.SHUTDOWN_STATE_SERVICE,
+      useClass: ShutdownStateService,
     },
   ],
 })

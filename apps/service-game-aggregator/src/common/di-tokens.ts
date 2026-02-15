@@ -19,7 +19,7 @@ export enum DbContextToken {
 
 export enum ServiceToken {
   HTTP_WEBHOOK_SERVICE = 'HTTP_WEBHOOK_SERVICE',
-  SHUTDOWN_CACHE = 'SHUTDOWN_CACHE',
+  SHUTDOWN_STATE_SERVICE = 'SHUTDOWN_STATE_SERVICE',
 }
 
 export enum QueryToken {

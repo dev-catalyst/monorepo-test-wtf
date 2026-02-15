@@ -19,6 +19,7 @@ import { HealthController } from './infrastructure/api/health.controller';
 import { DatabaseClientModule } from './infrastructure/db-client/db-client.module';
 import { SessionHashInterceptor } from './infrastructure/interceptors/session-hash.interceptor';
 import { MessageQueueModule } from './infrastructure/message-queue/message-queue.module';
+import { RedisModule } from './infrastructure/redis/redis.module';
 import { SessionContext } from './infrastructure/services/session-context.service';
 
 @Global()
@@ -57,12 +58,13 @@ import { SessionContext } from './infrastructure/services/session-context.servic
     }),
     DatabaseClientModule,
     MessageQueueModule,
+    RedisModule,
   ],
   controllers: [HealthController],
   providers: [
     SecurityService,
     {
-      provide: ServiceToken.SESSION_CONTEXT,
+      provide: ServiceToken.SESSION_CONTEXT_SERVICE,
       useClass: SessionContext,
     },
     SessionHashInterceptor,
@@ -85,7 +87,7 @@ import { SessionContext } from './infrastructure/services/session-context.servic
   exports: [
     SecurityService,
     {
-      provide: ServiceToken.SESSION_CONTEXT,
+      provide: ServiceToken.SESSION_CONTEXT_SERVICE,
       useClass: SessionContext,
     },
     SessionHashInterceptor,

@@ -13,6 +13,7 @@ import {
 } from '@wtfstudios/common';
 
 import { CommonModule } from './common/common.module';
+import { ShutdownModule } from './common/shutdown.module';
 import { GameRoundModule } from './game-round/game-round.module';
 import { WalletModule } from './wallet/wallet.module';
 
@@ -21,6 +22,7 @@ import { WalletModule } from './wallet/wallet.module';
     SentryModule.forRoot(),
     HttpModule,
     CommonModule,
+    ShutdownModule,
     WalletModule,
     GameRoundModule,
   ],

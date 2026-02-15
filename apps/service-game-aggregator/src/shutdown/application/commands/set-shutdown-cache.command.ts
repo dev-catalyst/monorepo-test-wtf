@@ -1,11 +1,10 @@
 import { Inject, Injectable, Scope } from '@nestjs/common';
 
-import { ShutdownLevel } from '@wtfstudios/common';
+import { type IShutdownStateService, ShutdownLevel } from '@wtfstudios/common';
 
 import { Command } from '../../../common/application/command.interface';
 import { ServiceToken } from '../../../common/di-tokens';
 import { Shutdown } from '../../domain/entities/shutdown.entity';
-import type { IShutdownCacheService } from '../boundaries/shutdown-cache-service.interface';
 
 export class SetShutdownCacheCommandInput {
   shutdownId!: string;
@@ -25,8 +24,8 @@ export class SetShutdownCacheCommand
   implements ISetShutdownCacheCommand
 {
   constructor(
-    @Inject(ServiceToken.SHUTDOWN_CACHE)
-    private readonly _shutdownCache: IShutdownCacheService,
+    @Inject(ServiceToken.SHUTDOWN_STATE_SERVICE)
+    private readonly _shutdownCache: IShutdownStateService,
   ) {
     super();
   }

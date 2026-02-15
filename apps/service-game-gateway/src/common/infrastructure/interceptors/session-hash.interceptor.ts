@@ -24,7 +24,7 @@ import {
 export class SessionHashInterceptor implements NestInterceptor {
   constructor(
     private readonly _securityService: SecurityService,
-    @Inject(ServiceToken.SESSION_CONTEXT)
+    @Inject(ServiceToken.SESSION_CONTEXT_SERVICE)
     private readonly _sessionContext: ISessionContext,
   ) {}
 

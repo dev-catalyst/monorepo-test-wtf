@@ -9,7 +9,10 @@ import { ApiErrorCode, BusinessLogicException } from '@wtfstudios/common';
 import { Command } from '../../../common/application/command.interface';
 import { ServiceToken } from '../../../common/di-tokens';
 import type { IMathModelService } from '../../../game-round/application/boundaries/math-model.interface';
-import { GameRoundStatus } from '../../../game-round/domain/enums/game-round.enum';
+import {
+  GameEventType,
+  GameRoundStatus,
+} from '../../../game-round/domain/enums/game-round.enum';
 
 export class BetEventCommandInput {
   @ApiProperty({
@@ -24,8 +27,8 @@ export class BetEventCommandInput {
   @ApiProperty({
     description: 'Event type',
     type: String,
-    enum: ['SPIN_START', 'PLINKO_DROP'],
-    example: 'PLINKO_DROP',
+    enum: GameEventType,
+    example: GameEventType.FLUSH_EVENT,
   })
   @IsString({ message: 'Event type must be a valid string' })
   @IsNotEmpty({ message: 'Event type is required' })
@@ -51,6 +54,13 @@ export class BetEventCommandInput {
 }
 
 export class GameResultOutput {
+  @ApiProperty({
+    description: 'Outcome name from the math model',
+    type: String,
+    example: 'Win 7',
+  })
+  outcome!: string;
+
   @ApiProperty({
     description: 'Result slot index',
     type: Number,
@@ -130,7 +140,7 @@ export class BetEventCommand
   }
 
   protected async implementation(): Promise<BetEventCommandOutput> {
-    const { round_id, event_type } = this._input;
+    const { round_id, event_type, data } = this._input;
 
     // Fetch round by round_id
     const gameRound = await this._dbContext.gameRoundRepository.get({
@@ -155,17 +165,14 @@ export class BetEventCommand
       );
     }
 
-    // Compute game result via math model service
+    // Compute game result via math model adapter (routes by event_type)
     const gameResult = this._mathModelService.computeResult(
       event_type,
       gameRound.betAmount,
+      data,
     );
 
     const winAmount = gameRound.betAmount * gameResult.multiplier;
-
-    console.log('GAME RESULT:', gameResult);
-    console.log('GAME ROUND:', gameRound.betAmount, gameResult.multiplier);
-    console.log('WIN AMOUNT:', winAmount);
 
     await this._dbContext.gameRoundRepository.update({
       gameRoundId: round_id,
@@ -180,6 +187,7 @@ export class BetEventCommand
       timestamp: new Date().toISOString(),
       is_round_closed: true,
       round_results: {
+        outcome: gameResult.outcome,
         result: gameResult.result,
         multiplier: gameResult.multiplier,
       },

@@ -6,3 +6,9 @@ export enum GameRoundStatus {
   REFUNDED = 'REFUNDED',
   COMPLETED = 'COMPLETED',
 }
+
+export enum GameEventType {
+  SPIN_START = 'SPIN_START',
+  PLINKO_DROP = 'PLINKO_DROP',
+  FLUSH_EVENT = 'FLUSH_EVENT',
+}

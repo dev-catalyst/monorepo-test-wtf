@@ -1,0 +1,119 @@
+import { BusinessLogicException } from '@wtfstudios/common';
+
+import { RoyalFlushMathModelService } from '../royal-flush-math-model.service';
+
+describe('RoyalFlushMathModelService', () => {
+  let service: RoyalFlushMathModelService;
+
+  beforeEach(() => {
+    service = new RoyalFlushMathModelService();
+  });
+
+  describe('getEventType', () => {
+    it('should return FLUSH_EVENT', () => {
+      expect(service.getEventType()).toBe('FLUSH_EVENT');
+    });
+  });
+
+  describe('hash validation', () => {
+    it('should pass integrity check with correct data', () => {
+      expect(() => service.validate()).not.toThrow();
+    });
+
+    it('should fail integrity check if tables are tampered with', () => {
+      // Use a fresh instance with a deep-cloned modelData to avoid frozen state from other tests
+      const freshService = new RoyalFlushMathModelService();
+      const internal = freshService as any;
+      internal.modelData = JSON.parse(JSON.stringify(internal.modelData));
+      internal.modelData.riskLevelTables.MEDIUM[0].probability = 0.999;
+
+      expect(() => freshService.validate()).toThrow(
+        'Math model integrity check failed',
+      );
+    });
+
+    it('should freeze modelData after successful validation to prevent post-validation tampering', () => {
+      service.validate();
+
+      const modelData = (service as any).modelData;
+      expect(Object.isFrozen(modelData)).toBe(true);
+      expect(Object.isFrozen(modelData.riskLevelTables)).toBe(true);
+      expect(Object.isFrozen(modelData.riskLevelTables.MEDIUM)).toBe(true);
+      expect(Object.isFrozen(modelData.riskLevelTables.MEDIUM[0])).toBe(true);
+    });
+
+    it('should have a valid SHA256 hash format', () => {
+      const modelData = (service as any).modelData;
+      expect(modelData.hash).toMatch(/^[a-f0-9]{64}$/);
+    });
+  });
+
+  describe('probability tables', () => {
+    it('should have probabilities summing to ~1.0 for each risk level', () => {
+      const modelData = (service as any).modelData;
+
+      for (const level of ['LOW', 'MEDIUM', 'HIGH']) {
+        const table = modelData.riskLevelTables[level];
+        const sum = table.reduce(
+          (acc: number, entry: any) => acc + entry.probability,
+          0,
+        );
+        expect(sum).toBeCloseTo(1.0, 2);
+      }
+    });
+
+    it('should have non-negative multipliers for all entries', () => {
+      const modelData = (service as any).modelData;
+
+      for (const level of ['LOW', 'MEDIUM', 'HIGH']) {
+        const table = modelData.riskLevelTables[level];
+        for (const entry of table) {
+          expect(entry.multiplier).toBeGreaterThanOrEqual(0);
+        }
+      }
+    });
+  });
+
+  describe('computeResult', () => {
+    it('should return a valid result with default MEDIUM risk level', () => {
+      const result = service.computeResult('FLUSH_EVENT', 10);
+
+      expect(result).toHaveProperty('outcome');
+      expect(result).toHaveProperty('result');
+      expect(result).toHaveProperty('multiplier');
+      expect(typeof result.outcome).toBe('string');
+      expect(typeof result.result).toBe('number');
+      expect(typeof result.multiplier).toBe('number');
+      expect(result.multiplier).toBeGreaterThanOrEqual(0);
+    });
+
+    it('should accept riskLevel via data parameter', () => {
+      for (const level of ['LOW', 'MEDIUM', 'HIGH']) {
+        const result = service.computeResult('FLUSH_EVENT', 10, {
+          riskLevel: level,
+        });
+
+        expect(result).toHaveProperty('outcome');
+        expect(result.multiplier).toBeGreaterThanOrEqual(0);
+      }
+    });
+
+    it('should throw BusinessLogicException for invalid risk level', () => {
+      expect(() =>
+        service.computeResult('FLUSH_EVENT', 10, { riskLevel: 'extreme' }),
+      ).toThrow(BusinessLogicException);
+    });
+
+    it('should produce outcomes within the defined multiplier range', () => {
+      // Run multiple times to get statistical coverage
+      const results = Array.from({ length: 100 }, () =>
+        service.computeResult('FLUSH_EVENT', 10, { riskLevel: 'HIGH' }),
+      );
+
+      for (const result of results) {
+        expect(result.multiplier).toBeGreaterThanOrEqual(0);
+        expect(result.multiplier).toBeLessThanOrEqual(250);
+      }
+    });
+  });
+});

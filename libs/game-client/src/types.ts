@@ -58,7 +58,7 @@ export interface GetBalanceResponse {
   balance: number;
 }
 
-export type GameEventType = 'SPIN_START' | 'PLINKO_DROP';
+export type GameEventType = 'SPIN_START' | 'PLINKO_DROP' | 'FLUSH_EVENT';
 
 export interface TrackEventRequest {
   round_id: string;
@@ -67,6 +67,7 @@ export interface TrackEventRequest {
 }
 
 export interface GameResult {
+  outcome: string;
   result: number;
   multiplier: number;
 }

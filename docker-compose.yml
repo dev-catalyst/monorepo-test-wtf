@@ -130,6 +130,7 @@ services:
         condition: service_healthy
     command: sh -c "npm run prisma:migrate:deploy"
   service-game-aggregator:
+    profiles: ["services"]
     build:
       context: .
       dockerfile: apps/service-game-aggregator/Dockerfile
@@ -157,6 +158,7 @@ services:
       - redis
       - db-migrations
   service-game-gateway:
+    profiles: ["services"]
     build:
       context: .
       dockerfile: apps/service-game-gateway/Dockerfile
@@ -184,6 +186,7 @@ services:
       - redis
       - db-migrations
   service-league-management:
+    profiles: ["services"]
     build:
       context: .
       dockerfile: apps/service-league-management/Dockerfile

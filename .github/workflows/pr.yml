@@ -43,4 +43,49 @@ jobs:
       # Nx Cloud recommends fixes for failures to help you get CI green faster. Learn more: https://nx.dev/ci/features/self-healing-ci
       #- run: npx nx fix-ci
       #  if: always()
+  e2e:
+    name: ${{ matrix.project }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - service-game-aggregator-e2e
+          - service-game-gateway-e2e
+          - service-league-management-e2e
 
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Create environment file
+        run: cp .env.example .env
+
+      - name: Start infrastructure
+        run: docker compose up -d
+
+      - name: Wait for DB migrations
+        run: |
+          docker compose logs -f db-migrations
+          STATUS=$(docker inspect -f '{{.State.ExitCode}}' db-migrations)
+          if [ "$STATUS" != "0" ]; then
+            echo "DB migrations failed with exit code $STATUS"
+            exit 1
+          fi
+        timeout-minutes: 3
+
+      - name: Run e2e Tests
+        run: npx nx run ${{ matrix.project }}:e2e
+
+      - name: Cleanup
+        if: always()
+        run: docker compose down

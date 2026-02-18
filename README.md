@@ -92,13 +92,41 @@ nx test service-game-aggregator
 nx test service-game-gateway
 nx test game-client
 
-# Run E2E tests
-nx e2e service-game-aggregator-e2e
-nx e2e service-game-gateway-e2e
-nx e2e web-game-template-e2e
-
 # Linting
 npm run lint
+```
+
+### Running E2E Tests
+
+E2E tests run against a **locally-served** application backed by Dockerized infrastructure. Nx serves the application locally so the test harness's fake merchant server on `localhost:3001` is reachable by the service.
+
+Application services have a `profiles: ["services"]` tag in `docker-compose.yml`, so `docker compose up -d` only starts infrastructure. Use `docker compose --profile services up -d` when you need the full stack in Docker.
+
+**Step 1: Install dependencies**
+```bash
+npm ci
+```
+
+**Step 2: Create environment file**
+```bash
+cp .env.example .env
+```
+
+**Step 3: Start infrastructure** (PostgreSQL, Redis, Kafka, Zookeeper + DB migrations)
+```bash
+docker compose up -d
+```
+
+**Step 4: Run e2e tests**
+```bash
+NODE_OPTIONS="--no-experimental-strip-types" npx nx run service-game-aggregator-e2e:e2e
+```
+
+> **Why `--no-experimental-strip-types`?** Node 24+ executes `.ts` files natively. When Jest loads `jest.config.ts`, Node detects ESM syntax and reparses it as an ES module, where `__dirname` is not available. This flag disables native TypeScript execution so Jest handles transpilation via SWC instead.
+
+**Cleanup:**
+```bash
+docker compose down
 ```
 
 ## Architecture & Multi-Database Setup

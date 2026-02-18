@@ -11,13 +11,13 @@ import type { IHttpWebhookService } from '../services/http-webhook-service.inter
 import { TransactionFailedRequestOutput } from './dto/transaction-failed-request.dto';
 
 export class TransactionRefundRequestCommandInput {
-  transaction: Transaction;
-  merchantId: string;
+  merchantId!: string;
+  transaction!: Transaction;
 }
 
 export class TransactionRefundRequestCommandOutput {
-  balance: number;
-  transactionId: string;
+  balance!: number;
+  transactionId!: string;
 }
 
 export interface ITransactionRefundRequestCommand {
@@ -80,6 +80,13 @@ export class TransactionRefundRequestCommand
     const merchant = await this._dbContext.merchantRepository.get({
       merchantId,
     });
+
+    if (!merchant) {
+      return {
+        error_code: 'merchant_not_found',
+        error_description: 'Merchant not found',
+      };
+    }
 
     const query = {
       action: TransactionAction.REFUND,

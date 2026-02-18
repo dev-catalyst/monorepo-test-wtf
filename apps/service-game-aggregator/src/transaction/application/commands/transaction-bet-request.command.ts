@@ -9,13 +9,13 @@ import type { IHttpWebhookService } from '../services/http-webhook-service.inter
 import { TransactionFailedRequestOutput } from './dto/transaction-failed-request.dto';
 
 export class TransactionBetRequestCommandInput {
-  merchantId: string;
-  transaction: Transaction;
+  merchantId!: string;
+  transaction!: Transaction;
 }
 
 export class TransactionBetRequestCommandOutput {
-  balance: number;
-  transactionId: string;
+  balance!: number;
+  transactionId!: string;
 }
 
 export interface ITransactionBetRequestCommand {
@@ -64,6 +64,13 @@ export class TransactionBetRequestCommand
     const merchant = await this._dbContext.merchantRepository.get({
       merchantId,
     });
+
+    if (!merchant) {
+      return {
+        error_code: 'merchant_not_found',
+        error_description: 'Merchant not found',
+      };
+    }
 
     const query = {
       action: TransactionAction.BET,

@@ -64,7 +64,6 @@ export class TransactionBalanceRequestCommand
     });
 
     if (!merchant) {
-      // TODO: shutdown and balance merchant check
       return {
         error_code: 'merchant_not_found',
         error_description: 'Merchant not found',

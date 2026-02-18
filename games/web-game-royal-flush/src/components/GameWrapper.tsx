@@ -7,6 +7,9 @@ import { GameAssets, loadGameAssets } from '@/lib/assetLoader';
 
 import { GameProvider } from '@wtfstudios/game-ui';
 
+import { FlushCanvas } from './FlushCanvas';
+import { GameFooter } from './GameFooter';
+import { GameHeader } from './GameHeader';
 import styles from './GameWrapper.module.css';
 import { IntroVideo } from './IntroVideo';
 import { LoadingScreen } from './LoadingScreen';
@@ -113,14 +116,9 @@ export function GameWrapper({ url }: GameWrapperProps) {
       <AssetProvider assets={assets}>
         {showIntro && <IntroVideo onVideoEnd={handleIntroEnd} />}
         <div className={styles.layout}>
-          <main className={styles.content}>
-            {/* Game canvas will go here */}
-            <div className={styles.placeholder}>
-              Game Canvas Placeholder
-              <br />
-              Assets loaded: {assets ? 'Yes' : 'No'}
-            </div>
-          </main>
+          <GameHeader />
+          <FlushCanvas />
+          <GameFooter />
         </div>
       </AssetProvider>
     </GameProvider>

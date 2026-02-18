@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import Image from 'next/image';
 
@@ -14,10 +14,11 @@ interface IntroVideoProps {
 }
 
 export function IntroVideo({ onVideoEnd }: IntroVideoProps) {
-  const { introVideo } = useAssets();
+  const { introVideo, sounds } = useAssets();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const onVideoEndRef = useRef(onVideoEnd);
+  const [isFadingOut, setIsFadingOut] = useState(false);
 
   // Keep ref in sync with prop
   useEffect(() => {
@@ -60,24 +61,44 @@ export function IntroVideo({ onVideoEnd }: IntroVideoProps) {
     resize();
     window.addEventListener('resize', resize);
 
-    // Handle video end with delay
+    // Handle video end with fade-out transition
     const handleVideoEnd = () => {
+      setIsFadingOut(true);
+      // Wait for fade-out animation to complete before removing
       transitionTimeoutId = setTimeout(() => {
         onVideoEndRef.current();
-      }, 500);
+      }, 600);
+    };
+
+    // Start background music
+    const startBackgroundMusic = () => {
+      if (sounds.backgroundMusic) {
+        sounds.backgroundMusic.loop = true;
+        sounds.backgroundMusic.volume = 0.5;
+        sounds.backgroundMusic.play().catch(() => {
+          // Audio autoplay prevented, will try on user interaction
+        });
+      }
     };
 
     // Reset video to start and play
     video.currentTime = 0;
-    video.play().catch((err) => {
-      console.log('Video autoplay prevented:', err);
-      // Fallback: play on user interaction
-      const playOnClick = () => {
-        video.play();
-        document.removeEventListener('click', playOnClick);
-      };
-      document.addEventListener('click', playOnClick, { once: true });
-    });
+    video
+      .play()
+      .then(() => {
+        // Video started, also start background music
+        startBackgroundMusic();
+      })
+      .catch((err) => {
+        console.log('Video autoplay prevented:', err);
+        // Fallback: play on user interaction
+        const playOnClick = () => {
+          video.play();
+          startBackgroundMusic();
+          document.removeEventListener('click', playOnClick);
+        };
+        document.addEventListener('click', playOnClick, { once: true });
+      });
 
     // Draw video frames to canvas (cover mode)
     const drawVideoFrame = () => {
@@ -133,10 +154,13 @@ export function IntroVideo({ onVideoEnd }: IntroVideoProps) {
       clearTimeout(transitionTimeoutId);
       video.pause();
     };
-  }, [introVideo]);
+  }, [introVideo, sounds]);
 
   return (
-    <div ref={containerRef} className={styles.container}>
+    <div
+      ref={containerRef}
+      className={`${styles.container} ${isFadingOut ? styles.fadeOut : ''}`}
+    >
       <canvas ref={canvasRef} className={styles.canvas} />
       <div className={styles.logoContainer}>
         <Image

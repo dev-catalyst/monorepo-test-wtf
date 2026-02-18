@@ -27,17 +27,38 @@ WTF Studios Monorepo is a **Remote Gaming System (RGS)** platform for game integ
 └─────────────────┘     └──────────────────────┘
 ```
 
-## Key Commands
+## First Time Setup
 
-### Development Setup
 ```bash
-# Install dependencies
+# 1. Clone the repository and install dependencies
 npm install
 
-# Start infrastructure services (PostgreSQL, Redis, Kafka, Zookeeper)
+# 2. Copy the environment file and adjust values if needed
+cp .env.example .env
+
+# 3. For web-game-integration, copy its own env file
+cp apps/web-game-integration/.env.example apps/web-game-integration/.env
+
+# 4. Start infrastructure services (PostgreSQL, Redis, Kafka, Zookeeper)
 docker-compose up -d
 
-# Generate Prisma clients for all databases
+# 5. Generate Prisma clients for all databases
+npm run prisma:generate
+
+# 6. Run database migrations
+npm run prisma:migrate:dev
+```
+
+> **Note**: The default values in `.env.example` are configured for local development and work out of the box with `docker-compose`. For production, generate new encryption keys — see [Security Configuration](#security-configuration).
+
+## Key Commands
+
+### Development
+```bash
+# Start infrastructure services
+docker-compose up -d
+
+# Generate Prisma clients (required after schema changes)
 npm run prisma:generate
 
 # Run database migrations

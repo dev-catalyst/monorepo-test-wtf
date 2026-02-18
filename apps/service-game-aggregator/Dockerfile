@@ -6,11 +6,24 @@ RUN apk add --no-cache g++ make python3
 
 WORKDIR /app
 
-# Copy package files
+# Copy root config and all workspace package.json files for npm ci
 COPY package*.json ./
 COPY nx.json ./
 COPY tsconfig*.json ./
-COPY libs ./libs
+
+# Workspace package.json files (needed for npm workspace resolution)
+COPY libs/common/package.json ./libs/common/
+COPY libs/db-client-aggregator/package.json ./libs/db-client-aggregator/
+COPY libs/db-client-game-gateway/package.json ./libs/db-client-game-gateway/
+COPY libs/db-client-league-management/package.json ./libs/db-client-league-management/
+COPY libs/game-client/package.json ./libs/game-client/
+COPY libs/game-ui/package.json ./libs/game-ui/
+COPY apps/service-game-aggregator/package.json ./apps/service-game-aggregator/
+COPY apps/service-game-gateway/package.json ./apps/service-game-gateway/
+COPY apps/service-league-management/package.json ./apps/service-league-management/
+COPY apps/web-game-integration/package.json ./apps/web-game-integration/
+COPY apps/web-game-template/package.json ./apps/web-game-template/
+COPY games/web-game-royal-flush/package.json ./games/web-game-royal-flush/
 
 # Install all dependencies (including dev dependencies for building)
 RUN npm ci --ignore-scripts
@@ -18,10 +31,11 @@ RUN npm ci --ignore-scripts
 # Copy configuration files needed by NX and build process
 COPY eslint.config.mjs ./
 
+# Copy libs source and generate prisma client
+COPY libs ./libs
 RUN npm run prisma:generate
 
-# Copy only necessary files for build
-# This improves cache hits - changes to unrelated files won't invalidate this layer
+# Copy service source
 COPY apps/service-game-aggregator ./apps/service-game-aggregator
 
 # Build the specific service

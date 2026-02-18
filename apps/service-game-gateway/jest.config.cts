@@ -1,5 +1,4 @@
-/* eslint-disable */
-import { readFileSync } from 'fs';
+const { readFileSync } = require('fs');
 
 // Reading the SWC compilation config for the spec files
 const swcJestConfig = JSON.parse(
@@ -9,8 +8,8 @@ const swcJestConfig = JSON.parse(
 // Disable .swcrc look-up by SWC core because we're passing in swcJestConfig ourselves
 swcJestConfig.swcrc = false;
 
-export default {
-  displayName: 'service-league-management',
+module.exports = {
+  displayName: 'service-game-gateway',
   preset: '../../jest.preset.js',
   testEnvironment: 'node',
   transform: {
@@ -18,4 +17,5 @@ export default {
   },
   moduleFileExtensions: ['ts', 'js', 'html'],
   coverageDirectory: 'test-output/jest/coverage',
+  coverageReporters: ['lcov'],
 };

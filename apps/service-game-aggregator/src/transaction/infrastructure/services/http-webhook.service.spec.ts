@@ -225,8 +225,9 @@ describe('HttpWebhookService', () => {
 
       expect(mockedCrypto.randomBytes).toHaveBeenCalledTimes(2);
 
-      const firstCallHeaders = mockedAxios.post.mock.calls[0][2]?.headers;
-      const secondCallHeaders = mockedAxios.post.mock.calls[1][2]?.headers;
+      const firstCallHeaders = mockedAxios.post.mock.calls[0][2]?.headers || {};
+      const secondCallHeaders =
+        mockedAxios.post.mock.calls[1][2]?.headers || {};
 
       expect(firstCallHeaders['x-nonce']).toBe('66697273742d6e6f6e6365');
       expect(secondCallHeaders['x-nonce']).toBe('7365636f6e642d6e6f6e6365');
@@ -243,8 +244,9 @@ describe('HttpWebhookService', () => {
       await service.call(merchant, mockPayload);
       await service.call(merchant, mockPayload);
 
-      const firstCallHeaders = mockedAxios.post.mock.calls[0][2]?.headers;
-      const secondCallHeaders = mockedAxios.post.mock.calls[1][2]?.headers;
+      const firstCallHeaders = mockedAxios.post.mock.calls[0][2]?.headers || {};
+      const secondCallHeaders =
+        mockedAxios.post.mock.calls[1][2]?.headers || {};
 
       expect(firstCallHeaders['x-timestamp']).toBe('1000000000');
       expect(secondCallHeaders['x-timestamp']).toBe('2000000000');
@@ -418,7 +420,7 @@ describe('HttpWebhookService', () => {
       expect(url).toBe('https://real-webhook.example.com/webhook');
       expect(body).toEqual(realPayload);
 
-      expect(config.headers).toEqual({
+      expect(config?.headers).toEqual({
         'x-merchant-id': realMerchant.merchantId,
         'x-timestamp': '1764168562',
         'x-nonce': realNonce,

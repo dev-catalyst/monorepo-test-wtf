@@ -1,4 +1,4 @@
-import crypto from 'crypto';
+import crypto from 'node:crypto';
 
 import { Merchant } from '../../../merchant/domain/entities/merchant.entity';
 
@@ -6,10 +6,14 @@ export class Utilities {
   static getMerchantSignature(
     merchant: Merchant,
     timestamp: string,
-    payload: object,
+    payload: {
+      [key: string]: unknown;
+    },
   ): string {
     const nonce = crypto.randomBytes(16).toString('hex');
-    const headers = {
+    const headers: {
+      [key: string]: string;
+    } = {
       ...payload,
       'x-merchant-id': merchant.merchantId,
       'x-timestamp': timestamp,
@@ -18,7 +22,7 @@ export class Utilities {
     };
 
     const sortedHeaders = Object.keys(headers)
-      .sort()
+      .sort((a, b) => a.localeCompare(b))
       .reduce(
         (acc, key) => {
           acc[key] = headers[key];

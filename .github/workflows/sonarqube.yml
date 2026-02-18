@@ -1,4 +1,4 @@
-name: SonarQube Scan
+name: SonarQube
 on:
   push:
     branches:
@@ -6,51 +6,78 @@ on:
   pull_request:
     types: [ opened, synchronize, reopened ]
 jobs:
-  service-game-aggregator:
-    name: service-game-aggregator
+  scan:
+    name: ${{ matrix.project }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - libs/common
+          - apps/service-game-aggregator
+          - apps/service-game-gateway
+          - apps/service-league-management
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - run: npm ci
+
+      - run: npx nx run ${{ matrix.project }}:test --runInBand --passWithNoTests --coverage
+
       - uses: SonarSource/sonarqube-scan-action@v7
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         with:
-          projectBaseDir: apps/service-game-aggregator
-  service-game-gateway:
-    name: service-game-aggregator
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-      - uses: SonarSource/sonarqube-scan-action@v7
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        with:
-          projectBaseDir: apps/service-game-gateway
-  service-league-management:
-    name: service-league-management
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-      - uses: SonarSource/sonarqube-scan-action@v7
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        with:
-          projectBaseDir: apps/service-league-management
-  common:
-    name: wtfstudios/common
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-      - uses: SonarSource/sonarqube-scan-action@v7
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        with:
-          projectBaseDir: libs/common
+          projectBaseDir: ${{ matrix.project }}
+
+#  service-game-aggregator:
+#    name: service-game-aggregator
+#    runs-on: ubuntu-latest
+#    needs: [ set ]
+#    steps:
+#      - uses: SonarSource/sonarqube-scan-action@v7
+#        env:
+#          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+#        with:
+#          projectBaseDir: apps/service-game-aggregator
+#  service-game-gateway:
+#    name: service-game-aggregator
+#    runs-on: ubuntu-latest
+#    needs: [ set ]
+#    steps:
+#      - uses: SonarSource/sonarqube-scan-action@v7
+#        env:
+#          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+#        with:
+#          projectBaseDir: apps/service-game-gateway
+#  service-league-management:
+#    name: service-league-management
+#    runs-on: ubuntu-latest
+#    needs: [ set ]
+#    steps:
+#      - uses: SonarSource/sonarqube-scan-action@v7
+#        env:
+#          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+#        with:
+#          projectBaseDir: apps/service-league-management
+#  common:
+#    name: wtfstudios/common
+#    runs-on: ubuntu-latest
+#    needs: [ set ]
+#    steps:
+#      - uses: actions/checkout@v6
+#        with:
+#          fetch-depth: 0
+#      - uses: SonarSource/sonarqube-scan-action@v7
+#        env:
+#          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+#        with:
+#          projectBaseDir: libs/common

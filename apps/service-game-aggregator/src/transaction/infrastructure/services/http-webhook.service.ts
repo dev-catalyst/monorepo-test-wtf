@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 
-import axios, { AxiosResponse } from 'axios';
-import crypto from 'crypto';
+import axios, { AxiosError, AxiosResponse } from 'axios';
+import crypto from 'node:crypto';
 
 import { Utilities } from '../../../common/infrastructure/helpers/utilities';
 import { Merchant } from '../../../merchant/domain/entities/merchant.entity';
@@ -19,7 +19,7 @@ export class HttpWebhookService implements IHttpWebhookService {
     try {
       return await axios.post(merchant.webhookUrl, query, { headers });
     } catch (e) {
-      const errorData = e.response?.data;
+      const errorData = (e as AxiosError).response?.data;
       this._logger.warn(
         `Merchant ID: ${merchant.merchantId}; Webhook call failed: ${JSON.stringify(errorData)}`,
       );
@@ -30,11 +30,6 @@ export class HttpWebhookService implements IHttpWebhookService {
           error_description: `${JSON.stringify(errorData)}`,
         },
       } as AxiosResponse;
-      // throw new BusinessLogicException(
-      //   ApiErrorCode.INTERNAL_SERVICE_ERROR,
-      //   `Webhook call to merchant ID ${merchant.merchantId} failed`,
-      //   `${(e as Error).message}`,
-      // );
     }
   }
 

@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   run:
-    name: Run Tests
+    name: Run Lint and Build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -38,7 +38,7 @@ jobs:
       # - run: npx nx-cloud record -- echo Hello World
       - run: npx nx reset
       - run: npx nx run-many -t lint
-      - run: npx nx run-many -t test --runInBand --passWithNoTests --coverage
+      #      - run: npx nx run-many -t test --runInBand --passWithNoTests --coverage
       - run: npx nx run-many -t=build
       # Nx Cloud recommends fixes for failures to help you get CI green faster. Learn more: https://nx.dev/ci/features/self-healing-ci
       #- run: npx nx fix-ci
@@ -56,11 +56,11 @@ jobs:
           - service-league-management-e2e
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: 'npm'

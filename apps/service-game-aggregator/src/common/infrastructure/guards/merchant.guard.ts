@@ -46,7 +46,7 @@ export class MerchantGuard implements CanActivate {
       throw new UnauthorizedException('Missing authentication headers');
     }
 
-    if (parseInt(merchantTimestamp) > Date.now() + 5 * 1000) {
+    if (Number.parseInt(merchantTimestamp) > Date.now() + 5 * 1000) {
       throw new UnauthorizedException('Request time is expired');
     }
 
@@ -88,6 +88,7 @@ export class MerchantGuard implements CanActivate {
     }
 
     // Attach merchant info to request
+    // @ts-expect-error - We know this is safe to do
     request['merchant'] = merchant;
 
     return true;

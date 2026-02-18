@@ -24,15 +24,12 @@ export class JobQueueBullMQService implements IJobQueue {
       const existingJob = await this._queue.getJob(options.jobId);
       if (existingJob) {
         await existingJob.remove();
-        this._logger.debug(
-          `JOB_DISPATCHER:${options.jobId}; Clean up existing job.`,
-        );
       }
     }
 
     await this._queue.add(jobName, data, options);
     this._logger.log(
-      `JOB_DISPATCHER:${options?.jobId}; added, ${options?.delay ? ` (delay: ${options.delay}ms)` : ''}`,
+      `JOB_DISPATCHER:${options?.jobId}; added, data: ${JSON.stringify(data)}, options: ${JSON.stringify(options)}`,
     );
   }
 

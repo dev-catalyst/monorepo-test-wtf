@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 
+import * as Sentry from '@sentry/node';
 import axios, { AxiosError, AxiosResponse } from 'axios';
 import crypto from 'node:crypto';
 
@@ -23,6 +24,15 @@ export class HttpWebhookService implements IHttpWebhookService {
       this._logger.warn(
         `Merchant ID: ${merchant.merchantId}; Webhook call failed: ${JSON.stringify(errorData)}`,
       );
+      Sentry.captureException({
+        message: `Webhook call failed for merchant ${merchant.merchantId}`,
+        client: {
+          ...headers,
+        },
+        local: {
+          query,
+        },
+      });
       return {
         data: {
           balance: 0,

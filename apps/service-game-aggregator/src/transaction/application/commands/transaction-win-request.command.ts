@@ -99,7 +99,6 @@ export class TransactionWinRequestCommand
       round_id: transaction.roundId,
       session_id: transaction.externalSessionId,
       transaction_id: transaction.transactionId,
-      bet_transaction_id: transaction.betTransactionId,
     };
 
     const { data } = await this._httpWebhookService.call<{

@@ -12,7 +12,7 @@ export class Utilities {
   ): string {
     const nonce = crypto.randomBytes(16).toString('hex');
     const headers: {
-      [key: string]: string;
+      [key: string]: unknown;
     } = {
       ...payload,
       'x-merchant-id': merchant.merchantId,
@@ -25,7 +25,7 @@ export class Utilities {
       .sort((a, b) => a.localeCompare(b))
       .reduce(
         (acc, key) => {
-          acc[key] = headers[key];
+          acc[key] = headers[key]?.toString() || '';
           return acc;
         },
         {} as Record<string, string>,

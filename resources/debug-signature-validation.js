@@ -1,4 +1,4 @@
-const crypto = require('crypto');
+const crypto = require('node:crypto');
 
 /**
  * Debug utility for validating HTTP webhook signature generation
@@ -37,14 +37,11 @@ class SignatureDebugger {
       'x-nonce': actualNonce,
     };
 
-    console.log('\nHeaders object before sorting:');
-    console.log(JSON.stringify(headers, null, 2));
-
     // Sort headers alphabetically
     const sortedHeaders = Object.keys(headers)
-      .sort()
+      .sort((a, b) => a.localeCompare(b))
       .reduce((acc, key) => {
-        acc[key] = headers[key];
+        acc[key] = headers[key]?.toString() || '';
         return acc;
       }, {});
 
@@ -72,16 +69,16 @@ class SignatureDebugger {
    * Validate a signature against expected value
    * @param {Object} merchant - Merchant object
    * @param {string} timestamp - Timestamp string
-   * @param {Object} payload - Request payload
    * @param {string} nonce - Nonce used in original request
    * @param {string} expectedSignature - Expected signature to validate against
+   * @param {Object} payload - Request payload
    */
   static validateSignature(
     merchant,
     timestamp,
-    payload,
     nonce,
     expectedSignature,
+    payload,
   ) {
     console.log('\n=== SIGNATURE VALIDATION ===');
     console.log('Expected signature:', expectedSignature);
@@ -148,18 +145,34 @@ SignatureDebugger.validateSignature(
     merchantId: '019a96fe-a8d1-75c4-8291-8ec1419596a5',
     secretKey: '9726b72a3739814804b116536111ef62',
   },
-  '1764244403',
-  'd9204db7912056d2b1ec5c0fa987c342',
-  '9282ca20ddb933ca3f490bba730eb532a111bba1',
+  '1771410900',
+  '8d210a9b52baced7574e0e4e34faa5c5',
+  '7c46ce5d0d82eb6971d9bc7af53cd2a8fa16d46b',
   {
-    action: 'BET',
-    amount: 1,
+    action: 'BALANCE',
     currency: 'USD',
-    game_id: '019a5867-fb58-7b6f-b0b1-a14718db3085',
+    player_id: '40c25ffc-fac1-461c-9268-26c6b8fe0e05',
+    session_id: 'bab6c788-cc0e-41fa-9487-2c8962a54373',
+  },
+);
+
+SignatureDebugger.validateSignature(
+  {
+    merchantId: '019a96fe-a8d1-75c4-8291-8ec1419596a5',
+    secretKey: '9726b72a3739814804b116536111ef62',
+  },
+  '1771410932',
+  'fc5ba814e025df7a6e9d90fa9edc4c7a',
+  '79abba1ce335da341fcdc18fe0096a0012e0427f',
+  {
+    action: 'WIN',
+    amount: 1.746549474073576,
+    currency: 'USD',
+    game_id: '0199044e-f4b4-7732-96c5-e7ecb6fa011b',
     is_round_closed: false,
-    player_id: '8690a8c1-1e15-4724-a445-a30826f7a783',
-    round_id: 'llr_1764244400481_453',
-    session_id: '52d114ee-e6b5-440b-94a5-a352f7cd9f15',
-    transaction_id: '019ac529-29c6-7ad2-bc8e-46d02e7ab96f',
+    player_id: '40c25ffc-fac1-461c-9268-26c6b8fe0e05',
+    round_id: 'gr_1771410899349_99',
+    session_id: 'bab6c788-cc0e-41fa-9487-2c8962a54373',
+    transaction_id: '019c7051-c234-74d0-a0bf-ce6a4a2bac91',
   },
 );

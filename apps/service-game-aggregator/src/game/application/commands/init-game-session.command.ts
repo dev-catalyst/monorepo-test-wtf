@@ -201,10 +201,7 @@ export class InitGameSessionCommand
     session.initializeSession(this._eventDispatcher);
 
     const gameLauncherUrl =
-      this._configService.getOrThrow<string>('GAME_LAUNCHER_URL');
-    const isSessionEncrypted = this._configService.get<string>(
-      'IS_SESSION_ENCRYPTED',
-    );
+      game.url || this._configService.getOrThrow<string>('GAME_LAUNCHER_URL');
 
     const gameParams = {
       currency,
@@ -215,7 +212,7 @@ export class InitGameSessionCommand
     };
     const hash = this._securityService.encrypt(JSON.stringify(gameParams));
     const gameUrlParams = Utilities.toQueryString(
-      isSessionEncrypted === 'true' ? { hash } : gameParams,
+      game.isEncrypted ? { hash } : gameParams,
     );
 
     return {

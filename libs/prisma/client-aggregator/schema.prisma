@@ -14,15 +14,17 @@ datasource db {
 }
 
 model Game {
-  id          String        @id @default(uuid(7))
-  name        String        @unique
-  image       String
-  type        String
-  currencies  String[]
-  created_at  DateTime      @default(now())
-  updated_at  DateTime      @updatedAt
-  gameSession GameSession[]
-  transaction Transaction[]
+  id           String        @id @default(uuid(7))
+  name         String        @unique
+  image        String
+  type         String
+  is_encrypted Boolean       @default(false)
+  url          String?
+  currencies   String[]
+  created_at   DateTime      @default(now())
+  updated_at   DateTime      @updatedAt
+  gameSession  GameSession[]
+  transaction  Transaction[]
 
   @@index([id], name: "idx_game_id")
   @@index([name], name: "idx_game_name")

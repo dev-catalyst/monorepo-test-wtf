@@ -264,12 +264,14 @@ describe('InitGameSessionCommand', () => {
       expect(eventDispatcher.register).toHaveBeenCalledTimes(1);
     });
 
-    it('returns encrypted URL when IS_SESSION_ENCRYPTED is true', async () => {
-      configService.get.mockReturnValue('true');
+    it('returns encrypted URL when game.isEncrypted is true', async () => {
       const merchant = createMerchant();
       const session = createSession();
 
-      dbContext.gameRepository.get.mockResolvedValue({ gameId: 'game-1' });
+      dbContext.gameRepository.get.mockResolvedValue({
+        gameId: 'game-1',
+        isEncrypted: true,
+      });
       dbContext.merchantRepository.get.mockResolvedValue(merchant);
       dbContext.gameSessionRepository.countActiveSessions.mockResolvedValue(0);
       dbContext.gameSessionRepository.create.mockResolvedValue(session);

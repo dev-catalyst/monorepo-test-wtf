@@ -7,12 +7,14 @@ import GameWhereInput = Prisma.GameWhereInput;
 
 export class GameMapper {
   static toDto(entity: GameEntity): Game {
-    const { id, name, image, type, currencies } = entity;
+    const { id, name, image, type, is_encrypted, url, currencies } = entity;
     return new Game({
       gameId: id,
       name,
       image,
       type,
+      isEncrypted: is_encrypted,
+      url: url ?? undefined,
       currencies: currencies as Currency[],
     });
   }

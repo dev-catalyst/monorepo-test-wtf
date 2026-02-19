@@ -61,7 +61,7 @@ export class LoggingHelper {
     urlMethod: HttpMethodAndPath,
     requestInfo: HttpRequestInfo,
   ): void {
-    if (urlMethod.path === '/health') {
+    if (['/health', '/api/metrics'].includes(urlMethod.path)) {
       return;
     }
     this.debugLog(

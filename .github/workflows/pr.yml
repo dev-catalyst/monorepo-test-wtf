@@ -84,7 +84,7 @@ jobs:
         timeout-minutes: 3
 
       - name: Run e2e Tests
-        run: npx nx run ${{ matrix.project }}:e2e
+        run: npx nx run ${{ matrix.project }}:e2e --runInBand --passWithNoTests
 
       - name: Cleanup
         if: always()

@@ -7,5 +7,9 @@
     "noImplicitAny": false
   },
   "include": ["jest.config.cts", "src/**/*.ts"],
-  "references": []
+  "references": [
+    {
+      "path": "../../libs/db-client-league-management"
+    }
+  ]
 }

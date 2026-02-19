@@ -68,7 +68,7 @@ jobs:
       - run: npm ci
 
       - name: Create environment file
-        run: cp .env.example .env
+        run: cp .env.test .env
 
       - name: Start infrastructure
         run: docker compose up -d

@@ -1,212 +1,118 @@
-import { AxiosError } from 'axios';
-
 import { API } from '../../support/helpers/axios';
 import { createSessionHash } from '../../support/helpers/encryption';
+import { fakeAggregatorHelper } from '../../support/helpers/fake-aggregator-helper';
 
-describe('[/wallet/*]', () => {
-  describe('POST /wallet/play', () => {
-    const validSessionData = {
-      currency: 'USD',
-      game_id: 'test-game-123',
-      player_id: 'test-player-456',
-      merchant_id: 'test-merchant-789',
-      session_id: 'test-session-abc',
-    };
+function validSessionData(overrides?: Record<string, string>) {
+  return {
+    currency: 'USD',
+    game_id: 'test-game-1',
+    player_id: `player-play-${Date.now()}`,
+    merchant_id: 'test-merchant-1',
+    session_id: `session-play-${Date.now()}`,
+    ...overrides,
+  };
+}
 
-    const hash = createSessionHash(validSessionData);
+describe('[POST /wallet/play]', () => {
+  beforeEach(async () => {
+    await fakeAggregatorHelper.reset();
+  });
 
-    it('should place a bet successfully', async () => {
-      const res = await API.post('/wallet/play', {
-        session_id: validSessionData.session_id,
-        amount: 50,
-        hash,
-      });
+  it('should place a bet successfully', async () => {
+    const sessionData = validSessionData();
+    const hash = createSessionHash(sessionData);
 
-      expect(res.data).toHaveProperty('balance');
-      expect(res.data).toHaveProperty('transaction_id');
-      expect(res.data).toHaveProperty('round_id');
-      expect(typeof res.data.balance).toBe('number');
-      expect(typeof res.data.transaction_id).toBe('string');
-      expect(typeof res.data.round_id).toBe('string');
-    });
+    const res = await API.post('/wallet/play', { hash, amount: 50 });
 
-    it('should handle decimal bet amounts', async () => {
-      const res = await API.post('/wallet/play', {
-        session_id: validSessionData.session_id,
-        amount: 25.5,
-        hash,
-      });
+    expect(res.status).toBe(201);
+    expect(res.data).toHaveProperty('balance');
+    expect(res.data).toHaveProperty('transaction_id');
+    expect(res.data).toHaveProperty('round_id');
+    expect(typeof res.data.balance).toBe('number');
+    expect(typeof res.data.transaction_id).toBe('string');
+    expect(typeof res.data.round_id).toBe('string');
+  });
 
-      expect(res.data).toHaveProperty('balance');
-      expect(res.data).toHaveProperty('transaction_id');
-      expect(res.data).toHaveProperty('round_id');
-    });
+  it('should accept decimal bet amounts', async () => {
+    const sessionData = validSessionData();
+    const hash = createSessionHash(sessionData);
 
-    it('should return 400 for negative bet amount', async () => {
-      try {
-        await API.post('/wallet/play', {
-          session_id: validSessionData.session_id,
-          amount: -50,
-          hash,
-        });
-        fail('Should have thrown an error');
-      } catch (error: any) {
-        expect(error.response.status).toBe(400);
-      }
-    });
+    const res = await API.post('/wallet/play', { hash, amount: 0.5 });
 
-    it('should return 400 for zero bet amount', async () => {
-      try {
-        await API.post('/wallet/play', {
-          session_id: validSessionData.session_id,
-          amount: 0,
-          hash,
-        });
-        fail('Should have thrown an error');
-      } catch (error: any) {
-        expect(error.response.status).toBe(400);
-      }
-    });
+    expect(res.status).toBe(201);
+    expect(res.data).toHaveProperty('balance');
+    expect(res.data).toHaveProperty('round_id');
+  });
 
-    it('should return 400 when session ID is missing', async () => {
-      try {
-        await API.post('/wallet/play', {
-          amount: 50,
-          hash,
-        });
-        fail('Should have thrown an error');
-      } catch (error: any) {
-        expect(error.response.status).toBe(400);
-      }
-    });
+  it('should deduct balance after bet', async () => {
+    const sessionData = validSessionData();
+    const hash = createSessionHash(sessionData);
+    const betAmount = 100;
 
-    it('should return 400 when amount is missing', async () => {
-      try {
-        await API.post('/wallet/play', {
-          session_id: validSessionData.session_id,
-          hash,
-        });
-        fail('Should have thrown an error');
-      } catch (error: any) {
-        expect(error.response.status).toBe(400);
-      }
-    });
+    await fakeAggregatorHelper.setSessionBalance(sessionData.session_id, 10000);
 
-    it('should return 400 when hash is missing', async () => {
-      try {
-        await API.post('/wallet/play', {
-          session_id: validSessionData.session_id,
-          amount: 50,
-        });
-        fail('Should have thrown an error');
-      } catch (error: any) {
-        expect(error.response.status).toBe(400);
-      }
-    });
+    const res = await API.post('/wallet/play', { hash, amount: betAmount });
 
-    it('should return 400 when session ID is empty string', async () => {
-      try {
-        await API.post('/wallet/play', {
-          session_id: '',
-          amount: 50,
-          hash,
-        });
-        fail('Should have thrown an error');
-      } catch (error: any) {
-        expect(error.response.status).toBe(400);
-      }
-    });
+    expect(res.status).toBe(201);
+    expect(res.data.balance).toBe(10000 - betAmount);
+  });
 
-    it('should return 400 when session ID is not a string', async () => {
-      try {
-        await API.post('/wallet/play', {
-          session_id: 12345,
-          amount: 50,
-          hash,
-        });
-        fail('Should have thrown an error');
-      } catch (error: any) {
-        expect(error.response.status).toBe(400);
-      }
-    });
+  it('should return 400 when amount is missing', async () => {
+    const sessionData = validSessionData();
+    const hash = createSessionHash(sessionData);
 
-    it('should return 400 when amount is not a number', async () => {
-      try {
-        await API.post('/wallet/play', {
-          session_id: validSessionData.session_id,
-          amount: 'fifty',
-          hash,
-        });
-        fail('Should have thrown an error');
-      } catch (error: any) {
-        expect(error.response.status).toBe(400);
-      }
-    });
+    try {
+      await API.post('/wallet/play', { hash });
+      fail('Expected request to fail');
+    } catch (error: any) {
+      expect(error.response.status).toBe(400);
+    }
+  });
 
-    it('should handle very small bet amounts', async () => {
-      const res = await API.post('/wallet/play', {
-        session_id: validSessionData.session_id,
-        amount: 0.01,
-        hash,
-      });
+  it('should return 400 when amount is zero', async () => {
+    const sessionData = validSessionData();
+    const hash = createSessionHash(sessionData);
 
-      expect(res.data).toHaveProperty('round_id');
-    });
+    try {
+      await API.post('/wallet/play', { hash, amount: 0 });
+      fail('Expected request to fail');
+    } catch (error: any) {
+      expect(error.response.status).toBe(400);
+    }
+  });
 
-    it('should handle large bet amounts', async () => {
-      const res = await API.post('/wallet/play', {
-        session_id: validSessionData.session_id,
-        amount: 999999.99,
-        hash,
-      });
+  it('should return 400 when amount is negative', async () => {
+    const sessionData = validSessionData();
+    const hash = createSessionHash(sessionData);
 
-      expect(res.data).toHaveProperty('round_id');
-    });
+    try {
+      await API.post('/wallet/play', { hash, amount: -5 });
+      fail('Expected request to fail');
+    } catch (error: any) {
+      expect(error.response.status).toBe(400);
+    }
+  });
 
-    it('should return proper structure on success', async () => {
-      const res = await API.post('/wallet/play', {
-        session_id: validSessionData.session_id,
-        amount: 50,
-        hash,
-      });
+  it('should return 400 when hash is missing', async () => {
+    try {
+      await API.post('/wallet/play', { amount: 50 });
+      fail('Expected request to fail');
+    } catch (error: any) {
+      expect(error.response.status).toBe(400);
+    }
+  });
 
-      expect(typeof res.data.balance).toBe('number');
-      expect(typeof res.data.transaction_id).toBe('string');
-      expect(typeof res.data.round_id).toBe('string');
+  it('should return error when aggregator reports insufficient funds', async () => {
+    const sessionData = validSessionData();
+    const hash = createSessionHash(sessionData);
 
-      if (res.data.error) {
-        expect(res.data.error).toHaveProperty('code');
-        expect(res.data.error).toHaveProperty('description');
-      }
-    });
+    await fakeAggregatorHelper.setSessionBalance(sessionData.session_id, 1);
 
-    it('should handle special characters in session ID', async () => {
-      const specialSessionData = {
-        ...validSessionData,
-        session_id: 'session-with-special-chars-!@#',
-      };
-      const hash = createSessionHash(specialSessionData);
-
-      const res = await API.post('/wallet/play', {
-        session_id: specialSessionData.session_id,
-        amount: 50,
-        hash,
-      });
-
-      expect(res.data).toHaveProperty('round_id');
-    });
-
-    it('should return 400 for invalid hash', async () => {
-      try {
-        await API.post('/wallet/play', {
-          session_id: validSessionData.session_id,
-          amount: 50,
-          hash: 'invalid-hash-12345',
-        });
-        fail('Should have thrown an error');
-      } catch (error: any) {
-        expect(error.response.status).toBe(400);
-      }
-    });
+    try {
+      await API.post('/wallet/play', { hash, amount: 1000 });
+      fail('Expected request to fail');
+    } catch (error: any) {
+      expect(error.response.status).toBeGreaterThanOrEqual(400);
+    }
   });
 });

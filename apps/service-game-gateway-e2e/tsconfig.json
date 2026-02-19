@@ -7,9 +7,5 @@
     "noImplicitAny": false
   },
   "include": ["jest.config.cts", "src/**/*.ts"],
-  "references": [
-    {
-      "path": "../../libs/common"
-    }
-  ]
+  "references": []
 }

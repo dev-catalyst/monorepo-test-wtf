@@ -89,48 +89,7 @@ export class FakeAggregatorServer {
         return;
       }
 
-      // Main aggregator endpoint - accepts any POST request
-      if (method === 'POST') {
-        const body = await this.parseBody(req);
-        const request = body as AggregatorRequest;
-
-        // console.log(`[FakeAggregatorServer] Received request:`, request);
-
-        // Validate required fields
-        if (!request.action) {
-          this.sendJson(res, 200, {
-            status: 'error',
-            error_code: 'INTERNAL_ERROR',
-            error_description: 'Missing required field: action',
-            balance: 0,
-          });
-          return;
-        }
-
-        if (!request.session_id) {
-          this.sendJson(res, 200, {
-            status: 'error',
-            error_code: 'INTERNAL_ERROR',
-            error_description: 'Missing required field: session_id',
-            balance: 0,
-          });
-          return;
-        }
-
-        // Process the request using the fake aggregator API
-        const response = await fakeAggregatorAPI.processRequest(request);
-
-        // console.log(
-        //   `[FakeAggregatorServer] Processed ${request.action} for session ${request.session_id}:`,
-        //   response,
-        // );
-
-        // Return the response (always with HTTP 200 as per aggregator API spec)
-        this.sendJson(res, 200, response);
-        return;
-      }
-
-      // Test configuration endpoint
+      // Test configuration endpoint (must be before generic POST handler)
       if (method === 'POST' && url.pathname === '/test-config') {
         const body = await this.parseBody(req);
         const { action, ...params } = body;
@@ -198,6 +157,40 @@ export class FakeAggregatorServer {
             message: error instanceof Error ? error.message : 'Unknown error',
           });
         }
+        return;
+      }
+
+      // Main aggregator endpoint - accepts any POST request
+      if (method === 'POST') {
+        const body = await this.parseBody(req);
+        const request = body as AggregatorRequest;
+
+        // Validate required fields
+        if (!request.action) {
+          this.sendJson(res, 200, {
+            status: 'error',
+            error_code: 'INTERNAL_ERROR',
+            error_description: 'Missing required field: action',
+            balance: 0,
+          });
+          return;
+        }
+
+        if (!request.session_id) {
+          this.sendJson(res, 200, {
+            status: 'error',
+            error_code: 'INTERNAL_ERROR',
+            error_description: 'Missing required field: session_id',
+            balance: 0,
+          });
+          return;
+        }
+
+        // Process the request using the fake aggregator API
+        const response = await fakeAggregatorAPI.processRequest(request);
+
+        // Return the response (always with HTTP 200 as per aggregator API spec)
+        this.sendJson(res, 200, response);
         return;
       }
 

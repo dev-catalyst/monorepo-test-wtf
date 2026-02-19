@@ -1,0 +1,20 @@
+{{- range $name, $configuration := .Values.deployments }}
+{{- if $configuration.enabled }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ printf "%s-%s" (include "service.fullname" $) $configuration.name | trunc 52 | trimSuffix "-" }}
+  labels:
+    app.kubernetes.io/component: {{ $configuration.name }}
+    {{- include "service.labels" $ | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: {{ $configuration.name }}
+      {{- include "service.selectorLabels" $ | nindent 6 }}
+  endpoints:
+    - path: /api/metrics
+      targetPort: {{ $configuration.httpPort }}
+{{- end }}
+{{- end }}

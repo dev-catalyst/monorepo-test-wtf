@@ -19,6 +19,7 @@ import {
   BetRequest,
   BetResponse,
 } from '../../domain/types/round-event.interface';
+import { type IBalanceStateService } from '../services/balance-state-service.interface';
 
 export class PlayBetCommandInput {
   @ApiProperty({
@@ -90,6 +91,8 @@ export class PlayBetCommand
     private readonly _configService: ConfigService,
     @Inject(ServiceToken.SESSION_CONTEXT_SERVICE)
     private readonly _sessionContext: ISessionContext,
+    @Inject(ServiceToken.BALANCE_STATE_SERVICE)
+    private readonly _balanceCache: IBalanceStateService,
   ) {
     super();
   }
@@ -151,9 +154,19 @@ export class PlayBetCommand
         status: GameRoundStatus.WAGERED,
       });
 
+      const balance = response.balance || 0;
+
+      // Populate balance cache with fresh value from aggregator
+      await this._balanceCache.setBalance(
+        playerId,
+        merchantId,
+        currency,
+        balance,
+      );
+
       // Success response
       return {
-        balance: response.balance || 0,
+        balance,
         transaction_id: response.transaction_id || '',
         round_id: gameRound.gameRoundId,
       };

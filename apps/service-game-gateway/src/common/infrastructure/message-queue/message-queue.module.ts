@@ -20,18 +20,6 @@ import { MessageQueueKafkaService } from './message-queue-kafka.service';
         inject: [ConfigService],
       },
     ]),
-    // BullModule.forRootAsync({
-    //   useFactory: (configService: ConfigService) => ({
-    //     isGlobal: true,
-    //     connection: {
-    //       url: configService.get<string>('RGS_REDIS_URL'),
-    //     },
-    //   }),
-    //   inject: [ConfigService],
-    // }),
-    // BullModule.registerQueue({
-    //   name: DIToken.EVENT_DISPATCHER,
-    // }),
   ],
   providers: [
     {

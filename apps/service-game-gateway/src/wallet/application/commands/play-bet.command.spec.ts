@@ -1,0 +1,175 @@
+import { ApiErrorCode, BusinessLogicException } from '@wtfstudios/common';
+
+import { GameRoundStatus } from '../../../game-round/domain/enums/game-round.enum';
+import { PlayBetCommand } from './play-bet.command';
+
+describe('PlayBetCommand', () => {
+  let command: PlayBetCommand;
+  let mockHttpService: { post: jest.Mock };
+  let mockConfigService: { getOrThrow: jest.Mock };
+  let mockSessionContext: {
+    sessionId: string;
+    playerId: string;
+    merchantId: string;
+    currency: string;
+    gameId: string;
+  };
+  let mockBalanceCache: {
+    getBalance: jest.Mock;
+    setBalance: jest.Mock;
+    invalidate: jest.Mock;
+  };
+  let mockDbContext: {
+    gameRoundRepository: { create: jest.Mock; update: jest.Mock };
+    startTransaction: jest.Mock;
+    commitTransaction: jest.Mock;
+    rollbackTransaction: jest.Mock;
+  };
+
+  const aggregatorUrl = 'http://localhost:1180/api/transactions/wtf';
+
+  beforeEach(() => {
+    mockHttpService = { post: jest.fn() };
+    mockConfigService = {
+      getOrThrow: jest.fn().mockReturnValue(aggregatorUrl),
+    };
+    mockSessionContext = {
+      sessionId: 'session-1',
+      playerId: 'player-1',
+      merchantId: 'merchant-1',
+      currency: 'USD',
+      gameId: 'game-1',
+    };
+    mockBalanceCache = {
+      getBalance: jest.fn(),
+      setBalance: jest.fn(),
+      invalidate: jest.fn(),
+    };
+    mockDbContext = {
+      gameRoundRepository: {
+        create: jest.fn().mockImplementation((round) => ({
+          ...round,
+          gameRoundId: 'round-123',
+        })),
+        update: jest.fn(),
+      },
+      startTransaction: jest.fn(),
+      commitTransaction: jest.fn(),
+      rollbackTransaction: jest.fn(),
+    };
+
+    command = new PlayBetCommand(
+      mockHttpService as any,
+      mockConfigService as any,
+      mockSessionContext as any,
+      mockBalanceCache as any,
+    );
+
+    (command as any)._dbContext = mockDbContext;
+    (command as any)._eventDispatcher = { dispatchEvents: jest.fn() };
+  });
+
+  it('should place bet, update round, and populate balance cache on success', async () => {
+    mockHttpService.post.mockResolvedValue({
+      status: 'success',
+      balance: 9500,
+      transaction_id: 'tx-abc',
+    });
+
+    const result = await command.execute({ amount: 50, hash: 'test-hash' });
+
+    expect(result).toEqual({
+      balance: 9500,
+      transaction_id: 'tx-abc',
+      round_id: 'round-123',
+    });
+    expect(mockDbContext.gameRoundRepository.create).toHaveBeenCalled();
+    expect(mockHttpService.post).toHaveBeenCalledWith(aggregatorUrl, {
+      action: 'BET',
+      amount: 50,
+      session_id: 'session-1',
+      round_id: 'round-123',
+    });
+    expect(mockDbContext.gameRoundRepository.update).toHaveBeenCalledWith({
+      gameRoundId: 'round-123',
+      status: GameRoundStatus.WAGERED,
+    });
+    expect(mockBalanceCache.setBalance).toHaveBeenCalledWith(
+      'player-1',
+      'merchant-1',
+      'USD',
+      9500,
+    );
+  });
+
+  it('should default balance to 0 when aggregator returns falsy balance', async () => {
+    mockHttpService.post.mockResolvedValue({
+      status: 'success',
+      balance: 0,
+      transaction_id: 'tx-abc',
+    });
+
+    const result = await command.execute({ amount: 50, hash: 'test-hash' });
+
+    expect(result.balance).toBe(0);
+    expect(mockBalanceCache.setBalance).toHaveBeenCalledWith(
+      'player-1',
+      'merchant-1',
+      'USD',
+      0,
+    );
+  });
+
+  it('should throw when aggregator returns invalid response', async () => {
+    mockHttpService.post.mockResolvedValue(null);
+
+    await expect(
+      command.execute({ amount: 50, hash: 'test-hash' }),
+    ).rejects.toThrow(BusinessLogicException);
+    expect(mockBalanceCache.setBalance).not.toHaveBeenCalled();
+  });
+
+  it('should throw when aggregator returns error status', async () => {
+    mockHttpService.post.mockResolvedValue({
+      status: 'error',
+      error_code: 'INSUFFICIENT_FUNDS',
+      error_description: 'Not enough balance',
+    });
+
+    await expect(
+      command.execute({ amount: 50, hash: 'test-hash' }),
+    ).rejects.toThrow(BusinessLogicException);
+    expect(mockBalanceCache.setBalance).not.toHaveBeenCalled();
+  });
+
+  it('should wrap HTTP failure in BusinessLogicException', async () => {
+    mockHttpService.post.mockRejectedValue(new Error('Network error'));
+
+    await expect(
+      command.execute({ amount: 50, hash: 'test-hash' }),
+    ).rejects.toThrow(BusinessLogicException);
+  });
+
+  it('should re-throw BusinessLogicException as-is', async () => {
+    const ble = new BusinessLogicException(
+      ApiErrorCode.INTERNAL_SERVICE_ERROR,
+      'test error',
+      'details',
+    );
+    mockHttpService.post.mockRejectedValue(ble);
+
+    await expect(
+      command.execute({ amount: 50, hash: 'test-hash' }),
+    ).rejects.toBe(ble);
+  });
+
+  it('should rollback transaction on aggregator failure', async () => {
+    mockHttpService.post.mockRejectedValue(new Error('Network error'));
+
+    await expect(
+      command.execute({ amount: 50, hash: 'test-hash' }),
+    ).rejects.toThrow();
+
+    expect(mockDbContext.rollbackTransaction).toHaveBeenCalled();
+  });
+});

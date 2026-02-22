@@ -3,7 +3,12 @@ import { Module } from '@nestjs/common';
 
 import { HttpService } from '@wtfstudios/common';
 
-import { CommandToken, DIToken, QueryToken } from '../common/di-tokens';
+import {
+  CommandToken,
+  DIToken,
+  QueryToken,
+  ServiceToken,
+} from '../common/di-tokens';
 import { GameRoundModule } from '../game-round/game-round.module';
 import { BetEventCommand } from './application/commands/bet-event.command';
 import { EndRoundCommand } from './application/commands/end-round.command';
@@ -11,6 +16,7 @@ import { PlayBetCommand } from './application/commands/play-bet.command';
 import { AuthenticateSessionQuery } from './application/queries/authenticate-session.query';
 import { GetBalanceQuery } from './application/queries/balance.query';
 import { WalletController } from './infrastructure/api/wallet.controller';
+import { BalanceStateService } from './infrastructure/services/./balance-state.service';
 
 @Module({
   imports: [HttpModule, GameRoundModule],
@@ -19,6 +25,10 @@ import { WalletController } from './infrastructure/api/wallet.controller';
     {
       provide: DIToken.HTTP_SERVICE,
       useClass: HttpService,
+    },
+    {
+      provide: ServiceToken.BALANCE_STATE_SERVICE,
+      useClass: BalanceStateService,
     },
     {
       provide: QueryToken.AUTHENTICATE_SESSION,

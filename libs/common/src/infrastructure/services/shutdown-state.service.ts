@@ -18,7 +18,7 @@ export class ShutdownStateService implements IShutdownStateService {
 
   constructor(
     @Inject(REDIS_CLIENT_TOKEN)
-    protected readonly redis: Redis,
+    protected readonly _redisClient: Redis,
   ) {}
 
   protected buildKey(
@@ -64,7 +64,7 @@ export class ShutdownStateService implements IShutdownStateService {
     }
 
     const key = this.buildKey(state.level, state.gameId, state.merchantId);
-    await this.redis.setex(
+    await this._redisClient.setex(
       key,
       this.CACHE_TTL,
       JSON.stringify({
@@ -80,13 +80,13 @@ export class ShutdownStateService implements IShutdownStateService {
     merchantId?: string,
   ): Promise<void> {
     const key = this.buildKey(level, gameId, merchantId);
-    await this.redis.del(key);
+    await this._redisClient.del(key);
   }
 
   async isSystemShutdown(): Promise<ShutdownCheckResult> {
     try {
       const key = this.buildKey(ShutdownLevel.SYSTEM);
-      const cached = await this.redis.get(key);
+      const cached = await this._redisClient.get(key);
 
       if (cached) {
         try {
@@ -103,7 +103,7 @@ export class ShutdownStateService implements IShutdownStateService {
             `Failed to parse cached shutdown data for key ${key}`,
             error,
           );
-          await this.redis.del(key);
+          await this._redisClient.del(key);
         }
       }
     } catch (error) {
@@ -150,7 +150,7 @@ export class ShutdownStateService implements IShutdownStateService {
 
     try {
       const keys = checks.map((c) => c.key);
-      const results = await this.redis.mget(...keys);
+      const results = await this._redisClient.mget(...keys);
 
       for (let i = 0; i < checks.length; i++) {
         const cached = results[i];
@@ -163,7 +163,7 @@ export class ShutdownStateService implements IShutdownStateService {
               `Failed to parse cached shutdown data for key ${checks[i].key}`,
               error,
             );
-            await this.redis.del(checks[i].key);
+            await this._redisClient.del(checks[i].key);
             continue;
           }
 

@@ -18,6 +18,7 @@ import {
   WinRequest,
   WinResponse,
 } from '../../domain/types/round-event.interface';
+import { type IBalanceStateService } from '../services/balance-state-service.interface';
 
 export class EndRoundCommandInput {
   @ApiProperty({
@@ -95,6 +96,8 @@ export class EndRoundCommand
     private readonly _configService: ConfigService,
     @Inject(ServiceToken.SESSION_CONTEXT_SERVICE)
     private readonly _sessionContext: ISessionContext,
+    @Inject(ServiceToken.BALANCE_STATE_SERVICE)
+    private readonly _balanceCache: IBalanceStateService,
   ) {
     super();
   }
@@ -177,9 +180,20 @@ export class EndRoundCommand
         status: GameRoundStatus.COMPLETED,
       });
 
+      const balance = response.balance || 0;
+
+      // Populate balance cache with fresh value from aggregator
+      const { currency, merchantId, playerId } = this._sessionContext;
+      await this._balanceCache.setBalance(
+        playerId,
+        merchantId,
+        currency,
+        balance,
+      );
+
       // Success response
       return {
-        balance: response.balance || 0,
+        balance,
         transaction_id: response.transaction_id || '',
         round_id: round_id,
         win_amount: gameRound.winAmount,

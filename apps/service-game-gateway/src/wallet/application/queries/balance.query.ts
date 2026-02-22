@@ -1,4 +1,4 @@
-import { Inject, Injectable, Scope } from '@nestjs/common';
+import { Inject, Injectable, Logger, Scope } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -17,6 +17,7 @@ import {
   BalanceRequest,
   BalanceResponse,
 } from '../../domain/types/round-event.interface';
+import { type IBalanceStateService } from '../services/balance-state-service.interface';
 
 export class GetBalanceQueryInput {
   @ApiProperty({
@@ -58,20 +59,38 @@ export class GetBalanceQuery
   extends Query<GetBalanceQueryInput, GetBalanceQueryOutput>
   implements IGetBalanceQuery
 {
+  private readonly _logger = new Logger(GetBalanceQuery.name);
+
   constructor(
     @Inject(DIToken.HTTP_SERVICE)
     private readonly _httpService: IHttpService,
     private readonly _configService: ConfigService,
     @Inject(ServiceToken.SESSION_CONTEXT_SERVICE)
     private readonly _sessionContext: ISessionContext,
+    @Inject(ServiceToken.BALANCE_STATE_SERVICE)
+    private readonly _balanceCache: IBalanceStateService,
   ) {
     super();
   }
 
   protected async implementation(): Promise<GetBalanceQueryOutput> {
-    const { sessionId } = this._sessionContext;
+    const { currency, merchantId, playerId, sessionId } = this._sessionContext;
 
-    // Prepare request to aggregator
+    // Try cache first (display-only, graceful degradation)
+    const cachedBalance = await this._balanceCache.getBalance(
+      playerId,
+      merchantId,
+      currency,
+    );
+
+    if (cachedBalance !== null) {
+      this._logger.debug(
+        `Returning cached balance for player ${playerId}: ${cachedBalance}`,
+      );
+      return { balance: cachedBalance };
+    }
+
+    // Cache miss — fall through to aggregator
     const gameAggregatorUrl = this._configService.getOrThrow<string>(
       'GAME_AGGREGATOR_URL',
     );
@@ -105,9 +124,17 @@ export class GetBalanceQuery
         );
       }
 
-      return {
-        balance: response.balance || 0,
-      };
+      const balance = response.balance || 0;
+
+      // Populate cache with fresh balance from aggregator
+      await this._balanceCache.setBalance(
+        playerId,
+        merchantId,
+        currency,
+        balance,
+      );
+
+      return { balance };
     } catch (error) {
       if (error instanceof BusinessLogicException) {
         throw error;

@@ -61,7 +61,7 @@ export default class Launcher {
           method: RequestMethod.GET,
         },
         {
-          path: 'monitor',
+          path: 'metrics',
           method: RequestMethod.GET,
         },
       ],

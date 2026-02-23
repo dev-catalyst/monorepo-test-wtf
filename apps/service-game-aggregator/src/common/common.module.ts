@@ -64,7 +64,7 @@ import { RedisModule } from './infrastructure/redis/redis.module';
     MetricsModule.forRoot({
       prefix: 'game_aggregator_',
       appName: 'service-game-aggregator',
-      path: '/metrics',
+      path: 'metrics',
     }),
   ],
   controllers: [HealthController],

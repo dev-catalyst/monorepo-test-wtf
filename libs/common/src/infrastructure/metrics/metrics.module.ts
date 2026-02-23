@@ -35,6 +35,7 @@ export class MetricsModule {
       module: MetricsModule,
       imports: [
         PrometheusModule.register({
+          global: true,
           defaultMetrics: {
             enabled: true,
             config: {

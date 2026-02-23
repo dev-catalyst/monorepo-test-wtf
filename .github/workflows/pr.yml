@@ -12,6 +12,37 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  validate:
+    name: Validate PR
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check PR title format
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          # Check conventional commit format
+          if ! echo "$PR_TITLE" | grep -qE "^(feat|fix|chore|docs|test|style|refactor|perf|build|ci|revert)(\(.+?\))?: .{1,}$"; then
+            echo "::error::PR title must follow conventional commit format: type(scope?): description"
+            echo "Valid types: feat, fix, chore, docs, test, style, refactor, perf, build, ci, revert"
+            echo "Example: feat(WTF-123): add new feature"
+            exit 1
+          fi
+
+          # Check max length
+          if ! echo "$PR_TITLE" | grep -qE "^.{1,120}$"; then
+            echo "::error::PR title must be 120 characters or less"
+            exit 1
+          fi
+
+          # Check ticket reference
+          if ! echo "$PR_TITLE" | grep -qE "(WTF-[0-9]+|NOTICKET)"; then
+            echo "::error::PR title must contain a ticket reference (WTF-<number>) or NOTICKET"
+            echo "Example: feat(WTF-123): add new feature"
+            echo "Example: fix: NOTICKET fix a typo"
+            exit 1
+          fi
+
+          echo "PR title is valid: $PR_TITLE"
   run:
     name: Run Lint and Build
     runs-on: ubuntu-latest

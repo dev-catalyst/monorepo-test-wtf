@@ -10,6 +10,7 @@ import { Request } from 'express';
 import {
   GlobalExceptionFilter,
   LoggingInterceptor,
+  MetricsModule,
   SecurityService,
 } from '@wtfstudios/common';
 
@@ -55,6 +56,11 @@ import { MessageQueueModule } from './infrastructure/message-queue/message-queue
     }),
     DatabaseClientModule,
     MessageQueueModule,
+    MetricsModule.forRoot({
+      prefix: 'league-management_',
+      appName: 'service-league-management',
+      path: '/metrics',
+    }),
   ],
   controllers: [HealthController],
   providers: [

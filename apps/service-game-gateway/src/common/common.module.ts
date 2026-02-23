@@ -10,6 +10,7 @@ import { randomUUID } from 'node:crypto';
 import {
   GlobalExceptionFilter,
   LoggingInterceptor,
+  MetricsModule,
   SecurityService,
 } from '@wtfstudios/common';
 
@@ -59,6 +60,11 @@ import { SessionContext } from './infrastructure/services/session-context.servic
     DatabaseClientModule,
     MessageQueueModule,
     RedisModule,
+    MetricsModule.forRoot({
+      prefix: 'game_gateway_',
+      appName: 'service-game-gateway',
+      path: '/metrics',
+    }),
   ],
   controllers: [HealthController],
   providers: [

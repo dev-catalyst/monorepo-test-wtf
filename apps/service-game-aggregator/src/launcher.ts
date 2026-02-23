@@ -56,6 +56,10 @@ export default class Launcher {
           path: 'health',
           method: RequestMethod.GET,
         },
+        {
+          path: 'monitor',
+          method: RequestMethod.GET,
+        },
       ],
     });
     this._app.useGlobalPipes(

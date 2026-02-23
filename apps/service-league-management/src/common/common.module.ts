@@ -4,8 +4,8 @@ import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { TerminusModule } from '@nestjs/terminus';
 import { ClsModule } from 'nestjs-cls';
 
-import { randomUUID } from 'crypto';
 import { Request } from 'express';
+import { randomUUID } from 'node:crypto';
 
 import {
   GlobalExceptionFilter,
@@ -57,7 +57,7 @@ import { MessageQueueModule } from './infrastructure/message-queue/message-queue
     DatabaseClientModule,
     MessageQueueModule,
     MetricsModule.forRoot({
-      prefix: 'league-management_',
+      prefix: 'league_management_',
       appName: 'service-league-management',
       path: '/metrics',
     }),

@@ -5,6 +5,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsNotEmpty, IsNumber, IsString, Min } from 'class-validator';
 
 import {
+  AmountConverter,
   ApiErrorCode,
   BusinessLogicException,
   type IHttpService,
@@ -102,6 +103,27 @@ export class PlayBetCommand
     const { currency, gameId, merchantId, playerId, sessionId } =
       this._sessionContext;
 
+    // Validate decimal precision (max 6 decimals for micro-unit conversion)
+    if (!Number.isInteger(amount * 1_000_000)) {
+      throw new BusinessLogicException(
+        ApiErrorCode.INVALID_PARAMETER_VALUE,
+        'Invalid bet amount precision',
+        'Bet amount cannot have more than 6 decimal places',
+      );
+    }
+
+    // Validate amount is within safe conversion range
+    // AmountConverter.toAPI will throw if amount exceeds MAX_SAFE_AMOUNT
+    try {
+      AmountConverter.toAPI(amount);
+    } catch (error) {
+      throw new BusinessLogicException(
+        ApiErrorCode.INVALID_PARAMETER_VALUE,
+        'Bet amount exceeds maximum allowed value',
+        (error as Error).message,
+      );
+    }
+
     let gameRound = new GameRound({
       currency,
       gameId,
@@ -142,11 +164,39 @@ export class PlayBetCommand
 
       // Check for error in response
       if (response.status === 'error' || response.error_code) {
-        throw new BusinessLogicException(
-          ApiErrorCode.INTERNAL_SERVICE_ERROR,
-          `Game aggregator service error: ${response.error_description || 'Unknown error'}`,
-          `Error code: ${response.error_code || 'UNKNOWN'}`,
-        );
+        const errorCode = response.error_code || 'UNKNOWN';
+        const errorDescription =
+          response.error_description || 'Unknown error from merchant';
+
+        switch (errorCode) {
+          case 'INSUFFICIENT_FUNDS':
+            throw new BusinessLogicException(
+              ApiErrorCode.INSUFFICIENT_BALANCE,
+              'Insufficient balance to place bet',
+              `Required: ${amount}, ${errorDescription}`,
+            );
+
+          case 'PLAYER_BLOCKED':
+            throw new BusinessLogicException(
+              ApiErrorCode.PLAYER_BLOCKED,
+              'Player is blocked or restricted',
+              errorDescription,
+            );
+
+          case 'INTERNAL_ERROR':
+            throw new BusinessLogicException(
+              ApiErrorCode.BET_REJECTED_BY_MERCHANT,
+              'Bet rejected by merchant',
+              `Merchant error: ${errorDescription}`,
+            );
+
+          default:
+            throw new BusinessLogicException(
+              ApiErrorCode.BET_REJECTED_BY_MERCHANT,
+              'Bet rejected by merchant',
+              `Error code: ${errorCode}, ${errorDescription}`,
+            );
+        }
       }
 
       await this._dbContext.gameRoundRepository.update({

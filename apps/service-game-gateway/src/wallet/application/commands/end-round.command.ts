@@ -167,11 +167,39 @@ export class EndRoundCommand
 
       // Check for error in response
       if (response.status === 'error' || response.error_code) {
-        throw new BusinessLogicException(
-          ApiErrorCode.INTERNAL_SERVICE_ERROR,
-          `Game aggregator service error: ${response.error_description || 'Unknown error'}`,
-          `Error code: ${response.error_code || 'UNKNOWN'}`,
-        );
+        const errorCode = response.error_code || 'UNKNOWN';
+        const errorDescription =
+          response.error_description || 'Unknown error from merchant';
+
+        switch (errorCode) {
+          case 'INSUFFICIENT_FUNDS':
+            throw new BusinessLogicException(
+              ApiErrorCode.INSUFFICIENT_BALANCE,
+              'Insufficient balance to complete round',
+              errorDescription,
+            );
+
+          case 'PLAYER_BLOCKED':
+            throw new BusinessLogicException(
+              ApiErrorCode.PLAYER_BLOCKED,
+              'Player is blocked or restricted',
+              errorDescription,
+            );
+
+          case 'INTERNAL_ERROR':
+            throw new BusinessLogicException(
+              ApiErrorCode.BET_REJECTED_BY_MERCHANT,
+              'Round completion rejected by merchant',
+              `Merchant error: ${errorDescription}`,
+            );
+
+          default:
+            throw new BusinessLogicException(
+              ApiErrorCode.BET_REJECTED_BY_MERCHANT,
+              'Round completion rejected by merchant',
+              `Error code: ${errorCode}, ${errorDescription}`,
+            );
+        }
       }
 
       // Update round status to COMPLETED

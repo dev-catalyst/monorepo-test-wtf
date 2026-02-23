@@ -163,6 +163,80 @@ describe('PlayBetCommand', () => {
     ).rejects.toBe(ble);
   });
 
+  describe('decimal precision validation', () => {
+    it('should reject amount with more than 6 decimal places', async () => {
+      await expect(
+        command.execute({ amount: 1.1234567, hash: 'test-hash' }),
+      ).rejects.toThrow(BusinessLogicException);
+
+      expect(mockDbContext.gameRoundRepository.create).not.toHaveBeenCalled();
+    });
+
+    it('should reject amount in scientific notation with excessive precision', async () => {
+      await expect(
+        command.execute({ amount: 1e-10, hash: 'test-hash' }),
+      ).rejects.toThrow(BusinessLogicException);
+
+      expect(mockDbContext.gameRoundRepository.create).not.toHaveBeenCalled();
+    });
+
+    it('should accept amount with exactly 6 decimal places', async () => {
+      mockHttpService.post.mockResolvedValue({
+        status: 'success',
+        balance: 9000,
+        transaction_id: 'tx-abc',
+      });
+
+      const result = await command.execute({
+        amount: 1.123456,
+        hash: 'test-hash',
+      });
+
+      expect(result.balance).toBe(9000);
+    });
+
+    it('should accept whole number amount', async () => {
+      mockHttpService.post.mockResolvedValue({
+        status: 'success',
+        balance: 9000,
+        transaction_id: 'tx-abc',
+      });
+
+      const result = await command.execute({ amount: 100, hash: 'test-hash' });
+
+      expect(result.balance).toBe(9000);
+    });
+  });
+
+  describe('AmountConverter.toAPI validation', () => {
+    it('should reject amount exceeding MAX_SAFE_AMOUNT', async () => {
+      const exceedingSafeAmount =
+        Math.floor(Number.MAX_SAFE_INTEGER / 1_000_000) + 1;
+
+      await expect(
+        command.execute({ amount: exceedingSafeAmount, hash: 'test-hash' }),
+      ).rejects.toThrow(BusinessLogicException);
+
+      expect(mockHttpService.post).not.toHaveBeenCalled();
+    });
+
+    it('should reject Infinity', async () => {
+      await expect(
+        command.execute({ amount: Infinity, hash: 'test-hash' }),
+      ).rejects.toThrow(BusinessLogicException);
+
+      expect(mockHttpService.post).not.toHaveBeenCalled();
+    });
+
+    it('should reject NaN', async () => {
+      await expect(
+        command.execute({ amount: NaN, hash: 'test-hash' }),
+      ).rejects.toThrow(BusinessLogicException);
+
+      expect(mockHttpService.post).not.toHaveBeenCalled();
+    });
+  });
+
   it('should rollback transaction on aggregator failure', async () => {
     mockHttpService.post.mockRejectedValue(new Error('Network error'));
 

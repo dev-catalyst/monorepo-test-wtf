@@ -213,4 +213,5 @@
 
   // ✅ AUTO INIT
   PermissionBridge.init();
+  window.PermissionBridge = PermissionBridge;
 })();

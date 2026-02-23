@@ -14,7 +14,7 @@ spec:
       app.kubernetes.io/component: {{ $configuration.name }}
       {{- include "service.selectorLabels" $ | nindent 6 }}
   endpoints:
-    - path: /api/metrics
+    - path: /metrics
       targetPort: {{ $configuration.httpPort }}
 {{- end }}
 {{- end }}

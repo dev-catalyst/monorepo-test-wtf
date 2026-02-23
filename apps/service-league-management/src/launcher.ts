@@ -48,7 +48,7 @@ export default class Launcher {
     const configService = this._app.get(ConfigService);
 
     this._app.enableCors({
-      origin: [process.env.GAME_LAUNCHER_URL],
+      origin: [process.env.GAME_LAUNCHER_URL!],
       credentials: true,
     });
 
@@ -58,6 +58,10 @@ export default class Launcher {
       exclude: [
         {
           path: 'health',
+          method: RequestMethod.GET,
+        },
+        {
+          path: 'monitor',
           method: RequestMethod.GET,
         },
       ],

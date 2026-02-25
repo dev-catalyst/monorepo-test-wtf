@@ -3,6 +3,7 @@ import { Inject, Injectable, Logger, Scope } from '@nestjs/common';
 import { Prisma } from '@wtfstudios/db-client-aggregator';
 
 import { type IGameRepository } from '../../../game/application/boundaries/game-repository.interface';
+import { type IGameSessionActivityRepository } from '../../../game/application/boundaries/game-session-activity-repository.interface';
 import { type IGameSessionRepository } from '../../../game/application/boundaries/game-session-repository.interface';
 import { type IMerchantRepository } from '../../../merchant/application/boundaries/merchant-repository.interface';
 import { type IShutdownRepository } from '../../../shutdown/application/boundaries/shutdown-repository.interface';
@@ -25,6 +26,8 @@ export class DbContext implements IDbContext {
     private readonly _gameRepository: IGameRepository,
     @Inject(DbContextToken.GAME_SESSION_REPOSITORY)
     private readonly _gameSessionRepository: IGameSessionRepository,
+    @Inject(DbContextToken.GAME_SESSION_ACTIVITY_REPOSITORY)
+    private readonly _sessionActivityRepository: IGameSessionActivityRepository,
     @Inject(DbContextToken.MERCHANT_REPOSITORY)
     private readonly _merchantRepository: IMerchantRepository,
     @Inject(DbContextToken.TRANSACTION_REPOSITORY)
@@ -39,6 +42,10 @@ export class DbContext implements IDbContext {
 
   get gameSessionRepository(): IGameSessionRepository {
     return this._gameSessionRepository;
+  }
+
+  get gameSessionActivityRepository(): IGameSessionActivityRepository {
+    return this._sessionActivityRepository;
   }
 
   get merchantRepository(): IMerchantRepository {

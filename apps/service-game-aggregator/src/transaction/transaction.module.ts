@@ -8,6 +8,7 @@ import {
   ServiceToken,
 } from '../common/di-tokens';
 import { EventType } from '../common/domain/event.interface';
+import { GameModule } from '../game/game.module';
 import { CreateTransactionCommand } from './application/commands/create-transaction.command';
 import { RefundPendingTransactionsCommand } from './application/commands/refund-pending-transactions.command';
 import { TransactionBalanceRequestCommand } from './application/commands/transaction-balance-request.command';
@@ -22,7 +23,7 @@ import { TransactionControllerKafka } from './infrastructure/kafka/transaction.c
 import { HttpWebhookService } from './infrastructure/services/http-webhook.service';
 
 @Module({
-  imports: [],
+  imports: [GameModule],
   controllers: [TransactionControllerKafka, TransactionController],
   providers: [
     {

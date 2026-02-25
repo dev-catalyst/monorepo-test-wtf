@@ -32,7 +32,7 @@ model Game {
 }
 
 model GameSession {
-  id                  String        @id @default(uuid(7))
+  id                  String                @id @default(uuid(7))
   merchant_id         String
   game_id             String
   player_id           String
@@ -40,17 +40,34 @@ model GameSession {
   external_session_id String
   return_url          String
   language            String
-  is_demo             Boolean       @default(false)
+  is_demo             Boolean               @default(false)
   status              String
-  created_at          DateTime      @default(now())
-  updated_at          DateTime      @updatedAt
-  merchant            Merchant      @relation(fields: [merchant_id], references: [id], onDelete: Cascade)
-  game                Game          @relation(fields: [game_id], references: [id], onDelete: Cascade)
+  created_at          DateTime              @default(now())
+  updated_at          DateTime              @updatedAt
+  merchant            Merchant              @relation(fields: [merchant_id], references: [id], onDelete: Cascade)
+  game                Game                  @relation(fields: [game_id], references: [id], onDelete: Cascade)
   transaction         Transaction[]
+  activities          GameSessionActivity[]
 
   @@index([game_id], name: "idx_game_session_game_id")
   @@index([player_id], name: "idx_game_session_player_id")
   @@map("game_sessions")
+}
+
+model GameSessionActivity {
+  id         String      @id @default(uuid(7))
+  session_id String
+  activity   String
+  details    Json?
+  ip_address String?
+  user_agent String?
+  created_at DateTime    @default(now())
+  session    GameSession @relation(fields: [session_id], references: [id], onDelete: Cascade)
+
+  @@index([session_id], name: "idx_session_activity_session_id")
+  @@index([created_at], name: "idx_session_activity_created_at")
+  @@index([activity], name: "idx_session_activity_activity")
+  @@map("game_session_activities")
 }
 
 model Merchant {

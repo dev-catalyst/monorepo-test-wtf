@@ -12,8 +12,11 @@ import {
 } from '@wtfstudios/common';
 
 import { Command } from '../../../common/application/command.interface';
+import { ServiceToken } from '../../../common/di-tokens';
+import { GameSessionActivityType } from '../../domain/enums/game-session-activity.enum';
 import { GameSessionStatus } from '../../domain/enums/game-session.enum';
 import { InvalidationReason } from '../../domain/enums/invalidation-reason.enum';
+import type { IGameSessionActivityService } from '../services/game-session-activity-service.interface';
 
 export class InvalidateSessionCommandInput {
   @IsString({ message: 'Session ID must be a valid string' })
@@ -61,7 +64,11 @@ export class InvalidateSessionCommand
 {
   private readonly _logger = new Logger(InvalidateSessionCommand.name);
 
-  constructor(@Inject(REQUEST) private readonly _request: Request) {
+  constructor(
+    @Inject(REQUEST) private readonly _request: Request,
+    @Inject(ServiceToken.GAME_SESSION_ACTIVITY_SERVICE)
+    private readonly _sessionActivityService: IGameSessionActivityService,
+  ) {
     super();
   }
 
@@ -100,6 +107,18 @@ export class InvalidateSessionCommand
 
     this._logger.warn(
       `Game session '${sessionId}' invalidated. Reason: ${reason}`,
+    );
+
+    await this._sessionActivityService.logActivity(
+      sessionId,
+      GameSessionActivityType.INVALIDATED,
+      {
+        reason,
+        notes: this._input.notes,
+        merchantId,
+        playerId: session.playerId,
+        gameId: session.gameId,
+      },
     );
 
     return { success: true };

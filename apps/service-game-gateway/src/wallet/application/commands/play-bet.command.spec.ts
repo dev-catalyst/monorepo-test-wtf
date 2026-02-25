@@ -129,17 +129,87 @@ describe('PlayBetCommand', () => {
     expect(mockBalanceCache.setBalance).not.toHaveBeenCalled();
   });
 
-  it('should throw when aggregator returns error status', async () => {
-    mockHttpService.post.mockResolvedValue({
-      status: 'error',
-      error_code: 'INSUFFICIENT_FUNDS',
-      error_description: 'Not enough balance',
+  describe('aggregator error code mapping', () => {
+    it('should map INSUFFICIENT_FUNDS to INSUFFICIENT_BALANCE', async () => {
+      mockHttpService.post.mockResolvedValue({
+        status: 'error',
+        error_code: 'INSUFFICIENT_FUNDS',
+        error_description: 'Not enough balance',
+      });
+
+      await expect(
+        command.execute({ amount: 50, hash: 'test-hash' }),
+      ).rejects.toMatchObject(
+        expect.objectContaining({
+          response: expect.objectContaining({
+            error: expect.objectContaining({
+              code: ApiErrorCode.INSUFFICIENT_BALANCE,
+            }),
+          }),
+        }),
+      );
     });
 
-    await expect(
-      command.execute({ amount: 50, hash: 'test-hash' }),
-    ).rejects.toThrow(BusinessLogicException);
-    expect(mockBalanceCache.setBalance).not.toHaveBeenCalled();
+    it('should map PLAYER_BLOCKED to PLAYER_BLOCKED', async () => {
+      mockHttpService.post.mockResolvedValue({
+        status: 'error',
+        error_code: 'PLAYER_BLOCKED',
+        error_description: 'Account suspended',
+      });
+
+      await expect(
+        command.execute({ amount: 50, hash: 'test-hash' }),
+      ).rejects.toMatchObject(
+        expect.objectContaining({
+          response: expect.objectContaining({
+            error: expect.objectContaining({
+              code: ApiErrorCode.PLAYER_BLOCKED,
+            }),
+          }),
+        }),
+      );
+    });
+
+    it('should map INTERNAL_ERROR to BET_REJECTED_BY_MERCHANT', async () => {
+      mockHttpService.post.mockResolvedValue({
+        status: 'error',
+        error_code: 'INTERNAL_ERROR',
+        error_description: 'Service unavailable',
+      });
+
+      await expect(
+        command.execute({ amount: 50, hash: 'test-hash' }),
+      ).rejects.toMatchObject(
+        expect.objectContaining({
+          response: expect.objectContaining({
+            error: expect.objectContaining({
+              code: ApiErrorCode.BET_REJECTED_BY_MERCHANT,
+            }),
+          }),
+        }),
+      );
+    });
+
+    it('should map unknown error codes to BET_REJECTED_BY_MERCHANT', async () => {
+      mockHttpService.post.mockResolvedValue({
+        status: 'error',
+        error_code: 'SOME_UNKNOWN_CODE',
+        error_description: 'Something happened',
+      });
+
+      await expect(
+        command.execute({ amount: 50, hash: 'test-hash' }),
+      ).rejects.toMatchObject(
+        expect.objectContaining({
+          response: expect.objectContaining({
+            error: expect.objectContaining({
+              code: ApiErrorCode.BET_REJECTED_BY_MERCHANT,
+            }),
+          }),
+        }),
+      );
+      expect(mockBalanceCache.setBalance).not.toHaveBeenCalled();
+    });
   });
 
   it('should wrap HTTP failure in BusinessLogicException', async () => {

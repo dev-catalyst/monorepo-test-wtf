@@ -35,18 +35,20 @@ export class GameRepository
   }
 
   async list(pagination: PaginationQueryInput): Promise<Game[]> {
+    const { page = 1, pageSize = 50 } = pagination;
     const response = await this.repositoryTx.findMany({
-      skip: (pagination.page - 1) * pagination.pageSize,
-      take: pagination.pageSize,
+      skip: (page - 1) * pageSize,
+      take: pageSize,
     });
 
     return response.map((game) => GameMapper.toDto(game));
   }
 
   async count(pagination: PaginationQueryInput): Promise<number> {
+    const { page = 1, pageSize = 50 } = pagination;
     return this.repository.count({
-      skip: (pagination.page - 1) * pagination.pageSize,
-      take: pagination.pageSize,
+      skip: (page - 1) * pageSize,
+      take: pageSize,
     });
   }
 }

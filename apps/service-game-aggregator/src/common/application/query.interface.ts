@@ -7,7 +7,7 @@ import { IsNumber, IsOptional, Max, Min } from 'class-validator';
 import { DIToken } from '../di-tokens';
 import { type IDbContext } from './db-context.interface';
 
-export class PaginationQueryInput {
+export class PaginationQueryInput<T = unknown> {
   @ApiProperty({
     description: 'Page number for pagination',
     required: false,
@@ -35,6 +35,9 @@ export class PaginationQueryInput {
   @Max(100, { message: 'Page size must be 100 or less' })
   @IsOptional()
   pageSize?: number = 50;
+
+  @IsOptional()
+  options?: Partial<T>;
 }
 
 export class PaginationQueryOutput<T> {
@@ -43,32 +46,32 @@ export class PaginationQueryOutput<T> {
     type: [Object],
     isArray: true,
   })
-  items: T[];
+  items!: T[];
 
   @ApiProperty({
     description: 'Total number of items',
     type: Number,
   })
-  total: number;
+  total!: number;
 
   @ApiProperty({
     description: 'Page number for pagination',
     type: Number,
   })
-  page: number;
+  page!: number;
 
   @ApiProperty({
     description: 'Number of items per page',
     type: Number,
   })
-  pageSize: number;
+  pageSize!: number;
 }
 
 export abstract class Query<TInput, TOutput> {
-  protected _input: TInput;
+  protected _input!: TInput;
 
   @Inject(DIToken.DB_CONTEXT)
-  protected _dbContext: IDbContext;
+  protected _dbContext!: IDbContext;
 
   async execute(input: TInput): Promise<TOutput> {
     this._input = input;

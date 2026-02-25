@@ -1,5 +1,6 @@
 import { Global, Module } from '@nestjs/common';
 
+import { GameSessionActivityRepository } from '../../../game/infrastructure/persistence/game-session-activity.repository';
 import { GameSessionRepository } from '../../../game/infrastructure/persistence/game-session.repository';
 import { GameRepository } from '../../../game/infrastructure/persistence/game.repository';
 import { MerchantRepository } from '../../../merchant/infrastructure/persistance/merchant.repository';
@@ -27,6 +28,10 @@ import { TransactionContext } from './transaction-context';
     {
       provide: DbContextToken.GAME_SESSION_REPOSITORY,
       useClass: GameSessionRepository,
+    },
+    {
+      provide: DbContextToken.GAME_SESSION_ACTIVITY_REPOSITORY,
+      useClass: GameSessionActivityRepository,
     },
     {
       provide: DbContextToken.MERCHANT_REPOSITORY,

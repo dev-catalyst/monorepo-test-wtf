@@ -13,6 +13,7 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
+import type { Request } from 'express';
 
 import {
   ApiErrorCode,
@@ -25,8 +26,11 @@ import {
 } from '@wtfstudios/common';
 
 import { Command } from '../../../common/application/command.interface';
+import { ServiceToken } from '../../../common/di-tokens';
 import { GameSession } from '../../domain/entities/game-session.entity';
+import { GameSessionActivityType } from '../../domain/enums/game-session-activity.enum';
 import { GameSessionStatus } from '../../domain/enums/game-session.enum';
+import type { IGameSessionActivityService } from '../services/game-session-activity-service.interface';
 
 export class InitGameCommandInput {
   @ApiProperty({
@@ -124,6 +128,8 @@ export class InitGameSessionCommand
     private readonly _configService: ConfigService,
     @Inject(SecurityService)
     private readonly _securityService: SecurityService,
+    @Inject(ServiceToken.GAME_SESSION_ACTIVITY_SERVICE)
+    private readonly _sessionActivityService: IGameSessionActivityService,
   ) {
     super();
   }
@@ -149,7 +155,6 @@ export class InitGameSessionCommand
       );
     }
 
-    // @ts-expect-error header exists after validation middleware
     const merchantId = this._request.headers['x-merchant-id'] as string;
     const merchant = await this._dbContext.merchantRepository.get({
       merchantId,
@@ -199,6 +204,20 @@ export class InitGameSessionCommand
     }
 
     session.initializeSession(this._eventDispatcher);
+
+    // Audit log is intentionally part of the transaction — if it fails,
+    // the session creation is rolled back to prevent unaudited sessions.
+    await this._sessionActivityService.logActivity(
+      session.gameSessionId,
+      GameSessionActivityType.CREATED,
+      {
+        gameId: game.gameId,
+        playerId: player_id,
+        merchantId,
+        currency,
+        isDemo: is_demo || false,
+      },
+    );
 
     const gameLauncherUrl =
       game.url || this._configService.getOrThrow<string>('GAME_LAUNCHER_URL');

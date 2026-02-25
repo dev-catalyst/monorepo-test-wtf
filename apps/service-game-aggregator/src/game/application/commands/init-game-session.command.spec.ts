@@ -8,6 +8,7 @@ import {
 
 import { Merchant } from '../../../merchant/domain/entities/merchant.entity';
 import { GameSession } from '../../domain/entities/game-session.entity';
+import { GameSessionActivityType } from '../../domain/enums/game-session-activity.enum';
 import { GameSessionStatus } from '../../domain/enums/game-session.enum';
 import { InitGameSessionCommand } from './init-game-session.command';
 
@@ -58,6 +59,7 @@ describe('InitGameSessionCommand', () => {
   let request: any;
   let configService: any;
   let securityService: any;
+  let sessionActivityService: any;
 
   beforeEach(() => {
     dbContext = {
@@ -94,10 +96,15 @@ describe('InitGameSessionCommand', () => {
       encrypt: jest.fn().mockReturnValue('encrypted-hash'),
     };
 
+    sessionActivityService = {
+      logActivity: jest.fn(),
+    };
+
     command = new InitGameSessionCommand(
       request,
       configService,
       securityService,
+      sessionActivityService,
     );
     (command as any)._dbContext = dbContext;
     (command as any)._eventDispatcher = eventDispatcher;
@@ -280,6 +287,30 @@ describe('InitGameSessionCommand', () => {
 
       expect(result.url).toContain('hash=encrypted-hash');
       expect(securityService.encrypt).toHaveBeenCalled();
+    });
+
+    it('logs CREATED activity with session details', async () => {
+      const merchant = createMerchant();
+      const session = createSession();
+
+      dbContext.gameRepository.get.mockResolvedValue({ gameId: 'game-1' });
+      dbContext.merchantRepository.get.mockResolvedValue(merchant);
+      dbContext.gameSessionRepository.countActiveSessions.mockResolvedValue(0);
+      dbContext.gameSessionRepository.create.mockResolvedValue(session);
+
+      await command.execute(DEFAULT_INPUT);
+
+      expect(sessionActivityService.logActivity).toHaveBeenCalledWith(
+        session.gameSessionId,
+        GameSessionActivityType.CREATED,
+        {
+          gameId: 'game-1',
+          playerId: 'player-1',
+          merchantId: MERCHANT_ID,
+          currency: Currency.EUR,
+          isDemo: false,
+        },
+      );
     });
   });
 });

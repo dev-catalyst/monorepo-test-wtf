@@ -3,6 +3,7 @@ import {
   ResourceNotFoundException,
 } from '@wtfstudios/common';
 
+import { GameSessionActivityType } from '../../domain/enums/game-session-activity.enum';
 import { GameSessionStatus } from '../../domain/enums/game-session.enum';
 import { InvalidationReason } from '../../domain/enums/invalidation-reason.enum';
 import { InvalidateSessionCommand } from './invalidate-session.command';
@@ -12,6 +13,7 @@ describe('InvalidateSessionCommand', () => {
   let dbContext: any;
   let eventDispatcher: any;
   let request: any;
+  let sessionActivityService: any;
 
   beforeEach(() => {
     dbContext = {
@@ -33,7 +35,11 @@ describe('InvalidateSessionCommand', () => {
       headers: { 'x-merchant-id': 'merchant-1' },
     };
 
-    command = new InvalidateSessionCommand(request);
+    sessionActivityService = {
+      logActivity: jest.fn(),
+    };
+
+    command = new InvalidateSessionCommand(request, sessionActivityService);
     (command as any)._dbContext = dbContext;
     (command as any)._eventDispatcher = eventDispatcher;
   });
@@ -112,6 +118,43 @@ describe('InvalidateSessionCommand', () => {
 
     expect(updatedSession.invalidateSession).toHaveBeenCalledWith(
       eventDispatcher,
+    );
+  });
+
+  it('logs INVALIDATED activity with session details', async () => {
+    const session = {
+      gameSessionId: 'session-1',
+      merchantId: 'merchant-1',
+      playerId: 'player-1',
+      gameId: 'game-1',
+    };
+    const updatedSession = {
+      ...session,
+      status: GameSessionStatus.REVOKED,
+      invalidateSession: jest.fn(),
+    };
+
+    dbContext.gameSessionRepository.get.mockResolvedValue(session);
+    dbContext.gameSessionRepository.updateStatusIfNot.mockResolvedValue(
+      updatedSession,
+    );
+
+    await command.execute({
+      sessionId: 'session-1',
+      reason: InvalidationReason.MERCHANT_REQUEST,
+      notes: 'test note',
+    });
+
+    expect(sessionActivityService.logActivity).toHaveBeenCalledWith(
+      'session-1',
+      GameSessionActivityType.INVALIDATED,
+      {
+        reason: InvalidationReason.MERCHANT_REQUEST,
+        notes: 'test note',
+        merchantId: 'merchant-1',
+        playerId: 'player-1',
+        gameId: 'game-1',
+      },
     );
   });
 });

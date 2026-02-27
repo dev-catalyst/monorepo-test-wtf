@@ -45,12 +45,7 @@ import { SessionContext } from './infrastructure/services/session-context.servic
         generateId: true,
         idGenerator: (req: Request): string => {
           const requestId = req.headers['x-request-id'];
-          const merchantId = req.headers['x-merchant-id'];
-          if (typeof merchantId === 'string') {
-            return typeof requestId === 'string' ? requestId : merchantId;
-          } else {
-            return typeof requestId === 'string' ? requestId : randomUUID();
-          }
+          return typeof requestId === 'string' ? requestId : randomUUID();
         },
       },
     }),

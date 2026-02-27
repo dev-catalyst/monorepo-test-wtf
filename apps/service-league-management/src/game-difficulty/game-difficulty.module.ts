@@ -6,6 +6,7 @@ import { WtcDifficultyService } from './application/services/wtc-difficulty.serv
 import { WtcResultService } from './application/services/wtc-result.service';
 
 @Module({
+  controllers: [],
   providers: [
     WtcDifficultyService,
     StgDifficultyService,

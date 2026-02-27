@@ -24,6 +24,11 @@ export class GameRoundMapper {
       bet_amount,
       win_amount,
       is_round_closed,
+      event_type,
+      risk_level,
+      seed_id,
+      seed_nonce,
+      result_hash,
     } = entity;
     return new GameRound({
       gameRoundId: id,
@@ -36,6 +41,11 @@ export class GameRoundMapper {
       betAmount: bet_amount.toNumber(),
       winAmount: win_amount.toNumber(),
       isRoundClosed: is_round_closed,
+      eventType: event_type,
+      riskLevel: risk_level,
+      seedId: seed_id,
+      seedNonce: seed_nonce,
+      resultHash: result_hash,
     });
   }
 
@@ -51,6 +61,7 @@ export class GameRoundMapper {
       betAmount,
       winAmount,
       isRoundClosed,
+      seedId,
     } = dto;
 
     return {
@@ -64,6 +75,7 @@ export class GameRoundMapper {
       ...(betAmount !== undefined && { bet_amount: betAmount }),
       ...(winAmount !== undefined && { win_amount: winAmount }),
       ...(isRoundClosed !== undefined && { is_round_closed: isRoundClosed }),
+      ...(seedId && { seed_id: seedId }),
     };
   }
 
@@ -79,6 +91,11 @@ export class GameRoundMapper {
       betAmount,
       winAmount,
       isRoundClosed,
+      eventType,
+      riskLevel,
+      seedId,
+      seedNonce,
+      resultHash,
     } = dto;
 
     return {
@@ -92,6 +109,12 @@ export class GameRoundMapper {
       bet_amount: betAmount,
       win_amount: winAmount,
       is_round_closed: isRoundClosed,
+      ...(eventType && { event_type: eventType }),
+      ...(riskLevel && { risk_level: riskLevel }),
+      ...(seedId && { seed: { connect: { id: seedId } } }),
+      ...(seedNonce !== undefined &&
+        seedNonce !== null && { seed_nonce: seedNonce }),
+      ...(resultHash && { result_hash: resultHash }),
     };
   }
 
@@ -106,6 +129,11 @@ export class GameRoundMapper {
       betAmount,
       winAmount,
       isRoundClosed,
+      eventType,
+      riskLevel,
+      seedId,
+      seedNonce,
+      resultHash,
     } = dto;
 
     return {
@@ -118,6 +146,12 @@ export class GameRoundMapper {
       ...(betAmount !== undefined && { bet_amount: betAmount }),
       ...(winAmount !== undefined && { win_amount: winAmount }),
       ...(isRoundClosed !== undefined && { is_round_closed: isRoundClosed }),
+      ...(eventType && { event_type: eventType }),
+      ...(riskLevel && { risk_level: riskLevel }),
+      ...(seedId && { seed: { connect: { id: seedId } } }),
+      ...(seedNonce !== undefined &&
+        seedNonce !== null && { seed_nonce: seedNonce }),
+      ...(resultHash && { result_hash: resultHash }),
     };
   }
 }

@@ -173,6 +173,7 @@ services:
       - GAME_GATEWAY_HTTP_PORT=1380
       - KAFKA_BROKERS=kafka:9093
       - KAFKA_GROUP_ID=service-game-gateway
+      - RGS_REDIS_URL=redis://:@redis:6379
       - DATABASE_URL_GAME_GATEWAY=postgresql://postgres:password@postgres:5432/gateway
       - GAME_AGGREGATOR_URL=http://service-game-aggregator:1180/api/transactions/wtf
     volumes:

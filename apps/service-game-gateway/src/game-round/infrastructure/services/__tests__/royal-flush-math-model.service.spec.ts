@@ -74,9 +74,9 @@ describe('RoyalFlushMathModelService', () => {
     });
   });
 
-  describe('computeResult', () => {
+  describe('play', () => {
     it('should return a valid result with default MEDIUM risk level', () => {
-      const result = service.computeResult('FLUSH_EVENT', 10);
+      const result = service.play([0.5]);
 
       expect(result).toHaveProperty('outcome');
       expect(result).toHaveProperty('result');
@@ -87,10 +87,10 @@ describe('RoyalFlushMathModelService', () => {
       expect(result.multiplier).toBeGreaterThanOrEqual(0);
     });
 
-    it('should accept riskLevel via data parameter', () => {
+    it('should accept risk_level via data parameter', () => {
       for (const level of ['LOW', 'MEDIUM', 'HIGH']) {
-        const result = service.computeResult('FLUSH_EVENT', 10, {
-          riskLevel: level,
+        const result = service.play([0.5], {
+          risk_level: level,
         });
 
         expect(result).toHaveProperty('outcome');
@@ -100,14 +100,29 @@ describe('RoyalFlushMathModelService', () => {
 
     it('should throw BusinessLogicException for invalid risk level', () => {
       expect(() =>
-        service.computeResult('FLUSH_EVENT', 10, { riskLevel: 'extreme' }),
+        service.play([0.5], {
+          risk_level: 'extreme',
+        }),
       ).toThrow(BusinessLogicException);
     });
 
+    it('should be deterministic with the same random number', () => {
+      const a = service.play([0.42], {
+        risk_level: 'HIGH',
+      });
+      const b = service.play([0.42], {
+        risk_level: 'HIGH',
+      });
+      expect(a.outcome).toBe(b.outcome);
+      expect(a.multiplier).toBe(b.multiplier);
+      expect(a.result).toBe(b.result);
+    });
+
     it('should produce outcomes within the defined multiplier range', () => {
-      // Run multiple times to get statistical coverage
-      const results = Array.from({ length: 100 }, () =>
-        service.computeResult('FLUSH_EVENT', 10, { riskLevel: 'HIGH' }),
+      const results = Array.from({ length: 100 }, (_, i) =>
+        service.play([i / 100], {
+          risk_level: 'HIGH',
+        }),
       );
 
       for (const result of results) {

@@ -13,5 +13,6 @@ export interface IGameDifficultyService {
   calculateDifficulty(
     params: DifficultyCalculationParams,
     useLegacyRng?: boolean,
+    randomNumbers?: number[],
   ): GameDifficultyMetadata;
 }

@@ -64,9 +64,9 @@ model GameSessionActivity {
   created_at DateTime    @default(now())
   session    GameSession @relation(fields: [session_id], references: [id], onDelete: Cascade)
 
-  @@index([session_id], name: "idx_session_activity_session_id")
-  @@index([created_at], name: "idx_session_activity_created_at")
-  @@index([activity], name: "idx_session_activity_activity")
+  @@index([session_id], name: "idx_game_session_activity_session_id")
+  @@index([created_at], name: "idx_game_session_activity_created_at")
+  @@index([activity], name: "idx_game_session_activity_activity")
   @@map("game_session_activities")
 }
 

@@ -94,7 +94,7 @@ export class SessionExpiredException extends AuthenticationException {
     );
   }
 }
-      
+
 export class EmergencyShutdownException extends ServiceUnavailableException {
   constructor(level: string, reason?: string) {
     super(

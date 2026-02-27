@@ -13,6 +13,26 @@ datasource db {
   url      = env("DATABASE_URL_GAME_GATEWAY")
 }
 
+model GameSeed {
+  id               String    @id @default(uuid(7))
+  player_id        String    @db.VarChar(64)
+  merchant_id      String?   @db.VarChar(64)
+  server_seed      String    @db.VarChar(64)
+  server_seed_hash String    @db.VarChar(64)
+  client_seed      String    @db.VarChar(64)
+  nonce            Int       @default(0)
+  is_active        Boolean   @default(true)
+  revealed_at      DateTime?
+  created_at       DateTime  @default(now())
+  updated_at       DateTime  @updatedAt
+
+  rounds GameRound[]
+
+  @@index([player_id, is_active], name: "idx_game_seed_player_active")
+  @@index([player_id, merchant_id], name: "idx_game_seed_player_merchant")
+  @@map("game_seeds")
+}
+
 model GameRound {
   id              String   @id @default(uuid(7))
   currency        String
@@ -24,10 +44,19 @@ model GameRound {
   bet_amount      Decimal
   win_amount      Decimal
   is_round_closed Boolean  @default(false)
+  event_type      String?
+  risk_level      String?
+  seed_id         String?
+  seed_nonce      Int?
+  result_hash     String?
   created_at      DateTime @default(now())
   updated_at      DateTime @updatedAt
 
+  seed GameSeed? @relation(fields: [seed_id], references: [id])
+
   @@index([id], name: "idx_game_round_id")
   @@index([game_id, merchant_id, player_id, session_id], name: "idx_game_round_game_id_merchant_id_player_id_session_id")
+  @@index([seed_id], name: "idx_game_round_seed_id")
+  @@index([event_type, risk_level], name: "idx_game_round_event_type_risk_level")
   @@map("game_rounds")
 }

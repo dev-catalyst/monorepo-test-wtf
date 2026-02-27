@@ -8,6 +8,7 @@ export enum DIToken {
 
 export enum DbContextToken {
   GAME_ROUND_REPOSITORY = 'GAME_ROUND_REPOSITORY',
+  GAME_SEED_REPOSITORY = 'GAME_SEED_REPOSITORY',
 }
 
 export enum ServiceToken {
@@ -21,10 +22,13 @@ export enum ServiceToken {
 export enum QueryToken {
   AUTHENTICATE_SESSION = 'AUTHENTICATE_SESSION',
   GET_BALANCE = 'GET_BALANCE',
+  GET_ACTIVE_SEED = 'GET_ACTIVE_SEED',
 }
 
 export enum CommandToken {
   PLAY_BET = 'PLAY_BET',
   END_ROUND = 'END_ROUND',
   BET_EVENT = 'BET_EVENT',
+  UPDATE_CLIENT_SEED = 'UPDATE_CLIENT_SEED',
+  ROTATE_SEED = 'ROTATE_SEED',
 }

@@ -6,11 +6,7 @@ import type {
   GameResult,
   IMathModel,
 } from '../../application/boundaries/math-model.interface';
-import {
-  type ProbabilityEntry,
-  secureRandom,
-  selectOutcome,
-} from '../utils/secure-rng';
+import { type ProbabilityEntry, selectOutcome } from '../utils/secure-rng';
 
 export interface MathModelData<TRiskLevel extends string = string> {
   name: string;
@@ -81,12 +77,24 @@ export abstract class AbstractMathModel implements IMathModel {
     this._validated = true;
   }
 
+  readonly randomNumberCount = 1;
+
   /**
    * Play a round using this math model.
-   * Validates integrity on first call, then selects outcome via secure RNG.
+   * Validates integrity on first call, then selects outcome using the
+   * provided provably fair random number.
    */
-  play(betAmount: number, data?: Record<string, unknown>): GameResult {
+  play(randomNumbers: number[], data?: Record<string, unknown>): GameResult {
     this.validate();
+
+    if (!randomNumbers?.length) {
+      throw new Error('At least one random number is required');
+    }
+
+    const rng = randomNumbers[0];
+    if (rng < 0 || rng >= 1) {
+      throw new Error('Random number must be in range [0, 1)');
+    }
 
     const riskLevel = this.resolveRiskLevel(data);
     const table = this.modelData.riskLevelTables[riskLevel];
@@ -97,8 +105,6 @@ export abstract class AbstractMathModel implements IMathModel {
         `No probability table found for risk level: ${riskLevel}`,
       );
     }
-
-    const rng = secureRandom();
     const { entry, index } = selectOutcome(rng, table, cumProbs);
 
     return {
@@ -109,24 +115,24 @@ export abstract class AbstractMathModel implements IMathModel {
   }
 
   private resolveRiskLevel(data?: Record<string, unknown>): string {
+    const riskLevel: string = data?.risk_level as string;
     const defaultLevel = this.modelData.riskLevelConfig.defaultLevel;
 
-    if (!data?.riskLevel) {
+    if (!riskLevel) {
       return defaultLevel;
     }
 
-    const requested = data.riskLevel as string;
     const available = this.modelData.riskLevelConfig.availableLevels;
 
-    if (!available.includes(requested)) {
+    if (!available.includes(riskLevel)) {
       throw new BusinessLogicException(
         ApiErrorCode.INVALID_PARAMETER_VALUE,
         'Invalid risk level',
-        `Invalid risk level: '${requested}'. Must be one of: ${available.join(', ')}`,
+        `Invalid risk level: '${riskLevel}'. Must be one of: ${available.join(', ')}`,
       );
     }
 
-    return requested;
+    return riskLevel;
   }
 }
 

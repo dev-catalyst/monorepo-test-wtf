@@ -3,6 +3,7 @@ import { Inject, Injectable, Logger, Scope } from '@nestjs/common';
 import { Prisma } from '@wtfstudios/db-client-game-gateway';
 
 import { type IGameRoundRepository } from '../../../game-round/application/boundaries/game-round-repository.interface';
+import { type IGameSeedRepository } from '../../../seed/application/boundaries/game-seed-repository.interface';
 import { IDbContext } from '../../application/db-context.interface';
 import { DbContextToken } from '../../di-tokens';
 import { DatabaseClient } from './db-client';
@@ -19,10 +20,16 @@ export class DbContext implements IDbContext {
     private readonly _transactionContext: TransactionContext,
     @Inject(DbContextToken.GAME_ROUND_REPOSITORY)
     private readonly _gameRoundRepository: IGameRoundRepository,
+    @Inject(DbContextToken.GAME_SEED_REPOSITORY)
+    private readonly _gameSeedRepository: IGameSeedRepository,
   ) {}
 
   get gameRoundRepository(): IGameRoundRepository {
     return this._gameRoundRepository;
+  }
+
+  get gameSeedRepository(): IGameSeedRepository {
+    return this._gameSeedRepository;
   }
 
   get transactionClient(): Prisma.TransactionClient | null {

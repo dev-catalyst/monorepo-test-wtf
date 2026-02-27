@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RTP Simulation</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>RTP Simulation Dashboard</h1>
+    <p>Math model verification &mdash; target RTP: {{TARGET_RTP}}%</p>
+  </div>
+
+  <div class="controls">
+    <div class="controls-row">
+      <div class="field">
+        <span class="field-label">Rounds</span>
+        <input type="number" id="rounds" value="1000" min="1" max="100000">
+      </div>
+      <div class="field">
+        <span class="field-label">Bet Amount</span>
+        <input type="number" id="bet" value="10" min="0.01" step="0.01">
+      </div>
+      <div class="field">
+        <span class="field-label">Models</span>
+        <div class="checkbox-group">
+<!--          <label><input type="checkbox" value="PLINKO_DROP" checked class="model-cb">Plinko</label>-->
+          <label><input type="checkbox" value="FLUSH_EVENT" checked class="model-cb">Royal Flush</label>
+        </div>
+      </div>
+      <div class="field">
+        <span class="field-label">Risk Level</span>
+        <div class="checkbox-group">
+          <label><input type="checkbox" value="LOW" checked class="risk-cb">Low</label>
+          <label><input type="checkbox" value="MEDIUM" checked class="risk-cb">Medium</label>
+          <label><input type="checkbox" value="HIGH" checked class="risk-cb">High</label>
+        </div>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-primary" id="startBtn" onclick="startSimulation()">Run</button>
+        <button class="btn btn-danger" id="stopBtn" onclick="stopSimulation()" disabled>Stop</button>
+<!--        <button class="btn btn-reset" id="resetBtn" onclick="resetData()">Reset DB</button>-->
+      </div>
+    </div>
+  </div>
+
+  <div class="error-banner" id="errorBanner"></div>
+
+  <div class="progress-section" id="progressSection" style="display:none">
+    <div class="progress-bar-wrapper">
+      <div class="progress-bar" id="progressBar" style="width:0"></div>
+      <div class="progress-label" id="progressLabel"></div>
+    </div>
+    <div class="progress-info" id="progressInfo"></div>
+  </div>
+
+  <div id="resultsContainer">
+    <div class="empty-state" id="emptyState">Loading stats from database...</div>
+  </div>
+</div>
+
+<script>
+let statsInterval = null;
+let running = false;
+let totalCombinations = 0;
+let completedCombinations = 0;
+
+function getChecked(cls) {
+  return [...document.querySelectorAll('.' + cls + ':checked')].map(cb => cb.value);
+}
+
+function $(id) { return document.getElementById(id); }
+
+// ─── Stats polling ──────────────────────────────────────────────────────────
+
+async function fetchStats() {
+  try {
+    const resp = await fetch('/api/stats');
+    const data = await resp.json();
+    if (data.error) { showError(data.error); return; }
+    running = data.running;
+    renderResults(data.results);
+  } catch (err) {
+    // silent — will retry
+  }
+}
+
+function startPolling() {
+  if (statsInterval) return;
+  statsInterval = setInterval(fetchStats, 2000);
+}
+
+function stopPolling() {
+  if (statsInterval) { clearInterval(statsInterval); statsInterval = null; }
+}
+
+// ─── Simulation ─────────────────────────────────────────────────────────────
+
+async function startSimulation() {
+  const rounds = parseInt($('rounds').value) || 500;
+  const betAmount = parseFloat($('bet').value) || 10;
+  const models = getChecked('model-cb');
+  const riskLevels = getChecked('risk-cb');
+
+  if (!models.length || !riskLevels.length) {
+    showError('Select at least one model and one risk level.');
+    return;
+  }
+
+  hideError();
+  totalCombinations = models.length * riskLevels.length;
+  completedCombinations = 0;
+
+  $('startBtn').disabled = true;
+  $('stopBtn').disabled = false;
+  $('progressSection').style.display = 'block';
+  updateProgress(0, rounds, '', '');
+  startPolling();
+
+  try {
+    const resp = await fetch('/api/simulate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ models, riskLevels, rounds, betAmount }),
+    });
+
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+
+      const lines = buffer.split('\n');
+      buffer = lines.pop() || '';
+
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        try { handleEvent(JSON.parse(line.slice(6))); } catch {}
+      }
+    }
+  } catch (err) {
+    showError('Connection lost: ' + err.message);
+  }
+
+  $('startBtn').disabled = false;
+  $('stopBtn').disabled = true;
+  $('progressSection').style.display = 'none';
+  // Final fetch to get complete stats
+  await fetchStats();
+  stopPolling();
+}
+
+async function stopSimulation() {
+  await fetch('/api/stop', { method: 'POST' });
+  $('startBtn').disabled = false;
+  $('stopBtn').disabled = true;
+}
+
+async function resetData() {
+  if (!confirm('Delete all simulation rounds from the database?')) return;
+  try {
+    const resp = await fetch('/api/reset', { method: 'POST' });
+    const data = await resp.json();
+    console.log('Deleted', data.deleted, 'rounds');
+    await fetchStats();
+  } catch (err) {
+    showError('Reset failed: ' + err.message);
+  }
+}
+
+function showError(msg) {
+  const el = $('errorBanner');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+function hideError() { $('errorBanner').style.display = 'none'; }
+
+function handleEvent(event) {
+  switch (event.type) {
+    case 'progress':
+      completedCombinations = event.completedCombinations || 0;
+      totalCombinations = event.totalCombinations || 1;
+      updateProgress(event.round, event.totalRounds, event.model, event.riskLevel);
+      break;
+    case 'error':
+      showError(event.error);
+      break;
+    case 'done':
+      $('progressSection').style.display = 'none';
+      break;
+  }
+}
+
+function updateProgress(round, total, model, risk) {
+  const pct = (completedCombinations / totalCombinations * 100) + (round / total / totalCombinations * 100);
+  $('progressBar').style.width = pct.toFixed(2) + '%';
+
+  const modelName = model === 'PLINKO_DROP' ? 'Plinko' : model === 'FLUSH_EVENT' ? 'Royal Flush' : model;
+  $('progressLabel').textContent = model
+    ? modelName + ' / ' + risk + '   ' + round + ' / ' + total
+    : 'Initializing...';
+  $('progressInfo').textContent = completedCombinations + ' of ' + totalCombinations + ' combinations completed';
+}
+
+// ─── Rendering ──────────────────────────────────────────────────────────────
+
+function verdictClass(dev) {
+  const a = Math.abs(dev);
+  return a < 0.03 ? 'pass' : a < 0.05 ? 'warn' : 'fail';
+}
+
+function verdictLabel(dev) {
+  const a = Math.abs(dev);
+  return a < 0.05 ? 'PASS' : 'WARN';
+}
+
+function modelDisplayName(m) {
+  return m === 'PLINKO_DROP' ? 'Plinko' : m === 'FLUSH_EVENT' ? 'Royal Flush' : m;
+}
+
+function fmtNum(n) {
+  return n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function renderResults(results) {
+  if (!results || !results.length) {
+    $('resultsContainer').innerHTML =
+      '<div class="empty-state">No simulation data yet. Click <b>Run</b> to start.</div>';
+    return;
+  }
+
+  let html = '<div class="summary-grid">';
+
+  for (const r of results) {
+    const cls = verdictClass(r.deviation);
+    const devSign = r.deviation >= 0 ? '+' : '';
+    const barClass = r.model === 'PLINKO_DROP' ? 'plinko' : 'flush';
+
+    html += '<div class="summary-card ' + cls + '">';
+
+    // Header
+    html += '<div class="card-header">';
+    html += '<div class="card-title">' + modelDisplayName(r.model) + '<small>' + r.riskLevel + '</small></div>';
+    html += '<span class="card-badge ' + cls + '">' + verdictLabel(r.deviation) + '</span>';
+    html += '</div>';
+
+    // RTP big number
+    html += '<div class="card-rtp">';
+    html += '<span class="big ' + cls + '">' + (r.empiricalRTP * 100).toFixed(2) + '%</span>';
+    html += '<span class="target">/ ' + (r.targetRTP * 100).toFixed(2) + '%</span>';
+    html += '<span class="deviation ' + cls + '">' + devSign + (r.deviation * 100).toFixed(2) + '%</span>';
+    html += '</div>';
+
+    // Stats row
+    html += '<div class="card-stats">';
+    html += '<div class="stat"><span class="stat-label">Rounds</span><span class="stat-value">' + r.roundsPlayed.toLocaleString() + '</span></div>';
+    html += '<div class="stat"><span class="stat-label">Total Bet</span><span class="stat-value">' + fmtNum(r.totalBet) + '</span></div>';
+    html += '<div class="stat"><span class="stat-label">Total Won</span><span class="stat-value">' + fmtNum(r.totalWon) + '</span></div>';
+    html += '<div class="stat"><span class="stat-label">Min Mult</span><span class="stat-value">' + r.minMultiplier.toFixed(2) + 'x</span></div>';
+    html += '<div class="stat"><span class="stat-label">Max Mult</span><span class="stat-value">' + r.maxMultiplier.toFixed(2) + 'x</span></div>';
+    html += '<div class="stat"><span class="stat-label">Avg Mult</span><span class="stat-value">' + r.avgMultiplier.toFixed(4) + 'x</span></div>';
+    html += '</div>';
+
+    // Multiplier Distribution
+    const dist = r.multiplierDistribution || [];
+    if (dist.length > 0) {
+      const maxCount = Math.max(...dist.map(d => d.count));
+
+      html += '<div class="dist-card"><h4>Multiplier Distribution</h4>';
+      for (const d of dist) {
+        const pct = ((d.count / r.roundsPlayed) * 100).toFixed(2);
+        const barW = ((d.count / maxCount) * 100).toFixed(2);
+        html += '<div class="dist-row">';
+        html += '<div class="dist-mult">' + d.multiplier.toFixed(2) + 'x</div>';
+        html += '<div class="dist-bar-bg"><div class="dist-bar ' + barClass + '" style="width:' + barW + '%"></div></div>';
+        html += '<div class="dist-pct">' + pct + '%</div>';
+        html += '<div class="dist-count">' + d.count.toLocaleString() + '</div>';
+        html += '</div>';
+      }
+      html += '</div>';
+    }
+
+    html += '</div>'; // card
+  }
+
+  html += '</div>'; // grid
+  $('resultsContainer').innerHTML = html;
+}
+
+// ─── Init ───────────────────────────────────────────────────────────────────
+
+fetchStats();
+</script>
+</body>
+</html>

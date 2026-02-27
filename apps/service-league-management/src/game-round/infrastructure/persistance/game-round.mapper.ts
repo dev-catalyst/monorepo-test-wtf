@@ -22,7 +22,12 @@ export class GameRoundMapper {
       prize_pool_seed,
       jackpot_pool_seed,
       jackpot_amount,
-      rng_meta,
+      seed_id,
+      server_seed,
+      server_seed_hash,
+      client_seed,
+      nonce,
+      result_hash,
       result_meta,
     } = entity;
     return new GameRound({
@@ -37,7 +42,13 @@ export class GameRoundMapper {
       prizePoolSeed: prize_pool_seed.toNumber(),
       jackpotPoolSeed: jackpot_pool_seed.toNumber(),
       jackpotAmount: jackpot_amount.toNumber(),
-      rngMeta: rng_meta as object,
+      seedId: seed_id ?? undefined,
+      serverSeed: server_seed ?? undefined,
+      serverSeedHash: server_seed_hash ?? undefined,
+      clientSeed: client_seed ?? undefined,
+      nonce: nonce ?? undefined,
+      resultHash: result_hash ?? undefined,
+      gameDifficulty: (result_meta as any)?.gameDifficulty ?? {},
       resultMeta: result_meta as object,
     });
   }
@@ -55,7 +66,12 @@ export class GameRoundMapper {
       prizePoolSeed,
       jackpotPoolSeed,
       jackpotAmount,
-      rngMeta,
+      seedId,
+      serverSeed,
+      serverSeedHash,
+      clientSeed,
+      nonce,
+      resultHash,
       resultMeta,
     } = dto;
 
@@ -73,7 +89,12 @@ export class GameRoundMapper {
         jackpot_pool_seed: jackpotPoolSeed,
       }),
       ...(jackpotAmount !== undefined && { jackpot_amount: jackpotAmount }),
-      ...(rngMeta !== undefined && { rng_meta: rngMeta }),
+      ...(seedId !== undefined && { seed_id: seedId }),
+      ...(serverSeed !== undefined && { server_seed: serverSeed }),
+      ...(serverSeedHash !== undefined && { server_seed_hash: serverSeedHash }),
+      ...(clientSeed !== undefined && { client_seed: clientSeed }),
+      ...(nonce !== undefined && { nonce: nonce }),
+      ...(resultHash !== undefined && { result_hash: resultHash }),
       ...(resultMeta !== undefined && { result_meta: resultMeta }),
     };
   }
@@ -90,10 +111,22 @@ export class GameRoundMapper {
       prizePoolSeed,
       jackpotPoolSeed,
       jackpotAmount,
-      rngMeta,
+      seedId,
+      serverSeed,
+      serverSeedHash,
+      clientSeed,
+      nonce,
+      resultHash,
+      gameDifficulty,
       resultMeta,
       gameRoundId,
     } = dto;
+
+    // Merge gameDifficulty into result_meta
+    const mergedResultMeta = {
+      ...(resultMeta as any),
+      gameDifficulty,
+    };
 
     return {
       id: gameRoundId,
@@ -107,8 +140,13 @@ export class GameRoundMapper {
       prize_pool_seed: prizePoolSeed,
       jackpot_pool_seed: jackpotPoolSeed,
       jackpot_amount: jackpotAmount,
-      rng_meta: rngMeta as Prisma.JsonObject,
-      result_meta: resultMeta as Prisma.JsonObject,
+      seed_id: seedId,
+      server_seed: serverSeed,
+      server_seed_hash: serverSeedHash,
+      client_seed: clientSeed,
+      nonce: nonce,
+      result_hash: resultHash,
+      result_meta: mergedResultMeta as Prisma.JsonObject,
     };
   }
 }

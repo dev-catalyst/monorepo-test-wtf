@@ -15,6 +15,7 @@ import {
 import { CommonModule } from './common/common.module';
 import { ShutdownModule } from './common/shutdown.module';
 import { GameRoundModule } from './game-round/game-round.module';
+import { SeedModule } from './seed/seed.module';
 import { WalletModule } from './wallet/wallet.module';
 
 @Module({
@@ -25,6 +26,7 @@ import { WalletModule } from './wallet/wallet.module';
     ShutdownModule,
     WalletModule,
     GameRoundModule,
+    SeedModule,
   ],
   providers: [EventHandlerService, ShutdownService, SwaggerService],
 })

@@ -22,6 +22,9 @@
   ],
   "references": [
     {
+      "path": "../../libs/rng/tsconfig.lib.json"
+    },
+    {
       "path": "../../libs/db-client-game-gateway/tsconfig.lib.json"
     },
     {

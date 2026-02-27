@@ -2,17 +2,24 @@ import { Inject, Injectable, Scope } from '@nestjs/common';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { IsNotEmpty, IsObject, IsOptional, IsString } from 'class-validator';
-import { randomUUID } from 'crypto';
+import { randomUUID } from 'node:crypto';
 
 import { ApiErrorCode, BusinessLogicException } from '@wtfstudios/common';
+import {
+  computeCombinedHash,
+  createSeedPair,
+  generateRandomNumbers,
+} from '@wtfstudios/rng';
 
 import { Command } from '../../../common/application/command.interface';
 import { ServiceToken } from '../../../common/di-tokens';
+import type { ISessionContext } from '../../../common/infrastructure/services/session-context.service';
 import type { IMathModelService } from '../../../game-round/application/boundaries/math-model.interface';
 import {
   GameEventType,
   GameRoundStatus,
 } from '../../../game-round/domain/enums/game-round.enum';
+import { GameSeed } from '../../../seed/domain/entities/game-seed.entity';
 
 export class BetEventCommandInput {
   @ApiProperty({
@@ -135,6 +142,8 @@ export class BetEventCommand
   constructor(
     @Inject(ServiceToken.MATH_MODEL)
     private readonly _mathModelService: IMathModelService,
+    @Inject(ServiceToken.SESSION_CONTEXT_SERVICE)
+    private readonly _sessionContext: ISessionContext,
   ) {
     super();
   }
@@ -165,19 +174,79 @@ export class BetEventCommand
       );
     }
 
-    // Compute game result via math model adapter (routes by event_type)
+    // Get or create the player's active seed
+    const { playerId, merchantId } = this._sessionContext;
+    let activeSeed = await this._dbContext.gameSeedRepository.findActiveSeed(
+      playerId,
+      merchantId,
+    );
+
+    if (!activeSeed) {
+      try {
+        const seedPair = createSeedPair();
+        activeSeed = await this._dbContext.gameSeedRepository.create(
+          new GameSeed({
+            playerId,
+            merchantId,
+            serverSeed: seedPair.serverSeed,
+            serverSeedHash: seedPair.serverSeedHash,
+            clientSeed: seedPair.clientSeed,
+          }),
+        );
+      } catch {
+        // Handle race condition: another request may have created the seed concurrently
+        activeSeed = await this._dbContext.gameSeedRepository.findActiveSeed(
+          playerId,
+          merchantId,
+        );
+        if (!activeSeed) {
+          throw new BusinessLogicException(
+            ApiErrorCode.INTERNAL_SERVICE_ERROR,
+            'Failed to create or retrieve active seed',
+            `Could not create or find active seed for player ${playerId}`,
+          );
+        }
+      }
+    }
+
+    // Increment nonce atomically by the number of random numbers needed
+    const count = this._mathModelService.getRandomNumberCount(event_type);
+    const updatedSeed = await this._dbContext.gameSeedRepository.incrementNonce(
+      activeSeed.id,
+      count,
+    );
+    // Use the starting nonce for this batch (nonce was incremented by count)
+    const startNonce = updatedSeed.nonce - count + 1;
+    const randomNumbers = generateRandomNumbers(
+      updatedSeed.serverSeed,
+      updatedSeed.clientSeed,
+      startNonce,
+      count,
+    );
+
+    // Compute game result via math model with provably fair numbers
     const gameResult = this._mathModelService.computeResult(
       event_type,
-      gameRound.betAmount,
+      randomNumbers,
       data,
     );
 
     const winAmount = gameRound.betAmount * gameResult.multiplier;
+    const resultHash = computeCombinedHash(
+      updatedSeed.serverSeed,
+      updatedSeed.clientSeed,
+      startNonce,
+    );
 
     await this._dbContext.gameRoundRepository.update({
       gameRoundId: round_id,
       winAmount,
       isRoundClosed: true,
+      eventType: event_type,
+      riskLevel: (data?.risk_level as string) || null,
+      seedId: updatedSeed.id,
+      seedNonce: startNonce,
+      resultHash,
     });
 
     return {

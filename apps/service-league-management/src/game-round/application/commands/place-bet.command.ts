@@ -10,12 +10,18 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
+import { randomUUID } from 'node:crypto';
 
 import {
   AggregatorAPIService,
   ApiErrorCode,
   ValidationException,
 } from '@wtfstudios/common';
+import {
+  computeCombinedHash,
+  createSeedPair,
+  generateRandomNumbers,
+} from '@wtfstudios/rng';
 
 import { Command } from '../../../common/application/command.interface';
 import { DIToken } from '../../../common/di-tokens';
@@ -161,7 +167,8 @@ export class PlaceBetCommand
     });
 
     // Only proceed with database operations if payment was successful
-    let rngMeta;
+    let gameDifficulty;
+    let rngResponse;
 
     // Fetch prize pool
     const prizePool =
@@ -176,7 +183,7 @@ export class PlaceBetCommand
       );
     }
     if (gameRound) {
-      rngMeta = gameRound.rngMeta;
+      gameDifficulty = gameRound.gameDifficulty;
     } else {
       // Increment pools
       const jpSeed = await this._dbContext.jackpotPoolRepository.incrementPool(
@@ -190,16 +197,46 @@ export class PlaceBetCommand
         betAmount,
       );
 
+      // Generate provably fair random numbers
+      if (!useLegacyRng) {
+        const seedPair = createSeedPair();
+        const count = 3;
+        const nonce = 1;
+        const randomNumbers = generateRandomNumbers(
+          seedPair.serverSeed,
+          seedPair.clientSeed,
+          nonce,
+          count,
+        );
+        const resultHash = computeCombinedHash(
+          seedPair.serverSeed,
+          seedPair.clientSeed,
+          nonce,
+        );
+        rngResponse = {
+          randomNumbers,
+          seedData: {
+            seedId: randomUUID(),
+            serverSeed: seedPair.serverSeed,
+            serverSeedHash: seedPair.serverSeedHash,
+            clientSeed: seedPair.clientSeed,
+            nonce,
+            resultHash,
+          },
+        };
+      }
+
       // Calculate game difficulty based on game id
-      rngMeta = await this.getGameDifficultyByGameId(
+      gameDifficulty = await this.getGameDifficultyByGameId(
         gameId,
         merchantId,
         playerId,
         betAmount,
         prizePool.balance,
+        rngResponse?.randomNumbers,
       );
 
-      if (rngMeta === null) {
+      if (gameDifficulty === null) {
         throw new BadRequestException('Unsupported Game Type');
       }
 
@@ -225,7 +262,14 @@ export class PlaceBetCommand
           betAmount,
           prizePoolSeed: ppSeed,
           jackpotPoolSeed: jpSeed,
-          rngMeta,
+          gameDifficulty,
+          // RNG Seed Data
+          seedId: rngResponse?.seedData.seedId,
+          serverSeed: rngResponse?.seedData.serverSeed,
+          serverSeedHash: rngResponse?.seedData.serverSeedHash,
+          clientSeed: rngResponse?.seedData.clientSeed,
+          nonce: rngResponse?.seedData.nonce,
+          resultHash: rngResponse?.seedData.resultHash,
           gameRoundId,
         }),
       );
@@ -234,7 +278,7 @@ export class PlaceBetCommand
     return {
       roundId: gameRound.gameRoundId,
       amount: betAmount,
-      gameDifficulty: rngMeta,
+      gameDifficulty,
     };
   }
 
@@ -244,8 +288,9 @@ export class PlaceBetCommand
     playerId: string,
     betAmount: number,
     prizePoolBalance: number,
+    randomNumbers?: number[],
   ): Promise<any> {
-    let rngMeta: any;
+    let gameDifficulty: any;
 
     // Calculate game difficulty based on game type
     switch (gameId) {
@@ -257,7 +302,7 @@ export class PlaceBetCommand
             playerId,
           );
 
-        rngMeta = this._wtcDifficultyService.calculateDifficulty(
+        gameDifficulty = this._wtcDifficultyService.calculateDifficulty(
           {
             previousGamesCount: lastGameResult?.gamesCount ?? 0,
             firstPlaces: lastGameResult?.firstPlaces ?? 0,
@@ -267,6 +312,7 @@ export class PlaceBetCommand
             betAmount,
           },
           useLegacyRng,
+          randomNumbers,
         );
         break;
       }
@@ -278,7 +324,7 @@ export class PlaceBetCommand
             playerId,
           );
 
-        rngMeta = this._stgDifficultyService.calculateDifficulty(
+        gameDifficulty = this._stgDifficultyService.calculateDifficulty(
           {
             previousGamesCount: lastGameResult?.gamesCount ?? 0,
             firstPlaces: lastGameResult?.firstPlaces ?? 0,
@@ -288,6 +334,7 @@ export class PlaceBetCommand
             betAmount,
           },
           useLegacyRng,
+          randomNumbers,
         );
         break;
       }
@@ -295,6 +342,6 @@ export class PlaceBetCommand
         return null;
     }
 
-    return rngMeta;
+    return gameDifficulty;
   }
 }

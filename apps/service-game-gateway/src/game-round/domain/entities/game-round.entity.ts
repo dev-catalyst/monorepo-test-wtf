@@ -13,6 +13,11 @@ export class GameRound {
   private readonly _betAmount: number = 0;
   private readonly _winAmount: number = 0;
   private readonly _isRoundClosed: boolean = false;
+  private readonly _eventType: string | null = null;
+  private readonly _riskLevel: string | null = null;
+  private readonly _seedId: string | null = null;
+  private readonly _seedNonce: number | null = null;
+  private readonly _resultHash: string | null = null;
 
   constructor({
     gameRoundId,
@@ -25,6 +30,11 @@ export class GameRound {
     betAmount,
     winAmount,
     isRoundClosed,
+    eventType,
+    riskLevel,
+    seedId,
+    seedNonce,
+    resultHash,
   }: {
     gameRoundId?: string;
     currency: Currency;
@@ -36,6 +46,11 @@ export class GameRound {
     betAmount?: number;
     winAmount?: number;
     isRoundClosed?: boolean;
+    eventType?: string | null;
+    riskLevel?: string | null;
+    seedId?: string | null;
+    seedNonce?: number | null;
+    resultHash?: string | null;
   }) {
     if (gameRoundId) {
       this._gameRoundId = gameRoundId;
@@ -56,6 +71,21 @@ export class GameRound {
     }
     if (isRoundClosed !== undefined) {
       this._isRoundClosed = isRoundClosed;
+    }
+    if (eventType !== undefined) {
+      this._eventType = eventType;
+    }
+    if (riskLevel !== undefined) {
+      this._riskLevel = riskLevel;
+    }
+    if (seedId !== undefined) {
+      this._seedId = seedId;
+    }
+    if (seedNonce !== undefined) {
+      this._seedNonce = seedNonce;
+    }
+    if (resultHash !== undefined) {
+      this._resultHash = resultHash;
     }
   }
 
@@ -97,5 +127,25 @@ export class GameRound {
 
   get isRoundClosed(): boolean {
     return this._isRoundClosed;
+  }
+
+  get eventType(): string | null {
+    return this._eventType;
+  }
+
+  get riskLevel(): string | null {
+    return this._riskLevel;
+  }
+
+  get seedId(): string | null {
+    return this._seedId;
+  }
+
+  get seedNonce(): number | null {
+    return this._seedNonce;
+  }
+
+  get resultHash(): string | null {
+    return this._resultHash;
   }
 }

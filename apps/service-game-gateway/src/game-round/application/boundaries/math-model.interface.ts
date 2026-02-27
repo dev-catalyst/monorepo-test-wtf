@@ -7,9 +7,11 @@ export interface GameResult {
 export interface IMathModelService {
   computeResult(
     eventType: string,
-    betAmount: number,
+    randomNumbers: number[],
     data?: Record<string, unknown>,
   ): GameResult;
+
+  getRandomNumberCount(eventType: string): number;
 }
 
 /**
@@ -17,6 +19,9 @@ export interface IMathModelService {
  * in the MathModelRegistryService.
  */
 export interface IMathModel {
+  /** Number of provably fair random values this model needs per round */
+  readonly randomNumberCount: number;
+
   getEventType(): string;
-  play(betAmount: number, data?: Record<string, unknown>): GameResult;
+  play(randomNumbers: number[], data?: Record<string, unknown>): GameResult;
 }

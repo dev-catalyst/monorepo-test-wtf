@@ -10,5 +10,4 @@ describe('RedisModule', () => {
     expect(imports).toContain(CommonRedisModule);
     expect(exports).toContain(CommonRedisModule);
   });
-
 });

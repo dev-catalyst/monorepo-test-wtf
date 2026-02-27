@@ -1,9 +1,5 @@
 import { Injectable } from '@nestjs/common';
 
-import type {
-  GameResult,
-  IMathModelService,
-} from '../../application/boundaries/math-model.interface';
 import { AbstractMathModel, type MathModelData } from './abstract-math-model';
 
 enum RoyalFlushRiskLevel {
@@ -91,21 +87,10 @@ const ROYAL_FLUSH_MODEL: MathModelData<RoyalFlushRiskLevel> = {
 };
 
 @Injectable()
-export class RoyalFlushMathModelService
-  extends AbstractMathModel
-  implements IMathModelService
-{
+export class RoyalFlushMathModelService extends AbstractMathModel {
   protected readonly modelData = ROYAL_FLUSH_MODEL;
 
   getEventType(): string {
     return 'FLUSH_EVENT';
-  }
-
-  computeResult(
-    _eventType: string,
-    _betAmount: number,
-    data?: Record<string, unknown>,
-  ): GameResult {
-    return this.play(_betAmount, data);
   }
 }

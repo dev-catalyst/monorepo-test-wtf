@@ -31,11 +31,19 @@ export class MathModelRegistryService implements IMathModelService {
     }
   }
 
+  getRandomNumberCount(eventType: string): number {
+    return this.resolveModel(eventType).randomNumberCount;
+  }
+
   computeResult(
     eventType: string,
-    betAmount: number,
+    randomNumbers: number[],
     data?: Record<string, unknown>,
   ): GameResult {
+    return this.resolveModel(eventType).play(randomNumbers, data);
+  }
+
+  private resolveModel(eventType: string): IMathModel {
     const model = this._models.get(eventType);
 
     if (!model) {
@@ -47,6 +55,6 @@ export class MathModelRegistryService implements IMathModelService {
       );
     }
 
-    return model.play(betAmount, data);
+    return model;
   }
 }

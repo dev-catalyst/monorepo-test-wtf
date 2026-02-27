@@ -56,6 +56,9 @@
     },
     {
       "path": "./games/web-game-royal-flush"
+    },
+    {
+      "path": "./libs/rng"
     }
   ]
 }

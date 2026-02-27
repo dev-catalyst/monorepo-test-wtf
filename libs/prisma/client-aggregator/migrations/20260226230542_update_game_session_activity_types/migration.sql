@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE "game_session_activities" ALTER COLUMN "activity" SET DATA TYPE TEXT,
+ALTER COLUMN "ip_address" SET DATA TYPE TEXT,
+ALTER COLUMN "user_agent" SET DATA TYPE TEXT,
+ALTER COLUMN "created_at" SET DATA TYPE TIMESTAMP(3);

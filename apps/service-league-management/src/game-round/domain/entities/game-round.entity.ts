@@ -12,7 +12,15 @@ export class GameRound {
   private readonly _prizePoolSeed: number;
   private readonly _jackpotPoolSeed: number;
   private readonly _jackpotAmount: number;
-  private readonly _rngMeta: object;
+  // RNG Seed Data
+  private readonly _seedId?: string;
+  private readonly _serverSeed?: string;
+  private readonly _serverSeedHash?: string;
+  private readonly _clientSeed?: string;
+  private readonly _nonce?: number;
+  private readonly _resultHash?: string;
+  // Game Result Metadata
+  private readonly _gameDifficulty: object;
   private readonly _resultMeta: object;
 
   constructor(params: {
@@ -27,7 +35,13 @@ export class GameRound {
     prizePoolSeed?: number;
     jackpotPoolSeed?: number;
     jackpotAmount?: number;
-    rngMeta?: object;
+    seedId?: string;
+    serverSeed?: string;
+    serverSeedHash?: string;
+    clientSeed?: string;
+    nonce?: number;
+    resultHash?: string;
+    gameDifficulty?: object;
     resultMeta?: object;
   }) {
     this._gameRoundId = params.gameRoundId;
@@ -41,7 +55,13 @@ export class GameRound {
     this._prizePoolSeed = params.prizePoolSeed ?? 0;
     this._jackpotPoolSeed = params.jackpotPoolSeed ?? 0;
     this._jackpotAmount = params.jackpotAmount ?? 0;
-    this._rngMeta = params.rngMeta ?? {};
+    this._seedId = params.seedId;
+    this._serverSeed = params.serverSeed;
+    this._serverSeedHash = params.serverSeedHash;
+    this._clientSeed = params.clientSeed;
+    this._nonce = params.nonce;
+    this._resultHash = params.resultHash;
+    this._gameDifficulty = params.gameDifficulty ?? {};
     this._resultMeta = params.resultMeta ?? {};
   }
 
@@ -89,8 +109,32 @@ export class GameRound {
     return this._jackpotAmount;
   }
 
-  get rngMeta(): object {
-    return this._rngMeta;
+  get seedId(): string | undefined {
+    return this._seedId;
+  }
+
+  get serverSeed(): string | undefined {
+    return this._serverSeed;
+  }
+
+  get serverSeedHash(): string | undefined {
+    return this._serverSeedHash;
+  }
+
+  get clientSeed(): string | undefined {
+    return this._clientSeed;
+  }
+
+  get nonce(): number | undefined {
+    return this._nonce;
+  }
+
+  get resultHash(): string | undefined {
+    return this._resultHash;
+  }
+
+  get gameDifficulty(): object {
+    return this._gameDifficulty;
   }
 
   get resultMeta(): object {

@@ -55,6 +55,10 @@ import { TransactionContext } from './transaction-context';
       provide: DbContextToken.JACKPOT_POOL_REPOSITORY,
       useClass: JackpotPoolRepository,
     },
+    {
+      provide: DbContextToken.LIVE_LEAGUE_ROUND_REPOSITORY,
+      useClass: LiveLeagueRoundRepository,
+    },
   ],
 })
 export class DatabaseClientModule {}

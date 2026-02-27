@@ -1,5 +1,5 @@
 /**
- * WTC (Win The Cup) Game Result
+ * WTC Game Result
  */
 export interface WTCGameResult {
   gamesCount: number;
@@ -11,7 +11,7 @@ export interface WTCGameResult {
 }
 
 /**
- * STG (Shoot The Goal) Game Result
+ * STG Game Result
  */
 export interface STGGameResult {
   gamesCount: number;

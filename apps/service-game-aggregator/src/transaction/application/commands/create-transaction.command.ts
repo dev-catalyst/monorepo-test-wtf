@@ -6,7 +6,7 @@ import { lastValueFrom } from 'rxjs';
 
 import {
   ApiErrorCode,
-  BusinessLogicException,
+  // BusinessLogicException,
   IntegrationErrorCode,
   InternalServerException,
   ResourceNotFoundException,
@@ -21,7 +21,7 @@ import {
 } from '../../../common/application/session.config';
 import { DIToken } from '../../../common/di-tokens';
 import { EventType } from '../../../common/domain/event.interface';
-import { GameSessionStatus } from '../../../game/domain/enums/game-session.enum';
+// import { GameSessionStatus } from '../../../game/domain/enums/game-session.enum';
 import { Transaction } from '../../domain/entities/transaction.entity';
 import { GameClient } from '../../domain/enums/game-client.enum';
 import { TransactionAction } from '../../domain/enums/transaction-action.enum';
@@ -92,13 +92,14 @@ export class CreateTransactionCommand
       );
     }
 
-    if (gameSession.status !== GameSessionStatus.ACTIVE) {
-      throw new BusinessLogicException(
-        ApiErrorCode.GAME_SESSION_NOT_ACTIVE,
-        `Game session with ID ${gameSessionId} is not active`,
-        `Game session status is '${gameSession.status}' (expected 'ACTIVE') for ID ${gameSessionId}`,
-      );
-    }
+    // TODO: Decide if we want to allow transactions for non-active sessions (e.g. for processing wins after session is closed, or allowing bets to be placed while session is being closed)
+    // if (gameSession.status !== GameSessionStatus.ACTIVE) {
+    //   throw new BusinessLogicException(
+    //     ApiErrorCode.GAME_SESSION_NOT_ACTIVE,
+    //     `Game session with ID ${gameSessionId} is not active`,
+    //     `Game session status is '${gameSession.status}' (expected 'ACTIVE') for ID ${gameSessionId}`,
+    //   );
+    // }
 
     const transaction = await this._dbContext.transactionRepository.create(
       new Transaction({

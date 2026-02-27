@@ -27,6 +27,10 @@ export class MessageQueueKafkaService implements IMessageQueue {
     this._client.subscribeToResponseOf(event);
   }
 
+  async connect(): Promise<void> {
+    await this._client.connect();
+  }
+
   emit<TResult>(event: Event<string, unknown>): Observable<TResult> {
     const key: string = this.getContext(event.payload);
 

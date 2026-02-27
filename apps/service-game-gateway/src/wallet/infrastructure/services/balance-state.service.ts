@@ -43,7 +43,7 @@ export class BalanceStateService implements IBalanceStateService {
         return null;
       }
 
-      this._logger.debug(`Cache hit for ${key}: ${balance}`);
+      this._logger.verbose(`${key}: ${balance}`);
       return balance;
     } catch (error) {
       this._logger.warn(
@@ -66,12 +66,9 @@ export class BalanceStateService implements IBalanceStateService {
     try {
       const key = this._buildKey(playerId, merchantId, currency);
       await this._redisClient.setex(key, this.CACHE_TTL, balance.toString());
-      this._logger.debug(
-        `Cache set for ${key}: ${balance} (TTL: ${this.CACHE_TTL}s)`,
-      );
     } catch (error) {
       this._logger.warn(
-        `Redis set failed (graceful degradation): ${(error as Error).message}`,
+        `Redis get failed (graceful degradation): ${(error as Error).message}`,
       );
     }
   }
@@ -88,7 +85,6 @@ export class BalanceStateService implements IBalanceStateService {
     try {
       const key = this._buildKey(playerId, merchantId, currency);
       await this._redisClient.del(key);
-      this._logger.debug(`Cache invalidated for ${key}`);
     } catch (error) {
       this._logger.warn(
         `Redis del failed (graceful degradation): ${(error as Error).message}`,

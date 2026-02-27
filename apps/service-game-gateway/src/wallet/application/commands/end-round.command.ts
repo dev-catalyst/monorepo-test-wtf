@@ -150,92 +150,92 @@ export class EndRoundCommand
       round_id,
     };
 
+    let response: WinResponse;
     try {
-      const response = await this._httpService.post<WinResponse>(
+      response = await this._httpService.post<WinResponse>(
         gameAggregatorUrl,
         request,
       );
-
-      // Validate response structure
-      if (!response || typeof response !== 'object') {
-        throw new BusinessLogicException(
-          ApiErrorCode.INTERNAL_SERVICE_ERROR,
-          'Invalid response format from game aggregator service',
-          'Response is not a valid object',
-        );
-      }
-
-      // Check for error in response
-      if (response.status === 'error' || response.error_code) {
-        const errorCode = response.error_code || 'UNKNOWN';
-        const errorDescription =
-          response.error_description || 'Unknown error from merchant';
-
-        switch (errorCode) {
-          case 'INSUFFICIENT_FUNDS':
-            throw new BusinessLogicException(
-              ApiErrorCode.INSUFFICIENT_BALANCE,
-              'Insufficient balance to complete round',
-              errorDescription,
-            );
-
-          case 'PLAYER_BLOCKED':
-            throw new BusinessLogicException(
-              ApiErrorCode.PLAYER_BLOCKED,
-              'Player is blocked or restricted',
-              errorDescription,
-            );
-
-          case 'INTERNAL_ERROR':
-            throw new BusinessLogicException(
-              ApiErrorCode.BET_REJECTED_BY_MERCHANT,
-              'Round completion rejected by merchant',
-              `Merchant error: ${errorDescription}`,
-            );
-
-          default:
-            throw new BusinessLogicException(
-              ApiErrorCode.BET_REJECTED_BY_MERCHANT,
-              'Round completion rejected by merchant',
-              `Error code: ${errorCode}, ${errorDescription}`,
-            );
-        }
-      }
-
-      // Update round status to COMPLETED
-      await this._dbContext.gameRoundRepository.update({
-        gameRoundId: round_id,
-        status: GameRoundStatus.COMPLETED,
-      });
-
-      const balance = response.balance || 0;
-
-      // Populate balance cache with fresh value from aggregator
-      const { currency, merchantId, playerId } = this._sessionContext;
-      await this._balanceCache.setBalance(
-        playerId,
-        merchantId,
-        currency,
-        balance,
-      );
-
-      // Success response
-      return {
-        balance,
-        transaction_id: response.transaction_id || '',
-        round_id: round_id,
-        win_amount: gameRound.winAmount,
-      };
     } catch (error) {
       if (error instanceof BusinessLogicException) {
         throw error;
       }
-
       throw new BusinessLogicException(
         ApiErrorCode.INTERNAL_SERVICE_ERROR,
         'Failed to end round in game aggregator service',
         `HTTP request failed: ${(error as Error).message}`,
       );
     }
+
+    // Validate response structure
+    if (!response || typeof response !== 'object') {
+      throw new BusinessLogicException(
+        ApiErrorCode.INTERNAL_SERVICE_ERROR,
+        'Invalid response format from game aggregator service',
+        'Response is not a valid object',
+      );
+    }
+
+    // Check for error in response
+    if (response.status === 'error' || response.error_code) {
+      const errorCode = response.error_code || 'UNKNOWN';
+      const errorDescription =
+        response.error_description || 'Unknown error from merchant';
+
+      switch (errorCode) {
+        case 'INSUFFICIENT_FUNDS':
+          throw new BusinessLogicException(
+            ApiErrorCode.INSUFFICIENT_BALANCE,
+            'Insufficient balance to complete round',
+            errorDescription,
+          );
+
+        case 'PLAYER_BLOCKED':
+          throw new BusinessLogicException(
+            ApiErrorCode.PLAYER_BLOCKED,
+            'Player is blocked or restricted',
+            errorDescription,
+          );
+
+        case 'INTERNAL_ERROR':
+          throw new BusinessLogicException(
+            ApiErrorCode.BET_REJECTED_BY_MERCHANT,
+            'Round completion rejected by merchant',
+            `Merchant error: ${errorDescription}`,
+          );
+
+        default:
+          throw new BusinessLogicException(
+            ApiErrorCode.BET_REJECTED_BY_MERCHANT,
+            'Round completion rejected by merchant',
+            `Error code: ${errorCode}, ${errorDescription}`,
+          );
+      }
+    }
+
+    // Update round status to COMPLETED
+    await this._dbContext.gameRoundRepository.update({
+      gameRoundId: round_id,
+      status: GameRoundStatus.COMPLETED,
+    });
+
+    const balance = response.balance || 0;
+
+    // Populate balance cache with fresh value from aggregator
+    const { currency, merchantId, playerId } = this._sessionContext;
+    await this._balanceCache.setBalance(
+      playerId,
+      merchantId,
+      currency,
+      balance,
+    );
+
+    // Success response
+    return {
+      balance,
+      transaction_id: response.transaction_id || '',
+      round_id: round_id,
+      win_amount: gameRound.winAmount,
+    };
   }
 }

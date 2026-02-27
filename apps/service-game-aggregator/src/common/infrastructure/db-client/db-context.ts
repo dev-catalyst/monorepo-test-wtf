@@ -87,7 +87,7 @@ export class DbContext implements IDbContext {
             return await transactionPromise;
           },
           {
-            isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+            isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted,
             timeout: 10_000,
             maxWait: 5_000,
           },

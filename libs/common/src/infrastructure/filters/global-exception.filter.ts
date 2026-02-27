@@ -7,6 +7,7 @@ import {
   Logger,
 } from '@nestjs/common';
 
+import * as Sentry from '@sentry/node';
 import { SentryExceptionCaptured } from '@sentry/nestjs';
 import { Request, Response } from 'express';
 
@@ -35,13 +36,18 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     const request = ctx.getRequest<Request>();
     const response = ctx.getResponse<Response>();
 
-    const { status, errorResponse } = this.buildErrorResponse(exception);
+    const { status, errorResponse } = this.buildErrorResponse(
+      exception,
+      request,
+    );
 
-    this.logException(exception, request);
     response.status(status).json(errorResponse);
   }
 
-  private buildErrorResponse(exception: any): {
+  private buildErrorResponse(
+    exception: any,
+    request: Request,
+  ): {
     status: HttpStatus;
     errorResponse: ApiErrorResponse | ValidationErrorResponse;
   } {
@@ -49,9 +55,19 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       return this.handleWtfApiException(exception);
     }
 
+    this.logException(exception, request);
+
     if (exception instanceof HttpException) {
       return this.handleHttpException(exception);
     }
+
+    Sentry.captureException({
+      message: exception.message,
+      stack: exception.stack,
+      extra: {
+        request,
+      },
+    });
 
     return this.handleGenericException();
   }

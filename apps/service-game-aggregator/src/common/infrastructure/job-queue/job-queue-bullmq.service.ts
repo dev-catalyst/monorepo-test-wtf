@@ -28,9 +28,6 @@ export class JobQueueBullMQService implements IJobQueue {
     }
 
     await this._queue.add(jobName, data, options);
-    this._logger.log(
-      `JOB_DISPATCHER:${options?.jobId}; added, data: ${JSON.stringify(data)}, options: ${JSON.stringify(options)}`,
-    );
   }
 
   async remove(jobId: string): Promise<void> {

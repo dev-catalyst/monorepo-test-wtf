@@ -7,8 +7,17 @@
  *
  * Prerequisites:
  *   - Infrastructure running (postgres, redis, kafka via docker-compose)
- *   - Game gateway running: npx nx serve service-game-gateway
- *   - Port 1180 free (fake aggregator will bind to it)
+ *   - Game gateway running (or accessible at GATEWAY_API_URL)
+ *   - Aggregator API accessible at AGGREGATOR_API_URL
+ *
+ * Environment variables:
+ *   GATEWAY_API_URL    - Gateway base URL (default: https://aggregator.fanplay.gg/gateway)
+ *   AGGREGATOR_API_URL - Aggregator base URL (default: https://aggregator.fanplay.gg)
+ *   MERCHANT_ID        - Merchant ID for session creation
+ *   MERCHANT_SECRET    - Merchant secret key for HMAC signing
+ *   GAME_ID            - Game ID for session creation
+ *   PLAYER_ID          - Player ID for simulation (default: player-sim-1)
+ *   WORKERS_PER_COMBO  - Parallel workers per model+risk combo (default: 1)
  *
  * Usage:
  *   npx tsx apps/service-game-gateway-e2e/src/simulations/rtp-simulation.ts
@@ -27,23 +36,25 @@ import {
 
 import { PrismaClient } from '@wtfstudios/db-client-game-gateway';
 
-import { FakeAggregatorServer } from '../support/fake-aggregator-server';
-import { fakeAggregatorAPI } from '../support/helpers/fake-aggregator-api';
-
 dotenv.config({ path: path.resolve(__dirname, '../../../../.env') });
 
 // ─── Configuration ───────────────────────────────────────────────────────────
 
-const GATEWAY_HOST = process.env.HTTP_HOST ?? '127.0.0.1';
-const GATEWAY_PORT = process.env.GAME_GATEWAY_HTTP_PORT ?? '1380';
+const GATEWAY_API_URL =
+  process.env.GATEWAY_API_URL ?? 'http://localhost:1380/gateway'; //'https://aggregator.fanplay.gg/gateway';
+const AGGREGATOR_API_URL =
+  process.env.AGGREGATOR_API_URL ?? 'http://localhost:1180/api'; //'https://aggregator.fanplay.gg/api';
+
+const MERCHANT_ID =
+  process.env.MERCHANT_ID ?? '01f4d2b4-6d6e-4c3a-8b1e-1234567890ab';
+const MERCHANT_SECRET = process.env.MERCHANT_SECRET ?? 'demo_merchant_key';
+const GAME_ID = process.env.GAME_ID ?? '019c72d1-faa1-7646-a21a-2b9fb89cc73d';
+const PLAYER_ID = process.env.PLAYER_ID ?? 'player-sim-1';
+
+const WORKERS_PER_COMBO = Number(process.env.WORKERS_PER_COMBO) || 10;
+
 const WEB_PORT = 4200;
 const TARGET_RTP = 0.94;
-
-const ENCRYPTION_KEY =
-  process.env.ENCRYPTION_KEY ??
-  '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
-const ENCRYPTION_IV =
-  process.env.ENCRYPTION_IV ?? '0123456789abcdef0123456789abcdef';
 
 type ModelType = 'PLINKO_DROP' | 'FLUSH_EVENT';
 type RiskLevel = 'LOW' | 'MEDIUM' | 'HIGH';
@@ -166,37 +177,99 @@ async function queryStats(): Promise<StatsResult[]> {
 }
 
 async function resetStats(): Promise<number> {
-  const result = await prisma.gameRound.deleteMany({
-    where: {
-      event_type: { not: null },
-      risk_level: { not: null },
-    },
-  });
+  const result = await prisma.gameRound.deleteMany({});
   return result.count;
 }
 
-// ─── Encryption ──────────────────────────────────────────────────────────────
+// ─── Aggregator Auth ────────────────────────────────────────────────────────
 
-function createSessionHash(session: {
-  currency: string;
-  game_id: string;
-  player_id: string;
-  merchant_id: string;
-  session_id: string;
-}): string {
-  const key = Buffer.from(ENCRYPTION_KEY, 'hex');
-  const iv = Buffer.from(ENCRYPTION_IV, 'hex');
-  const cipher = crypto.createCipheriv('aes-256-cbc', key, iv);
-  let encrypted = cipher.update(JSON.stringify(session), 'utf-8', 'hex');
-  encrypted += cipher.final('hex');
-  return encrypted;
+function signRequest(body: Record<string, unknown>): Record<string, string> {
+  const timestamp = Date.now().toString();
+  const nonce = crypto.randomBytes(16).toString('hex');
+
+  const params: Record<string, string> = {
+    'x-merchant-id': MERCHANT_ID,
+    'x-timestamp': timestamp,
+    'x-nonce': nonce,
+  };
+
+  // Include body params in signature (same as MerchantGuard for POST)
+  for (const [key, value] of Object.entries(body)) {
+    params[key] = value?.toString() ?? '';
+  }
+
+  const sortedParams = Object.keys(params)
+    .sort((a, b) => a.localeCompare(b))
+    .reduce(
+      (acc, key) => {
+        acc[key] = params[key];
+        return acc;
+      },
+      {} as Record<string, string>,
+    );
+
+  const queryString = new URLSearchParams(sortedParams).toString();
+  const sign = crypto
+    .createHmac('sha1', MERCHANT_SECRET)
+    .update(queryString)
+    .digest('hex');
+
+  return {
+    'x-merchant-id': MERCHANT_ID,
+    'x-timestamp': timestamp,
+    'x-nonce': nonce,
+    'x-sign': sign,
+  };
+}
+
+// ─── Aggregator Session ─────────────────────────────────────────────────────
+
+interface SessionInfo {
+  hash: string;
+  playerId: string;
+  sessionId: string;
+}
+
+async function createAggregatorSession(): Promise<SessionInfo> {
+  const uid = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const sessionId = `sim-${uid}`;
+  const playerId = `${PLAYER_ID}-${uid}`;
+
+  const body = {
+    id: GAME_ID,
+    player_id: playerId,
+    currency: 'USD',
+    session_id: sessionId,
+    return_url: 'https://example.com/return',
+    language: 'EN',
+    is_demo: true,
+  };
+
+  const headers = signRequest(body);
+
+  const response = await axios.post(`${AGGREGATOR_API_URL}/games/init`, body, {
+    headers,
+    timeout: 10000,
+  });
+
+  const launcherUrl = response.data.url as string;
+  const parsed = new URL(launcherUrl);
+
+  const hash = parsed.searchParams.get('hash');
+  if (hash) {
+    return { hash, playerId, sessionId };
+  }
+
+  throw new Error(
+    `Aggregator returned URL without hash parameter: ${launcherUrl}`,
+  );
 }
 
 // ─── Gateway API Client ─────────────────────────────────────────────────────
 
 function createApiClient(): AxiosInstance {
   return axios.create({
-    baseURL: `http://${GATEWAY_HOST}:${GATEWAY_PORT}/gateway`,
+    baseURL: GATEWAY_API_URL,
     timeout: 30000,
   });
 }
@@ -205,91 +278,276 @@ function createApiClient(): AxiosInstance {
 
 let abortController: AbortController | null = null;
 
-interface ProgressEvent {
-  type: 'progress' | 'error' | 'done';
-  model?: string;
-  riskLevel?: string;
-  round?: number;
-  totalRounds?: number;
+type WorkerStatusType = 'connecting' | 'active' | 'error' | 'completed';
+
+interface WorkerStatusInfo {
+  workerId: string;
+  workerIndex: number;
+  model: string;
+  riskLevel: string;
+  status: WorkerStatusType;
+  playerId?: string;
+  sessionId?: string;
+  completedRounds: number;
+  totalRounds: number;
   error?: string;
-  completedCombinations?: number;
-  totalCombinations?: number;
 }
 
-async function* runSimulationStream(
+interface ProgressEvent {
+  type: 'progress' | 'error' | 'done' | 'worker-update';
+  model?: string;
+  riskLevel?: string;
+  completedRounds?: number;
+  totalRoundsAll?: number;
+  error?: string;
+  totalCombinations?: number;
+  totalWorkers?: number;
+  worker?: WorkerStatusInfo;
+}
+
+interface WorkerTask {
+  model: ModelType;
+  riskLevel: RiskLevel;
+  roundCount: number;
+  workerIndex: number;
+  session: SessionInfo;
+  workerId: string;
+}
+
+interface SimulationContext {
+  completedRounds: number;
+  totalRoundsAll: number;
+  totalCombinations: number;
+  totalWorkers: number;
+}
+
+async function runWorker(
+  task: WorkerTask,
+  betAmount: number,
+  ctx: SimulationContext,
+  signal: AbortSignal,
+  onEvent: (event: ProgressEvent) => void,
+): Promise<void> {
+  const { model, riskLevel, roundCount, session, workerId } = task;
+  const api = createApiClient();
+  let workerRounds = 0;
+
+  const emitWorkerUpdate = (status: WorkerStatusType, error?: string) => {
+    onEvent({
+      type: 'worker-update',
+      worker: {
+        workerId,
+        workerIndex: task.workerIndex,
+        model,
+        riskLevel,
+        status,
+        completedRounds: workerRounds,
+        totalRounds: roundCount,
+        playerId: session.playerId,
+        sessionId: session.sessionId,
+        error,
+      },
+    });
+  };
+
+  emitWorkerUpdate('active');
+
+  for (let i = 0; i < roundCount; i++) {
+    if (signal.aborted) {
+      emitWorkerUpdate('completed');
+      return;
+    }
+
+    const MAX_RETRIES = 3;
+    let succeeded = false;
+    for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
+      try {
+        const playRes = await api.post('/wallet/play', {
+          hash: session.hash,
+          amount: betAmount,
+        });
+        await api.post('/wallet/event', {
+          hash: session.hash,
+          round_id: playRes.data.round_id,
+          event_type: model,
+          data: { risk_level: riskLevel },
+        });
+        await api.post('/wallet/end-round', {
+          hash: session.hash,
+          round_id: playRes.data.round_id,
+        });
+        succeeded = true;
+        break;
+      } catch (err: unknown) {
+        if (attempt < MAX_RETRIES - 1) {
+          const delay = (attempt + 1) * 1000;
+          await new Promise((r) => setTimeout(r, delay));
+          continue;
+        }
+        const detail = axios.isAxiosError(err)
+          ? JSON.stringify(err.response?.data?.error ?? err.message)
+          : String(err);
+        emitWorkerUpdate(
+          'error',
+          `Round ${i + 1} failed after ${MAX_RETRIES} attempts: ${detail}`,
+        );
+        onEvent({
+          type: 'error',
+          model,
+          riskLevel,
+          error: `Worker ${task.workerIndex} round ${i + 1} failed: ${detail}`,
+        });
+      }
+    }
+    if (!succeeded) break;
+
+    workerRounds++;
+    ctx.completedRounds++;
+
+    if (workerRounds % 10 === 0 || workerRounds === roundCount) {
+      emitWorkerUpdate('active');
+    }
+
+    onEvent({
+      type: 'progress',
+      model,
+      riskLevel,
+      completedRounds: ctx.completedRounds,
+      totalRoundsAll: ctx.totalRoundsAll,
+      totalCombinations: ctx.totalCombinations,
+      totalWorkers: ctx.totalWorkers,
+    });
+  }
+
+  emitWorkerUpdate('completed');
+}
+
+async function runSimulation(
   models: ModelType[],
   riskLevels: RiskLevel[],
   rounds: number,
   betAmount: number,
+  workersPerCombo: number,
   signal: AbortSignal,
-): AsyncGenerator<ProgressEvent> {
-  const api = createApiClient();
+  onEvent: (event: ProgressEvent) => void,
+): Promise<void> {
   const totalCombinations = models.length * riskLevels.length;
-  let completedCombinations = 0;
 
+  // Phase 1: Create all sessions sequentially to avoid overwhelming the aggregator
+  const tasks: WorkerTask[] = [];
   for (const model of models) {
     for (const riskLevel of riskLevels) {
-      if (signal.aborted) return;
-
-      const ts = Date.now();
-      const sessionId = `sim-${model}-${riskLevel}-${ts}`;
-      const session = {
-        currency: 'USD',
-        game_id: 'test-game-1',
-        player_id: `player-sim-${model}-${riskLevel}-${ts}`,
-        merchant_id: 'test-merchant-1',
-        session_id: sessionId,
-      };
-      const hash = createSessionHash(session);
-      fakeAggregatorAPI.setSessionBalance(sessionId, 10_000_000);
-
-      for (let i = 0; i < rounds; i++) {
+      const baseRounds = Math.floor(rounds / workersPerCombo);
+      const remainder = rounds % workersPerCombo;
+      for (let w = 0; w < workersPerCombo; w++) {
         if (signal.aborted) return;
 
+        const workerId = `${model}-${riskLevel}-${w}`;
+        const roundCount = baseRounds + (w < remainder ? 1 : 0);
+
+        onEvent({
+          type: 'worker-update',
+          worker: {
+            workerId,
+            workerIndex: w,
+            model,
+            riskLevel,
+            status: 'connecting',
+            completedRounds: 0,
+            totalRounds: roundCount,
+          },
+        });
+
         try {
-          const playRes = await api.post('/wallet/play', {
-            hash,
-            amount: betAmount,
+          const session = await createAggregatorSession();
+          tasks.push({
+            model,
+            riskLevel,
+            roundCount,
+            workerIndex: w,
+            session,
+            workerId,
           });
-          await api.post('/wallet/event', {
-            hash,
-            round_id: playRes.data.round_id,
-            event_type: model,
-            data: { risk_level: riskLevel },
+
+          onEvent({
+            type: 'worker-update',
+            worker: {
+              workerId,
+              workerIndex: w,
+              model,
+              riskLevel,
+              status: 'active',
+              completedRounds: 0,
+              totalRounds: roundCount,
+              playerId: session.playerId,
+              sessionId: session.sessionId,
+            },
           });
-          await api.post('/wallet/end-round', {
-            hash,
-            round_id: playRes.data.round_id,
-          });
+
+          // Delay between session creations to reduce DB contention on the aggregator
+          await new Promise((r) => setTimeout(r, 500));
         } catch (err: unknown) {
           const detail = axios.isAxiosError(err)
-            ? JSON.stringify(err.response?.data?.error ?? err.message)
+            ? JSON.stringify(err.response?.data ?? err.message)
             : String(err);
-          yield {
+          onEvent({
+            type: 'worker-update',
+            worker: {
+              workerId,
+              workerIndex: w,
+              model,
+              riskLevel,
+              status: 'error',
+              completedRounds: 0,
+              totalRounds: roundCount,
+              error: `Session creation failed: ${detail}`,
+            },
+          });
+          onEvent({
             type: 'error',
             model,
             riskLevel,
-            error: `Round ${i + 1} failed: ${detail}`,
-          };
-          break;
+            error: `Worker ${w} failed to create session: ${detail}`,
+          });
         }
-
-        yield {
-          type: 'progress',
-          model,
-          riskLevel,
-          round: i + 1,
-          totalRounds: rounds,
-          completedCombinations,
-          totalCombinations,
-        };
       }
-
-      completedCombinations++;
     }
   }
 
-  yield { type: 'done', completedCombinations, totalCombinations };
+  if (tasks.length === 0) {
+    onEvent({ type: 'done', completedRounds: 0, totalRoundsAll: 0 });
+    return;
+  }
+
+  // Phase 2: Run workers with concurrency limit to avoid overwhelming the gateway
+  const MAX_CONCURRENT = 4;
+  const ctx: SimulationContext = {
+    completedRounds: 0,
+    totalRoundsAll: tasks.reduce((sum, t) => sum + t.roundCount, 0),
+    totalCombinations,
+    totalWorkers: tasks.length,
+  };
+
+  const executing = new Set<Promise<void>>();
+  for (const task of tasks) {
+    if (signal.aborted) break;
+    const p = runWorker(task, betAmount, ctx, signal, onEvent).then(() =>
+      executing.delete(p),
+    );
+    executing.add(p);
+    if (executing.size >= MAX_CONCURRENT) {
+      await Promise.race(executing);
+    }
+  }
+  await Promise.all(executing);
+
+  onEvent({
+    type: 'done',
+    completedRounds: ctx.completedRounds,
+    totalRoundsAll: ctx.totalRoundsAll,
+    totalCombinations,
+    totalWorkers: ctx.totalWorkers,
+  });
 }
 
 // ─── HTTP Server ─────────────────────────────────────────────────────────────
@@ -359,7 +617,11 @@ function handleRequest(req: IncomingMessage, res: ServerResponse): void {
 
   if (method === 'GET' && url.pathname === '/api/status') {
     sendJson(res, 200, {
-      gateway: `http://${GATEWAY_HOST}:${GATEWAY_PORT}/gateway`,
+      gateway: GATEWAY_API_URL,
+      aggregator: AGGREGATOR_API_URL,
+      merchant: MERCHANT_ID,
+      player: PLAYER_ID,
+      workersPerCombo: WORKERS_PER_COMBO,
       running: abortController !== null,
     });
     return;
@@ -397,6 +659,7 @@ async function handleSimulate(
   const riskLevels = (body.riskLevels as string[]) ?? ['LOW', 'MEDIUM', 'HIGH'];
   const rounds = (body.rounds as number) ?? 1000;
   const betAmount = (body.betAmount as number) ?? 10;
+  const workersPerCombo = (body.workersPerCombo as number) ?? WORKERS_PER_COMBO;
 
   if (abortController) {
     abortController.abort();
@@ -417,16 +680,15 @@ async function handleSimulate(
   };
 
   try {
-    for await (const event of runSimulationStream(
+    await runSimulation(
       models as ModelType[],
       riskLevels as RiskLevel[],
       rounds,
       betAmount,
+      workersPerCombo,
       signal,
-    )) {
-      if (signal.aborted) break;
-      send(event);
-    }
+      send,
+    );
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
     send({ type: 'error', error: msg });
@@ -441,34 +703,42 @@ async function handleSimulate(
 // ─── Main ────────────────────────────────────────────────────────────────────
 
 async function main(): Promise<void> {
+  console.log('Configuration:');
+  console.log(`  Gateway:    ${GATEWAY_API_URL}`);
+  console.log(`  Aggregator: ${AGGREGATOR_API_URL}`);
+  console.log(`  Merchant:   ${MERCHANT_ID}`);
+  console.log(`  Secret:     ${MERCHANT_SECRET ? '***' : '(not set)'}`);
+  console.log(`  Game:       ${GAME_ID}`);
+  console.log(`  Player:     ${PLAYER_ID}`);
+  console.log(`  Workers:    ${WORKERS_PER_COMBO} per combo`);
+  console.log();
+
   // Connect to database
   await prisma.$connect();
   console.log('Connected to database');
 
-  // Start fake aggregator
-  const fakeServer = new FakeAggregatorServer();
+  // Verify aggregator is reachable (simple GET, no session creation)
   try {
-    await fakeServer.start();
-    console.log(`Fake aggregator started on port ${fakeServer.getPort()}`);
+    await axios.get(AGGREGATOR_API_URL, {
+      timeout: 5000,
+      validateStatus: () => true,
+    });
+    console.log(`Aggregator reachable at ${AGGREGATOR_API_URL}`);
   } catch {
-    console.error('ERROR: Could not start fake aggregator on port 1180.');
-    console.error('Make sure no other aggregator is running on that port.');
+    console.error(`ERROR: Aggregator not reachable at ${AGGREGATOR_API_URL}`);
     process.exit(1);
   }
 
-  // Verify gateway
-  const api = createApiClient();
+  // Verify gateway is reachable
   try {
-    await api.get('/wallet/balance', {
+    await axios.get(`${GATEWAY_API_URL}/wallet/balance`, {
       params: { hash: 'ping' },
+      timeout: 5000,
       validateStatus: () => true,
     });
+    console.log(`Gateway reachable at ${GATEWAY_API_URL}`);
   } catch {
-    await fakeServer.stop();
-    console.error(
-      `ERROR: Game gateway not reachable at http://${GATEWAY_HOST}:${GATEWAY_PORT}`,
-    );
-    console.error('Start it with: npx nx serve service-game-gateway');
+    console.error(`ERROR: Game gateway not reachable at ${GATEWAY_API_URL}`);
     process.exit(1);
   }
 
@@ -486,7 +756,6 @@ async function main(): Promise<void> {
     console.log('\nShutting down...');
     if (abortController) abortController.abort();
     server.close();
-    await fakeServer.stop();
     await prisma.$disconnect();
     process.exit(0);
   };

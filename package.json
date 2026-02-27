@@ -11,7 +11,8 @@
     "prisma:generate": "npx prisma generate --schema libs/prisma/client-aggregator/schema.prisma && npx prisma generate --schema libs/prisma/client-game-gateway/schema.prisma && npx prisma generate --schema libs/prisma/client-league-management/schema.prisma",
     "prisma:migrate:dev": "npx prisma migrate dev --schema libs/prisma/client-aggregator/schema.prisma && npx prisma migrate dev --schema libs/prisma/client-game-gateway/schema.prisma && npx prisma migrate dev --schema libs/prisma/client-league-management/schema.prisma",
     "prisma:migrate:reset": "npx prisma migrate reset --schema libs/prisma/client-aggregator/schema.prisma && npx prisma migrate reset --schema libs/prisma/client-game-gateway/schema.prisma && npx prisma migrate reset --schema libs/prisma/client-league-management/schema.prisma",
-    "prisma:migrate:deploy": "npx prisma migrate deploy --schema libs/prisma/client-aggregator/schema.prisma && npx prisma migrate deploy --schema libs/prisma/client-game-gateway/schema.prisma && npx prisma migrate deploy --schema libs/prisma/client-league-management/schema.prisma"
+    "prisma:migrate:deploy": "npx prisma migrate deploy --schema libs/prisma/client-aggregator/schema.prisma && npx prisma migrate deploy --schema libs/prisma/client-game-gateway/schema.prisma && npx prisma migrate deploy --schema libs/prisma/client-league-management/schema.prisma",
+    "simulate": "npx tsx apps/service-game-gateway-e2e/src/simulations/rtp-simulation.ts"
   },
   "private": true,
   "workspaces": [

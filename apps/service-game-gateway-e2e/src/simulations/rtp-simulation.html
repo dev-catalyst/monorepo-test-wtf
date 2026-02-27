@@ -41,12 +41,18 @@
       <div class="btn-group">
         <button class="btn btn-primary" id="startBtn" onclick="startSimulation()">Run</button>
         <button class="btn btn-danger" id="stopBtn" onclick="stopSimulation()" disabled>Stop</button>
-<!--        <button class="btn btn-reset" id="resetBtn" onclick="resetData()">Reset DB</button>-->
+        <button class="btn btn-reset" id="resetBtn" onclick="resetData()">Reset DB</button>
       </div>
     </div>
   </div>
 
-  <div class="error-banner" id="errorBanner"></div>
+  <div class="error-banner" id="errorBanner">
+    <div class="error-banner-header">
+      <span class="error-banner-title" id="errorCount"></span>
+      <button class="error-banner-clear" onclick="hideError()">Clear</button>
+    </div>
+    <ul class="error-list" id="errorList"></ul>
+  </div>
 
   <div class="progress-section" id="progressSection" style="display:none">
     <div class="progress-bar-wrapper">
@@ -54,6 +60,29 @@
       <div class="progress-label" id="progressLabel"></div>
     </div>
     <div class="progress-info" id="progressInfo"></div>
+  </div>
+
+  <div class="workers-section" id="workersSection" style="display:none">
+    <div class="workers-header">
+      <h3>Workers</h3>
+      <span class="workers-summary" id="workersSummary"></span>
+    </div>
+    <div class="workers-table-wrap">
+      <table class="workers-table">
+        <thead>
+          <tr>
+            <th>Status</th>
+            <th>Model</th>
+            <th>Risk</th>
+            <th>#</th>
+            <th>Player ID</th>
+            <th>Session ID</th>
+            <th>Progress</th>
+          </tr>
+        </thead>
+        <tbody id="workersBody"></tbody>
+      </table>
+    </div>
   </div>
 
   <div id="resultsContainer">
@@ -64,8 +93,7 @@
 <script>
 let statsInterval = null;
 let running = false;
-let totalCombinations = 0;
-let completedCombinations = 0;
+const workers = new Map();
 
 function getChecked(cls) {
   return [...document.querySelectorAll('.' + cls + ':checked')].map(cb => cb.value);
@@ -99,7 +127,7 @@ function stopPolling() {
 // ─── Simulation ─────────────────────────────────────────────────────────────
 
 async function startSimulation() {
-  const rounds = parseInt($('rounds').value) || 500;
+  const rounds = parseInt($('rounds').value) || 1000;
   const betAmount = parseFloat($('bet').value) || 10;
   const models = getChecked('model-cb');
   const riskLevels = getChecked('risk-cb');
@@ -110,13 +138,14 @@ async function startSimulation() {
   }
 
   hideError();
-  totalCombinations = models.length * riskLevels.length;
-  completedCombinations = 0;
+  workers.clear();
+  renderWorkers();
 
   $('startBtn').disabled = true;
   $('stopBtn').disabled = false;
   $('progressSection').style.display = 'block';
-  updateProgress(0, rounds, '', '');
+  $('workersSection').style.display = 'block';
+  updateProgress(0, 1, '', '', 0);
   startPolling();
 
   try {
@@ -153,6 +182,7 @@ async function startSimulation() {
   // Final fetch to get complete stats
   await fetchStats();
   stopPolling();
+  renderWorkers();
 }
 
 async function stopSimulation() {
@@ -174,18 +204,35 @@ async function resetData() {
 }
 
 function showError(msg) {
-  const el = $('errorBanner');
-  el.textContent = msg;
-  el.style.display = 'block';
+  const banner = $('errorBanner');
+  const list = $('errorList');
+  const li = document.createElement('li');
+  li.textContent = msg;
+  list.appendChild(li);
+  $('errorCount').textContent = list.children.length + ' error' + (list.children.length > 1 ? 's' : '');
+  banner.style.display = 'block';
 }
-function hideError() { $('errorBanner').style.display = 'none'; }
+function hideError() {
+  $('errorList').innerHTML = '';
+  $('errorBanner').style.display = 'none';
+}
 
 function handleEvent(event) {
   switch (event.type) {
     case 'progress':
-      completedCombinations = event.completedCombinations || 0;
-      totalCombinations = event.totalCombinations || 1;
-      updateProgress(event.round, event.totalRounds, event.model, event.riskLevel);
+      updateProgress(
+        event.completedRounds || 0,
+        event.totalRoundsAll || 1,
+        event.model,
+        event.riskLevel,
+        event.totalWorkers || 1,
+      );
+      break;
+    case 'worker-update':
+      if (event.worker) {
+        workers.set(event.worker.workerId, event.worker);
+        renderWorkers();
+      }
       break;
     case 'error':
       showError(event.error);
@@ -196,15 +243,67 @@ function handleEvent(event) {
   }
 }
 
-function updateProgress(round, total, model, risk) {
-  const pct = (completedCombinations / totalCombinations * 100) + (round / total / totalCombinations * 100);
-  $('progressBar').style.width = pct.toFixed(2) + '%';
+function updateProgress(completedRounds, totalRoundsAll, model, risk, totalWorkers) {
+  const pct = totalRoundsAll > 0 ? (completedRounds / totalRoundsAll * 100) : 0;
+  $('progressBar').style.width = Math.min(pct, 100).toFixed(2) + '%';
 
   const modelName = model === 'PLINKO_DROP' ? 'Plinko' : model === 'FLUSH_EVENT' ? 'Royal Flush' : model;
   $('progressLabel').textContent = model
-    ? modelName + ' / ' + risk + '   ' + round + ' / ' + total
+    ? modelName + ' / ' + risk + '   ' + completedRounds + ' / ' + totalRoundsAll
     : 'Initializing...';
-  $('progressInfo').textContent = completedCombinations + ' of ' + totalCombinations + ' combinations completed';
+  $('progressInfo').textContent = totalWorkers + ' workers running — ' + pct.toFixed(1) + '% complete';
+}
+
+// ─── Workers panel ──────────────────────────────────────────────────────
+
+function renderWorkers() {
+  const tbody = $('workersBody');
+  if (!workers.size) {
+    tbody.innerHTML = '';
+    $('workersSummary').textContent = '';
+    return;
+  }
+
+  const sorted = [...workers.values()].sort(function(a, b) {
+    if (a.model !== b.model) return a.model.localeCompare(b.model);
+    if (a.riskLevel !== b.riskLevel) return a.riskLevel.localeCompare(b.riskLevel);
+    return a.workerIndex - b.workerIndex;
+  });
+
+  const counts = { connecting: 0, active: 0, completed: 0, error: 0 };
+  sorted.forEach(function(w) { counts[w.status] = (counts[w.status] || 0) + 1; });
+
+  const parts = [];
+  if (counts.active) parts.push(counts.active + ' active');
+  if (counts.connecting) parts.push(counts.connecting + ' connecting');
+  if (counts.completed) parts.push(counts.completed + ' completed');
+  if (counts.error) parts.push(counts.error + ' error');
+  $('workersSummary').textContent = parts.join(' / ');
+
+  let html = '';
+  for (const w of sorted) {
+    const statusCls = 'ws-' + w.status;
+    const pct = w.totalRounds > 0 ? Math.round(w.completedRounds / w.totalRounds * 100) : 0;
+    const mn = modelDisplayName(w.model);
+
+    html += '<tr class="' + statusCls + '">';
+    html += '<td><span class="ws-badge ' + statusCls + '">' + w.status + '</span></td>';
+    html += '<td>' + mn + '</td>';
+    html += '<td>' + w.riskLevel + '</td>';
+    html += '<td>' + w.workerIndex + '</td>';
+    html += '<td class="ws-mono">' + (w.playerId || '—') + '</td>';
+    html += '<td class="ws-mono">' + (w.sessionId || '—') + '</td>';
+    html += '<td>';
+    if (w.status === 'error' && w.error) {
+      html += '<span class="ws-error-msg">' + w.error + '</span>';
+    } else {
+      html += '<div class="ws-progress-bar"><div class="ws-progress-fill" style="width:' + pct + '%"></div></div>';
+      html += '<span class="ws-progress-text">' + w.completedRounds + '/' + w.totalRounds + '</span>';
+    }
+    html += '</td>';
+    html += '</tr>';
+  }
+  tbody.innerHTML = html;
 }
 
 // ─── Rendering ──────────────────────────────────────────────────────────────

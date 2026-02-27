@@ -48,7 +48,7 @@ export class SessionHashInterceptor implements NestInterceptor {
       throw new BusinessLogicException(
         ApiErrorCode.GAME_SESSION_INVALID,
         'Invalid or tampered session hash',
-        'The provided session hash is invalid or has been tampered with',
+        'The session hash provided is invalid or has been altered.',
       );
     }
 

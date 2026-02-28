@@ -34,7 +34,7 @@ export class JobQueueBullMQService implements IJobQueue {
     const job = await this._queue.getJob(jobId);
     if (job) {
       await job.remove();
-      this._logger.log(`JOB_DISPATCHER:${jobId}; Removed.`);
+      this._logger.log(`JOB_DISPATCHER; ${jobId} Removed.`);
     }
   }
 }

@@ -39,6 +39,9 @@ export class HealthController {
         await this._prismaHealthIndicator.pingCheck(
           'prisma',
           this._databaseClient,
+          {
+            timeout: 3000,
+          },
         ),
     ]);
   }

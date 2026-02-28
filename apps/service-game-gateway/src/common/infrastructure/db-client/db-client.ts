@@ -2,7 +2,6 @@ import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
 import { PrismaPg } from '@prisma/adapter-pg';
-import { Pool } from 'pg';
 
 import { PrismaClient } from '@wtfstudios/db-client-game-gateway';
 
@@ -12,12 +11,17 @@ export class DatabaseClient
   implements OnModuleInit, OnModuleDestroy
 {
   constructor(configService: ConfigService) {
-    const pool = new Pool({
+    const adapter = new PrismaPg({
       connectionString: configService.getOrThrow<string>(
         'DATABASE_URL_GAME_GATEWAY',
       ),
+      ...(configService.getOrThrow<string>('DATABASE_SSL') && {
+        ssl: {
+          rejectUnauthorized: false,
+        },
+      }),
     });
-    super({ adapter: new PrismaPg(pool) });
+    super({ adapter, log: ['warn', 'error'] });
   }
 
   async onModuleInit() {

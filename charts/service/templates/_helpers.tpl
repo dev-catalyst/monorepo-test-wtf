@@ -75,6 +75,8 @@ Define container env
   value: "true"
 - name: ENCRYPTION_ALGORITHM
   value: "aes-256-cbc"
+- name: DATABASE_SSL
+  value: "true"
 - name: GAME_AGGREGATOR_HTTP_PORT
   value: {{ index .Values.deployments "service-game-aggregator" "httpPort" | quote }}
 - name: LEAGUE_MANAGEMENT_HTTP_PORT

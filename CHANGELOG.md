@@ -1,5 +1,63 @@
 # Changelog
 
+## [1.3.0](https://github.com/wtfstudios1/wtf-monorepo/compare/v1.2.0...v1.3.0) (2026-02-28)
+
+
+### 🚀 Features
+
+* **aggregator:** add session audit service WTF-107 ([#141](https://github.com/wtfstudios1/wtf-monorepo/issues/141)) ([ce4c8aa](https://github.com/wtfstudios1/wtf-monorepo/commit/ce4c8aa27d49307b6af0ab13c1a0679c19befa69))
+* **ci:** add PR title validation checks for conventional format and ticket reference ([c65a854](https://github.com/wtfstudios1/wtf-monorepo/commit/c65a854bb0231cad2b92f93bc5de02f9fed21aaa))
+* **command:** add Sentry tracing to command execution and improve logging ([db14752](https://github.com/wtfstudios1/wtf-monorepo/commit/db14752b2fc290e2faf956b3baa7208fe62181c3))
+* **command:** implement transaction retry logic with exponential backoff ([ace6bb9](https://github.com/wtfstudios1/wtf-monorepo/commit/ace6bb9ed69c60beae7723d4a6b4bf589286a095))
+* **core:** permission script added ([#157](https://github.com/wtfstudios1/wtf-monorepo/issues/157)) ([be831f8](https://github.com/wtfstudios1/wtf-monorepo/commit/be831f8370ccf6463e0deb3a68d0c92757c8c6de))
+* export Royal Flush assets from Figma and organize in assets directory ([#155](https://github.com/wtfstudios1/wtf-monorepo/issues/155)) ([ec74a1f](https://github.com/wtfstudios1/wtf-monorepo/commit/ec74a1f65d8445a6f8887876f1b3d27f2c90f007))
+* **game:** add isEncrypted and url fields to Game model and update r… ([#161](https://github.com/wtfstudios1/wtf-monorepo/issues/161)) ([ad03597](https://github.com/wtfstudios1/wtf-monorepo/commit/ad03597265a73e11a30e1b8ba684793eb9bcf76f))
+* **health:** add timeout configuration to prisma health check and standardize job dispatcher logging ([adfa1c5](https://github.com/wtfstudios1/wtf-monorepo/commit/adfa1c503bb2d6cd0082a701ea8b9e8d1c2e7bba))
+* implement FlushCanvas component for full-screen game rendering WTF-133 ([#143](https://github.com/wtfstudios1/wtf-monorepo/issues/143)) ([e159d49](https://github.com/wtfstudios1/wtf-monorepo/commit/e159d49b65f8cd271c58d9a1dcaeca41c2e517c1))
+* **metrics:** add 'monitor' endpoint and update logging exclusions NOTICKET ([#167](https://github.com/wtfstudios1/wtf-monorepo/issues/167)) ([fd602d6](https://github.com/wtfstudios1/wtf-monorepo/commit/fd602d69c7716cca171f3af884456dd06b7844db))
+* **metrics:** integrate MetricsModule for game gateway and league management ([f538b4e](https://github.com/wtfstudios1/wtf-monorepo/commit/f538b4eb7199b77bff7947a596a43e1d7f208ec5))
+* **metrics:** update metrics endpoint path and make PrometheusModule global ([2d2b074](https://github.com/wtfstudios1/wtf-monorepo/commit/2d2b07454fed9085bf90c3784a6dbba353abf3ba))
+* **release:** update pull request title pattern for releases ([f7d7b7c](https://github.com/wtfstudios1/wtf-monorepo/commit/f7d7b7cfdde34c3df11107f5ab19eb3e21668e69))
+* **rng:** implement provably fair random number generation WTF-140 ([#173](https://github.com/wtfstudios1/wtf-monorepo/issues/173)) ([263eafa](https://github.com/wtfstudios1/wtf-monorepo/commit/263eafae5410658151f63642c29535f46da7ff1d))
+* **sentry:** update Sentry configuration for improved tracing and profiling ([e811d99](https://github.com/wtfstudios1/wtf-monorepo/commit/e811d99541233b111c321e15043b009f69e1ad3e))
+* **session:** implement concurrent session limits per player WTF-105 ([#138](https://github.com/wtfstudios1/wtf-monorepo/issues/138)) ([8037ae0](https://github.com/wtfstudios1/wtf-monorepo/commit/8037ae0778585e1b8b1372b53fdf6707222dd6f0))
+* **shutdown:** implement shutdown state management and related services for game-gateway WTF-129 ([#154](https://github.com/wtfstudios1/wtf-monorepo/issues/154)) ([9d9d2b8](https://github.com/wtfstudios1/wtf-monorepo/commit/9d9d2b8d6de56634030152acee84a3a9157d5fdc))
+* **simulation:** adjust transaction isolation level and enhance error handling NOTICKET ([#178](https://github.com/wtfstudios1/wtf-monorepo/issues/178)) ([df63ab6](https://github.com/wtfstudios1/wtf-monorepo/commit/df63ab6a7da9849375e390eff015da08ea3e9a35))
+* **transaction:** add initialization log for TransactionModule and message queue subscription ([9763257](https://github.com/wtfstudios1/wtf-monorepo/commit/97632572327a4a6a93bc898254e51724111ebaf8))
+* **transaction:** enhance transaction command handling and improve session creation logic ([11f7c5f](https://github.com/wtfstudios1/wtf-monorepo/commit/11f7c5f11ce5d7e360936e07000152d4f2dd7ebc))
+* **WTF-100:** Implement balance display cache in redis for service-g… ([#150](https://github.com/wtfstudios1/wtf-monorepo/issues/150)) ([7a5cecb](https://github.com/wtfstudios1/wtf-monorepo/commit/7a5cecb12c85c1d9ed2b8dfb4842f96449c5bdd7))
+* **WTF-102:** merchant error mappings ([#146](https://github.com/wtfstudios1/wtf-monorepo/issues/146)) ([7067d5b](https://github.com/wtfstudios1/wtf-monorepo/commit/7067d5b361619bee11adfde6fbe4e14b4914a7d1))
+* WTF-129 Implement gateway shutdown enforcement via Kafka events ([#145](https://github.com/wtfstudios1/wtf-monorepo/issues/145)) ([82e276a](https://github.com/wtfstudios1/wtf-monorepo/commit/82e276ac3b31146e2a6cca04057bc0a6f0ddc09e))
+* **WTF-147:** integrate FLUSH_EVENT and enhance math model calcul… ([#156](https://github.com/wtfstudios1/wtf-monorepo/issues/156)) ([3d43fe9](https://github.com/wtfstudios1/wtf-monorepo/commit/3d43fe9a4358616dc7448979fbe55f73c5919d82))
+
+
+### 🐛 Bugfixes
+
+* **ci:** update e2e test command to run in band and pass with no tests ([d583c4f](https://github.com/wtfstudios1/wtf-monorepo/commit/d583c4f2cdc344fc39dac06af986f097f07dc461))
+* **logging:** exclude health and metrics endpoints from logging ([1cb7be7](https://github.com/wtfstudios1/wtf-monorepo/commit/1cb7be7f0fef1aef40befaf4a14072ad4c36c2cd))
+* **merchant:** improve type handling and error logging in merchant se… ([#160](https://github.com/wtfstudios1/wtf-monorepo/issues/160)) ([6eb60f7](https://github.com/wtfstudios1/wtf-monorepo/commit/6eb60f7fa1b6b3bc0a7d595fc0afed22479442a9))
+* PermissionBridge exposed to window ([#166](https://github.com/wtfstudios1/wtf-monorepo/issues/166)) ([a306d8b](https://github.com/wtfstudios1/wtf-monorepo/commit/a306d8b3aa2421278d7851bd1188bcdfd97544c4))
+* **shutdown:** refactor shutdown state management and database schema ([#147](https://github.com/wtfstudios1/wtf-monorepo/issues/147)) ([56ff80c](https://github.com/wtfstudios1/wtf-monorepo/commit/56ff80c74224286f3d93c86fd78d3bd609595633))
+* **transaction:** add merchant not found error handling in transaction commands ([8471569](https://github.com/wtfstudios1/wtf-monorepo/commit/847156959a3ce5e8dda8f7998bab7c98f94c75e1))
+* **webhook:** improve error handling and logging for webhook calls ([#164](https://github.com/wtfstudios1/wtf-monorepo/issues/164)) ([172b37c](https://github.com/wtfstudios1/wtf-monorepo/commit/172b37c6ec926165f343a49ca35eb805e38a0073))
+
+
+### 💅🏼 Test
+
+* **e2e:** implement fake aggregator and legacy servers for testing environment ([b243d7b](https://github.com/wtfstudios1/wtf-monorepo/commit/b243d7b58d318a325a260d3b44a589544a5f86b9))
+* **e2e:** refactor gateway e2e endpoints tests and add health checks ([61006ca](https://github.com/wtfstudios1/wtf-monorepo/commit/61006cab6f5eb81247cb2fe3c81fdda137a18b85))
+
+
+### 🧰 Maintenance
+
+* Added application metrics scrapper ([#163](https://github.com/wtfstudios1/wtf-monorepo/issues/163)) ([79b2bf2](https://github.com/wtfstudios1/wtf-monorepo/commit/79b2bf2344f94f56a91be97c086bcbe019ab3453))
+* Added e2e tests in pipeline ([#158](https://github.com/wtfstudios1/wtf-monorepo/issues/158)) ([0b94a6a](https://github.com/wtfstudios1/wtf-monorepo/commit/0b94a6ada21f4a70bcf7f2418f2d917572a4f67e))
+* **docker:** update Dockerfile for improved npm workspace resolution and add package.json files for all services ([4f77c8a](https://github.com/wtfstudios1/wtf-monorepo/commit/4f77c8a0a4b3b0de9ffa49121b7ece4b41d269af))
+* **env:** create .env.test file for testing environment configuration ([5c42733](https://github.com/wtfstudios1/wtf-monorepo/commit/5c42733c47cb350a7684e6d002ba28ac5a9871bb))
+* **jest:** rename jest config files and update coverage directory ([#159](https://github.com/wtfstudios1/wtf-monorepo/issues/159)) ([3a5a820](https://github.com/wtfstudios1/wtf-monorepo/commit/3a5a820d77086777d3d6ab5bcecb7cef7a33009f))
+* refactoring shutdown on gateway ([#152](https://github.com/wtfstudios1/wtf-monorepo/issues/152)) ([8a214ce](https://github.com/wtfstudios1/wtf-monorepo/commit/8a214cebc94c7860b58298134ef00d20b1532a7a))
+* **release:** update pull request title pattern for releases ([e9fcd2b](https://github.com/wtfstudios1/wtf-monorepo/commit/e9fcd2bcf64a43eda5e0f8503df33c585874ebe4))
+
 ## [1.2.0](https://github.com/wtfstudios1/wtf-monorepo/compare/v1.1.0...v1.2.0) (2026-02-12)
 
 

@@ -25,7 +25,7 @@ export class HttpWebhookService implements IHttpWebhookService {
         `Merchant ID: ${merchant.merchantId}; Webhook call failed: ${JSON.stringify(errorData)}`,
       );
       Sentry.captureException({
-        message: `Webhook call failed for merchant ${merchant.merchantId}`,
+        message: `Webhook failed for merchant ${merchant.merchantId}`,
         client: {
           ...headers,
         },

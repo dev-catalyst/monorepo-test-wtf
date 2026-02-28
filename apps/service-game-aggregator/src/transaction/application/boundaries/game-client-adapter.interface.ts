@@ -6,6 +6,7 @@ export interface GameAdapterRequest {
   amount: number;
   gameSessionId: string;
   roundId: string;
+  isRoundClosed: boolean;
 }
 
 export interface GameAdapterResponse {

@@ -15,6 +15,7 @@ export interface WinRequest {
   amount: number;
   session_id: string;
   round_id?: string;
+  is_round_closed: boolean;
 }
 
 export interface CommonResponse {

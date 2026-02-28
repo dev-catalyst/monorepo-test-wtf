@@ -1,6 +1,7 @@
 import { Inject } from '@nestjs/common';
 import { ApiProperty } from '@nestjs/swagger';
 
+import { SentryTraced } from '@sentry/nestjs';
 import { Type } from 'class-transformer';
 import { IsNumber, IsOptional, Max, Min } from 'class-validator';
 
@@ -43,33 +44,34 @@ export class PaginationQueryOutput<T> {
     type: [Object],
     isArray: true,
   })
-  items: T[];
+  items!: T[];
 
   @ApiProperty({
     description: 'Total number of items',
     type: Number,
   })
-  total: number;
+  total!: number;
 
   @ApiProperty({
     description: 'Page number for pagination',
     type: Number,
   })
-  page: number;
+  page!: number;
 
   @ApiProperty({
     description: 'Number of items per page',
     type: Number,
   })
-  pageSize: number;
+  pageSize!: number;
 }
 
 export abstract class Query<TInput, TOutput> {
-  protected _input: TInput;
+  protected _input!: TInput;
 
   @Inject(DIToken.DB_CONTEXT)
-  protected _dbContext: IDbContext;
+  protected _dbContext!: IDbContext;
 
+  @SentryTraced('Query.execute')
   async execute(input: TInput): Promise<TOutput> {
     this._input = input;
 

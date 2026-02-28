@@ -1,13 +1,14 @@
 import { Inject } from '@nestjs/common';
 import { ApiProperty } from '@nestjs/swagger';
 
+import { SentryTraced } from '@sentry/nestjs';
 import { Type } from 'class-transformer';
 import { IsNumber, IsOptional, Max, Min } from 'class-validator';
 
 import { DIToken } from '../di-tokens';
 import { type IDbContext } from './db-context.interface';
 
-export class PaginationQueryInput<T = unknown> {
+export class PaginationQueryInput {
   @ApiProperty({
     description: 'Page number for pagination',
     required: false,
@@ -35,9 +36,6 @@ export class PaginationQueryInput<T = unknown> {
   @Max(100, { message: 'Page size must be 100 or less' })
   @IsOptional()
   pageSize?: number = 50;
-
-  @IsOptional()
-  options?: Partial<T>;
 }
 
 export class PaginationQueryOutput<T> {
@@ -73,6 +71,7 @@ export abstract class Query<TInput, TOutput> {
   @Inject(DIToken.DB_CONTEXT)
   protected _dbContext!: IDbContext;
 
+  @SentryTraced('Query.execute')
   async execute(input: TInput): Promise<TOutput> {
     this._input = input;
 

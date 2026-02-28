@@ -1,10 +1,6 @@
 import { Inject, Injectable, Scope } from '@nestjs/common';
 
-import {
-  ApiErrorCode,
-  BusinessLogicException,
-  ResourceNotFoundException,
-} from '@wtfstudios/common';
+import { ApiErrorCode, ResourceNotFoundException } from '@wtfstudios/common';
 
 import { Command } from '../../../common/application/command.interface';
 import { type IJobQueue } from '../../../common/application/job-queue.interface';
@@ -51,11 +47,7 @@ export class UpdateGameSessionCommand
     }
 
     if (session.status !== GameSessionStatus.INITIATED) {
-      throw new BusinessLogicException(
-        ApiErrorCode.GAME_SESSION_NOT_ACTIVE,
-        `Game session with ID ${gameSessionId} is not in INITIATED status`,
-        `Game session status is '${session.status}' (expected 'INITIATED') for ID ${gameSessionId}`,
-      );
+      return;
     }
 
     await this._dbContext.gameSessionRepository.updateStatus(

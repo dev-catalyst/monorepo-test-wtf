@@ -1,4 +1,4 @@
-import { Inject, Injectable, Scope } from '@nestjs/common';
+import { Inject, Injectable, Logger, Scope } from '@nestjs/common';
 import { ApiProperty } from '@nestjs/swagger';
 
 import { IsEnum } from 'class-validator';
@@ -59,6 +59,8 @@ export class CreateTransactionCommand
   extends Command<CreateTransactionCommandInput, CreateTransactionCommandOutput>
   implements ICreateTransactionCommand
 {
+  private readonly _logger = new Logger(CreateTransactionCommand.name);
+
   constructor(
     @Inject(DIToken.GAME_CLIENT_FACTORY)
     private readonly _gameClientFactory: IGameClientFactory,
@@ -77,7 +79,7 @@ export class CreateTransactionCommand
 
     await gameAdapter.validateRequest(headers, request);
 
-    const { action, amount, gameSessionId, roundId } =
+    const { action, amount, gameSessionId, roundId, isRoundClosed } =
       gameAdapter.transformRequest(request);
 
     const gameSession = await this._dbContext.gameSessionRepository.get({
@@ -108,7 +110,7 @@ export class CreateTransactionCommand
         currency: gameSession.currency,
         externalSessionId: gameSession.externalSessionId,
         gameId: gameSession.gameId,
-        isRoundClosed: false,
+        isRoundClosed,
         playerId: gameSession.playerId,
         roundId,
         sessionId: gameSession.gameSessionId,
@@ -156,6 +158,8 @@ export class CreateTransactionCommand
         }),
       ),
     );
+
+    this._logger.debug(`(in): ${type}; ${JSON.stringify(response)}`);
 
     if (response?.error_code) {
       throw new InternalServerException(

@@ -148,6 +148,7 @@ export class EndRoundCommand
       amount: gameRound.winAmount,
       session_id: sessionId,
       round_id,
+      is_round_closed: gameRound.isRoundClosed,
     };
 
     let response: WinResponse;

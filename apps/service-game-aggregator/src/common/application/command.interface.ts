@@ -1,5 +1,7 @@
 import { Inject, Logger } from '@nestjs/common';
 
+import { SentryTraced } from '@sentry/nestjs';
+
 import { type IEventDispatcher } from '@wtfstudios/common';
 
 import { DIToken } from '../di-tokens';
@@ -28,6 +30,7 @@ export abstract class Command<TInput = void, TOutput = void> {
   @Inject(DIToken.DB_CONTEXT)
   protected _dbContext!: IDbContext;
 
+  @SentryTraced('Command.execute')
   async execute(input: TInput): Promise<TOutput> {
     this._input = input;
 

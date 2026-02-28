@@ -17,8 +17,6 @@ export class WtfGameClientAdapter implements IGameClientAdapter {
     headers: Record<string, string>,
     data: unknown,
   ): Promise<void> {
-    // this._logger.log(`validateRequest; // TODO:`);
-
     // TODO: Implement authentication/authorization validation using data from headers
 
     if (!data || typeof data !== 'object') {
@@ -33,18 +31,18 @@ export class WtfGameClientAdapter implements IGameClientAdapter {
   }
 
   transformRequest(request: { [key: string]: unknown }): GameAdapterRequest {
-    // this._logger.log(`transformRequest; ${JSON.stringify(request)}`);
-
     const {
       action,
       amount = 0,
       session_id,
       round_id,
+      is_round_closed,
     } = request as {
       action: string;
       amount?: number;
       session_id: string;
       round_id: string;
+      is_round_closed: boolean;
     };
 
     // Map string action to enum
@@ -70,13 +68,12 @@ export class WtfGameClientAdapter implements IGameClientAdapter {
       amount,
       gameSessionId: session_id,
       roundId: round_id,
+      isRoundClosed: is_round_closed,
     };
   }
 
   transformResponse(response: GameAdapterResponse): { [key: string]: unknown } {
     const { transaction, response: txResponse } = response;
-
-    this._logger.log(`transformResponse; ${JSON.stringify(txResponse)}`);
 
     return {
       status: 'success',

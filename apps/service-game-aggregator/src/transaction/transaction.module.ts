@@ -85,6 +85,5 @@ export class TransactionModule implements OnModuleInit {
     this._messageQueueService.subscribeToResponseOf(
       EventType.TRANSACTION_REFUND_REQUEST,
     );
-    await this._messageQueueService.connect();
   }
 }

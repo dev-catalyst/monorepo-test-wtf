@@ -2,31 +2,43 @@ import { Inject, Injectable, Logger, Scope } from '@nestjs/common';
 import { ApiProperty } from '@nestjs/swagger';
 
 import { IsEnum } from 'class-validator';
-import { lastValueFrom } from 'rxjs';
 
 import {
   ApiErrorCode,
   // BusinessLogicException,
-  IntegrationErrorCode,
   InternalServerException,
   ResourceNotFoundException,
 } from '@wtfstudios/common';
 
 import { Command } from '../../../common/application/command.interface';
 import { type IJobQueue } from '../../../common/application/job-queue.interface';
-import type { IMessageQueue } from '../../../common/application/message-queue.interface';
 import {
   SESSION_EXPIRY_JOB,
   SESSION_TIMEOUT_MS,
 } from '../../../common/application/session.config';
-import { DIToken } from '../../../common/di-tokens';
-import { EventType } from '../../../common/domain/event.interface';
+import { CommandToken, DIToken } from '../../../common/di-tokens';
 // import { GameSessionStatus } from '../../../game/domain/enums/game-session.enum';
 import { Transaction } from '../../domain/entities/transaction.entity';
 import { GameClient } from '../../domain/enums/game-client.enum';
 import { TransactionAction } from '../../domain/enums/transaction-action.enum';
-import { TransactionEvent } from '../../domain/events/transaction.event';
 import { type IGameClientFactory } from '../boundaries/game-client-factory.interface';
+import { TransactionFailedRequestOutput } from './dto/transaction-failed-request.dto';
+import {
+  type ITransactionBalanceRequestCommand,
+  TransactionBalanceRequestCommandOutput,
+} from './transaction-balance-request.command';
+import {
+  type ITransactionBetRequestCommand,
+  TransactionBetRequestCommandOutput,
+} from './transaction-bet-request.command';
+import {
+  type ITransactionRefundRequestCommand,
+  TransactionRefundRequestCommandOutput,
+} from './transaction-refund-request.command';
+import {
+  type ITransactionWinRequestCommand,
+  TransactionWinRequestCommandOutput,
+} from './transaction-win-request.command';
 
 export class CreateTransactionCommandInput {
   headers!: Record<string, string>;
@@ -64,10 +76,16 @@ export class CreateTransactionCommand
   constructor(
     @Inject(DIToken.GAME_CLIENT_FACTORY)
     private readonly _gameClientFactory: IGameClientFactory,
-    @Inject(DIToken.MESSAGE_QUEUE_SERVICE)
-    private readonly _messageQueueService: IMessageQueue,
     @Inject(DIToken.JOB_QUEUE_SERVICE)
     private readonly _jobQueue: IJobQueue,
+    @Inject(CommandToken.TRANSACTION_BALANCE_REQUEST)
+    private readonly _balanceCommand: ITransactionBalanceRequestCommand,
+    @Inject(CommandToken.TRANSACTION_BET_REQUEST)
+    private readonly _betCommand: ITransactionBetRequestCommand,
+    @Inject(CommandToken.TRANSACTION_WIN_REQUEST)
+    private readonly _winCommand: ITransactionWinRequestCommand,
+    @Inject(CommandToken.TRANSACTION_REFUND_REQUEST)
+    private readonly _refundCommand: ITransactionRefundRequestCommand,
   ) {
     super();
   }
@@ -117,55 +135,53 @@ export class CreateTransactionCommand
       }),
     );
 
-    let type: EventType;
+    const commandInput = {
+      merchantId: gameSession.merchantId,
+      transaction: {
+        transactionId: transaction.transactionId,
+        action: transaction.action,
+        amount: transaction.amount,
+        betTransactionId: transaction.betTransactionId,
+        currency: transaction.currency,
+        gameId: transaction.gameId,
+        isRoundClosed: transaction.isRoundClosed,
+        playerId: transaction.playerId,
+        roundId: transaction.roundId,
+        sessionId: transaction.sessionId,
+        externalSessionId: transaction.externalSessionId,
+        externalTransactionId: transaction.externalTransactionId,
+      } as Transaction,
+    };
+
+    let response:
+      | TransactionBetRequestCommandOutput
+      | TransactionWinRequestCommandOutput
+      | TransactionRefundRequestCommandOutput
+      | TransactionBalanceRequestCommandOutput
+      | TransactionFailedRequestOutput;
+
     switch (action) {
       case TransactionAction.BET:
-        type = EventType.TRANSACTION_BET_REQUEST;
+        response = await this._betCommand.execute(commandInput);
         break;
       case TransactionAction.WIN:
-        type = EventType.TRANSACTION_WIN_REQUEST;
+        response = await this._winCommand.execute(commandInput);
         break;
       case TransactionAction.REFUND:
-        type = EventType.TRANSACTION_REFUND_REQUEST;
+        response = await this._refundCommand.execute(commandInput);
         break;
       default:
-        type = EventType.TRANSACTION_BALANCE_REQUEST;
+        response = await this._balanceCommand.execute(commandInput);
     }
 
-    const response: {
-      balance: number;
-      transactionId?: string;
-      error_code?: IntegrationErrorCode;
-      error_description?: string;
-    } = await lastValueFrom(
-      this._messageQueueService.requestWithResponse(
-        new TransactionEvent(type, {
-          merchantId: gameSession.merchantId,
-          transaction: {
-            transactionId: transaction.transactionId,
-            action: transaction.action,
-            amount: transaction.amount,
-            betTransactionId: transaction.betTransactionId,
-            currency: transaction.currency,
-            gameId: transaction.gameId,
-            isRoundClosed: transaction.isRoundClosed,
-            playerId: transaction.playerId,
-            roundId: transaction.roundId,
-            sessionId: transaction.sessionId,
-            externalSessionId: transaction.externalSessionId,
-            externalTransactionId: transaction.externalTransactionId,
-          } as Transaction,
-        }),
-      ),
-    );
+    this._logger.debug(`(in): ${action}; ${JSON.stringify(response)}`);
 
-    this._logger.debug(`(in): ${type}; ${JSON.stringify(response)}`);
-
-    if (response?.error_code) {
+    if (response instanceof TransactionFailedRequestOutput) {
+      const { error_code, error_description } = response;
       throw new InternalServerException(
         ApiErrorCode.INTERNAL_SERVICE_ERROR,
-        `Transaction processing failed with error code ${response.error_code}`,
-        `Transaction processing failed for transaction ID ${transaction.transactionId} with error code ${response.error_code} and description: ${response.error_description}`,
+        `Transaction processing failed with error code ${error_code}`,
+        `Transaction processing failed for transaction ID ${transaction.transactionId} with error code ${error_code} and description: ${error_description}`,
       );
     }
 

@@ -34,6 +34,11 @@ export abstract class Command<TInput = void, TOutput = void> {
   async execute(input: TInput): Promise<TOutput> {
     this._input = input;
 
+    // If already inside a transaction (nested command call), reuse it
+    if (this._dbContext.transactionClient) {
+      return this.implementation();
+    }
+
     for (let attempt = 0; attempt <= MAX_TRANSACTION_RETRIES; attempt++) {
       await this._dbContext.startTransaction();
 

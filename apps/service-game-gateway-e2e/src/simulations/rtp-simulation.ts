@@ -41,9 +41,11 @@ dotenv.config({ path: path.resolve(__dirname, '../../../../.env') });
 // ─── Configuration ───────────────────────────────────────────────────────────
 
 const GATEWAY_API_URL =
-  process.env.GATEWAY_API_URL ?? 'http://localhost:1380/gateway'; //'https://aggregator.fanplay.gg/gateway';
+  process.env.GATEWAY_API_URL ?? 'http://localhost:1380/gateway';
+// process.env.GATEWAY_API_URL ?? 'https://aggregator.fanplay.gg/gateway';
 const AGGREGATOR_API_URL =
-  process.env.AGGREGATOR_API_URL ?? 'http://localhost:1180/api'; //'https://aggregator.fanplay.gg/api';
+  process.env.AGGREGATOR_API_URL ?? 'http://localhost:1180/api';
+// process.env.AGGREGATOR_API_URL ?? 'https://aggregator.fanplay.gg/api';
 
 const MERCHANT_ID =
   process.env.MERCHANT_ID ?? '01f4d2b4-6d6e-4c3a-8b1e-1234567890ab';
@@ -51,7 +53,7 @@ const MERCHANT_SECRET = process.env.MERCHANT_SECRET ?? 'demo_merchant_key';
 const GAME_ID = process.env.GAME_ID ?? '019c72d1-faa1-7646-a21a-2b9fb89cc73d';
 const PLAYER_ID = process.env.PLAYER_ID ?? 'player-sim-1';
 
-const WORKERS_PER_COMBO = Number(process.env.WORKERS_PER_COMBO) || 10;
+const WORKERS_PER_COMBO = Number(process.env.WORKERS_PER_COMBO) || 100;
 
 const WEB_PORT = 4200;
 const TARGET_RTP = 0.94;
@@ -433,86 +435,110 @@ async function runSimulation(
 ): Promise<void> {
   const totalCombinations = models.length * riskLevels.length;
 
-  // Phase 1: Create all sessions sequentially to avoid overwhelming the aggregator
+  // Phase 1: Create sessions in parallel with concurrency limit
+  const MAX_CONCURRENT = 10000;
   const tasks: WorkerTask[] = [];
+  const pendingTasks: {
+    model: ModelType;
+    riskLevel: RiskLevel;
+    roundCount: number;
+    workerIndex: number;
+    workerId: string;
+  }[] = [];
+
   for (const model of models) {
     for (const riskLevel of riskLevels) {
       const baseRounds = Math.floor(rounds / workersPerCombo);
       const remainder = rounds % workersPerCombo;
       for (let w = 0; w < workersPerCombo; w++) {
-        if (signal.aborted) return;
-
         const workerId = `${model}-${riskLevel}-${w}`;
         const roundCount = baseRounds + (w < remainder ? 1 : 0);
-
-        onEvent({
-          type: 'worker-update',
-          worker: {
-            workerId,
-            workerIndex: w,
-            model,
-            riskLevel,
-            status: 'connecting',
-            completedRounds: 0,
-            totalRounds: roundCount,
-          },
+        pendingTasks.push({
+          model,
+          riskLevel,
+          roundCount,
+          workerIndex: w,
+          workerId,
         });
-
-        try {
-          const session = await createAggregatorSession();
-          tasks.push({
-            model,
-            riskLevel,
-            roundCount,
-            workerIndex: w,
-            session,
-            workerId,
-          });
-
-          onEvent({
-            type: 'worker-update',
-            worker: {
-              workerId,
-              workerIndex: w,
-              model,
-              riskLevel,
-              status: 'active',
-              completedRounds: 0,
-              totalRounds: roundCount,
-              playerId: session.playerId,
-              sessionId: session.sessionId,
-            },
-          });
-
-          // Delay between session creations to reduce DB contention on the aggregator
-          await new Promise((r) => setTimeout(r, 500));
-        } catch (err: unknown) {
-          const detail = axios.isAxiosError(err)
-            ? JSON.stringify(err.response?.data ?? err.message)
-            : String(err);
-          onEvent({
-            type: 'worker-update',
-            worker: {
-              workerId,
-              workerIndex: w,
-              model,
-              riskLevel,
-              status: 'error',
-              completedRounds: 0,
-              totalRounds: roundCount,
-              error: `Session creation failed: ${detail}`,
-            },
-          });
-          onEvent({
-            type: 'error',
-            model,
-            riskLevel,
-            error: `Worker ${w} failed to create session: ${detail}`,
-          });
-        }
       }
     }
   }
+
+  const executing = new Set<Promise<void>>();
+  for (const pt of pendingTasks) {
+    if (signal.aborted) break;
+
+    onEvent({
+      type: 'worker-update',
+      worker: {
+        workerId: pt.workerId,
+        workerIndex: pt.workerIndex,
+        model: pt.model,
+        riskLevel: pt.riskLevel,
+        status: 'connecting',
+        completedRounds: 0,
+        totalRounds: pt.roundCount,
+      },
+    });
+
+    const p = createAggregatorSession()
+      .then((session) => {
+        tasks.push({
+          model: pt.model,
+          riskLevel: pt.riskLevel,
+          roundCount: pt.roundCount,
+          workerIndex: pt.workerIndex,
+          session,
+          workerId: pt.workerId,
+        });
+        onEvent({
+          type: 'worker-update',
+          worker: {
+            workerId: pt.workerId,
+            workerIndex: pt.workerIndex,
+            model: pt.model,
+            riskLevel: pt.riskLevel,
+            status: 'active',
+            completedRounds: 0,
+            totalRounds: pt.roundCount,
+            playerId: session.playerId,
+            sessionId: session.sessionId,
+          },
+        });
+      })
+      .catch((err: unknown) => {
+        const detail = axios.isAxiosError(err)
+          ? JSON.stringify(err.response?.data ?? err.message)
+          : String(err);
+        onEvent({
+          type: 'worker-update',
+          worker: {
+            workerId: pt.workerId,
+            workerIndex: pt.workerIndex,
+            model: pt.model,
+            riskLevel: pt.riskLevel,
+            status: 'error',
+            completedRounds: 0,
+            totalRounds: pt.roundCount,
+            error: `Session creation failed: ${detail}`,
+          },
+        });
+        onEvent({
+          type: 'error',
+          model: pt.model,
+          riskLevel: pt.riskLevel,
+          error: `Worker ${pt.workerIndex} failed to create session: ${detail}`,
+        });
+      })
+      .finally(() => {
+        executing.delete(p);
+      });
+    executing.add(p);
+    if (executing.size >= MAX_CONCURRENT) {
+      await Promise.race(executing);
+    }
+  }
+  await Promise.all(executing);
 
   if (tasks.length === 0) {
     onEvent({ type: 'done', completedRounds: 0, totalRoundsAll: 0 });
@@ -520,7 +546,6 @@ async function runSimulation(
   }
 
   // Phase 2: Run workers with concurrency limit to avoid overwhelming the gateway
-  const MAX_CONCURRENT = 4;
   const ctx: SimulationContext = {
     completedRounds: 0,
     totalRoundsAll: tasks.reduce((sum, t) => sum + t.roundCount, 0),
@@ -528,18 +553,18 @@ async function runSimulation(
     totalWorkers: tasks.length,
   };
 
-  const executing = new Set<Promise<void>>();
+  const runningWorkers = new Set<Promise<void>>();
   for (const task of tasks) {
     if (signal.aborted) break;
     const p = runWorker(task, betAmount, ctx, signal, onEvent).then(() =>
-      executing.delete(p),
+      runningWorkers.delete(p),
     );
-    executing.add(p);
-    if (executing.size >= MAX_CONCURRENT) {
-      await Promise.race(executing);
+    runningWorkers.add(p);
+    if (runningWorkers.size >= MAX_CONCURRENT) {
+      await Promise.race(runningWorkers);
     }
   }
-  await Promise.all(executing);
+  await Promise.all(runningWorkers);
 
   onEvent({
     type: 'done',

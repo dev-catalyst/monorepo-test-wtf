@@ -1,13 +1,11 @@
-import { Inject, Module, type OnModuleInit } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 
-import type { IMessageQueue } from '../common/application/message-queue.interface';
 import {
   CommandToken,
   DIToken,
   QueryToken,
   ServiceToken,
 } from '../common/di-tokens';
-import { EventType } from '../common/domain/event.interface';
 import { GameModule } from '../game/game.module';
 import { CreateTransactionCommand } from './application/commands/create-transaction.command';
 import { RefundPendingTransactionsCommand } from './application/commands/refund-pending-transactions.command';
@@ -66,24 +64,4 @@ import { HttpWebhookService } from './infrastructure/services/http-webhook.servi
   ],
   exports: [],
 })
-export class TransactionModule implements OnModuleInit {
-  constructor(
-    @Inject(DIToken.MESSAGE_QUEUE_SERVICE)
-    private readonly _messageQueueService: IMessageQueue,
-  ) {}
-
-  async onModuleInit(): Promise<void> {
-    this._messageQueueService.subscribeToResponseOf(
-      EventType.TRANSACTION_BALANCE_REQUEST,
-    );
-    this._messageQueueService.subscribeToResponseOf(
-      EventType.TRANSACTION_BET_REQUEST,
-    );
-    this._messageQueueService.subscribeToResponseOf(
-      EventType.TRANSACTION_WIN_REQUEST,
-    );
-    this._messageQueueService.subscribeToResponseOf(
-      EventType.TRANSACTION_REFUND_REQUEST,
-    );
-  }
-}
+export class TransactionModule {}

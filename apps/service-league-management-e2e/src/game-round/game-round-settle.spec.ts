@@ -1,10 +1,7 @@
-import { PrismaClient } from '@wtfstudios/db-client-league-management';
-
 import { API } from '../support/helpers/axios';
 import { encryptGameResult } from '../support/helpers/crypto-utils';
 import { fakeAggregatorHelper } from '../support/helpers/fake-aggregator-helper';
-
-const prisma = new PrismaClient();
+import { prisma } from '../support/helpers/prisma';
 
 // WTC game ID from GameID enum
 const WTC_GAME_ID = '0199044e-f4b4-7732-96c5-e7ecb6fa011b';

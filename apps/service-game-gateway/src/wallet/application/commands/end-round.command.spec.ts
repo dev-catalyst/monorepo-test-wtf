@@ -105,6 +105,7 @@ describe('EndRoundCommand', () => {
     expect(mockHttpService.post).toHaveBeenCalledWith(aggregatorUrl, {
       action: 'WIN',
       amount: 100,
+      is_round_closed: false,
       session_id: 'session-1',
       round_id: 'round-123',
     });

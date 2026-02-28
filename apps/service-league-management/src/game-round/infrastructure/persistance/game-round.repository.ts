@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, Scope } from '@nestjs/common';
 
-import { Decimal } from '@prisma/client/runtime/library';
+import { Decimal } from '@prisma/client/runtime/client';
 
 import { Prisma } from '@wtfstudios/db-client-league-management';
 

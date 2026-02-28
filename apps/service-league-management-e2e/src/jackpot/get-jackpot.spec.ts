@@ -1,8 +1,5 @@
-import { PrismaClient } from '@wtfstudios/db-client-league-management';
-
 import { API } from '../support/helpers/axios';
-
-const prisma = new PrismaClient();
+import { prisma } from '../support/helpers/prisma';
 
 const TEST_MERCHANT_ID = `test-merchant-jp-${Date.now()}`;
 const TEST_GAME_ID = `test-game-jp-${Date.now()}`;

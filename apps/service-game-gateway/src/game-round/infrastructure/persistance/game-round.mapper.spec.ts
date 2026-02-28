@@ -1,4 +1,4 @@
-import { Decimal } from '@prisma/client/runtime/library';
+import { Decimal } from '@prisma/client/runtime/client';
 
 import { GameRound } from '../../domain/entities/game-round.entity';
 import { GameRoundStatus } from '../../domain/enums/game-round.enum';

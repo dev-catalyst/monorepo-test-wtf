@@ -1,4 +1,4 @@
-import { Inject, Injectable, Scope } from '@nestjs/common';
+import { Inject, Injectable, Logger, Scope } from '@nestjs/common';
 
 import { ApiErrorCode, ResourceNotFoundException } from '@wtfstudios/common';
 
@@ -15,15 +15,16 @@ export class UpdateGameSessionCommandInput {
   gameSessionId!: string;
 }
 
-export interface IUpdateGameSessionCommand {
+export interface IActivateGameSessionCommand {
   execute(args: UpdateGameSessionCommandInput): Promise<void>;
 }
 
 @Injectable({ scope: Scope.REQUEST })
-export class UpdateGameSessionCommand
+export class ActivateGameSessionCommand
   extends Command<UpdateGameSessionCommandInput, void>
-  implements IUpdateGameSessionCommand
+  implements IActivateGameSessionCommand
 {
+  private readonly _logger = new Logger(ActivateGameSessionCommand.name);
   constructor(
     @Inject(DIToken.JOB_QUEUE_SERVICE)
     private readonly _jobQueue: IJobQueue,
@@ -47,6 +48,9 @@ export class UpdateGameSessionCommand
     }
 
     if (session.status !== GameSessionStatus.INITIATED) {
+      this._logger.warn(
+        `Session ${gameSessionId} is not in INITIATED status (current status: ${session.status})`,
+      );
       return;
     }
 

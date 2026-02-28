@@ -1,13 +1,10 @@
-import {
-  BusinessLogicException,
-  ResourceNotFoundException,
-} from '@wtfstudios/common';
+import { ResourceNotFoundException } from '@wtfstudios/common';
 
 import { GameSessionStatus } from '../../domain/enums/game-session.enum';
-import { UpdateGameSessionCommand } from './update-game-session.command';
+import { ActivateGameSessionCommand } from './activate-game-session-command.service';
 
 describe('UpdateGameSessionCommand', () => {
-  let command: UpdateGameSessionCommand;
+  let command: ActivateGameSessionCommand;
   let dbContext: any;
   let eventDispatcher: any;
   let jobQueue: any;
@@ -32,7 +29,7 @@ describe('UpdateGameSessionCommand', () => {
       add: jest.fn(),
     };
 
-    command = new UpdateGameSessionCommand(jobQueue);
+    command = new ActivateGameSessionCommand(jobQueue);
     (command as any)._dbContext = dbContext;
     (command as any)._eventDispatcher = eventDispatcher;
   });
@@ -70,19 +67,6 @@ describe('UpdateGameSessionCommand', () => {
     await expect(
       command.execute({ gameSessionId: 'nonexistent' }),
     ).rejects.toThrow(ResourceNotFoundException);
-  });
-
-  it('throws BusinessLogicException when session is not in INITIATED status', async () => {
-    dbContext.gameSessionRepository.get.mockResolvedValue({
-      gameSessionId: 'session-1',
-      status: GameSessionStatus.ACTIVE,
-    });
-
-    await expect(
-      command.execute({ gameSessionId: 'session-1' }),
-    ).rejects.toThrow(BusinessLogicException);
-
-    expect(dbContext.gameSessionRepository.updateStatus).not.toHaveBeenCalled();
   });
 
   it('rolls back transaction on error', async () => {

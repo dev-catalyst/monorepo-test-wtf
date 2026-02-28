@@ -5,12 +5,10 @@ generator client {
   provider     = "prisma-client"
   output       = "../../db-client-league-management/src/generated"
   moduleFormat = "cjs"
-  // binaryTargets = ["native", "rhel-openssl-3.0.x", "darwin-arm64", "linux-musl-arm64-openssl-3.0.x"]
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL_LEAGUE")
 }
 
 model GameRound {

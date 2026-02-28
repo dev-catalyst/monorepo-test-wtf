@@ -176,7 +176,7 @@ export class CreateTransactionCommand
 
     this._logger.debug(`(in): ${action}; ${JSON.stringify(response)}`);
 
-    if (response instanceof TransactionFailedRequestOutput) {
+    if ('error_code' in response) {
       const { error_code, error_description } = response;
       throw new InternalServerException(
         ApiErrorCode.INTERNAL_SERVICE_ERROR,

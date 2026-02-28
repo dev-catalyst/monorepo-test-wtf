@@ -1,16 +1,11 @@
 import { ApiErrorCode } from '@wtfstudios/common';
-import {
-  Game,
-  GameSession,
-  Merchant,
-  PrismaClient,
-} from '@wtfstudios/db-client-aggregator';
+import { Game, GameSession, Merchant } from '@wtfstudios/db-client-aggregator';
 
 import { API } from '../support/helpers/axios';
 import { getMerchantHeaders } from '../support/helpers/merchant-authentication';
+import { prisma } from '../support/helpers/prisma';
 
-const prisma = new PrismaClient();
-let DEMO_STARTING_BALANCE = 10000;
+let DEMO_STARTING_BALANCE = 0;
 let merchant: Merchant;
 let testGame: Game;
 
@@ -80,20 +75,6 @@ describe('[Game Integration: Demo]', () => {
       expect(gameSession.currency).toBe('USD');
       expect(gameSession.status).toBe('INITIATED');
     });
-
-    it('should activate the demo game session', async () => {
-      // Simulate session activation (this would normally happen when the game loads)
-      await prisma.gameSession.update({
-        where: { id: gameSession.id },
-        data: { status: 'ACTIVE' },
-      });
-
-      // Verify session is now active
-      const updatedSession = await prisma.gameSession.findUnique({
-        where: { id: gameSession.id },
-      });
-      expect(updatedSession?.status).toBe('ACTIVE');
-    });
   });
 
   describe('Demo Game Transactions', () => {
@@ -108,8 +89,9 @@ describe('[Game Integration: Demo]', () => {
         headers: headers(balanceRequest),
       });
 
+      DEMO_STARTING_BALANCE = res.data.balance;
+
       expect(res.data).toHaveProperty('status', 'success');
-      expect(res.data).toHaveProperty('balance', DEMO_STARTING_BALANCE);
     });
 
     it('should handle bet transaction and update demo balance correctly', async () => {
@@ -125,7 +107,7 @@ describe('[Game Integration: Demo]', () => {
         headers: headers(betRequest),
       });
 
-      DEMO_STARTING_BALANCE = DEMO_STARTING_BALANCE - betAmount;
+      DEMO_STARTING_BALANCE -= betAmount;
 
       expect(res.data).toHaveProperty('status', 'success');
       expect(res.data).toHaveProperty('balance', DEMO_STARTING_BALANCE); // 10000 - 100

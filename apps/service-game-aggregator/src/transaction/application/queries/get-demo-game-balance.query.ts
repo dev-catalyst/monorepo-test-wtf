@@ -5,12 +5,12 @@ import { Transaction } from '../../domain/entities/transaction.entity';
 import { TransactionAction } from '../../domain/enums/transaction-action.enum';
 
 export class GetDemoGameBalanceQueryInput {
-  transaction: Transaction;
+  transaction!: Transaction;
 }
 
 export class GetDemoGameBalanceQueryOutput {
-  balance: number;
-  transactionId: string;
+  balance!: number;
+  transactionId!: string;
 }
 
 export interface IGetDemoGameBalanceQuery {
@@ -39,7 +39,7 @@ export class GetDemoGameBalanceQuery
     let balance = DEMO_STARTING_BALANCE;
 
     // Apply all previous transactions to calculate current balance
-    for (const tx of [...transactions, transaction]) {
+    for (const tx of transactions) {
       if (tx.action === TransactionAction.BET) {
         balance -= tx.amount;
       } else if (tx.action === TransactionAction.WIN) {

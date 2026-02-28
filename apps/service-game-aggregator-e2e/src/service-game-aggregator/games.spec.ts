@@ -1,10 +1,10 @@
 import { ApiErrorCode } from '@wtfstudios/common';
-import { Merchant, PrismaClient } from '@wtfstudios/db-client-aggregator';
+import { Merchant } from '@wtfstudios/db-client-aggregator';
 
 import { API } from '../support/helpers/axios';
 import { getMerchantHeaders } from '../support/helpers/merchant-authentication';
+import { prisma } from '../support/helpers/prisma';
 
-const prisma = new PrismaClient();
 let merchant: Merchant;
 function headers(params?: Record<string, any>): Record<string, string> {
   return getMerchantHeaders(merchant, { ...params });

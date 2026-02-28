@@ -27,12 +27,14 @@ import * as dotenv from 'dotenv';
 import * as crypto from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { PrismaPg } from '@prisma/adapter-pg';
 import axios, { type AxiosInstance } from 'axios';
 import {
   type IncomingMessage,
   type ServerResponse,
   createServer,
 } from 'node:http';
+import { Pool } from 'pg';
 
 import { PrismaClient } from '@wtfstudios/db-client-game-gateway';
 
@@ -53,7 +55,7 @@ const MERCHANT_SECRET = process.env.MERCHANT_SECRET ?? 'demo_merchant_key';
 const GAME_ID = process.env.GAME_ID ?? '019c72d1-faa1-7646-a21a-2b9fb89cc73d';
 const PLAYER_ID = process.env.PLAYER_ID ?? 'player-sim-1';
 
-const WORKERS_PER_COMBO = Number(process.env.WORKERS_PER_COMBO) || 100;
+const WORKERS_PER_COMBO = Number(process.env.WORKERS_PER_COMBO) || 50;
 
 const WEB_PORT = 4200;
 const TARGET_RTP = 0.94;
@@ -74,7 +76,10 @@ const HTML_PAGE = fs
 
 // ─── Database ────────────────────────────────────────────────────────────────
 
-const prisma = new PrismaClient();
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL_GAME_GATEWAY,
+});
+const prisma = new PrismaClient({ adapter: new PrismaPg(pool) });
 
 interface DbStatsRow {
   event_type: string;
@@ -251,7 +256,7 @@ async function createAggregatorSession(): Promise<SessionInfo> {
 
   const response = await axios.post(`${AGGREGATOR_API_URL}/games/init`, body, {
     headers,
-    timeout: 10000,
+    timeout: 15000,
   });
 
   const launcherUrl = response.data.url as string;

@@ -1,6 +1,6 @@
 import { Injectable, Scope } from '@nestjs/common';
 
-import { Decimal } from '@prisma/client/runtime/library';
+import { Decimal } from '@prisma/client/runtime/client';
 
 import { DatabaseClient } from '../../../common/infrastructure/db-client/db-client';
 import { PrismaRepository } from '../../../common/infrastructure/db-client/prisma.repository';
@@ -50,7 +50,7 @@ export class JackpotPoolRepository
           game_id: gameId,
         },
       });
-      return JackpotPoolMapper.toDto(created)
+      return JackpotPoolMapper.toDto(created);
     }
 
     return row ? JackpotPoolMapper.toDto(row) : null;

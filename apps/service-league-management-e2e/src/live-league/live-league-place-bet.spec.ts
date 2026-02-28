@@ -1,10 +1,7 @@
-import { PrismaClient } from '@wtfstudios/db-client-league-management';
-
 import { API } from '../support/helpers/axios';
 import { fakeAggregatorHelper } from '../support/helpers/fake-aggregator-helper';
 import { fakeLegacyHelper } from '../support/helpers/fake-legacy-helper';
-
-const prisma = new PrismaClient();
+import { prisma } from '../support/helpers/prisma';
 
 // LIVE game ID from GameID enum
 const LIVE_GAME_ID = '019a5867-fb58-7b6f-b0b1-a14718db3085';

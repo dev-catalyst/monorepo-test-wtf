@@ -128,7 +128,7 @@ export class FakeMerchantAPI {
     if (!this.transactionHistory.has(playerId)) {
       this.transactionHistory.set(playerId, []);
     }
-    this.transactionHistory.get(playerId).push(request);
+    this.transactionHistory.get(playerId)?.push(request);
   }
 
   /**

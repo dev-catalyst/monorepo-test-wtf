@@ -1,9 +1,6 @@
-import { PrismaClient } from '@wtfstudios/db-client-aggregator';
-
 import { API } from '../support/helpers/axios';
+import { prisma } from '../support/helpers/prisma';
 import { liftAllActiveShutdownsViaApi } from '../support/helpers/shutdown-cleanup';
-
-const prisma = new PrismaClient();
 
 const ADMIN_API_KEY = process.env.ADMIN_API_KEY ?? 'admin-api-key';
 

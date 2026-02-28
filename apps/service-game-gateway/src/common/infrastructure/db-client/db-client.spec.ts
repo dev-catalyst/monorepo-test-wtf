@@ -1,10 +1,15 @@
+import { ConfigService } from '@nestjs/config';
+
 import { DatabaseClient } from './db-client.js';
 
 describe('DbClient', () => {
   let dbClient: DatabaseClient;
 
   beforeAll(() => {
-    dbClient = new DatabaseClient();
+    const configService = {
+      getOrThrow: jest.fn().mockReturnValue('postgresql://localhost:5432/test'),
+    } as unknown as ConfigService;
+    dbClient = new DatabaseClient(configService);
   });
 
   it('should connect to the database', async () => {
@@ -12,11 +17,6 @@ describe('DbClient', () => {
     await dbClient.$connect();
     expect(connect).toHaveBeenCalled();
   });
-
-  // it('should execute a query', async () => {
-  //   const result = await dbClient.$executeRaw`SELECT 1`;
-  //   expect(result).toEqual(1);
-  // });
 
   it('should disconnect from the database', async () => {
     const disconnect = jest.spyOn(dbClient, '$disconnect').mockResolvedValue();

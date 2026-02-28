@@ -1,16 +1,11 @@
 import { IntegrationErrorCode } from '@wtfstudios/common';
-import {
-  Game,
-  GameSession,
-  Merchant,
-  PrismaClient,
-} from '@wtfstudios/db-client-aggregator';
+import { Game, GameSession, Merchant } from '@wtfstudios/db-client-aggregator';
 
 import { API } from '../support/helpers/axios';
 import { fakeMerchantHelper } from '../support/helpers/fake-merchant-helper';
 import { getMerchantHeaders } from '../support/helpers/merchant-authentication';
+import { prisma } from '../support/helpers/prisma';
 
-const prisma = new PrismaClient();
 let merchant: Merchant;
 let testGame: Game;
 
@@ -79,20 +74,6 @@ describe('[Game Integration]', () => {
       expect(gameSession.currency).toBe('USD');
       expect(gameSession.status).toBe('INITIATED');
     });
-
-    it('should activate the game session', async () => {
-      // Simulate session activation (this would normally happen when the game loads)
-      await prisma.gameSession.update({
-        where: { id: gameSession.id },
-        data: { status: 'ACTIVE' },
-      });
-
-      // Verify session is now active
-      const updatedSession = await prisma.gameSession.findUnique({
-        where: { id: gameSession.id },
-      });
-      expect(updatedSession?.status).toBe('ACTIVE');
-    });
   });
 
   describe('Game Transactions', () => {
@@ -103,7 +84,7 @@ describe('[Game Integration]', () => {
       await fakeMerchantHelper.setPlayerBalance(playerId, 1000);
     });
 
-    it('should handle balance request and return player balance from merchant API', async () => {
+    it('should handle BALANCE request and return player balance from merchant API', async () => {
       const balanceRequest = {
         action: 'balance',
         session_id: gameSession.id,
@@ -120,7 +101,7 @@ describe('[Game Integration]', () => {
       expect(res.data.transaction_id).toBeDefined();
     });
 
-    it('should handle bet transaction and update balance via merchant API', async () => {
+    it('should handle BET transaction and update balance via merchant API', async () => {
       const betAmount = 100;
       const betRequest = {
         action: 'bet',
@@ -143,7 +124,7 @@ describe('[Game Integration]', () => {
       expect(playerState.balance).toBe(900);
     });
 
-    it('should handle win transaction and update balance via merchant API', async () => {
+    it('should handle WIN transaction and update balance via merchant API', async () => {
       const winAmount = 250;
       const winRequest = {
         action: 'win',
@@ -166,7 +147,7 @@ describe('[Game Integration]', () => {
       expect(playerState.balance).toBe(1250);
     });
 
-    it('should handle refund transaction and restore balance via merchant API', async () => {
+    it('should handle REFUND transaction and restore balance via merchant API', async () => {
       // First place a bet to have something to refund
       const betRequest = {
         action: 'bet',

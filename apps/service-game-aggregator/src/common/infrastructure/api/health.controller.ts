@@ -6,7 +6,6 @@ import {
   HealthCheckService,
   HealthIndicatorResult,
   MemoryHealthIndicator,
-  PrismaHealthIndicator,
 } from '@nestjs/terminus';
 
 import { DatabaseClient } from '../db-client/db-client';
@@ -18,7 +17,6 @@ export class HealthController {
     private readonly _databaseClient: DatabaseClient,
     private readonly _health: HealthCheckService,
     private readonly _memory: MemoryHealthIndicator,
-    private readonly _prismaHealthIndicator: PrismaHealthIndicator,
   ) {}
 
   @Get('health')
@@ -35,11 +33,10 @@ export class HealthController {
       }),
       () => this._memory.checkHeap('memory_heap', 1024 * 1024 * 1024),
       () => this._memory.checkRSS('memory_rss', 1024 * 1024 * 1024),
-      async (): Promise<HealthIndicatorResult> =>
-        await this._prismaHealthIndicator.pingCheck(
-          'prisma',
-          this._databaseClient,
-        ),
+      async (): Promise<HealthIndicatorResult> => {
+        await this._databaseClient.$queryRaw`SELECT 1`;
+        return { prisma: { status: 'up' } };
+      },
     ]);
   }
 }

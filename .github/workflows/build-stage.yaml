@@ -182,3 +182,4 @@ jobs:
           projects: service-game-aggregator service-game-gateway service-league-management web-game-integration
           version: ${{ needs.set-version.outputs.BUILD_VERSION }}-${{ needs.set-version.outputs.BUILD_REVISION }}
           environment: stage
+          ignore_missing: true

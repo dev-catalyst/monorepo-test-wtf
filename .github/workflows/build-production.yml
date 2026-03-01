@@ -87,3 +87,4 @@ jobs:
           projects: service-game-aggregator service-game-gateway service-league-management web-game-integration
           version: ${{ steps.set-version.outputs.VERSION }}
           environment: production
+          ignore_missing: true

@@ -49,6 +49,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Set version
+        id: set-version
+        run: echo "VERSION=$(jq '.["."]' -r .github/release-please-manifest.json)" >> "$GITHUB_OUTPUT"
       - name: Install Vercel CLI
         run: npm install -g vercel --ignore-scripts
       - name: Pull Vercel Environment Information
@@ -58,8 +61,29 @@ jobs:
       - name: Build Project Artifacts
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          SENTRY_RELEASE: ${{ steps.set-version.outputs.VERSION }}
         run: vercel build --target=production --token="$VERCEL_TOKEN"
       - name: Deploy Project Artifacts to Vercel
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: vercel deploy --prebuilt --target=production --token="$VERCEL_TOKEN"
+  sentry-release:
+    name: Create Sentry Release
+    needs: [ deployment, vercel ]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set version
+        id: set-version
+        run: echo "VERSION=$(jq '.["."]' -r .github/release-please-manifest.json)" >> "$GITHUB_OUTPUT"
+      - name: Create Sentry release
+        uses: getsentry/action-release@v3
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: wtfstudios
+        with:
+          projects: service-game-aggregator service-game-gateway service-league-management web-game-integration
+          version: ${{ steps.set-version.outputs.VERSION }}
+          environment: production

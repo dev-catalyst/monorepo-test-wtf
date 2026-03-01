@@ -441,7 +441,7 @@ async function runSimulation(
   const totalCombinations = models.length * riskLevels.length;
 
   // Phase 1: Create sessions in parallel with concurrency limit
-  const MAX_CONCURRENT = 10000;
+  const MAX_CONCURRENT = 100;
   const tasks: WorkerTask[] = [];
   const pendingTasks: {
     model: ModelType;

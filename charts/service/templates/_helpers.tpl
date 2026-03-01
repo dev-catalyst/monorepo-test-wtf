@@ -92,4 +92,6 @@ Define container env
   value: "{{ .Values.configuration.launcher.legacyBaseUrl }}"
 - name: GAME_RESULT_ENCRYPTION_KEY
   value: "OKGkUWqYTp9bOUiz"
+- name: SENTRY_RELEASE
+  value: {{ .Values.image.tag | default .Chart.AppVersion | quote }}
 {{- end }}

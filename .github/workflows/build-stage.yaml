@@ -164,3 +164,21 @@ jobs:
           name: service
           atomic: true
           timeout: 300s
+  sentry-release:
+    name: Create Sentry Release (Stage)
+    if: ${{ startsWith(github.head_ref, 'release-please--') }}
+    needs: [ set-version, deployment ]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Create Sentry release
+        uses: getsentry/action-release@v3
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: wtfstudios
+        with:
+          projects: service-game-aggregator service-game-gateway service-league-management web-game-integration
+          version: ${{ needs.set-version.outputs.BUILD_VERSION }}-${{ needs.set-version.outputs.BUILD_REVISION }}
+          environment: stage

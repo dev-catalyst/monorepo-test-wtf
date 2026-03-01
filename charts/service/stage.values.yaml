@@ -19,7 +19,7 @@ configuration:
   kafkaBrokers: b-1.wtfleagues.zeyi1g.c4.kafka.eu-north-1.amazonaws.com:9092,b-3.wtfleagues.zeyi1g.c4.kafka.eu-north-1.amazonaws.com:9092,b-2.wtfleagues.zeyi1g.c4.kafka.eu-north-1.amazonaws.com:9092
   nodeEnv: stage
   aggregator:
-    apiUrl: "https://aggregator.fanplay.gg/api/transactions/wtf"
+    apiUrl: "http://service-service-game-aggregator.service.svc.cluster.local/api/transactions/wtf"
   launcher:
     url: "https://launcher.fanplay.gg"
     legacyBaseUrl: "https://fanplay-staging.fly.dev/api/v1"

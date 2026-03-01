@@ -43,11 +43,11 @@ dotenv.config({ path: path.resolve(__dirname, '../../../../.env') });
 // ─── Configuration ───────────────────────────────────────────────────────────
 
 const GATEWAY_API_URL =
-  process.env.GATEWAY_API_URL ?? 'http://localhost:1380/gateway';
-// process.env.GATEWAY_API_URL ?? 'https://aggregator.fanplay.gg/gateway';
+  // process.env.GATEWAY_API_URL ?? 'http://localhost:1380/gateway';
+  process.env.GATEWAY_API_URL ?? 'https://aggregator.fanplay.gg/gateway';
 const AGGREGATOR_API_URL =
-  process.env.AGGREGATOR_API_URL ?? 'http://localhost:1180/api';
-// process.env.AGGREGATOR_API_URL ?? 'https://aggregator.fanplay.gg/api';
+  // process.env.AGGREGATOR_API_URL ?? 'http://localhost:1180/api';
+  process.env.AGGREGATOR_API_URL ?? 'https://aggregator.fanplay.gg/api';
 
 const MERCHANT_ID =
   process.env.MERCHANT_ID ?? '01f4d2b4-6d6e-4c3a-8b1e-1234567890ab';
@@ -78,6 +78,11 @@ const HTML_PAGE = fs
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL_GAME_GATEWAY,
+  ...(process.env.DATABASE_SSL && {
+    ssl: {
+      rejectUnauthorized: false,
+    },
+  }),
 });
 const prisma = new PrismaClient({ adapter: new PrismaPg(pool) });
 
@@ -373,11 +378,17 @@ async function runWorker(
           hash: session.hash,
           amount: betAmount,
         });
+        await new Promise((resolve) => {
+          setTimeout(resolve, Math.random() * 1000);
+        });
         await api.post('/wallet/event', {
           hash: session.hash,
           round_id: playRes.data.round_id,
           event_type: model,
           data: { risk_level: riskLevel },
+        });
+        await new Promise((resolve) => {
+          setTimeout(resolve, Math.random() * 2000);
         });
         await api.post('/wallet/end-round', {
           hash: session.hash,
@@ -441,7 +452,7 @@ async function runSimulation(
   const totalCombinations = models.length * riskLevels.length;
 
   // Phase 1: Create sessions in parallel with concurrency limit
-  const MAX_CONCURRENT = 100;
+  const MAX_CONCURRENT = 500;
   const tasks: WorkerTask[] = [];
   const pendingTasks: {
     model: ModelType;

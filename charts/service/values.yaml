@@ -46,7 +46,7 @@ deployments:
     hpa:
       enabled: true
       minReplicas: 2
-      maxReplicas: 4
+      maxReplicas: 32
       cpuUtilization: 80
       memoryUtilization: 80
     ingress:
@@ -65,7 +65,7 @@ deployments:
     hpa:
       enabled: true
       minReplicas: 2
-      maxReplicas: 4
+      maxReplicas: 32
       cpuUtilization: 80
       memoryUtilization: 80
     ingress:
@@ -84,7 +84,7 @@ deployments:
     hpa:
       enabled: true
       minReplicas: 2
-      maxReplicas: 4
+      maxReplicas: 32
       cpuUtilization: 80
       memoryUtilization: 80
     ingress:

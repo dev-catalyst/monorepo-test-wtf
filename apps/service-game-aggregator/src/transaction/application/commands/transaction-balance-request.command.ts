@@ -35,6 +35,10 @@ export class TransactionBalanceRequestCommand
   >
   implements ITransactionBalanceRequestCommand
 {
+  private _preTxResult!:
+    | TransactionBalanceRequestCommandOutput
+    | TransactionFailedRequestOutput;
+
   constructor(
     @Inject(ServiceToken.HTTP_WEBHOOK_SERVICE)
     private readonly _httpWebhookService: IHttpWebhookService,
@@ -46,10 +50,15 @@ export class TransactionBalanceRequestCommand
     super();
   }
 
-  protected async implementation(): Promise<
+  override async execute(
+    input: TransactionBalanceRequestCommandInput,
+  ): Promise<
     TransactionBalanceRequestCommandOutput | TransactionFailedRequestOutput
   > {
-    const { merchantId, transaction } = this._input;
+    this._input = input;
+    const { merchantId, transaction } = input;
+
+    // Phase 1: Pre-transaction — DB reads + HTTP webhook call
 
     const gameSession = await this._dbContext.gameSessionRepository.get({
       merchantId,
@@ -57,9 +66,10 @@ export class TransactionBalanceRequestCommand
     });
 
     if (gameSession?.isDemo) {
-      return this._getDemoGameBalanceQuery.execute({
+      this._preTxResult = await this._getDemoGameBalanceQuery.execute({
         transaction,
       });
+      return await super.execute(input);
     }
 
     // Handle regular mode with merchant webhook
@@ -94,18 +104,34 @@ export class TransactionBalanceRequestCommand
       };
     }
 
+    this._preTxResult = {
+      balance: data.balance,
+    };
+
+    // Phase 2: Transaction — fast DB-only operations via super.execute()
+    return await super.execute(input);
+  }
+
+  protected async implementation(): Promise<
+    TransactionBalanceRequestCommandOutput | TransactionFailedRequestOutput
+  > {
+    const { transaction } = this._input;
+    const result = this._preTxResult;
+
+    if ('error_code' in result) {
+      return result;
+    }
+
     await this._sessionActivityService.logActivity(
       transaction.sessionId,
       GameSessionActivityType.BALANCE_CHECKED,
       {
-        balance: data.balance,
+        balance: result.balance,
         currency: transaction.currency,
         playerId: transaction.playerId,
       },
     );
 
-    return {
-      balance: data.balance,
-    };
+    return result;
   }
 }

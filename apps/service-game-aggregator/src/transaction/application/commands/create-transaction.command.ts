@@ -5,7 +5,6 @@ import { IsEnum } from 'class-validator';
 
 import {
   ApiErrorCode,
-  // BusinessLogicException,
   InternalServerException,
   ResourceNotFoundException,
 } from '@wtfstudios/common';
@@ -17,7 +16,6 @@ import {
   SESSION_TIMEOUT_MS,
 } from '../../../common/application/session.config';
 import { CommandToken, DIToken } from '../../../common/di-tokens';
-// import { GameSessionStatus } from '../../../game/domain/enums/game-session.enum';
 import { Transaction } from '../../domain/entities/transaction.entity';
 import { GameClient } from '../../domain/enums/game-client.enum';
 import { TransactionAction } from '../../domain/enums/transaction-action.enum';
@@ -72,6 +70,8 @@ export class CreateTransactionCommand
   implements ICreateTransactionCommand
 {
   private readonly _logger = new Logger(CreateTransactionCommand.name);
+  private _formattedResponse!: CreateTransactionCommandOutput;
+  private _gameSessionId!: string;
 
   constructor(
     @Inject(DIToken.GAME_CLIENT_FACTORY)
@@ -90,8 +90,15 @@ export class CreateTransactionCommand
     super();
   }
 
-  protected async implementation(): Promise<CreateTransactionCommandOutput> {
-    const { headers, gameClientName, request } = this._input;
+  override async execute(
+    input: CreateTransactionCommandInput,
+  ): Promise<CreateTransactionCommandOutput> {
+    this._input = input;
+
+    // Phase 1: Pre-transaction — validate, create records, and call
+    // sub-commands (which make HTTP webhook calls) outside the Prisma
+    // interactive transaction to avoid timeout on slow merchant webhooks.
+    const { headers, gameClientName, request } = input;
 
     const gameAdapter = this._gameClientFactory.getAdapter(gameClientName);
 
@@ -111,15 +118,6 @@ export class CreateTransactionCommand
         `No game session record found for ID ${gameSessionId}`,
       );
     }
-
-    // TODO: Decide if we want to allow transactions for non-active sessions (e.g. for processing wins after session is closed, or allowing bets to be placed while session is being closed)
-    // if (gameSession.status !== GameSessionStatus.ACTIVE) {
-    //   throw new BusinessLogicException(
-    //     ApiErrorCode.GAME_SESSION_NOT_ACTIVE,
-    //     `Game session with ID ${gameSessionId} is not active`,
-    //     `Game session status is '${gameSession.status}' (expected 'ACTIVE') for ID ${gameSessionId}`,
-    //   );
-    // }
 
     const transaction = await this._dbContext.transactionRepository.create(
       new Transaction({
@@ -185,15 +183,26 @@ export class CreateTransactionCommand
       );
     }
 
+    this._formattedResponse = gameAdapter.transformResponse({
+      transaction,
+      response,
+    });
+    this._gameSessionId = gameSessionId;
+
+    // Phase 2: Transaction — only fast operations (job queue) run inside the tx
+    return await super.execute(input);
+  }
+
+  protected async implementation(): Promise<CreateTransactionCommandOutput> {
     await this._jobQueue.add(
       SESSION_EXPIRY_JOB,
-      { sessionId: gameSessionId },
+      { sessionId: this._gameSessionId },
       {
         delay: SESSION_TIMEOUT_MS,
-        jobId: `${SESSION_EXPIRY_JOB}-${gameSessionId}`,
+        jobId: `${SESSION_EXPIRY_JOB}-${this._gameSessionId}`,
       },
     );
 
-    return gameAdapter.transformResponse({ transaction, response });
+    return this._formattedResponse;
   }
 }

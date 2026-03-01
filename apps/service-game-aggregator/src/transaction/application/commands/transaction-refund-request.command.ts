@@ -38,6 +38,11 @@ export class TransactionRefundRequestCommand
   >
   implements ITransactionRefundRequestCommand
 {
+  private _preTxResult!:
+    | TransactionRefundRequestCommandOutput
+    | TransactionFailedRequestOutput;
+  private _betTransactionAmount!: number;
+
   constructor(
     @Inject(ServiceToken.HTTP_WEBHOOK_SERVICE)
     private readonly _httpWebhookService: IHttpWebhookService,
@@ -49,10 +54,15 @@ export class TransactionRefundRequestCommand
     super();
   }
 
-  protected async implementation(): Promise<
+  override async execute(
+    input: TransactionRefundRequestCommandInput,
+  ): Promise<
     TransactionRefundRequestCommandOutput | TransactionFailedRequestOutput
   > {
-    const { transaction, merchantId } = this._input;
+    this._input = input;
+    const { transaction, merchantId } = input;
+
+    // Phase 1: Pre-transaction — DB reads + HTTP webhook call
 
     const gameSession = await this._dbContext.gameSessionRepository.get({
       merchantId,
@@ -74,11 +84,14 @@ export class TransactionRefundRequestCommand
       ]);
     }
 
-    // Handle demo mode balance calculation locally
+    this._betTransactionAmount = betTransaction.amount;
+
+    // Handle demo mode balance calculation locally (DB-only, no HTTP)
     if (gameSession?.isDemo) {
-      return this._getDemoGameBalanceQuery.execute({
+      this._preTxResult = await this._getDemoGameBalanceQuery.execute({
         transaction,
       });
+      return await super.execute(input);
     }
 
     const merchant = await this._dbContext.merchantRepository.get({
@@ -119,24 +132,40 @@ export class TransactionRefundRequestCommand
       };
     }
 
+    this._preTxResult = {
+      balance: data.balance,
+      transactionId: data.transaction_id,
+    };
+
+    // Phase 2: Transaction — fast DB-only operations via super.execute()
+    return await super.execute(input);
+  }
+
+  protected async implementation(): Promise<
+    TransactionRefundRequestCommandOutput | TransactionFailedRequestOutput
+  > {
+    const { transaction } = this._input;
+    const result = this._preTxResult;
+
+    if ('error_code' in result) {
+      return result;
+    }
+
     await this._sessionActivityService.logActivity(
       transaction.sessionId,
       GameSessionActivityType.REFUND_PROCESSED,
       {
-        transactionId: data.transaction_id,
-        amount: betTransaction.amount,
+        transactionId: result.transactionId,
+        amount: this._betTransactionAmount,
         currency: transaction.currency,
         roundId: transaction.roundId,
         gameId: transaction.gameId,
         playerId: transaction.playerId,
-        betTransactionId: betTransaction.transactionId,
-        balance: data.balance,
+        betTransactionId: transaction.betTransactionId,
+        balance: result.balance,
       },
     );
 
-    return {
-      balance: data.balance,
-      transactionId: data.transaction_id,
-    };
+    return result;
   }
 }

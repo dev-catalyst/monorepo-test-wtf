@@ -73,6 +73,7 @@ describe('HttpWebhookService', () => {
             'x-nonce': '6d6f636b65646279746573313233343536',
             'x-sign': 'mocked-signature',
           },
+          timeout: 3_000,
         },
       );
 
@@ -207,6 +208,7 @@ describe('HttpWebhookService', () => {
             'x-nonce': '6d6f636b65646279746573313233343536',
             'x-sign': 'mocked-signature',
           },
+          timeout: 3_000,
         },
       );
     });
@@ -399,6 +401,7 @@ describe('HttpWebhookService', () => {
             'x-nonce': realNonce,
             'x-sign': expectedSignature,
           },
+          timeout: 3_000,
         },
       );
 

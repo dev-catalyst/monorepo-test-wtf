@@ -36,6 +36,10 @@ export class TransactionBetRequestCommand
   >
   implements ITransactionBetRequestCommand
 {
+  private _preTxResult!:
+    | TransactionBetRequestCommandOutput
+    | TransactionFailedRequestOutput;
+
   constructor(
     @Inject(ServiceToken.HTTP_WEBHOOK_SERVICE)
     private readonly _httpWebhookService: IHttpWebhookService,
@@ -47,21 +51,26 @@ export class TransactionBetRequestCommand
     super();
   }
 
-  protected async implementation(): Promise<
+  override async execute(
+    input: TransactionBetRequestCommandInput,
+  ): Promise<
     TransactionBetRequestCommandOutput | TransactionFailedRequestOutput
   > {
-    const { merchantId, transaction } = this._input;
+    this._input = input;
+    const { merchantId, transaction } = input;
 
+    // Phase 1: Pre-transaction — DB reads + HTTP webhook call
     const gameSession = await this._dbContext.gameSessionRepository.get({
       merchantId,
       gameSessionId: transaction.sessionId,
     });
 
-    // Handle demo mode balance calculation locally
+    // Handle demo mode balance calculation locally (DB-only, no HTTP)
     if (gameSession?.isDemo) {
-      return this._getDemoGameBalanceQuery.execute({
+      this._preTxResult = await this._getDemoGameBalanceQuery.execute({
         transaction,
       });
+      return await super.execute(input);
     }
 
     // Handle regular mode with merchant webhook
@@ -102,23 +111,39 @@ export class TransactionBetRequestCommand
       };
     }
 
+    this._preTxResult = {
+      balance: data.balance,
+      transactionId: data.transaction_id,
+    };
+
+    // Phase 2: Transaction — fast DB-only operations via super.execute()
+    return await super.execute(input);
+  }
+
+  protected async implementation(): Promise<
+    TransactionBetRequestCommandOutput | TransactionFailedRequestOutput
+  > {
+    const { transaction } = this._input;
+    const result = this._preTxResult;
+
+    if ('error_code' in result) {
+      return result;
+    }
+
     await this._sessionActivityService.logActivity(
       transaction.sessionId,
       GameSessionActivityType.BET_PLACED,
       {
-        transactionId: data.transaction_id,
+        transactionId: result.transactionId,
         amount: transaction.amount,
         currency: transaction.currency,
         roundId: transaction.roundId,
         gameId: transaction.gameId,
         playerId: transaction.playerId,
-        balance: data.balance,
+        balance: result.balance,
       },
     );
 
-    return {
-      balance: data.balance,
-      transactionId: data.transaction_id,
-    };
+    return result;
   }
 }

@@ -18,7 +18,10 @@ export class HttpWebhookService implements IHttpWebhookService {
     const headers = this.generateSignature(merchant, query);
 
     try {
-      return await axios.post(merchant.webhookUrl, query, { headers });
+      return await axios.post(merchant.webhookUrl, query, {
+        headers,
+        timeout: 3_000,
+      });
     } catch (e) {
       const errorData = (e as AxiosError).response?.data;
       this._logger.warn(

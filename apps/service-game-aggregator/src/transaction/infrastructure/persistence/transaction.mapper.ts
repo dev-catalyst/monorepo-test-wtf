@@ -13,6 +13,10 @@ import TransactionUpdateInput = Prisma.TransactionUpdateInput;
 
 export class TransactionMapper {
   static toDto(entity: TransactionEntity): Transaction {
+    if (!entity) {
+      throw new Error('TransactionMapper.toDto: received null entity');
+    }
+
     const {
       id,
       action,
@@ -72,9 +76,9 @@ export class TransactionMapper {
       ...(roundId && { round_id: roundId }),
       ...(sessionId && { session_id: sessionId }),
       ...(externalSessionId && { external_session_id: externalSessionId }),
-      ...{
-        external_transaction_id: externalTransactionId || '',
-      },
+      ...(externalTransactionId !== undefined && {
+        external_transaction_id: externalTransactionId,
+      }),
     };
   }
 

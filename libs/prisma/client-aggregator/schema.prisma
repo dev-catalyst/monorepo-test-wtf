@@ -105,6 +105,7 @@ model Transaction {
   @@index([game_id], name: "idx_transaction_game_id")
   @@index([session_id], name: "idx_transaction_session_id")
   @@index([player_id], name: "idx_transaction_player_id")
+  @@index([round_id], name: "idx_transaction_round_id")
   @@map("transactions")
 }
 

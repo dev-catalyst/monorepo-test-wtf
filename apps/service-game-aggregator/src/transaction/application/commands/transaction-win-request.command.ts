@@ -38,6 +38,10 @@ export class TransactionWinRequestCommand
   >
   implements ITransactionWinRequestCommand
 {
+  private _preTxResult!:
+    | TransactionWinRequestCommandOutput
+    | TransactionFailedRequestOutput;
+
   constructor(
     @Inject(ServiceToken.HTTP_WEBHOOK_SERVICE)
     private readonly _httpWebhookService: IHttpWebhookService,
@@ -49,12 +53,16 @@ export class TransactionWinRequestCommand
     super();
   }
 
-  protected async implementation(): Promise<
+  override async execute(
+    input: TransactionWinRequestCommandInput,
+  ): Promise<
     TransactionWinRequestCommandOutput | TransactionFailedRequestOutput
   > {
-    const { transaction, merchantId } = this._input;
+    this._input = input;
+    const { transaction, merchantId } = input;
 
-    // Get the game session to check if it's demo mode
+    // Phase 1: Pre-transaction — DB reads + HTTP webhook call
+
     const gameSession = await this._dbContext.gameSessionRepository.get({
       gameSessionId: transaction.sessionId,
     });
@@ -74,11 +82,12 @@ export class TransactionWinRequestCommand
       ]);
     }
 
-    // Handle demo mode balance calculation locally
+    // Handle demo mode balance calculation locally (DB-only, no HTTP)
     if (gameSession?.isDemo) {
-      return this._getDemoGameBalanceQuery.execute({
+      this._preTxResult = await this._getDemoGameBalanceQuery.execute({
         transaction,
       });
+      return await super.execute(input);
     }
 
     // Handle regular mode with merchant webhook
@@ -119,24 +128,40 @@ export class TransactionWinRequestCommand
       };
     }
 
+    this._preTxResult = {
+      balance: data.balance,
+      transactionId: data.transaction_id,
+    };
+
+    // Phase 2: Transaction — fast DB-only operations via super.execute()
+    return await super.execute(input);
+  }
+
+  protected async implementation(): Promise<
+    TransactionWinRequestCommandOutput | TransactionFailedRequestOutput
+  > {
+    const { transaction } = this._input;
+    const result = this._preTxResult;
+
+    if ('error_code' in result) {
+      return result;
+    }
+
     await this._sessionActivityService.logActivity(
       transaction.sessionId,
       GameSessionActivityType.WIN_PROCESSED,
       {
-        transactionId: data.transaction_id,
+        transactionId: result.transactionId,
         amount: transaction.amount,
         currency: transaction.currency,
         roundId: transaction.roundId,
         gameId: transaction.gameId,
         playerId: transaction.playerId,
         betTransactionId: transaction.betTransactionId,
-        balance: data.balance,
+        balance: result.balance,
       },
     );
 
-    return {
-      balance: data.balance,
-      transactionId: data.transaction_id,
-    };
+    return result;
   }
 }

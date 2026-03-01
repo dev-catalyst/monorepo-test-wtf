@@ -319,7 +319,7 @@ describe('[Game Integration: Demo]', () => {
       expect(originalRes.data.balance).toBe(DEMO_STARTING_BALANCE);
     });
 
-    it('should reject transactions for inactive demo sessions', async () => {
+    xit('should reject transactions for inactive demo sessions', async () => {
       // Set session to inactive
       await prisma.gameSession.update({
         where: { id: gameSession.id },

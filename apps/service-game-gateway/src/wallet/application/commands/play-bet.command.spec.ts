@@ -20,7 +20,11 @@ describe('PlayBetCommand', () => {
     invalidate: jest.Mock;
   };
   let mockDbContext: {
-    gameRoundRepository: { create: jest.Mock; update: jest.Mock };
+    gameRoundRepository: {
+      create: jest.Mock;
+      get: jest.Mock;
+      update: jest.Mock;
+    };
     startTransaction: jest.Mock;
     commitTransaction: jest.Mock;
     rollbackTransaction: jest.Mock;
@@ -51,7 +55,11 @@ describe('PlayBetCommand', () => {
           ...round,
           gameRoundId: 'round-123',
         })),
-        update: jest.fn(),
+        get: jest.fn().mockResolvedValue({
+          gameRoundId: 'round-123',
+          status: GameRoundStatus.INITIALIZED,
+        }),
+        update: jest.fn().mockResolvedValue(undefined),
       },
       startTransaction: jest.fn(),
       commitTransaction: jest.fn(),
@@ -307,13 +315,56 @@ describe('PlayBetCommand', () => {
     });
   });
 
-  it('should rollback transaction on aggregator failure', async () => {
+  it('should cancel round and not start transaction when aggregator fails', async () => {
     mockHttpService.post.mockRejectedValue(new Error('Network error'));
 
     await expect(
       command.execute({ amount: 50, hash: 'test-hash' }),
     ).rejects.toThrow();
 
+    expect(mockDbContext.startTransaction).not.toHaveBeenCalled();
+    expect(mockDbContext.gameRoundRepository.update).toHaveBeenCalledWith({
+      gameRoundId: 'round-123',
+      status: GameRoundStatus.CANCELED,
+    });
+  });
+
+  it('should cancel round when aggregator returns error response', async () => {
+    mockHttpService.post.mockResolvedValue({
+      status: 'error',
+      error_code: 'INSUFFICIENT_FUNDS',
+      error_description: 'Not enough balance',
+    });
+
+    await expect(
+      command.execute({ amount: 50, hash: 'test-hash' }),
+    ).rejects.toThrow();
+
+    expect(mockDbContext.gameRoundRepository.update).toHaveBeenCalledWith({
+      gameRoundId: 'round-123',
+      status: GameRoundStatus.CANCELED,
+    });
+  });
+
+  it('should rollback transaction and cancel round when DB update fails', async () => {
+    mockHttpService.post.mockResolvedValue({
+      status: 'success',
+      balance: 9500,
+      transaction_id: 'tx-abc',
+    });
+    mockDbContext.gameRoundRepository.get.mockResolvedValue({
+      gameRoundId: 'round-123',
+      status: GameRoundStatus.INITIALIZED,
+    });
+    mockDbContext.gameRoundRepository.update
+      .mockRejectedValueOnce(new Error('DB write failed'))
+      .mockResolvedValueOnce(undefined);
+
+    await expect(
+      command.execute({ amount: 50, hash: 'test-hash' }),
+    ).rejects.toThrow();
+
+    expect(mockDbContext.startTransaction).toHaveBeenCalled();
     expect(mockDbContext.rollbackTransaction).toHaveBeenCalled();
   });
 });

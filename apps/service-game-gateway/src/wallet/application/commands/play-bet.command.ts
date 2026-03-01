@@ -86,6 +86,9 @@ export class PlayBetCommand
   extends Command<PlayBetCommandInput, PlayBetCommandOutput>
   implements IPlayBetCommand
 {
+  private _aggregatorResponse!: BetResponse;
+  private _createdRoundId!: string;
+
   constructor(
     @Inject(DIToken.HTTP_SERVICE)
     private readonly _httpService: IHttpService,
@@ -98,8 +101,13 @@ export class PlayBetCommand
     super();
   }
 
-  protected async implementation(): Promise<PlayBetCommandOutput> {
-    const { amount } = this._input;
+  override async execute(
+    input: PlayBetCommandInput,
+  ): Promise<PlayBetCommandOutput> {
+    // Phase 1: Pre-transaction — validate, create round, and call aggregator
+    // outside the Prisma interactive transaction to avoid timeout on slow
+    // HTTP calls.
+    const { amount } = input;
     const { currency, gameId, merchantId, playerId, sessionId } =
       this._sessionContext;
 
@@ -113,7 +121,6 @@ export class PlayBetCommand
     }
 
     // Validate amount is within safe conversion range
-    // AmountConverter.toAPI will throw if amount exceeds MAX_SAFE_AMOUNT
     try {
       AmountConverter.toAPI(amount);
     } catch (error) {
@@ -135,89 +142,129 @@ export class PlayBetCommand
 
     gameRound = await this._dbContext.gameRoundRepository.create(gameRound);
 
-    // Prepare request to aggregator
-    const gameAggregatorUrl = this._configService.getOrThrow<string>(
-      'GAME_AGGREGATOR_URL',
-    );
-
-    const request: BetRequest = {
-      action: 'BET',
-      amount,
-      session_id: sessionId,
-      round_id: gameRound.gameRoundId,
-    };
-
-    let response: BetResponse;
     try {
-      response = await this._httpService.post<BetResponse>(
-        gameAggregatorUrl,
-        request,
+      const gameAggregatorUrl = this._configService.getOrThrow<string>(
+        'GAME_AGGREGATOR_URL',
       );
+
+      const request: BetRequest = {
+        action: 'BET',
+        amount,
+        session_id: sessionId,
+        round_id: gameRound.gameRoundId,
+      };
+
+      let response: BetResponse;
+      try {
+        response = await this._httpService.post<BetResponse>(
+          gameAggregatorUrl,
+          request,
+        );
+      } catch (error) {
+        if (error instanceof BusinessLogicException) {
+          throw error;
+        }
+        throw new BusinessLogicException(
+          ApiErrorCode.INTERNAL_SERVICE_ERROR,
+          'Failed to place bet due to communication error with game integration service',
+          `HTTP request failed: ${(error as Error).message}`,
+        );
+      }
+
+      if (!response || typeof response !== 'object') {
+        throw new BusinessLogicException(
+          ApiErrorCode.INTERNAL_SERVICE_ERROR,
+          'Invalid response format from game integration service',
+          'Response is not a valid object',
+        );
+      }
+
+      if (response.status === 'error' || response.error_code) {
+        const errorCode = response.error_code || 'UNKNOWN';
+        const errorDescription =
+          response.error_description || 'Unknown error from merchant';
+
+        switch (errorCode) {
+          case 'INSUFFICIENT_FUNDS':
+            throw new BusinessLogicException(
+              ApiErrorCode.INSUFFICIENT_BALANCE,
+              'Insufficient balance to place bet',
+              `Required: ${amount}, ${errorDescription}`,
+            );
+
+          case 'PLAYER_BLOCKED':
+            throw new BusinessLogicException(
+              ApiErrorCode.PLAYER_BLOCKED,
+              'Player is blocked or restricted',
+              errorDescription,
+            );
+
+          case 'INTERNAL_ERROR':
+            throw new BusinessLogicException(
+              ApiErrorCode.BET_REJECTED_BY_MERCHANT,
+              'Bet rejected by merchant',
+              `Merchant error: ${errorDescription}`,
+            );
+
+          default:
+            throw new BusinessLogicException(
+              ApiErrorCode.BET_REJECTED_BY_MERCHANT,
+              'Bet rejected by merchant',
+              `Error code: ${errorCode}, ${errorDescription}`,
+            );
+        }
+      }
+
+      // Store results for the transactional phase
+      this._aggregatorResponse = response;
+      this._createdRoundId = gameRound.gameRoundId;
+
+      // Phase 2: Transaction — only fast DB operations run inside the tx
+      return await super.execute(input);
     } catch (error) {
-      if (error instanceof BusinessLogicException) {
-        throw error;
-      }
+      // Cancel the orphaned round before propagating the error
+      await this._dbContext.gameRoundRepository
+        .update({
+          gameRoundId: gameRound.gameRoundId,
+          status: GameRoundStatus.CANCELED,
+        })
+        .catch(() => {
+          // Best-effort cleanup — don't mask the original error
+        });
+      throw error;
+    }
+  }
+
+  protected async implementation(): Promise<PlayBetCommandOutput> {
+    // Re-validate inside transaction to guard against concurrent requests
+    const gameRound = await this._dbContext.gameRoundRepository.get({
+      gameRoundId: this._createdRoundId,
+    });
+
+    if (!gameRound) {
       throw new BusinessLogicException(
-        ApiErrorCode.INTERNAL_SERVICE_ERROR,
-        'Failed to place bet due to communication error with game integration service',
-        `HTTP request failed: ${(error as Error).message}`,
+        ApiErrorCode.INVALID_ROUND_STATUS,
+        'Round not found',
+        `Round ${this._createdRoundId} was not found`,
       );
     }
 
-    // Validate response structure
-    if (!response || typeof response !== 'object') {
+    if (gameRound.status !== GameRoundStatus.INITIALIZED) {
       throw new BusinessLogicException(
-        ApiErrorCode.INTERNAL_SERVICE_ERROR,
-        'Invalid response format from game integration service',
-        'Response is not a valid object',
+        ApiErrorCode.INVALID_ROUND_STATUS,
+        'Invalid round status',
+        `Round ${this._createdRoundId} is no longer in ${GameRoundStatus.INITIALIZED} status`,
       );
-    }
-
-    // Check for error in response
-    if (response.status === 'error' || response.error_code) {
-      const errorCode = response.error_code || 'UNKNOWN';
-      const errorDescription =
-        response.error_description || 'Unknown error from merchant';
-
-      switch (errorCode) {
-        case 'INSUFFICIENT_FUNDS':
-          throw new BusinessLogicException(
-            ApiErrorCode.INSUFFICIENT_BALANCE,
-            'Insufficient balance to place bet',
-            `Required: ${amount}, ${errorDescription}`,
-          );
-
-        case 'PLAYER_BLOCKED':
-          throw new BusinessLogicException(
-            ApiErrorCode.PLAYER_BLOCKED,
-            'Player is blocked or restricted',
-            errorDescription,
-          );
-
-        case 'INTERNAL_ERROR':
-          throw new BusinessLogicException(
-            ApiErrorCode.BET_REJECTED_BY_MERCHANT,
-            'Bet rejected by merchant',
-            `Merchant error: ${errorDescription}`,
-          );
-
-        default:
-          throw new BusinessLogicException(
-            ApiErrorCode.BET_REJECTED_BY_MERCHANT,
-            'Bet rejected by merchant',
-            `Error code: ${errorCode}, ${errorDescription}`,
-          );
-      }
     }
 
     await this._dbContext.gameRoundRepository.update({
-      gameRoundId: gameRound.gameRoundId,
+      gameRoundId: this._createdRoundId,
       status: GameRoundStatus.WAGERED,
     });
 
-    const balance = response.balance || 0;
+    const balance = this._aggregatorResponse.balance || 0;
 
-    // Populate balance cache with fresh value from aggregator
+    const { playerId, merchantId, currency } = this._sessionContext;
     await this._balanceCache.setBalance(
       playerId,
       merchantId,
@@ -225,11 +272,10 @@ export class PlayBetCommand
       balance,
     );
 
-    // Success response
     return {
       balance,
-      transaction_id: response.transaction_id || '',
-      round_id: gameRound.gameRoundId,
+      transaction_id: this._aggregatorResponse.transaction_id || '',
+      round_id: this._createdRoundId,
     };
   }
 }

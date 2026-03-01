@@ -13,7 +13,7 @@ export class DatabaseClient
   constructor(configService: ConfigService) {
     const adapter = new PrismaPg({
       connectionString: configService.getOrThrow<string>('DATABASE_URL_LEAGUE'),
-      ...(configService.getOrThrow<string>('DATABASE_SSL') && {
+      ...(configService.get<string>('DATABASE_SSL') && {
         ssl: {
           rejectUnauthorized: false,
         },

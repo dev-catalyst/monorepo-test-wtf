@@ -113,6 +113,9 @@ export class FakeAggregatorServer {
             case 'simulateError':
               fakeAggregatorAPI.simulateError(params.errorType || null);
               break;
+            case 'simulateDelay':
+              fakeAggregatorAPI.simulateDelay(params.delayMs ?? 0);
+              break;
             default:
               throw new Error(`Unknown config action: ${action}`);
           }

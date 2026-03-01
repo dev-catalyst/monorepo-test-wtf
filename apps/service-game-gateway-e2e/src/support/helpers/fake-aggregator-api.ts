@@ -72,6 +72,7 @@ export class FakeAggregatorAPI {
     | 'INTERNAL_ERROR'
     | 'INVALID_SESSION'
     | null = null;
+  private delayMs = 0;
 
   constructor(defaultBalance = 10000) {
     this.defaultBalance = defaultBalance;
@@ -103,6 +104,19 @@ export class FakeAggregatorAPI {
   ): void {
     this.enableErrorSimulation = errorType !== null;
     this.errorType = errorType;
+  }
+
+  /**
+   * Set artificial delay for responses (in milliseconds)
+   */
+  simulateDelay(ms: number): void {
+    this.delayMs = ms;
+  }
+
+  private async applyDelay(): Promise<void> {
+    if (this.delayMs > 0) {
+      await new Promise((resolve) => setTimeout(resolve, this.delayMs));
+    }
   }
 
   /**
@@ -261,6 +275,8 @@ export class FakeAggregatorAPI {
   async processRequest(
     request: AggregatorRequest,
   ): Promise<AggregatorResponse> {
+    await this.applyDelay();
+
     switch (request.action) {
       case 'BALANCE':
         return this.handleBalance(request);
@@ -293,6 +309,7 @@ export class FakeAggregatorAPI {
     this.transactionHistory.clear();
     this.enableErrorSimulation = false;
     this.errorType = null;
+    this.delayMs = 0;
   }
 }
 

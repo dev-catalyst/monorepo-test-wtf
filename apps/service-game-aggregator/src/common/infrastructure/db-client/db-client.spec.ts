@@ -8,6 +8,7 @@ describe('DbClient', () => {
   beforeAll(() => {
     const configService = {
       getOrThrow: jest.fn().mockReturnValue('postgresql://localhost:5432/test'),
+      get: jest.fn().mockReturnValue(null),
     } as unknown as ConfigService;
     dbClient = new DatabaseClient(configService);
   });

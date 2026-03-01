@@ -7,7 +7,6 @@ import {
   Logger,
 } from '@nestjs/common';
 
-import * as Sentry from '@sentry/node';
 import { SentryExceptionCaptured } from '@sentry/nestjs';
 import { Request, Response } from 'express';
 
@@ -60,14 +59,6 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     if (exception instanceof HttpException) {
       return this.handleHttpException(exception);
     }
-
-    Sentry.captureException({
-      message: exception.message,
-      stack: exception.stack,
-      extra: {
-        request,
-      },
-    });
 
     return this.handleGenericException();
   }

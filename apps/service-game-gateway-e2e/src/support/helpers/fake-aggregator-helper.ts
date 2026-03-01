@@ -31,6 +31,13 @@ export const fakeAggregatorHelper = {
     });
   },
 
+  async simulateDelay(delayMs: number): Promise<void> {
+    await client.post('/test-config', {
+      action: 'simulateDelay',
+      delayMs,
+    });
+  },
+
   async getTestState(sessionId?: string): Promise<{
     sessionId?: string;
     balance?: number;

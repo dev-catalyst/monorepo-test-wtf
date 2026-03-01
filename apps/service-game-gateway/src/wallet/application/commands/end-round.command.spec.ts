@@ -304,7 +304,7 @@ describe('EndRoundCommand', () => {
     ).rejects.toBe(ble);
   });
 
-  it('should rollback transaction on failure', async () => {
+  it('should not start transaction when HTTP call fails', async () => {
     const gameRound = makeGameRound();
     mockDbContext.gameRoundRepository.get.mockResolvedValue(gameRound);
     mockHttpService.post.mockRejectedValue(new Error('Network error'));
@@ -313,6 +313,27 @@ describe('EndRoundCommand', () => {
       command.execute({ round_id: 'round-123', hash: 'test-hash' }),
     ).rejects.toThrow();
 
+    expect(mockDbContext.startTransaction).not.toHaveBeenCalled();
+  });
+
+  it('should rollback transaction when DB update fails', async () => {
+    const gameRound = makeGameRound();
+    mockDbContext.gameRoundRepository.get.mockResolvedValue(gameRound);
+    mockHttpService.post.mockResolvedValue({
+      status: 'success',
+      balance: 10100,
+      transaction_id: 'tx-win-1',
+      round_id: 'round-123',
+    });
+    mockDbContext.gameRoundRepository.update.mockRejectedValue(
+      new Error('DB write failed'),
+    );
+
+    await expect(
+      command.execute({ round_id: 'round-123', hash: 'test-hash' }),
+    ).rejects.toThrow();
+
+    expect(mockDbContext.startTransaction).toHaveBeenCalled();
     expect(mockDbContext.rollbackTransaction).toHaveBeenCalled();
   });
 });

@@ -10,6 +10,7 @@ import { randomUUID } from 'node:crypto';
 import {
   GlobalExceptionFilter,
   LoggingInterceptor,
+  MetricsInterceptor,
   MetricsModule,
   SecurityService,
 } from '@wtfstudios/common';
@@ -79,6 +80,10 @@ import { SessionContext } from './infrastructure/services/session-context.servic
         return new LoggingInterceptor(securityService);
       },
       inject: [SecurityService],
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: MetricsInterceptor,
     },
     {
       provide: APP_FILTER,

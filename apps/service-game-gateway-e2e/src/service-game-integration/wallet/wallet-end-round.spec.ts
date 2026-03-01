@@ -79,6 +79,33 @@ describe('[POST /wallet/end-round]', () => {
     }
   });
 
+  it('should succeed when aggregator responds slowly (no transaction timeout)', async () => {
+    const sessionData = validSessionData();
+    const hash = createSessionHash(sessionData);
+
+    const playData = await createRound(hash);
+
+    // Simulate a slow aggregator (6s delay).
+    // Before the fix, the HTTP call happened inside a 10s Prisma
+    // transaction, so a slow aggregator would cause the transaction
+    // to expire and the subsequent DB update to fail with
+    // "Transaction not found" (SERVICE-GAME-GATEWAY-6).
+    // After the fix, the HTTP call runs before the transaction starts,
+    // so only fast DB operations are inside the transaction window.
+    await fakeAggregatorHelper.simulateDelay(6000);
+
+    const res = await API.post('/wallet/end-round', {
+      hash,
+      round_id: playData.round_id,
+    });
+
+    expect(res.status).toBe(201);
+    expect(res.data).toHaveProperty('balance');
+    expect(res.data).toHaveProperty('transaction_id');
+    expect(res.data).toHaveProperty('round_id', playData.round_id);
+    expect(res.data).toHaveProperty('win_amount');
+  }, 15_000);
+
   it('should return error when ending an already completed round', async () => {
     const sessionData = validSessionData();
     const hash = createSessionHash(sessionData);

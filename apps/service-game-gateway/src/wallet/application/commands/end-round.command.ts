@@ -90,6 +90,10 @@ export class EndRoundCommand
   extends Command<EndRoundCommandInput, EndRoundCommandOutput>
   implements IEndRoundCommand
 {
+  private _aggregatorResponse!: WinResponse;
+  private _validatedRoundId!: string;
+  private _validatedWinAmount!: number;
+
   constructor(
     @Inject(DIToken.HTTP_SERVICE)
     private readonly _httpService: IHttpService,
@@ -102,16 +106,18 @@ export class EndRoundCommand
     super();
   }
 
-  protected async implementation(): Promise<EndRoundCommandOutput> {
-    const { round_id } = this._input;
+  override async execute(
+    input: EndRoundCommandInput,
+  ): Promise<EndRoundCommandOutput> {
+    // Phase 1: Pre-transaction — validate and call aggregator outside the
+    // Prisma interactive transaction to avoid timeout on slow HTTP calls.
+    const { round_id } = input;
     const { sessionId } = this._sessionContext;
 
-    // Fetch round by round_id
     const gameRound = await this._dbContext.gameRoundRepository.get({
       gameRoundId: round_id,
     });
 
-    // Validate round exists
     if (!gameRound) {
       throw new BusinessLogicException(
         ApiErrorCode.ROUND_NOT_FOUND,
@@ -120,7 +126,6 @@ export class EndRoundCommand
       );
     }
 
-    // Validate round is in correct status
     if (gameRound.status !== GameRoundStatus.WAGERED) {
       throw new BusinessLogicException(
         ApiErrorCode.INVALID_ROUND_STATUS,
@@ -129,7 +134,6 @@ export class EndRoundCommand
       );
     }
 
-    // Validate session matches
     if (gameRound.sessionId !== sessionId) {
       throw new BusinessLogicException(
         ApiErrorCode.SESSION_MISMATCH,
@@ -138,7 +142,6 @@ export class EndRoundCommand
       );
     }
 
-    // Prepare request to aggregator
     const gameAggregatorUrl = this._configService.getOrThrow<string>(
       'GAME_AGGREGATOR_URL',
     );
@@ -168,7 +171,6 @@ export class EndRoundCommand
       );
     }
 
-    // Validate response structure
     if (!response || typeof response !== 'object') {
       throw new BusinessLogicException(
         ApiErrorCode.INTERNAL_SERVICE_ERROR,
@@ -177,7 +179,6 @@ export class EndRoundCommand
       );
     }
 
-    // Check for error in response
     if (response.status === 'error' || response.error_code) {
       const errorCode = response.error_code || 'UNKNOWN';
       const errorDescription =
@@ -214,15 +215,46 @@ export class EndRoundCommand
       }
     }
 
-    // Update round status to COMPLETED
+    // Store results for the transactional phase
+    this._aggregatorResponse = response;
+    this._validatedRoundId = round_id;
+    this._validatedWinAmount = gameRound.winAmount;
+
+    // Phase 2: Transaction — only fast DB operations run inside the tx
+    return super.execute(input);
+  }
+
+  protected async implementation(): Promise<EndRoundCommandOutput> {
+    const { sessionId } = this._sessionContext;
+
+    // Re-validate inside transaction to guard against concurrent requests
+    const gameRound = await this._dbContext.gameRoundRepository.get({
+      gameRoundId: this._validatedRoundId,
+    });
+
+    if (!gameRound || gameRound.status !== GameRoundStatus.WAGERED) {
+      throw new BusinessLogicException(
+        ApiErrorCode.INVALID_ROUND_STATUS,
+        'Invalid round status',
+        `Round ${this._validatedRoundId} is no longer in ${GameRoundStatus.WAGERED} status`,
+      );
+    }
+
+    if (gameRound.sessionId !== sessionId) {
+      throw new BusinessLogicException(
+        ApiErrorCode.SESSION_MISMATCH,
+        'Session mismatch',
+        `Round ${this._validatedRoundId} does not belong to session ${sessionId}`,
+      );
+    }
+
     await this._dbContext.gameRoundRepository.update({
-      gameRoundId: round_id,
+      gameRoundId: this._validatedRoundId,
       status: GameRoundStatus.COMPLETED,
     });
 
-    const balance = response.balance || 0;
+    const balance = this._aggregatorResponse.balance || 0;
 
-    // Populate balance cache with fresh value from aggregator
     const { currency, merchantId, playerId } = this._sessionContext;
     await this._balanceCache.setBalance(
       playerId,
@@ -231,12 +263,11 @@ export class EndRoundCommand
       balance,
     );
 
-    // Success response
     return {
       balance,
-      transaction_id: response.transaction_id || '',
-      round_id: round_id,
-      win_amount: gameRound.winAmount,
+      transaction_id: this._aggregatorResponse.transaction_id || '',
+      round_id: this._validatedRoundId,
+      win_amount: this._validatedWinAmount,
     };
   }
 }

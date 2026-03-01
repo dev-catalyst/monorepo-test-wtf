@@ -15,7 +15,7 @@ export class DatabaseClient
       connectionString: configService.getOrThrow<string>(
         'DATABASE_URL_GAME_GATEWAY',
       ),
-      ...(configService.getOrThrow<string>('DATABASE_SSL') && {
+      ...(configService.get<string>('DATABASE_SSL') && {
         ssl: {
           rejectUnauthorized: false,
         },

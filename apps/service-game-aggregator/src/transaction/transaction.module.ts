@@ -18,6 +18,7 @@ import { TransactionController } from './infrastructure/api/transaction.controll
 import { GameClientFactory } from './infrastructure/factory/game-client/game-client.factory';
 import { WtfGameClientAdapter } from './infrastructure/factory/game-client/wtf-game-client.adapter';
 import { TransactionControllerKafka } from './infrastructure/kafka/transaction.controller';
+import { DemoBalanceService } from './infrastructure/services/demo-balance.service';
 import { HttpWebhookService } from './infrastructure/services/http-webhook.service';
 
 @Module({
@@ -27,6 +28,10 @@ import { HttpWebhookService } from './infrastructure/services/http-webhook.servi
     {
       provide: ServiceToken.HTTP_WEBHOOK_SERVICE,
       useClass: HttpWebhookService,
+    },
+    {
+      provide: ServiceToken.DEMO_BALANCE_SERVICE,
+      useClass: DemoBalanceService,
     },
     {
       provide: DIToken.GAME_CLIENT_FACTORY,

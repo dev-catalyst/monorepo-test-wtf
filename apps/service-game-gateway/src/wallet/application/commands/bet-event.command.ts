@@ -15,6 +15,7 @@ import { Command } from '../../../common/application/command.interface';
 import { ServiceToken } from '../../../common/di-tokens';
 import type { ISessionContext } from '../../../common/infrastructure/services/session-context.service';
 import type { IMathModelService } from '../../../game-round/application/boundaries/math-model.interface';
+import type { GameRound } from '../../../game-round/domain/entities/game-round.entity';
 import {
   GameEventType,
   GameRoundStatus,
@@ -139,6 +140,10 @@ export class BetEventCommand
     GameRoundStatus.WAGERED,
   ];
 
+  private _validatedRound!: GameRound;
+  private _activeSeed!: GameSeed;
+  private _randomNumberCount!: number;
+
   constructor(
     @Inject(ServiceToken.MATH_MODEL)
     private readonly _mathModelService: IMathModelService,
@@ -148,15 +153,19 @@ export class BetEventCommand
     super();
   }
 
-  protected async implementation(): Promise<BetEventCommandOutput> {
-    const { round_id, event_type, data } = this._input;
+  override async execute(
+    input: BetEventCommandInput,
+  ): Promise<BetEventCommandOutput> {
+    this._input = input;
+    const { round_id, event_type } = input;
 
-    // Fetch round by round_id
+    // Phase 1: Pre-transaction — DB reads and seed setup outside the Prisma
+    // interactive transaction to avoid timeout under load.
+
     const gameRound = await this._dbContext.gameRoundRepository.get({
       gameRoundId: round_id,
     });
 
-    // Validate round exists
     if (!gameRound) {
       throw new BusinessLogicException(
         ApiErrorCode.ROUND_NOT_FOUND,
@@ -165,7 +174,6 @@ export class BetEventCommand
       );
     }
 
-    // Validate round status allows events
     if (!BetEventCommand.ALLOWED_STATUSES.includes(gameRound.status)) {
       throw new BusinessLogicException(
         ApiErrorCode.INVALID_ROUND_STATUS,
@@ -209,19 +217,47 @@ export class BetEventCommand
       }
     }
 
+    this._validatedRound = gameRound;
+    this._activeSeed = activeSeed;
+    this._randomNumberCount =
+      this._mathModelService.getRandomNumberCount(event_type);
+
+    // Phase 2: Transaction — only fast atomic writes
+    return await super.execute(input);
+  }
+
+  protected async implementation(): Promise<BetEventCommandOutput> {
+    const { round_id, event_type, data } = this._input;
+
+    // Re-validate round inside transaction (concurrency guard)
+    const gameRound = await this._dbContext.gameRoundRepository.get({
+      gameRoundId: round_id,
+    });
+
+    if (
+      !gameRound ||
+      !BetEventCommand.ALLOWED_STATUSES.includes(gameRound.status)
+    ) {
+      throw new BusinessLogicException(
+        ApiErrorCode.INVALID_ROUND_STATUS,
+        'Invalid round status',
+        `Round ${round_id} status changed during processing`,
+      );
+    }
+
     // Increment nonce atomically by the number of random numbers needed
-    const count = this._mathModelService.getRandomNumberCount(event_type);
     const updatedSeed = await this._dbContext.gameSeedRepository.incrementNonce(
-      activeSeed.id,
-      count,
+      this._activeSeed.id,
+      this._randomNumberCount,
     );
+
     // Use the starting nonce for this batch (nonce was incremented by count)
-    const startNonce = updatedSeed.nonce - count + 1;
+    const startNonce = updatedSeed.nonce - this._randomNumberCount + 1;
     const randomNumbers = generateRandomNumbers(
       updatedSeed.serverSeed,
       updatedSeed.clientSeed,
       startNonce,
-      count,
+      this._randomNumberCount,
     );
 
     // Compute game result via math model with provably fair numbers
@@ -231,7 +267,7 @@ export class BetEventCommand
       data,
     );
 
-    const winAmount = gameRound.betAmount * gameResult.multiplier;
+    const winAmount = this._validatedRound.betAmount * gameResult.multiplier;
     const resultHash = computeCombinedHash(
       updatedSeed.serverSeed,
       updatedSeed.clientSeed,

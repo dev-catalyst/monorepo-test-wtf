@@ -50,11 +50,13 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     status: HttpStatus;
     errorResponse: ApiErrorResponse | ValidationErrorResponse;
   } {
+    this._logger.error(exception?.stack);
+
     if (exception instanceof WtfApiException) {
       return this.handleWtfApiException(exception);
     }
 
-    this.logException(exception, request);
+    this.logException(request);
 
     if (exception instanceof HttpException) {
       return this.handleHttpException(exception);
@@ -159,7 +161,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     };
   }
 
-  private logException(exception: any, request: Request): void {
+  private logException(request: Request): void {
     const payload = {
       params: request.params,
       query: request.query,
@@ -173,8 +175,6 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       },
       payload,
     );
-
-    this._logger.error(exception?.stack);
   }
 
   private getErrorCodeFromStatus(status: HttpStatus): ApiErrorCode {

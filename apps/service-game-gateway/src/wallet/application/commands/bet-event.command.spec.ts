@@ -361,7 +361,7 @@ describe('BetEventCommand', () => {
     );
   });
 
-  it('should rollback transaction on failure', async () => {
+  it('should throw without starting transaction when round not found', async () => {
     mockDbContext.gameRoundRepository.get.mockResolvedValue(null);
 
     await expect(
@@ -372,6 +372,8 @@ describe('BetEventCommand', () => {
       }),
     ).rejects.toThrow();
 
-    expect(mockDbContext.rollbackTransaction).toHaveBeenCalled();
+    // Validation now happens before the transaction starts (pre-tx phase),
+    // so no transaction is started or rolled back.
+    expect(mockDbContext.startTransaction).not.toHaveBeenCalled();
   });
 });

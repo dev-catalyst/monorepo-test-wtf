@@ -1,4 +1,4 @@
-import { Inject, Injectable, Scope } from '@nestjs/common';
+import { Inject, Injectable, Logger, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 
 import type { Request } from 'express';
@@ -11,6 +11,7 @@ import { type IGameSessionActivityService } from './game-session-activity-servic
 
 @Injectable({ scope: Scope.REQUEST })
 export class GameSessionActivityService implements IGameSessionActivityService {
+  private readonly _logger = new Logger(GameSessionActivityService.name);
   constructor(
     @Inject(REQUEST) private readonly _request: Request,
     @Inject(DIToken.DB_CONTEXT)
@@ -30,6 +31,10 @@ export class GameSessionActivityService implements IGameSessionActivityService {
       userAgent:
         (this._request?.headers?.['user-agent'] as string) || 'unknown',
     });
+
+    this._logger.debug(
+      `session_id: ${sessionId}; activity: ${activity}, details: ${JSON.stringify(details)}`,
+    );
 
     await this._dbContext.gameSessionActivityRepository.create(
       gameSessionActivity,

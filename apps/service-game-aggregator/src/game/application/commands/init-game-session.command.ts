@@ -1,4 +1,4 @@
-import { Inject, Injectable, Scope } from '@nestjs/common';
+import { Inject, Injectable, Logger, Scope } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { REQUEST } from '@nestjs/core';
 import { ApiProperty } from '@nestjs/swagger';
@@ -122,6 +122,8 @@ export class InitGameSessionCommand
   extends Command<InitGameCommandInput, InitGameCommandOutput>
   implements IInitGameSessionCommand
 {
+  private readonly _logger = new Logger(InitGameSessionCommand.name);
+
   constructor(
     @Inject(REQUEST) private readonly _request: Request,
     @Inject(ConfigService)
@@ -232,6 +234,10 @@ export class InitGameSessionCommand
     const hash = this._securityService.encrypt(JSON.stringify(gameParams));
     const gameUrlParams = Utilities.toQueryString(
       game.isEncrypted ? { hash } : gameParams,
+    );
+
+    this._logger.verbose(
+      `session_id:'${session.gameSessionId}'; Game URL:'${gameLauncherUrl}?${gameUrlParams}'`,
     );
 
     return {

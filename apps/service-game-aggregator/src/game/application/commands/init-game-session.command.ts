@@ -236,7 +236,7 @@ export class InitGameSessionCommand
       game.isEncrypted ? { hash } : gameParams,
     );
 
-    this._logger.verbose(
+    this._logger.log(
       `session_id:'${session.gameSessionId}'; Game URL:'${gameLauncherUrl}?${gameUrlParams}'`,
     );
 

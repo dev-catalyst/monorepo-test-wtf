@@ -30,17 +30,38 @@ export const FLUSHING_ITEM_SOURCES = [
 
 // Asset paths
 export const ASSETS = {
-  BACKGROUND_IMG: '/assets/images/background-img.webp',
+  BACKGROUND_IMG: '/assets/images/background/background-img.webp',
   TOILET_SEAT: '/assets/images/toilet-seat.webp',
   WATER: '/assets/images/water.png',
-  PEE_WATER: '/assets/images/water-yellow.png',
-  POO_WATER: '/assets/images/water-green.png',
-  LOGO: '/assets/images/royal-flush-logo.webp',
-  TURD_TIME: '/assets/images/turd-time.webp',
-  WEEE_BONUS: '/assets/images/weee-bonus.webp',
-  MARBLES: '/assets/images/marbles.png',
-  POO: '/assets/images/poo.png',
+  LOGO: '/assets/images/logo/royal-flush-logo.webp',
+  MARBLES: '/assets/images/background/marbles.png',
   INTRO_VIDEO: '/assets/video/intro.mp4',
+
+  // Poo assets
+  POO_WATER: '/assets/images/poo/water-green.png',
+  TURD_TIME: '/assets/images/poo/turd-time.webp',
+  POO: '/assets/images/poo/poo.png',
+
+  // Pee assets
+  WEEE_BONUS: '/assets/images/pee/weee-bonus.webp',
+  PEE_WATER: '/assets/images/pee/water-yellow.png',
+  PEE_STREAM_1: '/assets/images/pee/pee-stream-1.png',
+  PEE_STREAM_2: '/assets/images/pee/pee-stream-2.png',
+  PEE_STREAM_3: '/assets/images/pee/pee-stream-3.png',
+
+  // Phone assets
+  BOOTY_CALL: '/assets/images/phone/booty-call.webp',
+  PHONE_IN_HAND_1: '/assets/images/phone/phone-in-hand-1.webp',
+  PHONE_IN_HAND_2: '/assets/images/phone/phone-in-hand-2.webp',
+  PHONE_IN_HAND_3: '/assets/images/phone/phone-in-hand-3.webp',
+  PHONE: '/assets/images/phone/phone.webp',
+  PURPLE_WATER: '/assets/images/phone/purple-water.webp',
+
+  // Plunger assets
+  PLUNGER_RUSH: '/assets/images/plunger/plunger-rush.webp',
+  ORANGE_WATER: '/assets/images/plunger/orange-water.webp',
+  PLUNGER: '/assets/images/plunger/plunger.png',
+  PLUNGER_SUCCESS: '/assets/images/plunger/plunger-success.png',
 } as const;
 
 export const SOUNDS = {
@@ -106,4 +127,83 @@ export const UI = {
   LOGO_HEIGHT: 80,
   BET_BUTTON_SIZE: 96,
   CONTROL_BUTTON_SIZE: 48,
+} as const;
+
+export const MULTIPLIER_RANGES = {
+  low: { min: 0, max: 50 },
+  medium: { min: 0, max: 100 },
+  high: { min: 0, max: 250 },
+} as const;
+
+export const BONUS_ANIMATION_RANGES = {
+  low: {
+    pee: { min: 3.5, max: 7 },
+    poo: { min: 10, max: 50 },
+  },
+  medium: {
+    pee: { min: 5, max: 7 },
+    poo: { min: 10, max: 20 },
+    phone: { min: 30, max: 50 },
+    plunger: { min: 70, max: 100 },
+  },
+  high: {
+    pee: { min: 7.5, max: 12.5 },
+    poo: { min: 20, max: 35 },
+    phone: { min: 50, max: 80 },
+    plunger: { min: 125, max: 250 },
+  },
+} as const;
+
+export const BONUS_MODE = {
+  // PEE bonus settings
+  WEEE_BONUS_DURATION: 3500,
+  WEEE_BONUS_SCALE: 1.3,
+  WEEE_ROTATION_ANGLE: 8,
+  WEEE_ROTATION_SPEED: 100,
+  PEE_STREAM_DURATION: 4000,
+  PEE_STREAM_FRAME_DURATION: 200,
+  PEE_STREAM_SIZE: 400,
+  PEE_STREAM_SIZE_MOBILE: 180,
+
+  // POO bonus settings
+  POO_SIZE: 280,
+  POO_SIZE_MOBILE: 150,
+  TURD_TIME_DURATION: 3500,
+  TURD_TIME_SCALE: 1.3,
+  TURD_ROTATION_ANGLE: 8,
+  TURD_ROTATION_SPEED: 100,
+  POO_SPEED_MULTIPLIER: 0.5,
+
+  // PHONE bonus settings
+  PHONE_SIZE: 280,
+  PHONE_SIZE_MOBILE: 150,
+  BOOTY_CALL_DURATION: 3500, // Logo display duration
+  BOOTY_CALL_SCALE: 1.3,
+  BOOTY_CALL_VIBRATE_ANGLE: 12, // Shake angle in degrees (stronger than poo/pee)
+  BOOTY_CALL_VIBRATE_SPEED: 50, // Milliseconds per vibration (faster for ringing effect)
+  BOOTY_CALL_VIBRATE_PAUSE: 800, // Pause between vibration cycles
+  PHONE_IN_HAND_FRAME_DURATION: 250, // Milliseconds per hand animation frame
+  PHONE_IN_HAND_START_DELAY: 500, // Delay after logo appears before hand animation starts
+  PHONE_SPEED_MULTIPLIER: 0.5, // Same as POO - slower for longer animation
+  PHONE_TOTAL_ANIMATION_DURATION: 5500, // 5-6 seconds total
+
+  // PLUNGER bonus settings
+  PLUNGER_SIZE: 400,
+  PLUNGER_SIZE_MOBILE: 200,
+  PLUNGER_RUSH_DURATION: 3500, // Logo display duration (same as TURD_TIME/WEEE_BONUS)
+  PLUNGER_RUSH_SCALE: 1.3,
+  PLUNGER_RUSH_ROTATION_ANGLE: 8,
+  PLUNGER_RUSH_ROTATION_SPEED: 100,
+  PLUNGER_ANIMATION_DURATION: 5500, // 5-6 seconds total
+  PLUNGER_SUCKER_DURATION: 1500, // 1-2 seconds showing PLUNGER_SUCCESS
+  PLUNGER_PULLOUT_DURATION: 1000, // Pull out animation duration
+  PLUNGER_SPEED_MULTIPLIER: 0.5, // Slower for longer animation
+  PLUNGER_SWING_AMPLITUDE: 0.4, // Swing amplitude like pee
+  PLUNGER_SWING_SPEED: 0.02, // Swing speed
+  PLUNGER_SPIN_SLOWDOWN_RATE: 0.98, // Water spin slowdown rate (0.98 = 2% slower each frame)
+  PLUNGER_SPIN_RESUME_SPEED: 0.05, // Rate at which water resumes spinning after plunge
+
+  // General settings
+  WINNER_DISPLAY_DURATION: 5000,
+  WINNER_TEXT_SCALE: 1.2,
 } as const;

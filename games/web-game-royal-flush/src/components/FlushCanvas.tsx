@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useRef } from 'react';
 
 import { useAssets } from '@/context/AssetContext';
+import { useSetPixiRenderer } from '@/context/PixiRendererContext';
 import { ANIMATION, GAME_SETTINGS } from '@/lib/constants';
-import { Application, Container, Graphics, Sprite } from 'pixi.js';
+import { Application, Container, Graphics, Rectangle, Sprite } from 'pixi.js';
 
 import styles from './FlushCanvas.module.css';
 
@@ -22,13 +23,20 @@ function isMobile(): boolean {
  * - Background image
  * - Toilet seat frame
  * - Rotating vortex water animation
+ *
+ * Exposes the Pixi app and containers via PixiRendererContext
+ * so sibling components (FallingObject, etc.) can render into them.
  */
 export function FlushCanvas() {
   const containerRef = useRef<HTMLDivElement>(null);
   const appRef = useRef<Application | null>(null);
   const vortexRef = useRef<Sprite | null>(null);
+  const gameContainerRef = useRef<Container | null>(null);
+  const itemsContainerRef = useRef<Container | null>(null);
+  const particlesContainerRef = useRef<Container | null>(null);
 
   const assets = useAssets();
+  const setRenderer = useSetPixiRenderer();
 
   /**
    * Calculate bowl radius based on screen dimensions
@@ -42,7 +50,7 @@ export function FlushCanvas() {
   }, []);
 
   /**
-   * Set up and position all game sprites
+   * Set up and position all game sprites (background, vortex, toilet seat)
    */
   const setupSprites = useCallback(
     (app: Application): Container => {
@@ -140,9 +148,34 @@ export function FlushCanvas() {
       // Add canvas to DOM
       container.appendChild(app.canvas);
 
-      // Set up game sprites
+      // Set up game sprites (background, vortex, toilet seat)
       const gameContainer = setupSprites(app);
+      gameContainerRef.current = gameContainer;
+
+      // Create shared containers for falling objects and particles
+      const itemsContainer = new Container();
+      const particlesContainer = new Container();
+      itemsContainerRef.current = itemsContainer;
+      particlesContainerRef.current = particlesContainer;
+
+      // Create shared particle texture (small white circle)
+      const particleGraphics = new Graphics();
+      particleGraphics.circle(0, 0, 5);
+      particleGraphics.fill({ color: 0xffffff, alpha: 1 });
+      const particleTexture = app.renderer.generateTexture({
+        target: particleGraphics,
+        resolution: 2,
+        frame: new Rectangle(-5, -5, 10, 10),
+      });
+      particleGraphics.destroy();
+
+      // Z-order: gameContainer (bottom) → itemsContainer → particlesContainer (top)
       app.stage.addChild(gameContainer);
+      app.stage.addChild(itemsContainer);
+      app.stage.addChild(particlesContainer);
+
+      // Publish renderer state so sibling components can access the Pixi app
+      setRenderer({ app, itemsContainer, particlesContainer, particleTexture });
 
       // Animation loop for vortex rotation
       const animate = () => {
@@ -161,6 +194,7 @@ export function FlushCanvas() {
     // Cleanup on unmount
     return () => {
       destroyed = true;
+      setRenderer(null);
       if (animationFrameId !== null) {
         cancelAnimationFrame(animationFrameId);
       }
@@ -173,8 +207,11 @@ export function FlushCanvas() {
       }
       appRef.current = null;
       vortexRef.current = null;
+      gameContainerRef.current = null;
+      itemsContainerRef.current = null;
+      particlesContainerRef.current = null;
     };
-  }, [setupSprites]);
+  }, [setupSprites, setRenderer]);
 
   /**
    * Handle window resize
@@ -188,18 +225,29 @@ export function FlushCanvas() {
       resizeTimer = setTimeout(() => {
         const app = appRef.current;
         const container = containerRef.current;
+        const itemsContainer = itemsContainerRef.current;
+        const particlesContainer = particlesContainerRef.current;
         if (!app || !app.renderer || !container) return;
 
         try {
           // Explicitly resize the renderer
           app.renderer.resize(container.clientWidth, container.clientHeight);
 
-          // Destroy old children to free resources
-          app.stage.removeChildren().forEach((child) => child.destroy());
+          // Destroy only the old game container (background, vortex, toilet seat)
+          if (gameContainerRef.current) {
+            app.stage.removeChild(gameContainerRef.current);
+            gameContainerRef.current.destroy({ children: true });
+          }
 
-          // Rebuild stage with new dimensions
+          // Rebuild game container with new dimensions
           const gameContainer = setupSprites(app);
+          gameContainerRef.current = gameContainer;
+
+          // Re-add all containers in correct z-order
+          app.stage.removeChildren();
           app.stage.addChild(gameContainer);
+          if (itemsContainer) app.stage.addChild(itemsContainer);
+          if (particlesContainer) app.stage.addChild(particlesContainer);
         } catch (error) {
           console.warn('Resize skipped due to error:', error);
         }

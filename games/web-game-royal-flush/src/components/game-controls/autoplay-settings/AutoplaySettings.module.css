@@ -1,0 +1,246 @@
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inset: 0;
+  animation: fadeIn 0.2s ease-out forwards;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(12px);
+  animation: fadeIn 0.2s ease-out forwards;
+}
+
+.popup {
+  position: relative;
+  background: linear-gradient(to bottom, #1a1a2e 0%, #0f0f1a 100%);
+  border: 1px solid #fff;
+  border-radius: 8px;
+  padding: 1.5rem 1.25rem;
+  width: 90%;
+  max-width: 420px;
+  box-shadow: 3px 4px 4px 0 rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(20px);
+  animation: scaleIn 0.2s ease;
+}
+
+.popupBg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.popupContent {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+}
+
+.closeButton {
+  position: absolute;
+  top: -5px;
+  right: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  color: #fff; /* fill-white */
+  transition: all 0.2s;
+}
+
+.closeButton:hover {
+  border-color: #00ff00;
+  color: #00ff00;
+}
+
+.titleWrapper {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  max-width: 199px;
+  margin: 0 auto;
+}
+
+.section {
+  margin-bottom: 1.5rem;
+  padding: 0 0.875rem;
+}
+
+.label {
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.625rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  display: block;
+  margin-bottom: 0.625rem;
+  text-align: center;
+}
+
+.buttonGroup {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.riskButton {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  border: 2px solid rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.5);
+  font-weight: 600;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #ccc;
+  transition: all 0.2s;
+}
+
+.riskButtonActive {
+  color: rgb(156 163 175 / 1); /* #9ca3af */
+  border-color: rgb(120 120 120 / 1) /* #787878 */;
+}
+
+.betAmountGroup {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+}
+
+.adjustButton {
+  width: 3rem;
+  height: 3rem;
+  min-width: 3rem;
+  min-height: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  transition: all 0.2s;
+  border: 2px solid #fff;
+}
+
+.adjustButton:hover {
+  border-color: #00ff00;
+  color: #00ff00;
+}
+
+.betInputWrapper {
+  position: relative;
+  min-width: 137px;
+}
+
+.dollarSign {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.betInput {
+  width: 100%;
+  background: #000;
+  border: 2px solid #787878;
+  border-radius: 6px;
+  padding: 0.75rem 0.875rem 0.75rem 1.875rem;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  outline: none;
+}
+
+.betInput:focus {
+  border-color: #00ff00;
+}
+
+.rangeWrapper {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.rangeSlider {
+  width: 100%;
+  height: 0.5rem;
+  border-radius: 35px;
+  background: #1c1c1c;
+  outline: none;
+  cursor: pointer;
+}
+
+.rangeValueWrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.rangeValue {
+  color: #00ff00;
+  font-weight: 600;
+  font-size: 1rem;
+  min-width: 27px;
+  text-align: center;
+}
+
+.startButton {
+  width: 100%;
+  background: #00ff00;
+  color: #000;
+  font-weight: 600;
+  font-size: 1rem;
+  padding: 1rem 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 0 30px rgba(0, 255, 0, 0.5);
+  transition: all 0.2s;
+}
+
+.startButton:hover {
+  background: #32ff32;
+}
+
+.startButton:active {
+  transform: scale(0.98);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

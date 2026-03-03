@@ -1,0 +1,115 @@
+.container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.circleButton {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 2px solid white;
+  background: black;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: white;
+}
+
+.circleButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.plusIcon {
+  width: 14px;
+  height: auto;
+}
+
+.betContainer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.mainButtonOuter {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mainButtonWrapper {
+  border-radius: 50%;
+  border: 4px solid white;
+  padding: 6px;
+}
+
+.disabledBorder {
+  opacity: 0.4;
+}
+
+.mainButton {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: #00ff00;
+  border: none;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.autoplayButton {
+  position: relative;
+  margin-top: -10px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.autoplayDisabled {
+  opacity: 0.2;
+  cursor: not-allowed;
+}
+
+.autoplayInner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 2px solid white;
+  background: black;
+  transition: all 0.2s ease;
+}
+
+.autoplayButton:hover .autoplayInner {
+  border-color: #00ff00;
+}
+
+.playIcon {
+  width: 14px;
+  height: auto;
+}
+
+.autoplayText {
+  color: white;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.autoplayButton:hover .autoplayText {
+  color: #00ff00;
+}
+
+.bonusImage {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}

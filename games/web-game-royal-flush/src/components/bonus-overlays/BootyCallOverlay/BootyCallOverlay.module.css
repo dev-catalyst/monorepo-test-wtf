@@ -1,0 +1,42 @@
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  pointer-events: none;
+
+  /* replicate bottom-[45%] sm:bottom-0 */
+  bottom: 45%;
+}
+
+@media (min-width: 640px) {
+  .overlay {
+    bottom: 0;
+  }
+}
+
+.phoneWrapper {
+  position: relative;
+  transition: all 300ms ease-out;
+}
+
+.phoneImage {
+  width: 250px;
+  height: auto;
+}
+
+@media (orientation: landscape) {
+  .phoneImage {
+    width: 400px;
+  }
+}
+
+@media (min-width: 640px) {
+  .phoneImage {
+    width: 600px;
+  }
+}

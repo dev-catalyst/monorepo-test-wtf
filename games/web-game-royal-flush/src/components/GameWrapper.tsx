@@ -7,7 +7,7 @@ import { GameAssets, loadGameAssets } from '@/lib/assetLoader';
 
 import { GameProvider } from '@wtfstudios/game-ui';
 
-import { FlushCanvas } from './FlushCanvas';
+import { FlushGame } from './FlushGame';
 import { GameFooter } from './GameFooter';
 import { GameHeader } from './GameHeader';
 import styles from './GameWrapper.module.css';
@@ -117,7 +117,7 @@ export function GameWrapper({ url }: GameWrapperProps) {
         {showIntro && <IntroVideo onVideoEnd={handleIntroEnd} />}
         <div className={styles.layout}>
           <GameHeader />
-          <FlushCanvas />
+          <FlushGame />
           <GameFooter />
         </div>
       </AssetProvider>

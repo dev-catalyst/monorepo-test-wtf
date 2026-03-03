@@ -30,12 +30,15 @@ export const FLUSHING_ITEM_SOURCES = [
 
 // Asset paths
 export const ASSETS = {
-  BACKGROUND_IMG: '/assets/images/background/background-img.webp',
   TOILET_SEAT: '/assets/images/toilet-seat.webp',
   WATER: '/assets/images/water.png',
   LOGO: '/assets/images/logo/royal-flush-logo.webp',
   MARBLES: '/assets/images/background/marbles.png',
   INTRO_VIDEO: '/assets/video/intro.mp4',
+
+  // Background assets
+  BACKGROUND_IMG: '/assets/images/background/background-img.webp',
+  AUTOPLAY_MODAL_BG: '/assets/images/background/autoplay-modal-bg.png',
 
   // Poo assets
   POO_WATER: '/assets/images/poo/water-green.png',
@@ -65,13 +68,23 @@ export const ASSETS = {
 } as const;
 
 export const SOUNDS = {
-  BACKGROUND_MUSIC: '/sounds/move-and-shake.mp3',
-  FLUSH: '/sounds/toilet-flush.mp3',
+  BACKGROUND_SOUNDS: '/sounds/casino-royale.mp3',
+  POO_BACKGROUND_SOUNDS: '/sounds/poo-background.mp3',
+  PEE_BACKGROUND_SOUNDS: '/sounds/pee-background.mp3',
+  WIN_SOUND: '/sounds/win-sound.mp3',
+  HIT_SOUND: '/sounds/hit-sound.mp3',
+  FLUSH_SOUND: '/sounds/toilet-flush.mp3',
+  PHONE_BONUS_MUSIC: '/sounds/phone-bonus-music.mp3',
+  PHONE_RINGTONE: '/sounds/phone-ringtone.mp3',
+  TOILET_SUCKER_PLUNGER: '/sounds/toilet-sucker-plunger.mp3',
+  PLUNGER_BACKGROUND_SOUNDS: '/sounds/plunger-background.mp3',
 } as const;
 
 // Game settings
 export const GAME_SETTINGS = {
   MIN_BET: 0.5,
+  MAX_BET: 100.0,
+  INITIAL_BALANCE: 2000.0,
   BET_INCREMENT: 0.5,
   BOWL_RADIUS_MULTIPLIER: 0.52,
   BOWL_RADIUS_MULTIPLIER_MOBILE: 0.6,

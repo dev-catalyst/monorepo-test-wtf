@@ -174,8 +174,8 @@ export async function loadGameAssets(
 
     // Audio
     Promise.all([
-      preloadAudio(SOUNDS.BACKGROUND_MUSIC),
-      preloadAudio(SOUNDS.FLUSH),
+      preloadAudio(SOUNDS.BACKGROUND_SOUNDS),
+      preloadAudio(SOUNDS.FLUSH_SOUND),
     ]).then(([backgroundMusic, flush]) => {
       audioLoaded = true;
       reportProgress();

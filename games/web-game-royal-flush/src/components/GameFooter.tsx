@@ -1,11 +1,12 @@
 'use client';
 
 import styles from './GameFooter.module.css';
+import { GameControls } from './game-controls';
 
 export function GameFooter() {
   return (
     <footer className={styles.footer}>
-      {/* Footer content will be added later (bet controls, balance, etc.) */}
+      <GameControls />
     </footer>
   );
 }

@@ -451,8 +451,9 @@ async function runSimulation(
 ): Promise<void> {
   const totalCombinations = models.length * riskLevels.length;
 
-  // Phase 1: Create sessions in parallel with concurrency limit
-  const MAX_CONCURRENT = 500;
+  // Phase 1: Create sessions at a steady rate (25/sec) to avoid overwhelming the server
+  const SESSION_RATE_LIMIT = 25;
+  const RATE_INTERVAL_MS = 1000 / SESSION_RATE_LIMIT; // 40ms between each
   const tasks: WorkerTask[] = [];
   const pendingTasks: {
     model: ModelType;
@@ -480,7 +481,7 @@ async function runSimulation(
     }
   }
 
-  const executing = new Set<Promise<void>>();
+  const inflight = new Set<Promise<void>>();
   for (const pt of pendingTasks) {
     if (signal.aborted) break;
 
@@ -547,21 +548,21 @@ async function runSimulation(
         });
       })
       .finally(() => {
-        executing.delete(p);
+        inflight.delete(p);
       });
-    executing.add(p);
-    if (executing.size >= MAX_CONCURRENT) {
-      await Promise.race(executing);
-    }
+    inflight.add(p);
+
+    // Throttle: wait between each request to maintain 25/sec rate
+    await new Promise((r) => setTimeout(r, RATE_INTERVAL_MS));
   }
-  await Promise.all(executing);
+  await Promise.all(inflight);
 
   if (tasks.length === 0) {
     onEvent({ type: 'done', completedRounds: 0, totalRoundsAll: 0 });
     return;
   }
 
-  // Phase 2: Run workers with concurrency limit to avoid overwhelming the gateway
+  // Phase 2: Run all workers concurrently (sessions already created)
   const ctx: SimulationContext = {
     completedRounds: 0,
     totalRoundsAll: tasks.reduce((sum, t) => sum + t.roundCount, 0),
@@ -569,18 +570,9 @@ async function runSimulation(
     totalWorkers: tasks.length,
   };
 
-  const runningWorkers = new Set<Promise<void>>();
-  for (const task of tasks) {
-    if (signal.aborted) break;
-    const p = runWorker(task, betAmount, ctx, signal, onEvent).then(() =>
-      runningWorkers.delete(p),
-    );
-    runningWorkers.add(p);
-    if (runningWorkers.size >= MAX_CONCURRENT) {
-      await Promise.race(runningWorkers);
-    }
-  }
-  await Promise.all(runningWorkers);
+  await Promise.all(
+    tasks.map((task) => runWorker(task, betAmount, ctx, signal, onEvent)),
+  );
 
   onEvent({
     type: 'done',

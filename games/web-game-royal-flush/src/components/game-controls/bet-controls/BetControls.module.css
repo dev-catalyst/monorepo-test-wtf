@@ -85,6 +85,7 @@
   border: 2px solid white;
   background: black;
   transition: all 0.2s ease;
+  color: white;
 }
 
 .autoplayButton:hover .autoplayInner {

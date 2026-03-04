@@ -1,146 +1,65 @@
-'use client';
-
 import { useCallback, useMemo } from 'react';
 
-import { PixiRendererProvider } from '@/context/PixiRendererContext';
 import { useFlushStore } from '@/store/useRoyalFlushStore';
 
+import { useGameClient, useGameStore } from '@wtfstudios/game-ui';
+
 import { FlushCanvas } from './FlushCanvas';
-import styles from './FlushGame.module.css';
 import {
   BootyCallOverlay,
   PlungerRushOverlay,
   TurdTimeOverlay,
   WeeBonusOverlay,
 } from './bonus-overlays';
-import { FallingObject } from './falling-object/FallingObject';
-import { MultiplierRoulette } from './multiplier-roulette/MultiplierRoulette';
-
-/**
- * Main Game Orchestrator
- *
- * Responsibilities:
- * - Reads round state from store
- * - Controls object lifecycle
- * - Controls multiplier resolution
- * - Controls bonus overlays
- * - Cleans up completed rounds
- */
 
 export function FlushGame() {
-  const { rounds, currentRisk, startRound, completeRound, removeRound } =
-    useFlushStore();
+  const { rounds, removeRound } = useFlushStore();
+  const client = useGameClient();
 
-  const roundList = useMemo(() => Object.values(rounds), [rounds]);
+  const { setBalance } = useGameStore();
 
-  /**
-   * Object reached vortex center
-   */
-  const handleObjectArrive = useCallback(
-    (roundId: string) => {
-      startRound(roundId);
-    },
-    [startRound],
+  // All active rounds (not completed)
+  const activeRounds = useMemo(
+    () => Object.values(rounds).filter((r) => r.status !== 'completed'),
+    [rounds],
   );
 
-  /**
-   * Multiplier finished spinning
-   */
-  const handleMultiplierResolved = useCallback(
-    (roundId: string, multiplier: number) => {
-      const round = rounds[roundId];
-      if (!round) return;
+  const finishRound = async (round_id: string) => {
+    const response = await client.endRound({ round_id });
+    setBalance(response.balance);
+    removeRound(round_id);
+    //TODO: SHOW WIN NOTFICATION
+  };
 
-      completeRound(roundId, multiplier);
-
-      // cleanup after animation delay
-      setTimeout(() => {
-        removeRound(roundId);
-      }, 1200);
-    },
-    [rounds, completeRound, removeRound],
+  /** Bonus completion */
+  const activeBonus = useMemo(
+    () => activeRounds.find((r) => r.status === 'bonus'),
+    [activeRounds],
   );
-
-  /**
-   * Pending falling objects
-   */
-  const fallingRounds = useMemo(
-    () => roundList.filter((r) => r.status === 'pending'),
-    [roundList],
-  );
-
-  /**
-   * Spinning multiplier rounds
-   */
-  const spinningRounds = useMemo(
-    () => roundList.filter((r) => r.status === 'spinning'),
-    [roundList],
-  );
-
-  /**
-   * Active bonus (only one at a time)
-   */
-  const activeBonusRound = useMemo(
-    () => roundList.find((r) => r.status === 'bonus'),
-    [roundList],
-  );
-
   const handleBonusComplete = useCallback(() => {
-    if (!activeBonusRound) return;
-
-    completeRound(activeBonusRound.roundId, activeBonusRound.multiplier ?? 1);
-
-    setTimeout(() => {
-      removeRound(activeBonusRound.roundId);
-    }, 800);
-  }, [activeBonusRound, completeRound, removeRound]);
+    if (!activeBonus) return;
+  }, [activeBonus, removeRound]);
 
   return (
-    <PixiRendererProvider>
-      <div className={styles.container}>
-        {/* ---------------- Canvas Layer ---------------- */}
-        <div className={styles.canvasLayer}>
-          <FlushCanvas />
+    <div className="relative w-full h-full">
+      <FlushCanvas activeRounds={activeRounds} completeRound={finishRound} />
+
+      {activeBonus && (
+        <div className="absolute inset-0 z-50">
+          {activeBonus.bonusType === 'poo' && (
+            <TurdTimeOverlay onAnimationComplete={handleBonusComplete} />
+          )}
+          {activeBonus.bonusType === 'pee' && (
+            <WeeBonusOverlay onAnimationComplete={handleBonusComplete} />
+          )}
+          {activeBonus.bonusType === 'phone' && (
+            <BootyCallOverlay onAnimationComplete={handleBonusComplete} />
+          )}
+          {activeBonus.bonusType === 'plunger' && (
+            <PlungerRushOverlay onAnimationComplete={handleBonusComplete} />
+          )}
         </div>
-
-        {/* ---------------- Falling Objects (renderless) ---------------- */}
-        {fallingRounds.map((round) => (
-          <FallingObject
-            key={round.roundId}
-            roundId={round.roundId}
-            betAmount={round.betAmount}
-            onArrive={() => handleObjectArrive(round.roundId)}
-          />
-        ))}
-
-        {/* ---------------- Multiplier Roulette (DOM overlay) ---------------- */}
-        {spinningRounds.map((round) => (
-          <MultiplierRoulette
-            key={`roulette-${round.roundId}`}
-            risk={currentRisk}
-            onComplete={(multiplier) =>
-              handleMultiplierResolved(round.roundId, multiplier)
-            }
-          />
-        ))}
-
-        {activeBonusRound && (
-          <div className={styles.overlayLayer}>
-            {activeBonusRound.bonusType === 'poo' && (
-              <TurdTimeOverlay onAnimationComplete={handleBonusComplete} />
-            )}
-            {activeBonusRound.bonusType === 'pee' && (
-              <WeeBonusOverlay onAnimationComplete={handleBonusComplete} />
-            )}
-            {activeBonusRound.bonusType === 'phone' && (
-              <BootyCallOverlay onAnimationComplete={handleBonusComplete} />
-            )}
-            {activeBonusRound.bonusType === 'plunger' && (
-              <PlungerRushOverlay onAnimationComplete={handleBonusComplete} />
-            )}
-          </div>
-        )}
-      </div>
-    </PixiRendererProvider>
+      )}
+    </div>
   );
 }

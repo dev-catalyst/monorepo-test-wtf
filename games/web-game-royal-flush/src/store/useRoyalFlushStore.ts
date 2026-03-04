@@ -1,4 +1,5 @@
 import { RiskLevel } from '@/lib/constants';
+import { Texture } from 'pixi.js';
 import { create } from 'zustand';
 
 /* ================================
@@ -7,73 +8,56 @@ import { create } from 'zustand';
 
 export type FlushRoundStatus = 'pending' | 'spinning' | 'bonus' | 'completed';
 
-export type FlushBonusType = 'poo' | 'pee' | 'phone' | 'plunger' | null;
+export type FlushBonusType = 'poo' | 'pee' | 'phone' | 'plunger' | 'none';
 
 export interface FlushRound {
   roundId: string;
-  betAmount: number;
-  // risk: RiskLevel;
 
-  multiplier: number | null;
-  winAmount: number | null;
+  texture: Texture; // store texture key, not PIXI.Texture
+  betAmount: number;
+  outcome: number;
+
+  maxRadius: number;
+  isPoo: boolean;
+  isPhone: boolean;
 
   status: FlushRoundStatus;
   bonusType: FlushBonusType;
 
-  createdAt: number;
-}
-
-export interface FlushConfig {
-  maxConcurrentRounds: number;
-  allowMultipleRounds: boolean;
+  multiplier: number;
+  winAmount: number;
 }
 
 interface FlushState {
-  /* ================================
-     Config
-  ================================ */
-
-  config: FlushConfig;
-
-  /* ================================
-     Core Controls
-  ================================ */
-
   currentRisk: RiskLevel;
   betAmount: number;
 
-  /* ================================
-     Rounds
-  ================================ */
-
   rounds: Record<string, FlushRound>;
-
-  /* ================================
-     Autoplay
-  ================================ */
 
   isAuto: boolean;
   autoRemaining: number;
   maxAutoPlays: number;
 
-  /* ================================
-     Actions
-  ================================ */
-
-  setConfig: (config: Partial<FlushConfig>) => void;
-
   setRisk: (risk: RiskLevel) => void;
   setBetAmount: (amount: number) => void;
 
-  addRound: (roundId: string, betAmount: number) => void;
+  addRound: (
+    roundId: string,
+    betAmount: number,
+    texture: Texture,
+    bonusType: FlushBonusType,
+  ) => void;
+
   startRound: (roundId: string) => void;
   triggerBonus: (roundId: string, type: FlushBonusType) => void;
   completeRound: (roundId: string, multiplier: number) => void;
   removeRound: (roundId: string) => void;
 
   startAutoplay: (plays: number, bet: number, risk: RiskLevel) => void;
+
   stopAutoplay: () => void;
   decrementAutoplay: () => void;
+  incrementAutoplay: () => void;
 }
 
 /* ================================
@@ -81,15 +65,6 @@ interface FlushState {
 ================================ */
 
 export const useFlushStore = create<FlushState>((set, get) => ({
-  /* ================================
-     Initial State
-  ================================ */
-
-  config: {
-    maxConcurrentRounds: 1,
-    allowMultipleRounds: false,
-  },
-
   currentRisk: 'low',
   betAmount: 1,
 
@@ -100,16 +75,7 @@ export const useFlushStore = create<FlushState>((set, get) => ({
   maxAutoPlays: 100,
 
   /* ================================
-     Config
-  ================================ */
-
-  setConfig: (partial) =>
-    set((state) => ({
-      config: { ...state.config, ...partial },
-    })),
-
-  /* ================================
-     Core UI
+     Core
   ================================ */
 
   setRisk: (risk) => set({ currentRisk: risk }),
@@ -120,35 +86,29 @@ export const useFlushStore = create<FlushState>((set, get) => ({
      Round Lifecycle
   ================================ */
 
-  addRound: (roundId, betAmount) =>
-    set((state) => {
-      const activeRounds = Object.values(state.rounds).filter(
-        (r) => r.status !== 'completed',
-      );
+  addRound: (roundId, betAmount, texture, bonusType) =>
+    set((state) => ({
+      rounds: {
+        ...state.rounds,
+        [roundId]: {
+          roundId,
+          betAmount,
+          outcome: 0,
 
-      if (!state.config.allowMultipleRounds && activeRounds.length > 0) {
-        return state;
-      }
+          texture,
+          bonusType,
 
-      if (activeRounds.length >= state.config.maxConcurrentRounds) {
-        return state;
-      }
+          isPoo: false,
+          isPhone: false,
+          maxRadius: 0,
 
-      return {
-        rounds: {
-          ...state.rounds,
-          [roundId]: {
-            roundId,
-            betAmount,
-            multiplier: null,
-            winAmount: null,
-            status: 'pending',
-            bonusType: null,
-            createdAt: Date.now(),
-          },
+          status: 'pending',
+
+          multiplier: 0,
+          winAmount: 0,
         },
-      };
-    }),
+      },
+    })),
 
   startRound: (roundId) =>
     set((state) => {
@@ -158,7 +118,10 @@ export const useFlushStore = create<FlushState>((set, get) => ({
       return {
         rounds: {
           ...state.rounds,
-          [roundId]: { ...round, status: 'spinning' },
+          [roundId]: {
+            ...round,
+            status: 'spinning',
+          },
         },
       };
     }),
@@ -168,7 +131,6 @@ export const useFlushStore = create<FlushState>((set, get) => ({
       const round = state.rounds[roundId];
       if (!round || round.status !== 'spinning') return state;
 
-      // Only ONE bonus round allowed at a time
       const bonusActive = Object.values(state.rounds).some(
         (r) => r.status === 'bonus',
       );
@@ -233,14 +195,11 @@ export const useFlushStore = create<FlushState>((set, get) => ({
     set((state) => {
       if (!state.isAuto) return state;
 
-      const remaining = state.autoRemaining + 1;
-
-      if (remaining <= 0) {
-        return { isAuto: false, autoRemaining: 0 };
-      }
-
-      return { autoRemaining: remaining };
+      return {
+        autoRemaining: state.autoRemaining + 1,
+      };
     }),
+
   decrementAutoplay: () =>
     set((state) => {
       if (!state.isAuto) return state;
@@ -255,9 +214,14 @@ export const useFlushStore = create<FlushState>((set, get) => ({
     }),
 }));
 
+/* ================================
+   Selectors
+================================ */
+
 export function selectActiveFlushRounds(state: FlushState): FlushRound[] {
   return Object.values(state.rounds).filter((r) => r.status !== 'completed');
 }
-export function selectCanPlaceBet(state: FlushState) {
+
+export function selectCanPlaceBet(state: FlushState): boolean {
   return Object.values(state.rounds).every((r) => r.status !== 'bonus');
 }

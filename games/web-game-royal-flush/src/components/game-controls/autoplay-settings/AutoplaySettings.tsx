@@ -3,28 +3,38 @@ import { useState } from 'react';
 import Image from 'next/image';
 
 import SVGIcon from '@/components/svg-icon';
-import { ASSETS, COLORS, GAME_SETTINGS, RISK_LEVELS } from '@/lib/constants';
+import {
+  ASSETS,
+  COLORS,
+  GAME_SETTINGS,
+  RISK_LEVELS,
+  RiskLevel,
+} from '@/lib/constants';
 import { useFlushStore } from '@/store/useRoyalFlushStore';
+
+import { useGameStore } from '@wtfstudios/game-ui';
 
 import styles from './AutoplaySettings.module.css';
 
 interface AutoplaySettingsProps {
   isOpen: boolean;
   onClose: () => void;
-  // onStart: (numberOfPlays: number, betAmount: number, risk: RiskLevel) => void;
+  onStart: (numberOfPlays: number, betAmount: number, risk: RiskLevel) => void;
 }
-
-const balance = GAME_SETTINGS.INITIAL_BALANCE;
 
 export default function AutoplaySettings({
   isOpen,
   onClose,
+  onStart,
 }: AutoplaySettingsProps) {
   const risk = useFlushStore((s) => s.currentRisk);
   const setRisk = useFlushStore((s) => s.setRisk);
   const betAmount = useFlushStore((s) => s.betAmount);
   const setBetAmount = useFlushStore((s) => s.setBetAmount);
   const startAutoplay = useFlushStore((s) => s.startAutoplay);
+  const isAuto = useFlushStore((s) => s.isAuto);
+  const stopAutoplay = useFlushStore((s) => s.stopAutoplay);
+  const balance = useGameStore((s) => s.balance); // ! TO FIX - check balance logic
 
   const [inputValue, setInputValue] = useState(betAmount.toString());
 
@@ -33,10 +43,10 @@ export default function AutoplaySettings({
   if (!isOpen) return null;
 
   const handleStartAutoplay = () => {
-    // onStart(numberOfPlays, betAmount, risk);
+    stopAutoplay();
+    onStart(numberOfPlays, betAmount, risk);
     startAutoplay(numberOfPlays, betAmount, risk);
     onClose();
-    // stopAutoplay();
   };
 
   const incrementBet = () => {
@@ -189,7 +199,11 @@ export default function AutoplaySettings({
           </div>
 
           {/* Start Button */}
-          <button onClick={handleStartAutoplay} className={styles.startButton}>
+          <button
+            disabled={isAuto}
+            onClick={handleStartAutoplay}
+            className={styles.startButton}
+          >
             Start Autoplay
           </button>
         </div>

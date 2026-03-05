@@ -29,7 +29,7 @@ const ErrorScreen = ({ message }: { message: string }) => (
   </div>
 );
 
-export function GameWrapper({ url }: GameWrapperProps) {
+export function GameWrapper({ url }: Readonly<GameWrapperProps>) {
   const [loadingPhase, setLoadingPhase] = useState<LoadingPhase>('auth');
   const [assetProgress, setAssetProgress] = useState(0);
   const [assetError, setAssetError] = useState<string | null>(null);

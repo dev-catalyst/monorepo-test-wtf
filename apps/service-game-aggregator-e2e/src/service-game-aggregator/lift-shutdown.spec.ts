@@ -1,4 +1,4 @@
-import { randomUUID } from 'crypto';
+import { randomUUID } from 'node:crypto';
 
 import { API } from '../support/helpers/axios';
 import { prisma } from '../support/helpers/prisma';

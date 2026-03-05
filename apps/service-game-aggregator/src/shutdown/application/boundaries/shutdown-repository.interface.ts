@@ -5,6 +5,7 @@ import { Shutdown } from '../../domain/entities/shutdown.entity';
 
 export interface IShutdownRepository {
   create(args: Shutdown): Promise<Shutdown>;
+  findById(shutdownId: string): Promise<Shutdown | null>;
   findActive(
     level: ShutdownLevel,
     gameId?: string,

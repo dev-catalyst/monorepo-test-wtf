@@ -6,6 +6,8 @@ import { type IGameRepository } from '../../../game/application/boundaries/game-
 import { type IGameSessionActivityRepository } from '../../../game/application/boundaries/game-session-activity-repository.interface';
 import { type IGameSessionRepository } from '../../../game/application/boundaries/game-session-repository.interface';
 import { type IMerchantRepository } from '../../../merchant/application/boundaries/merchant-repository.interface';
+import { type IShutdownAffectedTransactionRepository } from '../../../shutdown/application/boundaries/shutdown-affected-transaction-repository.interface';
+import { type IShutdownAuditRepository } from '../../../shutdown/application/boundaries/shutdown-audit-repository.interface';
 import { type IShutdownRepository } from '../../../shutdown/application/boundaries/shutdown-repository.interface';
 import { type ITransactionRepository } from '../../../transaction/application/boundaries/transaction-repository.interface';
 import { IDbContext } from '../../application/db-context.interface';
@@ -34,6 +36,10 @@ export class DbContext implements IDbContext {
     private readonly _transactionRepository: ITransactionRepository,
     @Inject(DbContextToken.SHUTDOWN_REPOSITORY)
     private readonly _shutdownRepository: IShutdownRepository,
+    @Inject(DbContextToken.SHUTDOWN_AUDIT_REPOSITORY)
+    private readonly _shutdownAuditRepository: IShutdownAuditRepository,
+    @Inject(DbContextToken.SHUTDOWN_AFFECTED_TX_REPOSITORY)
+    private readonly _shutdownAffectedTxRepository: IShutdownAffectedTransactionRepository,
   ) {}
 
   get gameRepository(): IGameRepository {
@@ -58,6 +64,14 @@ export class DbContext implements IDbContext {
 
   get shutdownRepository(): IShutdownRepository {
     return this._shutdownRepository;
+  }
+
+  get shutdownAuditRepository(): IShutdownAuditRepository {
+    return this._shutdownAuditRepository;
+  }
+
+  get shutdownAffectedTxRepository(): IShutdownAffectedTransactionRepository {
+    return this._shutdownAffectedTxRepository;
   }
 
   get transactionClient(): Prisma.TransactionClient | null {

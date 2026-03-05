@@ -2,6 +2,29 @@ import { EmergencyShutdownException, ShutdownLevel } from '@wtfstudios/common';
 
 import { ShutdownGuard } from './shutdown.guard';
 
+function createContext(
+  overrides: {
+    body?: Record<string, unknown>;
+    params?: Record<string, unknown>;
+    query?: Record<string, unknown>;
+    headers?: Record<string, unknown>;
+    merchant?: { merchantId: string };
+  } = {},
+): any {
+  const request: any = {
+    body: overrides.body ?? {},
+    params: overrides.params ?? {},
+    query: overrides.query ?? {},
+    headers: overrides.headers ?? {},
+  };
+  if (overrides.merchant) {
+    request.merchant = overrides.merchant;
+  }
+  return {
+    switchToHttp: () => ({ getRequest: () => request }),
+  };
+}
+
 describe('ShutdownGuard', () => {
   let guard: ShutdownGuard;
   let shutdownCacheService: { isShutdown: jest.Mock };
@@ -10,29 +33,6 @@ describe('ShutdownGuard', () => {
     shutdownCacheService = { isShutdown: jest.fn() };
     guard = new ShutdownGuard(shutdownCacheService as any);
   });
-
-  function createContext(
-    overrides: {
-      body?: Record<string, unknown>;
-      params?: Record<string, unknown>;
-      query?: Record<string, unknown>;
-      headers?: Record<string, unknown>;
-      merchant?: { merchantId: string };
-    } = {},
-  ): any {
-    const request: any = {
-      body: overrides.body ?? {},
-      params: overrides.params ?? {},
-      query: overrides.query ?? {},
-      headers: overrides.headers ?? {},
-    };
-    if (overrides.merchant) {
-      request.merchant = overrides.merchant;
-    }
-    return {
-      switchToHttp: () => ({ getRequest: () => request }),
-    };
-  }
 
   describe('allowed actions during shutdown', () => {
     it.each(['WIN', 'REFUND', 'BALANCE'])(

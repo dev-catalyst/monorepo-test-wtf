@@ -9,7 +9,10 @@ import { SetShutdownCacheCommand } from './application/commands/set-shutdown-cac
 import { TriggerShutdownCommand } from './application/commands/trigger-shutdown.command';
 import { GetActiveShutdownsQuery } from './application/queries/get-active-shutdowns.query';
 import { GetShutdownHistoryQuery } from './application/queries/get-shutdown-history.query';
+import { GetShutdownReportQuery } from './application/queries/get-shutdown-report.query';
 import { GetShutdownStatusQuery } from './application/queries/get-shutdown-status.query';
+import { ShutdownAuditService } from './application/services/shutdown-audit.service';
+import { ShutdownTransactionHandlerService } from './application/services/shutdown-transaction-handler.service';
 import { ShutdownController } from './infrastructure/api/shutdown.controller';
 import { ShutdownControllerKafka } from './infrastructure/kafka/shutdown.controller.kafka';
 
@@ -18,10 +21,20 @@ import { ShutdownControllerKafka } from './infrastructure/kafka/shutdown.control
   imports: [],
   controllers: [ShutdownController, ShutdownControllerKafka],
   providers: [
+    // Services
     {
       provide: ServiceToken.SHUTDOWN_STATE_SERVICE,
       useClass: ShutdownStateService,
     },
+    {
+      provide: ServiceToken.SHUTDOWN_AUDIT_SERVICE,
+      useClass: ShutdownAuditService,
+    },
+    {
+      provide: ServiceToken.SHUTDOWN_TRANSACTION_HANDLER,
+      useClass: ShutdownTransactionHandlerService,
+    },
+    // Commands
     {
       provide: CommandToken.TRIGGER_SHUTDOWN,
       useClass: TriggerShutdownCommand,
@@ -38,6 +51,7 @@ import { ShutdownControllerKafka } from './infrastructure/kafka/shutdown.control
       provide: CommandToken.CLEAR_SHUTDOWN_CACHE,
       useClass: ClearShutdownCacheCommand,
     },
+    // Queries
     {
       provide: QueryToken.GET_SHUTDOWN_STATUS,
       useClass: GetShutdownStatusQuery,
@@ -49,6 +63,10 @@ import { ShutdownControllerKafka } from './infrastructure/kafka/shutdown.control
     {
       provide: QueryToken.GET_SHUTDOWN_HISTORY,
       useClass: GetShutdownHistoryQuery,
+    },
+    {
+      provide: QueryToken.GET_SHUTDOWN_REPORT,
+      useClass: GetShutdownReportQuery,
     },
   ],
   exports: [

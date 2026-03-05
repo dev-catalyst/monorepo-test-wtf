@@ -9,6 +9,8 @@ describe('TriggerShutdownCommand', () => {
   let command: TriggerShutdownCommand;
   let dbContext: any;
   let eventDispatcher: any;
+  let auditService: any;
+  let transactionHandler: any;
 
   beforeEach(() => {
     dbContext = {
@@ -26,7 +28,22 @@ describe('TriggerShutdownCommand', () => {
       dispatchEvents: jest.fn(),
     };
 
-    command = new TriggerShutdownCommand();
+    auditService = {
+      logAction: jest.fn().mockResolvedValue(undefined),
+      recordBlockedTransaction: jest.fn().mockResolvedValue(undefined),
+      recordRefundedTransaction: jest.fn().mockResolvedValue(undefined),
+    };
+
+    transactionHandler = {
+      handlePendingTransactions: jest.fn().mockResolvedValue({
+        found: 0,
+        refunded: 0,
+        completed: 0,
+        errors: [],
+      }),
+    };
+
+    command = new TriggerShutdownCommand(auditService, transactionHandler);
     (command as any)._dbContext = dbContext;
     (command as any)._eventDispatcher = eventDispatcher;
   });
@@ -55,6 +72,9 @@ describe('TriggerShutdownCommand', () => {
       );
       expect(dbContext.shutdownRepository.create).toHaveBeenCalledTimes(1);
       expect(eventDispatcher.register).toHaveBeenCalledTimes(1);
+      expect(
+        transactionHandler.handlePendingTransactions,
+      ).not.toHaveBeenCalled();
       expect(result).toEqual({
         id: 'sd-1',
         level: ShutdownLevel.SYSTEM,
@@ -85,6 +105,9 @@ describe('TriggerShutdownCommand', () => {
         'game-1',
         undefined,
       );
+      expect(
+        transactionHandler.handlePendingTransactions,
+      ).not.toHaveBeenCalled();
       expect(result).toEqual({
         id: 'sd-2',
         level: ShutdownLevel.GAME,
@@ -117,6 +140,9 @@ describe('TriggerShutdownCommand', () => {
         'game-1',
         'merchant-1',
       );
+      expect(
+        transactionHandler.handlePendingTransactions,
+      ).not.toHaveBeenCalled();
       expect(result).toEqual({
         id: 'sd-3',
         level: ShutdownLevel.GAME_MERCHANT,
@@ -144,6 +170,75 @@ describe('TriggerShutdownCommand', () => {
       ).rejects.toThrow(ConflictException);
 
       expect(dbContext.shutdownRepository.create).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('refundPendingBets flag', () => {
+    it('refunds pending transactions when refundPendingBets is true', async () => {
+      const created = new Shutdown({
+        shutdownId: 'sd-4',
+        level: ShutdownLevel.SYSTEM,
+        isActive: true,
+        reason: 'maintenance',
+      });
+
+      dbContext.shutdownRepository.findActive.mockResolvedValue(null);
+      dbContext.shutdownRepository.create.mockResolvedValue(created);
+
+      const result = await command.execute({
+        level: ShutdownLevel.SYSTEM,
+        reason: 'maintenance',
+        refundPendingBets: true,
+      });
+
+      expect(transactionHandler.handlePendingTransactions).toHaveBeenCalledWith(
+        'sd-4',
+        ShutdownLevel.SYSTEM,
+        undefined,
+        undefined,
+        true,
+      );
+
+      expect(result).toEqual({
+        id: 'sd-4',
+        level: ShutdownLevel.SYSTEM,
+        reason: 'maintenance',
+        pendingTransactions: {
+          found: 0,
+          refunded: 0,
+          completed: 0,
+          errors: [],
+        },
+      });
+    });
+
+    it('skips pending transaction handling when refundPendingBets is false', async () => {
+      const created = new Shutdown({
+        shutdownId: 'sd-5',
+        level: ShutdownLevel.SYSTEM,
+        isActive: true,
+        reason: 'maintenance',
+      });
+
+      dbContext.shutdownRepository.findActive.mockResolvedValue(null);
+      dbContext.shutdownRepository.create.mockResolvedValue(created);
+
+      const result = await command.execute({
+        level: ShutdownLevel.SYSTEM,
+        reason: 'maintenance',
+        refundPendingBets: false,
+      });
+
+      expect(
+        transactionHandler.handlePendingTransactions,
+      ).not.toHaveBeenCalled();
+
+      expect(result).toEqual({
+        id: 'sd-5',
+        level: ShutdownLevel.SYSTEM,
+        reason: 'maintenance',
+      });
+      expect(result.pendingTransactions).toBeUndefined();
     });
   });
 

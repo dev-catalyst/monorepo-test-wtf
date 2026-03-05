@@ -44,6 +44,28 @@ export class GameSessionRepository
     return GameSessionMapper.toDto(gameSession);
   }
 
+  async findByIds(gameSessionIds: string[]): Promise<GameSession[]> {
+    if (gameSessionIds.length === 0) {
+      return [];
+    }
+
+    const gameSessions = await this.repositoryTx.findMany({
+      where: {
+        id: { in: gameSessionIds },
+      },
+    });
+
+    return gameSessions.map((session) => GameSessionMapper.toDto(session));
+  }
+
+  async findByMerchantId(merchantId: string): Promise<GameSession[]> {
+    const gameSessions = await this.repositoryTx.findMany({
+      where: { merchant_id: merchantId },
+    });
+
+    return gameSessions.map((session) => GameSessionMapper.toDto(session));
+  }
+
   async updateStatus(
     gameSessionId: string,
     status: GameSessionStatus,

@@ -9,6 +9,7 @@ describe('LiftShutdownCommand', () => {
   let command: LiftShutdownCommand;
   let dbContext: any;
   let eventDispatcher: any;
+  let auditService: any;
 
   beforeEach(() => {
     dbContext = {
@@ -26,7 +27,13 @@ describe('LiftShutdownCommand', () => {
       dispatchEvents: jest.fn(),
     };
 
-    command = new LiftShutdownCommand();
+    auditService = {
+      logAction: jest.fn().mockResolvedValue(undefined),
+      recordBlockedTransaction: jest.fn().mockResolvedValue(undefined),
+      recordRefundedTransaction: jest.fn().mockResolvedValue(undefined),
+    };
+
+    command = new LiftShutdownCommand(auditService);
     (command as any)._dbContext = dbContext;
     (command as any)._eventDispatcher = eventDispatcher;
   });

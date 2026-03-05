@@ -46,6 +46,9 @@ export enum ApiErrorCode {
   INVALID_ROUND_STATUS = 'WTF-4502',
   SESSION_MISMATCH = 'WTF-4503',
 
+  // Business Logic - Shutdown (4xxx)
+  SHUTDOWN_NOT_FOUND = 'WTF-4601',
+
   // System & Infrastructure (5xxx)
   INTERNAL_SERVICE_ERROR = 'WTF-5001',
   DATABASE_UNAVAILABLE = 'WTF-5002',

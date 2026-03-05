@@ -131,3 +131,39 @@ model Shutdowns {
   @@index([level])
   @@map("shutdowns")
 }
+
+model ShutdownAuditLogs {
+  id            String   @id @default(uuid(7))
+  shutdown_id   String   @db.Uuid
+  action        String   @db.VarChar(30)  // TRIGGERED, LIFTED, TX_BLOCKED, TX_REFUNDED
+  actor_id      String?  @db.VarChar(255)
+  details       Json
+  ip_address    String?  @db.VarChar(45)
+  created_at    DateTime @default(now()) @db.Timestamptz(6)
+  
+  @@index([shutdown_id])
+  @@index([action])
+  @@index([created_at])
+  @@map("shutdown_audit_logs")
+}
+
+model ShutdownAffectedTransactions {
+  id              String   @id @default(uuid(7))
+  shutdown_id     String   @db.Uuid
+  transaction_id  String   @db.Uuid
+  round_id        String?  @db.Uuid
+  player_id       String   @db.VarChar(255)
+  merchant_id     String   @db.Uuid
+  session_id      String   @db.Uuid
+  action          String   @db.VarChar(20)  // BET (blocked), PENDING (refunded)
+  amount          Decimal  @db.Decimal(18, 8)
+  currency        String   @db.VarChar(10)
+  status          String   @db.VarChar(20)  // BLOCKED, REFUNDED, COMPLETED
+  details         Json?    // Additional transaction data (e.g., refundTxId, originalTxId)
+  created_at      DateTime @default(now()) @db.Timestamptz(6)
+  
+  @@index([shutdown_id])
+  @@index([player_id])
+  @@index([merchant_id])
+  @@map("shutdown_affected_transactions")
+}

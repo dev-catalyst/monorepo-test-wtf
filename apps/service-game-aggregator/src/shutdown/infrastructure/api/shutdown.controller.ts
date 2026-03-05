@@ -3,6 +3,8 @@ import {
   Controller,
   Get,
   Inject,
+  Param,
+  ParseUUIDPipe,
   Post,
   Put,
   Query,
@@ -32,6 +34,10 @@ import {
   type IGetShutdownHistoryQuery,
 } from '../../application/queries/get-shutdown-history.query';
 import {
+  type GetShutdownReportQueryOutput,
+  type IGetShutdownReportQuery,
+} from '../../application/queries/get-shutdown-report.query';
+import {
   GetShutdownStatusQueryInput,
   type GetShutdownStatusQueryOutput,
   type IGetShutdownStatusQuery,
@@ -51,6 +57,8 @@ export class ShutdownController {
     private readonly _getActiveQuery: IGetActiveShutdownsQuery,
     @Inject(QueryToken.GET_SHUTDOWN_HISTORY)
     private readonly _getHistoryQuery: IGetShutdownHistoryQuery,
+    @Inject(QueryToken.GET_SHUTDOWN_REPORT)
+    private readonly _getReportQuery: IGetShutdownReportQuery,
   ) {}
 
   @Post()
@@ -61,8 +69,14 @@ export class ShutdownController {
   })
   async triggerShutdown(
     @Body() input: TriggerShutdownCommandInput,
+    @Query('refundPendingBets') refundPendingBets?: string,
   ): Promise<TriggerShutdownCommandOutput> {
-    return this._triggerShutdownCommand.execute(input);
+    return this._triggerShutdownCommand.execute({
+      ...input,
+      ...(typeof refundPendingBets === 'string' && {
+        refundPendingBets: refundPendingBets === 'true',
+      }),
+    });
   }
 
   @Put()
@@ -105,5 +119,16 @@ export class ShutdownController {
     @Query() query: GetShutdownHistoryQueryInput,
   ): Promise<GetShutdownHistoryQueryOutput[]> {
     return this._getHistoryQuery.execute(query);
+  }
+
+  @Get(':shutdownId/report')
+  @ApiResponse({
+    status: 200,
+    description: 'Shutdown audit report with affected transactions',
+  })
+  async getShutdownReport(
+    @Param('shutdownId', ParseUUIDPipe) shutdownId: string,
+  ): Promise<GetShutdownReportQueryOutput> {
+    return this._getReportQuery.execute({ shutdownId });
   }
 }

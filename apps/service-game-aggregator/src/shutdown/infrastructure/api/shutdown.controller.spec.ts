@@ -9,6 +9,7 @@ describe('ShutdownController', () => {
   let getStatusQuery: any;
   let getActiveQuery: any;
   let getHistoryQuery: any;
+  let getReportQuery: any;
 
   beforeEach(() => {
     triggerCommand = { execute: jest.fn() };
@@ -16,6 +17,7 @@ describe('ShutdownController', () => {
     getStatusQuery = { execute: jest.fn() };
     getActiveQuery = { execute: jest.fn() };
     getHistoryQuery = { execute: jest.fn() };
+    getReportQuery = { execute: jest.fn() };
 
     controller = new ShutdownController(
       triggerCommand,
@@ -23,11 +25,12 @@ describe('ShutdownController', () => {
       getStatusQuery,
       getActiveQuery,
       getHistoryQuery,
+      getReportQuery,
     );
   });
 
   describe('triggerShutdown', () => {
-    it('delegates to triggerShutdownCommand and returns its result', async () => {
+    it('delegates to triggerShutdownCommand without refundPendingBets when param is absent', async () => {
       const input = {
         level: ShutdownLevel.SYSTEM,
         reason: 'maintenance',
@@ -39,10 +42,57 @@ describe('ShutdownController', () => {
       };
       triggerCommand.execute.mockResolvedValue(expected);
 
+      // No query param — refundPendingBets is omitted from the execute call
       const result = await controller.triggerShutdown(input as any);
 
       expect(triggerCommand.execute).toHaveBeenCalledWith(input);
       expect(result).toEqual(expected);
+    });
+
+    it('preserves body refundPendingBets=true when query param is absent', async () => {
+      const input = {
+        level: ShutdownLevel.SYSTEM,
+        reason: 'maintenance',
+        refundPendingBets: true,
+      };
+      triggerCommand.execute.mockResolvedValue({ id: 'sd-2', ...input });
+
+      await controller.triggerShutdown(input as any);
+
+      // Body value must not be silently dropped or overridden
+      expect(triggerCommand.execute).toHaveBeenCalledWith(input);
+    });
+
+    it('query param "true" overrides body refundPendingBets=false', async () => {
+      const input = {
+        level: ShutdownLevel.SYSTEM,
+        reason: 'maintenance',
+        refundPendingBets: false,
+      };
+      triggerCommand.execute.mockResolvedValue({ id: 'sd-3', ...input });
+
+      await controller.triggerShutdown(input as any, 'true');
+
+      expect(triggerCommand.execute).toHaveBeenCalledWith({
+        ...input,
+        refundPendingBets: true,
+      });
+    });
+
+    it('query param "false" overrides body refundPendingBets=true', async () => {
+      const input = {
+        level: ShutdownLevel.SYSTEM,
+        reason: 'maintenance',
+        refundPendingBets: true,
+      };
+      triggerCommand.execute.mockResolvedValue({ id: 'sd-4', ...input });
+
+      await controller.triggerShutdown(input as any, 'false');
+
+      expect(triggerCommand.execute).toHaveBeenCalledWith({
+        ...input,
+        refundPendingBets: false,
+      });
     });
   });
 

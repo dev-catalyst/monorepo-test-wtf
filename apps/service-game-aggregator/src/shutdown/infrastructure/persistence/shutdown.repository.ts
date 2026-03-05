@@ -53,6 +53,18 @@ export class ShutdownRepository
     return ShutdownMapper.toDto(shutdown);
   }
 
+  async findById(shutdownId: string): Promise<Shutdown | null> {
+    const shutdown = await this.repositoryTx.findUnique({
+      where: { id: shutdownId },
+    });
+
+    if (!shutdown) {
+      return null;
+    }
+
+    return ShutdownMapper.toDto(shutdown);
+  }
+
   async findAllActive(): Promise<Shutdown[]> {
     const shutdowns = await this.repositoryTx.findMany({
       where: {
@@ -92,16 +104,6 @@ export class ShutdownRepository
     if (filters.isActive !== undefined) {
       where.is_active = filters.isActive;
     }
-
-    // if (filters.startDate || filters.endDate) {
-    //   where.initiated_at = {};
-    //   if (filters.startDate) {
-    //     where.initiated_at.gte = filters.startDate;
-    //   }
-    //   if (filters.endDate) {
-    //     where.initiated_at.lte = filters.endDate;
-    //   }
-    // }
 
     const shutdowns = await this.repositoryTx.findMany({
       where,

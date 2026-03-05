@@ -4,6 +4,8 @@ import { IGameRepository } from '../../game/application/boundaries/game-reposito
 import { IGameSessionActivityRepository } from '../../game/application/boundaries/game-session-activity-repository.interface';
 import { IGameSessionRepository } from '../../game/application/boundaries/game-session-repository.interface';
 import { IMerchantRepository } from '../../merchant/application/boundaries/merchant-repository.interface';
+import type { IShutdownAffectedTransactionRepository } from '../../shutdown/application/boundaries/shutdown-affected-transaction-repository.interface';
+import type { IShutdownAuditRepository } from '../../shutdown/application/boundaries/shutdown-audit-repository.interface';
 import type { IShutdownRepository } from '../../shutdown/application/boundaries/shutdown-repository.interface';
 import { ITransactionRepository } from '../../transaction/application/boundaries/transaction-repository.interface';
 
@@ -19,6 +21,10 @@ export interface IDbContext {
   get transactionRepository(): ITransactionRepository;
 
   get shutdownRepository(): IShutdownRepository;
+
+  get shutdownAuditRepository(): IShutdownAuditRepository;
+
+  get shutdownAffectedTxRepository(): IShutdownAffectedTransactionRepository;
 
   get transactionClient(): Prisma.TransactionClient | null;
 

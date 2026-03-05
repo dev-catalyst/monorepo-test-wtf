@@ -1,8 +1,10 @@
-import { ConflictException, Injectable, Scope } from '@nestjs/common';
+import { ConflictException, Inject, Injectable, Scope } from '@nestjs/common';
 
 import {
+  IsBoolean,
   IsEnum,
   IsNotEmpty,
+  IsOptional,
   IsString,
   IsUUID,
   ValidateIf,
@@ -11,7 +13,12 @@ import {
 import { ShutdownLevel } from '@wtfstudios/common';
 
 import { Command } from '../../../common/application/command.interface';
+import { ServiceToken } from '../../../common/di-tokens';
+import type { PendingTransactionResult } from '../../domain/dtos/shutdown-audit.dto';
+import { ShutdownAuditAction } from '../../domain/dtos/shutdown-audit.dto';
 import { Shutdown } from '../../domain/entities/shutdown.entity';
+import type { ShutdownAuditService } from '../services/shutdown-audit.service';
+import type { ShutdownTransactionHandlerService } from '../services/shutdown-transaction-handler.service';
 
 export class TriggerShutdownCommandInput {
   @IsEnum(ShutdownLevel)
@@ -41,12 +48,17 @@ export class TriggerShutdownCommandInput {
   @IsString()
   @IsNotEmpty()
   reason!: string;
+
+  @IsBoolean()
+  @IsOptional()
+  refundPendingBets?: boolean;
 }
 
 export class TriggerShutdownCommandOutput {
   id!: string;
   level!: ShutdownLevel;
   reason!: string;
+  pendingTransactions?: PendingTransactionResult;
 }
 
 export interface ITriggerShutdownCommand {
@@ -60,12 +72,18 @@ export class TriggerShutdownCommand
   extends Command<TriggerShutdownCommandInput, TriggerShutdownCommandOutput>
   implements ITriggerShutdownCommand
 {
-  constructor() {
+  constructor(
+    @Inject(ServiceToken.SHUTDOWN_AUDIT_SERVICE)
+    private readonly auditService: ShutdownAuditService,
+    @Inject(ServiceToken.SHUTDOWN_TRANSACTION_HANDLER)
+    private readonly transactionHandler: ShutdownTransactionHandlerService,
+  ) {
     super();
   }
 
   protected async implementation(): Promise<TriggerShutdownCommandOutput> {
-    const { level, game_id, merchant_id, reason } = this._input;
+    const { level, game_id, merchant_id, reason, refundPendingBets } =
+      this._input;
 
     // Check if already shutdown at this level
     const existing = await this._dbContext.shutdownRepository.findActive(
@@ -89,6 +107,31 @@ export class TriggerShutdownCommand
       }),
     );
 
+    // Log to audit trail
+    await this.auditService.logAction(this._dbContext, {
+      shutdownId: shutdown.shutdownId,
+      action: ShutdownAuditAction.TRIGGERED,
+      details: {
+        level,
+        game_id,
+        merchant_id,
+        reason,
+      },
+    });
+
+    // Handle pending transactions with optional refund
+    let pendingTransactions: PendingTransactionResult | undefined;
+    if (refundPendingBets) {
+      pendingTransactions =
+        await this.transactionHandler.handlePendingTransactions(
+          shutdown.shutdownId,
+          level,
+          game_id,
+          merchant_id,
+          true,
+        );
+    }
+
     // Kafka consumer handles cache update via SHUTDOWN_INITIALIZED event
     shutdown.initializeShutdown(this._eventDispatcher);
 
@@ -96,6 +139,7 @@ export class TriggerShutdownCommand
       id: shutdown.shutdownId,
       level: shutdown.level,
       reason: shutdown.reason,
+      ...(refundPendingBets && { pendingTransactions }),
     };
   }
 }

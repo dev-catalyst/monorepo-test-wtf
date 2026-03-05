@@ -1,10 +1,13 @@
-import { Injectable, NotFoundException, Scope } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 
 import { IsEnum, IsOptional, IsUUID } from 'class-validator';
 
 import { ShutdownLevel } from '@wtfstudios/common';
 
 import { Command } from '../../../common/application/command.interface';
+import { ServiceToken } from '../../../common/di-tokens';
+import { ShutdownAuditAction } from '../../domain/dtos/shutdown-audit.dto';
+import type { ShutdownAuditService } from '../services/shutdown-audit.service';
 
 export class LiftShutdownCommandInput {
   @IsEnum(ShutdownLevel)
@@ -37,7 +40,10 @@ export class LiftShutdownCommand
   extends Command<LiftShutdownCommandInput, LiftShutdownCommandOutput>
   implements ILiftShutdownCommand
 {
-  constructor() {
+  constructor(
+    @Inject(ServiceToken.SHUTDOWN_AUDIT_SERVICE)
+    private readonly auditService: ShutdownAuditService,
+  ) {
     super();
   }
 
@@ -58,6 +64,17 @@ export class LiftShutdownCommand
     const lifted = await this._dbContext.shutdownRepository.lift(
       shutdown.shutdownId,
     );
+
+    // Log to audit trail
+    await this.auditService.logAction(this._dbContext, {
+      shutdownId: lifted.shutdownId,
+      action: ShutdownAuditAction.LIFTED,
+      details: {
+        level: lifted.level,
+        gameId: lifted.gameId,
+        merchantId: lifted.merchantId,
+      },
+    });
 
     lifted.liftShutdown(this._eventDispatcher);
 

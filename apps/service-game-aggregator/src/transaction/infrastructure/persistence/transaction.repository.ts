@@ -45,6 +45,25 @@ export class TransactionRepository
     return transactions.map(TransactionMapper.toDto);
   }
 
+  async listBySessionIds(
+    sessionIds: string[],
+    filters: Partial<Transaction> = {},
+  ): Promise<Transaction[]> {
+    if (sessionIds.length === 0) return [];
+
+    const where = {
+      ...TransactionMapper.toWhereEntity(filters),
+      session_id: { in: sessionIds },
+    };
+
+    const transactions = await this.repositoryTx.findMany({
+      where,
+      orderBy: { created_at: 'desc' },
+    });
+
+    return transactions.map(TransactionMapper.toDto);
+  }
+
   async update(
     transactionId: string,
     args: Partial<Transaction>,

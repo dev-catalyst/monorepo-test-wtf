@@ -5,6 +5,11 @@ export interface ITransactionRepository {
 
   list(args: Partial<Transaction>): Promise<Transaction[]>;
 
+  listBySessionIds(
+    sessionIds: string[],
+    filters?: Partial<Transaction>,
+  ): Promise<Transaction[]>;
+
   create(args: Transaction): Promise<Transaction>;
 
   update(

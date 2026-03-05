@@ -1,0 +1,205 @@
+/* Container for the entire bet controls */
+.container {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem; /* gap-3 */
+  position: fixed;
+  bottom: 0;
+}
+
+/* Circle buttons for + / - */
+.circleButton {
+  width: 2.5rem; /* 10 */
+  height: 2.5rem; /* 10 */
+  border: 2px solid white;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: transparent;
+  fill: white;
+  color: white;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.circleButton:hover {
+  border-color: #00ff00;
+  fill: #00ff00;
+}
+
+.circleButton:active {
+  border-color: white;
+  fill: white;
+}
+
+.circleButton:disabled {
+  opacity: 0.2;
+  cursor: not-allowed;
+}
+
+/* Optional larger size for desktop plus button */
+.plusIcon {
+  width: 0.875rem; /* 14px */
+  height: auto;
+}
+
+@media (min-width: 640px) {
+  .circleButton {
+    width: 3rem; /* 12 */
+    height: 3rem;
+  }
+  .plusIcon {
+    width: 1.25rem; /* 20px */
+  }
+}
+
+/* Bet button container */
+.betContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem; /* gap-2 */
+  position: relative;
+}
+
+/* Main bet button outer ring */
+.mainButtonOuter {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Outer circle wrapper for main bet */
+.mainButtonWrapper {
+  width: 5.5rem; /* 88px */
+  height: 5.5rem;
+  border-radius: 9999px;
+  background-color: rgba(0, 0, 0, 0.8);
+  border: 2px solid white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.disabledBorder {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+@media (min-width: 640px) {
+  .mainButtonWrapper {
+    width: 7.375rem; /* 118px */
+    height: 7.375rem;
+  }
+}
+
+/* Main bet button itself */
+.mainButton {
+  width: 3.6875rem; /* 59px */
+  height: 3.6875rem;
+  border-radius: 9999px;
+  text-transform: uppercase;
+  font-weight: 600;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 3.65px solid #056405;
+  background: linear-gradient(140deg, rgba(0,104,0,0.6) 7.8%, rgba(0,255,0,0.6) 83.18%), #0f0;
+  box-shadow: 3.109px 3.109px 12.437px 0 rgba(0,0,0,0.55), 
+              -1.555px -1.555px 1.555px 0 rgba(0,0,0,0.55),
+              1.555px -1.555px 0 0 rgba(0,0,0,0.55),
+              -1.555px -1.555px 0 0 rgba(0,0,0,0.55),
+              inset 3.109px 3.109px 1.555px 0 rgba(255,255,255,0.5);
+}
+
+.mainButton:disabled {
+  opacity: 0.2;
+  cursor: not-allowed;
+}
+
+@media (min-width: 640px) {
+  .mainButton {
+    width: 5.5625rem; /* 89px */
+    height: 5.5625rem;
+  }
+}
+
+/* Autoplay button */
+.autoplayButton {
+  position: relative;
+  margin-top: -0.625rem; /* mt-[-10px] */
+  cursor: pointer;
+}
+
+.autoplayDisabled {
+  opacity: 0.2;
+  cursor: not-allowed;
+}
+
+/* Autoplay inner container */
+.autoplayInner {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 9999px;
+  border: 2px solid white;
+  background-color: black;
+  fill: white;
+  color: white;
+  transition: all 0.2s ease;
+}
+
+.autoplayInner:hover {
+  border-color: #00ff00;
+  fill: #00ff00;
+}
+
+.autoplayInner:active {
+  border-color: white;
+  fill: white;
+}
+
+/* Play icon inside autoplay */
+.playIcon {
+  width: 0.875rem; /* 14px */
+  height: auto;
+}
+
+/* Autoplay text */
+.autoplayText {
+  color: white;
+  font-weight: 600;
+  font-size: 0.625rem; /* 10px */
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: color 0.2s ease;
+}
+
+.autoplayInner:hover .autoplayText {
+  color: #00ff00;
+}
+
+.autoplayInner:active .autoplayText {
+  color: white;
+}
+
+@media (min-width: 640px) {
+  .autoplayText {
+    font-size: 0.8125rem; /* 13px */
+  }
+}
+
+/* Bonus images */
+.bonusImage {
+  position: absolute;
+  inset: 0;
+  width: 112px;
+  height: auto;
+  margin: auto;
+}

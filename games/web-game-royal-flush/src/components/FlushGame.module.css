@@ -1,38 +1,11 @@
-.container {
+.wrapper {
   position: relative;
   width: 100%;
   height: 100%;
-  overflow: hidden;
 }
 
-/* Base Pixi canvas */
-.canvasLayer {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-}
-
-/* Falling objects */
-.fallingLayer {
-  position: absolute;
-  inset: 0;
-  z-index: 10;
-  pointer-events: none;
-}
-
-/* Multiplier animations */
-.multiplierLayer {
-  position: absolute;
-  inset: 0;
-  z-index: 20;
-  pointer-events: none;
-}
-
-/* Bonus overlays */
-.overlayLayer {
+.bonusOverlay {
   position: absolute;
   inset: 0;
   z-index: 50;
-  pointer-events: auto;
 }
-

@@ -11,25 +11,35 @@ export type RiskLevel = (typeof RISK_LEVELS)[number];
 
 // Flushing item image paths
 export const FLUSHING_ITEM_SOURCES = [
-  '/assets/images/flushing-item/bonnie.png',
-  '/assets/images/flushing-item/bottle.png',
-  '/assets/images/flushing-item/rugby-kiwi.png',
-  '/assets/images/flushing-item/meat-pie.png',
-  '/assets/images/flushing-item/hockey-puck.png',
-  '/assets/images/flushing-item/tim-hortons-coffee.png',
-  '/assets/images/flushing-item/ramen-bowl.png',
-  '/assets/images/flushing-item/surstromming.png',
-  '/assets/images/flushing-item/burrito.png',
-  '/assets/images/flushing-item/ciggie.png',
-  '/assets/images/flushing-item/fish.png',
-  '/assets/images/flushing-item/hamster.png',
-  '/assets/images/flushing-item/hulk.png',
-  '/assets/images/flushing-item/pedo.png',
-  '/assets/images/flushing-item/trump.png',
+  '/assets/images/flushable-object/bonnie.png',
+  '/assets/images/flushable-object/bottle.png',
+  '/assets/images/flushable-object/rugby-kiwi.png',
+  '/assets/images/flushable-object/meat-pie.png',
+  '/assets/images/flushable-object/hockey-puck.png',
+  '/assets/images/flushable-object/tim-hortons-coffee.png',
+  '/assets/images/flushable-object/ramen-bowl.png',
+  '/assets/images/flushable-object/surstromming.png',
+  '/assets/images/flushable-object/burrito.png',
+  '/assets/images/flushable-object/ciggie.png',
+  '/assets/images/flushable-object/fish.png',
+  '/assets/images/flushable-object/hamster.png',
+  '/assets/images/flushable-object/hulk.png',
+  '/assets/images/flushable-object/pedo.png',
+  '/assets/images/flushable-object/trump.png',
 ] as const;
 
 // Asset paths
 export const ASSETS = {
+  LOADING_BG: '/assets/images/loading-screen/Loading-bg.webp',
+  WTFSTUDIOS_IMG: '/assets/images/loading-screen/WTFSTUDIOS.png',
+
+  FLUSH_ITEMS_AND_HIT_MULTIPLIERS_IMG:
+    '/assets/images/loading-screen/Flush-items-and-hit-multipliers.png',
+  BIGGER_MULTIPLIERS_IMG:
+    '/assets/images/loading-screen/Increase-risk-bigger-multipliers.png',
+  CRAZIER_BONUSES_IMG:
+    '/assets/images/loading-screen/Increase-risk-crazier-bonuses.png',
+
   TOILET_SEAT: '/assets/images/toilet-seat.webp',
   WATER: '/assets/images/water.png',
   LOGO: '/assets/images/logo/royal-flush-logo.webp',

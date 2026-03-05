@@ -33,9 +33,16 @@ export function FlushCanvas({
 
   const processedBetIds = useRef<Set<string>>(new Set());
   const activeItemsRef = useRef<PixiFloater[]>([]);
-  const displayMultiplierRef = useRef(1.0);
+
+  const displayMultiplierRef = useRef(1);
+  const lastMultiplierRef = useRef(1);
+
+  const winnerTimerRef = useRef(0);
+  const showWinnerRef = useRef(false);
 
   const assets = useAssets();
+
+  const hasPlacedFirstBet = true;
 
   /** Bowl radius */
   const getBowlRadius = useCallback((width: number, height: number): number => {
@@ -56,7 +63,6 @@ export function FlushCanvas({
 
       const gameContainer = new Container();
 
-      // Background
       const background = new Sprite(assets.background);
       background.anchor.set(0.5);
       background.position.set(centerX, centerY);
@@ -68,7 +74,6 @@ export function FlushCanvas({
       );
       gameContainer.addChild(background);
 
-      // Vortex
       const vortex = new Sprite(assets.water);
       vortex.anchor.set(0.5);
       vortex.position.set(centerX, centerY);
@@ -84,12 +89,10 @@ export function FlushCanvas({
       gameContainer.addChild(mask);
       gameContainer.addChild(vortex);
 
-      // Object layer (IMPORTANT — was missing)
       const objectLayer = new Container();
       objectLayerRef.current = objectLayer;
       gameContainer.addChild(objectLayer);
 
-      // Toilet seat
       const toiletSeat = new Sprite(assets.toiletSeat);
       toiletSeat.anchor.set(0.5);
       toiletSeat.position.set(centerX, centerY);
@@ -138,12 +141,10 @@ export function FlushCanvas({
       rendererRef.current = new PixiGameRenderer(app);
 
       const ticker = () => {
-        // Rotate vortex
         if (vortexRef.current) {
           vortexRef.current.rotation -= ANIMATION.VORTEX_ROTATION_SPEED;
         }
 
-        // Update falling items
         const centerX = app.screen.width / 2;
         const centerY = app.screen.height / 2;
 
@@ -153,26 +154,68 @@ export function FlushCanvas({
           floater.update(centerX, centerY);
 
           if (floater.finished) {
-            // const multiplier = floater.outcome;
+            lastMultiplierRef.current = floater.outcome;
 
-            displayMultiplierRef.current = 0.2;
+            showWinnerRef.current = true;
+            winnerTimerRef.current = 2000;
+
             completeRound((floater as any).id);
 
             objectLayerRef.current?.removeChild(floater.sprite);
             floater.destroy();
+
             activeItemsRef.current.splice(i, 1);
           }
         }
 
-        //Update Multiplier
-        rendererRef.current?.drawMultiplier(
-          centerX,
-          centerY,
-          displayMultiplierRef.current,
-          0.2,
-          activeItemsRef.current.length,
-          false,
-        );
+        const hasActiveItems = activeItemsRef.current.length > 0;
+
+        /** Winner display timer */
+        if (showWinnerRef.current) {
+          winnerTimerRef.current -= app.ticker.deltaMS;
+
+          rendererRef.current?.drawMultiplier(
+            centerX,
+            centerY,
+            lastMultiplierRef.current,
+            0,
+            lastMultiplierRef.current,
+            hasPlacedFirstBet,
+            isMobile(),
+            true,
+            null,
+          );
+
+          if (winnerTimerRef.current <= 0) {
+            showWinnerRef.current = false;
+          }
+
+          return;
+        }
+
+        /** Rolling multiplier only when active items exist */
+        if (hasActiveItems) {
+          displayMultiplierRef.current += app.ticker.deltaMS * 0.002;
+
+          if (displayMultiplierRef.current > 9.99) {
+            displayMultiplierRef.current = 1;
+          }
+          rendererRef.current?.drawMultiplier(
+            centerX,
+            centerY,
+            displayMultiplierRef.current,
+            activeItemsRef.current.length,
+            lastMultiplierRef.current,
+            hasPlacedFirstBet,
+            isMobile(),
+            false,
+            null,
+          );
+
+          return;
+        }
+
+        /** Nothing active → draw nothing */
       };
 
       app.ticker.add(ticker);
@@ -190,7 +233,7 @@ export function FlushCanvas({
       objectLayerRef.current = null;
       rendererRef.current = null;
     };
-  }, [setupSprites, activeItemsRef.current]);
+  }, [setupSprites]);
 
   /** Handle activeRounds */
   useEffect(() => {
@@ -210,6 +253,7 @@ export function FlushCanvas({
         getBowlRadius(width, height) / 2,
         round.texture,
       );
+
       (floater as any).id = round.roundId;
 
       activeItemsRef.current.push(floater);
@@ -219,30 +263,26 @@ export function FlushCanvas({
     if (processedBetIds.current.size > 200) {
       processedBetIds.current.clear();
     }
-  }, [activeRounds, rendererRef.current, activeItemsRef.current]);
+  }, [activeRounds, getBowlRadius]);
 
-  /**
-   * Handle window resize
-   */
+  /** Handle window resize */
   useEffect(() => {
     let resizeTimer: ReturnType<typeof setTimeout>;
 
     const handleResize = () => {
-      // Debounce to prevent issues during rapid layout shifts
       clearTimeout(resizeTimer);
+
       resizeTimer = setTimeout(() => {
         const app = appRef.current;
         const container = containerRef.current;
+
         if (!app || !app.renderer || !container) return;
 
         try {
-          // Explicitly resize the renderer
           app.renderer.resize(container.clientWidth, container.clientHeight);
 
-          // Destroy old children to free resources
           app.stage.removeChildren().forEach((child) => child.destroy());
 
-          // Rebuild stage with new dimensions
           const gameContainer = setupSprites(app);
           app.stage.addChild(gameContainer);
         } catch (error) {

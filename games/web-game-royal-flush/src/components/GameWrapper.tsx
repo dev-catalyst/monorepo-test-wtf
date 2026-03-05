@@ -8,11 +8,11 @@ import { GameAssets, loadGameAssets } from '@/lib/assetLoader';
 import { GameProvider } from '@wtfstudios/game-ui';
 
 import { FlushGame } from './FlushGame';
-import { GameFooter } from './GameFooter';
+// import { GameFooter } from './GameFooter';
 import { GameHeader } from './GameHeader';
 import styles from './GameWrapper.module.css';
 import { IntroVideo } from './IntroVideo';
-import { LoadingScreen } from './LoadingScreen';
+import { LoadingScreen } from './loading-screen';
 
 interface GameWrapperProps {
   url: string;
@@ -56,7 +56,6 @@ export function GameWrapper({ url }: GameWrapperProps) {
       });
 
       setAssets(loadedAssets);
-      setLoadingPhase('ready');
     } catch (error) {
       const message =
         error instanceof Error ? error.message : 'Failed to load assets';
@@ -70,6 +69,10 @@ export function GameWrapper({ url }: GameWrapperProps) {
     if (loadingPhase !== 'assets') return;
     loadAssets();
   }, [loadingPhase, loadAssets]);
+
+  const handleStartGame = () => {
+    setLoadingPhase('ready');
+  };
 
   const handleRetryClick = useCallback(() => {
     loadAssets();
@@ -97,6 +100,7 @@ export function GameWrapper({ url }: GameWrapperProps) {
         <LoadingScreen
           progress={loadingPhase === 'auth' ? 0 : assetProgress}
           error={assetError}
+          onStartClick={handleStartGame}
           onRetryClick={handleRetryClick}
         />
       </GameProvider>
@@ -118,7 +122,6 @@ export function GameWrapper({ url }: GameWrapperProps) {
         <div className={styles.layout}>
           <GameHeader />
           <FlushGame />
-          <GameFooter />
         </div>
       </AssetProvider>
     </GameProvider>

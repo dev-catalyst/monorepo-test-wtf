@@ -60,7 +60,7 @@ export interface GameAssets {
 export interface NotificationPill {
   multiplier: number;
   winAmount: number;
-  borderColor: string;
+  borderColor?: string;
 }
 
 export class Floater implements FloaterData {

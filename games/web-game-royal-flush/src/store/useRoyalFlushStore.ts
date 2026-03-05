@@ -46,6 +46,8 @@ interface FlushState {
     betAmount: number,
     texture: Texture,
     bonusType: FlushBonusType,
+    multiplier: number,
+    result: number,
   ) => void;
 
   startRound: (roundId: string) => void;
@@ -86,14 +88,15 @@ export const useFlushStore = create<FlushState>((set, get) => ({
      Round Lifecycle
   ================================ */
 
-  addRound: (roundId, betAmount, texture, bonusType) =>
+  addRound: (roundId, betAmount, texture, bonusType, multiplier, result) =>
     set((state) => ({
       rounds: {
         ...state.rounds,
         [roundId]: {
           roundId,
           betAmount,
-          outcome: 0,
+          multiplier,
+          outcome: result,
 
           texture,
           bonusType,
@@ -104,7 +107,6 @@ export const useFlushStore = create<FlushState>((set, get) => ({
 
           status: 'pending',
 
-          multiplier: 0,
           winAmount: 0,
         },
       },

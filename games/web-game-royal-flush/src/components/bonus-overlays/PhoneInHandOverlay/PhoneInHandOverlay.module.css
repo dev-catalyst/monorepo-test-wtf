@@ -1,0 +1,38 @@
+.wrapperContainer {
+  position: absolute;
+  inset-inline: 0; /* left: 0; right: 0 */
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.wrapper {
+  position: relative;
+  transform: translateY(110%);
+}
+
+.phoneImage {
+  width: 100%;
+  max-width: 800px;
+  height: auto;
+  object-fit: contain;
+  opacity: 0;
+  top: 0;
+  left: 0;
+  /* user-drag: none; */
+  -webkit-user-drag: none;
+  -moz-user-drag: none;
+  -ms-user-drag: none;
+  pointer-events: none;
+}
+
+.phoneImage:first-child {
+  position: relative;
+}
+
+.phoneImage:not(:first-child) {
+  position: absolute;
+}

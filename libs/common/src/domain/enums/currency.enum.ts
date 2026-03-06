@@ -208,3 +208,10 @@ export enum Currency {
   USDC = 'USDC',
   USDT = 'USDT',
 }
+
+export type BetLimit = {
+  min: number;
+  max: number;
+};
+
+export type CurrencyBetLimits = Record<Currency, BetLimit>;

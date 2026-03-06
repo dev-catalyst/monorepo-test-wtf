@@ -32,7 +32,7 @@ export class GameSessionActivityService implements IGameSessionActivityService {
         (this._request?.headers?.['user-agent'] as string) || 'unknown',
     });
 
-    this._logger.debug(
+    this._logger.log(
       `session_id: ${sessionId}; activity: ${activity}, details: ${JSON.stringify(details)}`,
     );
 

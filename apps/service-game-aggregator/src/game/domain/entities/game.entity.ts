@@ -1,4 +1,4 @@
-import { Currency } from '@wtfstudios/common';
+import { Currency, CurrencyBetLimits } from '@wtfstudios/common';
 
 export class Game {
   private readonly _gameId!: string;
@@ -9,6 +9,10 @@ export class Game {
   private readonly _url?: string;
   private readonly _currencies: Currency[];
 
+  private readonly _minBet: number;
+  private readonly _maxBet: number;
+  private readonly _betLimits?: CurrencyBetLimits;
+
   constructor({
     gameId,
     name,
@@ -17,6 +21,9 @@ export class Game {
     isEncrypted,
     url,
     currencies,
+    minBet,
+    maxBet,
+    betLimits,
   }: {
     gameId?: string;
     name: string;
@@ -25,6 +32,9 @@ export class Game {
     isEncrypted?: boolean;
     url?: string;
     currencies?: Currency[];
+    minBet: number;
+    maxBet: number;
+    betLimits?: CurrencyBetLimits;
   }) {
     if (gameId) {
       this._gameId = gameId;
@@ -35,6 +45,10 @@ export class Game {
     this._isEncrypted = isEncrypted || false;
     this._url = url;
     this._currencies = currencies || [];
+
+    this._minBet = minBet;
+    this._maxBet = maxBet;
+    this._betLimits = betLimits;
   }
 
   get gameId(): string {
@@ -63,5 +77,17 @@ export class Game {
 
   get currencies(): Currency[] {
     return this._currencies;
+  }
+
+  get minBet(): number {
+    return this._minBet;
+  }
+
+  get maxBet(): number {
+    return this._maxBet;
+  }
+
+  get betLimits(): CurrencyBetLimits | undefined {
+    return this._betLimits;
   }
 }

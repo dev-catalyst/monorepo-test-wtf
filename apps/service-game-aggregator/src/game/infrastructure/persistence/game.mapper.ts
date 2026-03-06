@@ -1,4 +1,4 @@
-import { Currency } from '@wtfstudios/common';
+import { Currency, CurrencyBetLimits } from '@wtfstudios/common';
 import { Game as GameEntity, Prisma } from '@wtfstudios/db-client-aggregator';
 
 import { Game } from '../../domain/entities/game.entity';
@@ -7,7 +7,19 @@ import GameWhereInput = Prisma.GameWhereInput;
 
 export class GameMapper {
   static toDto(entity: GameEntity): Game {
-    const { id, name, image, type, is_encrypted, url, currencies } = entity;
+    const {
+      id,
+      name,
+      image,
+      type,
+      is_encrypted,
+      url,
+      currencies,
+      min_bet,
+      max_bet,
+      bet_limits,
+    } = entity;
+
     return new Game({
       gameId: id,
       name,
@@ -16,6 +28,9 @@ export class GameMapper {
       isEncrypted: is_encrypted,
       url: url ?? undefined,
       currencies: currencies as Currency[],
+      minBet: Number(min_bet),
+      maxBet: Number(max_bet),
+      betLimits: bet_limits as CurrencyBetLimits,
     });
   }
 

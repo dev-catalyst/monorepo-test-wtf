@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE "games"
+ADD COLUMN     "bet_limits" JSONB,
+ADD COLUMN     "max_bet" DECIMAL(18,8) NOT NULL DEFAULT 10000,
+ADD COLUMN     "min_bet" DECIMAL(18,8) NOT NULL DEFAULT 0.01;

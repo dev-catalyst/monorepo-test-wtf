@@ -53,6 +53,9 @@ export class ListGamesQuery
           image: item.image,
           type: item.type,
           currencies: item.currencies,
+          minBet: item.minBet,
+          maxBet: item.maxBet,
+          betLimits: item.betLimits,
         };
       }),
       total,

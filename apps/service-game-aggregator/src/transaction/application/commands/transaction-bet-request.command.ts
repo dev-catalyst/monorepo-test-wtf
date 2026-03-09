@@ -7,6 +7,7 @@ import { GameSessionActivityType } from '../../../game/domain/enums/game-session
 import { Transaction } from '../../domain/entities/transaction.entity';
 import { TransactionAction } from '../../domain/enums/transaction-action.enum';
 import type { IGetDemoGameBalanceQuery } from '../queries/get-demo-game-balance.query';
+import type { IBetLimitsCacheService } from '../services/bet-limits-cache.service.interface';
 import type { IHttpWebhookService } from '../services/http-webhook-service.interface';
 import { TransactionFailedRequestOutput } from './dto/transaction-failed-request.dto';
 
@@ -47,6 +48,8 @@ export class TransactionBetRequestCommand
     private readonly _getDemoGameBalanceQuery: IGetDemoGameBalanceQuery,
     @Inject(ServiceToken.GAME_SESSION_ACTIVITY_SERVICE)
     private readonly _sessionActivityService: IGameSessionActivityService,
+    @Inject(ServiceToken.BET_LIMITS_CACHE)
+    private readonly _betLimitsCache: IBetLimitsCacheService,
   ) {
     super();
   }
@@ -83,6 +86,35 @@ export class TransactionBetRequestCommand
         error_code: 'merchant_not_found',
         error_description: 'Merchant not found',
       };
+    }
+
+    if (transaction.amount <= 0) {
+      return {
+        error_code: 'invalid_amount',
+        error_description: 'Bet amount must be greater than zero',
+      };
+    }
+
+    const limits = await this._betLimitsCache.getEffectiveBetLimits({
+      merchantId,
+      gameId: transaction.gameId,
+      currency: transaction.currency,
+    });
+
+    if (limits) {
+      if (transaction.amount < limits.minBet) {
+        return {
+          error_code: 'bet_too_small',
+          error_description: `Minimum bet is ${limits.minBet}`,
+        };
+      }
+
+      if (transaction.amount > limits.maxBet) {
+        return {
+          error_code: 'bet_too_large',
+          error_description: `Maximum bet is ${limits.maxBet}`,
+        };
+      }
     }
 
     const query = {

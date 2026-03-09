@@ -5,6 +5,7 @@ import { Prisma } from '@wtfstudios/db-client-aggregator';
 import { type IGameRepository } from '../../../game/application/boundaries/game-repository.interface';
 import { type IGameSessionActivityRepository } from '../../../game/application/boundaries/game-session-activity-repository.interface';
 import { type IGameSessionRepository } from '../../../game/application/boundaries/game-session-repository.interface';
+import { type IMerchantGameRepository } from '../../../merchant-game/application/boundaries/merchant-game-repository.interface';
 import { type IMerchantRepository } from '../../../merchant/application/boundaries/merchant-repository.interface';
 import { type IShutdownAffectedTransactionRepository } from '../../../shutdown/application/boundaries/shutdown-affected-transaction-repository.interface';
 import { type IShutdownAuditRepository } from '../../../shutdown/application/boundaries/shutdown-audit-repository.interface';
@@ -32,6 +33,8 @@ export class DbContext implements IDbContext {
     private readonly _sessionActivityRepository: IGameSessionActivityRepository,
     @Inject(DbContextToken.MERCHANT_REPOSITORY)
     private readonly _merchantRepository: IMerchantRepository,
+    @Inject(DbContextToken.MERCHANT_GAME_CONFIG_REPOSITORY)
+    private readonly _merchantGameRepository: IMerchantGameRepository,
     @Inject(DbContextToken.TRANSACTION_REPOSITORY)
     private readonly _transactionRepository: ITransactionRepository,
     @Inject(DbContextToken.SHUTDOWN_REPOSITORY)
@@ -58,6 +61,9 @@ export class DbContext implements IDbContext {
     return this._merchantRepository;
   }
 
+  get merchantGameRepository(): IMerchantGameRepository {
+    return this._merchantGameRepository;
+  }
   get transactionRepository(): ITransactionRepository {
     return this._transactionRepository;
   }

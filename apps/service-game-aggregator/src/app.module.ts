@@ -17,6 +17,7 @@ import { AdminGuard } from './common/infrastructure/guards/admin.guard';
 import { MerchantGuard } from './common/infrastructure/guards/merchant.guard';
 import { ShutdownGuard } from './common/infrastructure/guards/shutdown.guard';
 import { GameModule } from './game/game.module';
+import { MerchantGameModule } from './merchant-game/merchant-game.module';
 import { MerchantModule } from './merchant/merchant.module';
 import { ShutdownModule } from './shutdown/shutdown.module';
 import { TransactionModule } from './transaction/transaction.module';
@@ -28,6 +29,7 @@ import { TransactionModule } from './transaction/transaction.module';
     CommonModule,
     GameModule,
     MerchantModule,
+    MerchantGameModule,
     TransactionModule,
     ShutdownModule,
   ],

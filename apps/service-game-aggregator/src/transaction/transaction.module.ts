@@ -14,10 +14,12 @@ import { TransactionBetRequestCommand } from './application/commands/transaction
 import { TransactionRefundRequestCommand } from './application/commands/transaction-refund-request.command';
 import { TransactionWinRequestCommand } from './application/commands/transaction-win-request.command';
 import { GetDemoGameBalanceQuery } from './application/queries/get-demo-game-balance.query';
+import { GetEffectiveBetLimitsQuery } from './application/queries/get-effective-bet-limits.query';
 import { TransactionController } from './infrastructure/api/transaction.controller';
 import { GameClientFactory } from './infrastructure/factory/game-client/game-client.factory';
 import { WtfGameClientAdapter } from './infrastructure/factory/game-client/wtf-game-client.adapter';
 import { TransactionControllerKafka } from './infrastructure/kafka/transaction.controller';
+import { BetLimitsCacheService } from './infrastructure/services/bet-limits-cache.service';
 import { DemoBalanceService } from './infrastructure/services/demo-balance.service';
 import { HttpWebhookService } from './infrastructure/services/http-webhook.service';
 
@@ -34,6 +36,10 @@ import { HttpWebhookService } from './infrastructure/services/http-webhook.servi
       useClass: DemoBalanceService,
     },
     {
+      provide: ServiceToken.BET_LIMITS_CACHE,
+      useClass: BetLimitsCacheService,
+    },
+    {
       provide: DIToken.GAME_CLIENT_FACTORY,
       useClass: GameClientFactory,
     },
@@ -41,6 +47,10 @@ import { HttpWebhookService } from './infrastructure/services/http-webhook.servi
     {
       provide: QueryToken.GET_DEMO_GAME_BALANCE,
       useClass: GetDemoGameBalanceQuery,
+    },
+    {
+      provide: QueryToken.GET_EFFECTIVE_BET_LIMITS,
+      useClass: GetEffectiveBetLimitsQuery,
     },
     {
       provide: CommandToken.CREATE_TRANSACTION,

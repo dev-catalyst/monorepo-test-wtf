@@ -3,6 +3,7 @@ import { Global, Module } from '@nestjs/common';
 import { GameSessionActivityRepository } from '../../../game/infrastructure/persistence/game-session-activity.repository';
 import { GameSessionRepository } from '../../../game/infrastructure/persistence/game-session.repository';
 import { GameRepository } from '../../../game/infrastructure/persistence/game.repository';
+import { MerchantGameRepository } from '../../../merchant-game/infrastructure/persistance/merchant-game.repository';
 import { MerchantRepository } from '../../../merchant/infrastructure/persistance/merchant.repository';
 import { ShutdownAffectedTransactionRepository } from '../../../shutdown/infrastructure/persistence/shutdown-affected-transaction.repository';
 import { ShutdownAuditRepository } from '../../../shutdown/infrastructure/persistence/shutdown-audit.repository';
@@ -38,6 +39,10 @@ import { TransactionContext } from './transaction-context';
     {
       provide: DbContextToken.MERCHANT_REPOSITORY,
       useClass: MerchantRepository,
+    },
+    {
+      provide: DbContextToken.MERCHANT_GAME_CONFIG_REPOSITORY,
+      useClass: MerchantGameRepository,
     },
     {
       provide: DbContextToken.TRANSACTION_REPOSITORY,

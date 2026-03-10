@@ -10,7 +10,12 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 
 import { json, urlencoded } from 'express';
 
-import { SwaggerService, getKafkaConfig } from '@wtfstudios/common';
+import {
+  SwaggerService,
+  getCorsConfig,
+  getKafkaConfig,
+  securityHeadersMiddleware,
+} from '@wtfstudios/common';
 
 import { AppModule } from './app.module';
 
@@ -47,10 +52,9 @@ export default class Launcher {
   initMiddleware(): void {
     const configService = this._app.get(ConfigService);
 
-    this._app.enableCors({
-      origin: [process.env.GAME_LAUNCHER_URL!],
-      credentials: true,
-    });
+    this._app.use(securityHeadersMiddleware());
+
+    this._app.enableCors(getCorsConfig());
 
     this._app.connectMicroservice(getKafkaConfig(configService));
 
@@ -75,11 +79,13 @@ export default class Launcher {
       }),
     );
 
-    // Increase the limit of the request body
-    this._app.use(json({ limit: '50mb' }));
+    // Increase the limit of the request body - RESOLVED
+    const requestBodyLimit = env.REQUEST_BODY_LIMIT || '1mb';
+
+    this._app.use(json({ limit: requestBodyLimit }));
     this._app.use(
       urlencoded({
-        limit: '50mb',
+        limit: requestBodyLimit,
         extended: true,
       }),
     );

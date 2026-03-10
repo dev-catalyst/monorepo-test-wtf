@@ -6,3 +6,5 @@ export * from './interceptors';
 export * from './metrics';
 export * from './redis';
 export * from './services';
+export * from './config';
+export * from './middleware';

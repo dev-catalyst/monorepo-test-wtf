@@ -13,6 +13,7 @@ import {
 } from '@wtfstudios/common';
 
 import { CommonModule } from './common/common.module';
+import { RateLimitModule } from './common/rate-limit.module';
 import { ShutdownModule } from './common/shutdown.module';
 import { GameRoundModule } from './game-round/game-round.module';
 import { SeedModule } from './seed/seed.module';
@@ -24,6 +25,7 @@ import { WalletModule } from './wallet/wallet.module';
     HttpModule,
     CommonModule,
     ShutdownModule,
+    RateLimitModule,
     WalletModule,
     GameRoundModule,
     SeedModule,

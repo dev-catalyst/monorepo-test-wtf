@@ -2,6 +2,7 @@ import { Body, Controller, Get, Inject, Post, Query } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { CommandToken, QueryToken } from '../../../common/di-tokens';
+import { RateLimit } from '../../../common/infrastructure/decorators/rate-limit.decorator';
 import { ValidateSessionHash } from '../../../common/infrastructure/decorators/validate-session-hash.decorator';
 import {
   type IRotateSeedCommand,
@@ -50,6 +51,7 @@ export class SeedController {
   }
 
   @Post('client-seed')
+  @RateLimit({ playerLimit: 20, merchantLimit: 200, windowSec: 60 })
   @ValidateSessionHash()
   @ApiOperation({
     summary: 'Update client seed',
@@ -72,6 +74,7 @@ export class SeedController {
   }
 
   @Post('rotate')
+  @RateLimit({ playerLimit: 20, merchantLimit: 200, windowSec: 60 })
   @ValidateSessionHash()
   @ApiOperation({
     summary: 'Rotate seed pair',

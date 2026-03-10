@@ -49,6 +49,9 @@ export enum ApiErrorCode {
   // Business Logic - Shutdown (4xxx)
   SHUTDOWN_NOT_FOUND = 'WTF-4601',
 
+  // Rate Limiting (4xxx)
+  RATE_LIMIT_EXCEEDED = 'WTF-4701',
+
   // System & Infrastructure (5xxx)
   INTERNAL_SERVICE_ERROR = 'WTF-5001',
   DATABASE_UNAVAILABLE = 'WTF-5002',

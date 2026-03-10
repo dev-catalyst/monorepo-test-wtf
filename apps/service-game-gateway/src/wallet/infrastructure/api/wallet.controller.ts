@@ -3,6 +3,7 @@ import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { CommandToken, QueryToken } from '../../../common/di-tokens';
 import { CheckShutdown } from '../../../common/infrastructure/decorators/check-shutdown.decorator';
+import { RateLimit } from '../../../common/infrastructure/decorators/rate-limit.decorator';
 import { ValidateSessionHash } from '../../../common/infrastructure/decorators/validate-session-hash.decorator';
 import {
   BetEventCommandInput,
@@ -47,6 +48,7 @@ export class WalletController {
   ) {}
 
   @Post('authenticate')
+  @RateLimit({ useIp: true })
   @ValidateSessionHash()
   @ApiOperation({
     summary: 'Authenticate game session',
@@ -99,6 +101,7 @@ export class WalletController {
   }
 
   @Post('play')
+  @RateLimit()
   @ValidateSessionHash()
   @CheckShutdown()
   @ApiOperation({
@@ -124,6 +127,7 @@ export class WalletController {
   }
 
   @Post('end-round')
+  @RateLimit()
   @ValidateSessionHash()
   @ApiOperation({
     summary: 'End a game round with event',
@@ -150,6 +154,7 @@ export class WalletController {
   }
 
   @Post('event')
+  @RateLimit()
   @ValidateSessionHash()
   @CheckShutdown()
   @ApiOperation({

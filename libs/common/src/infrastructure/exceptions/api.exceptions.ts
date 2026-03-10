@@ -34,7 +34,7 @@ export class WtfApiException extends HttpException {
 
     super(response, statusCode);
 
-    this._logger.error(details);
+    if (details) this._logger.error(details);
   }
 }
 
@@ -110,6 +110,16 @@ export class MaxConcurrentSessionsException extends BusinessLogicException {
     super(
       ApiErrorCode.MAX_CONCURRENT_SESSIONS,
       `Maximum concurrent sessions (${maxSessions}) reached. Please close an existing session first.`,
+    );
+  }
+}
+
+export class TooManyRequestsException extends WtfApiException {
+  constructor() {
+    super(
+      ApiErrorCode.RATE_LIMIT_EXCEEDED,
+      'Too many requests. Please slow down and try again.',
+      HttpStatus.TOO_MANY_REQUESTS,
     );
   }
 }

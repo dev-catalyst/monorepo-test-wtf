@@ -1,6 +1,6 @@
 import * as PIXI from 'pixi.js';
 
-import { BONUS_MODE, FLOATER } from './constants';
+import { ANIMATION, BONUS_MODE, FLOATER } from './constants';
 import { getMultiplierColor } from './gameLogic';
 
 export class PixiGameRenderer {
@@ -296,7 +296,8 @@ export class PixiGameRenderer {
 
   drawBowl(centerX: number, centerY: number, spinSpeed?: number): void {
     // Use custom spin speed if provided (for plunger animation), otherwise default
-    this.vortexAngle += spinSpeed !== undefined ? spinSpeed : 0.022;
+    this.vortexAngle +=
+      spinSpeed !== undefined ? spinSpeed : ANIMATION.VORTEX_ROTATION_SPEED;
 
     // Update container-level clip mask every frame so it tracks the bowl circle.
     // This is the primary guard: nothing inside bowlContainer can render
@@ -463,6 +464,16 @@ export class PixiGameRenderer {
       this.multiplierText.y = centerY;
       this.multiplierText.scale.set(pulseScale);
     }
+  }
+
+  hideMultiplier(): void {
+    // Clear the multiplier graphics
+    this.multiplierGraphics.clear();
+    // Hide all text elements
+    this.multiplierText.visible = false;
+    this.winnerText.visible = false;
+    this.multiplierValueText.visible = false;
+    this.amountText.visible = false;
   }
 
   destroy(): void {

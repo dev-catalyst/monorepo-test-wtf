@@ -1,73 +1,188 @@
 .container {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
+  gap: 0.75rem;
 }
 
+/* +/- buttons */
 .circleButton {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  border: 2px solid white;
-  background: black;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 2px solid #fff;
+  border-radius: 9999px;
   display: flex;
   align-items: center;
   justify-content: center;
+  background: transparent;
+  color: #fff;
+  fill: #fff;
   cursor: pointer;
-  color: white;
+  transition:
+    border-color 0.2s ease,
+    fill 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.circleButton:hover {
+  border-color: #00ff00;
+  fill: #00ff00;
+}
+
+.circleButton:active {
+  border-color: #fff;
+  fill: #fff;
 }
 
 .circleButton:disabled {
-  opacity: 0.4;
+  opacity: 0.2;
   cursor: not-allowed;
 }
 
 .plusIcon {
-  width: 14px;
-  height: auto;
+  width: 0.875rem;
 }
 
+@media (min-width: 640px) {
+  .circleButton {
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .plusIcon {
+    width: 1.25rem;
+  }
+}
+
+/* Bet container */
 .betContainer {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 0.5rem;
 }
 
+/* Main button */
 .mainButtonOuter {
-  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .mainButtonWrapper {
-  border-radius: 50%;
-  border: 4px solid white;
-  padding: 6px;
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 9999px;
+  border: 2px solid #fff;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .disabledBorder {
-  opacity: 0.4;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+@media (min-width: 640px) {
+  .mainButtonWrapper {
+    width: 7.375rem;
+    height: 7.375rem;
+  }
 }
 
 .mainButton {
-  width: 90px;
-  height: 90px;
-  border-radius: 50%;
-  background: #00ff00;
-  border: none;
-  font-weight: bold;
-  font-size: 16px;
+  width: 3.6875rem;
+  height: 3.6875rem;
+  border-radius: 9999px;
+  text-transform: uppercase;
+  font-weight: 600;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
   cursor: pointer;
+
+  border: 3.65px solid #056405;
+  background:
+    linear-gradient(
+      140deg,
+      rgba(0, 104, 0, 0.6) 7.8%,
+      rgba(0, 255, 0, 0.6) 83.18%
+    ),
+    #0f0;
+
+  box-shadow:
+    3.109px 3.109px 12.437px rgba(0, 0, 0, 0.55),
+    -1.555px -1.555px 1.555px rgba(0, 0, 0, 0.55),
+    inset 3.109px 3.109px 1.555px rgba(255, 255, 255, 0.5);
+
+  transition:
+    opacity 0.2s ease,
+    transform 0.1s ease,
+    background 0.1s ease,
+    box-shadow 0.1s ease,
+    filter 0.1s ease;
 }
 
+.mainButton:hover {
+  filter: brightness(1.1);
+}
+
+.mainButton:active {
+  transform: scale(0.95);
+  background:
+    linear-gradient(0deg, rgba(0, 0, 0, 0.33) 0%, rgba(0, 0, 0, 0.33) 100%),
+    linear-gradient(
+      140deg,
+      rgba(0, 24, 0, 0.6) 7.8%,
+      rgba(0, 255, 0, 0.6) 83.18%
+    ),
+    #0f0;
+
+  box-shadow: inset 3.109px 3.109px 1.555px 0 rgba(255, 255, 255, 0.5);
+
+  filter: drop-shadow(-1.555px -1.555px 0 rgba(0, 0, 0, 0.55))
+    drop-shadow(1.555px -1.555px 0 rgba(0, 0, 0, 0.55))
+    drop-shadow(-1.555px -1.555px 1.555px rgba(0, 0, 0, 0.55))
+    drop-shadow(3.109px 3.109px 12.437px rgba(0, 0, 0, 0.55));
+}
+
+.mainButton:disabled {
+  opacity: 0.2;
+  cursor: not-allowed;
+}
+
+.mainButtonAuto {
+  transform: scale(0.95);
+  background:
+    linear-gradient(0deg, rgba(0, 0, 0, 0.33) 0%, rgba(0, 0, 0, 0.33) 100%),
+    linear-gradient(
+      140deg,
+      rgba(0, 24, 0, 0.6) 7.8%,
+      rgba(0, 255, 0, 0.6) 83.18%
+    ),
+    #0f0;
+
+  box-shadow: inset 3.109px 3.109px 1.555px 0 rgba(255, 255, 255, 0.5);
+
+  filter: drop-shadow(-1.555px -1.555px 0 rgba(0, 0, 0, 0.55))
+    drop-shadow(1.555px -1.555px 0 rgba(0, 0, 0, 0.55))
+    drop-shadow(-1.555px -1.555px 1.555px rgba(0, 0, 0, 0.55))
+    drop-shadow(3.109px 3.109px 12.437px rgba(0, 0, 0, 0.55));
+}
+
+@media (min-width: 640px) {
+  .mainButton {
+    width: 5.5625rem;
+    height: 5.5625rem;
+  }
+}
+
+/* Autoplay */
 .autoplayButton {
-  position: relative;
-  margin-top: -10px;
-  background: transparent;
-  border: none;
+  margin-top: -0.625rem;
   cursor: pointer;
 }
 
@@ -79,38 +194,62 @@
 .autoplayInner {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  border-radius: 999px;
-  border: 2px solid white;
-  background: black;
-  transition: all 0.2s ease;
-  color: white;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+
+  border-radius: 9999px;
+  border: 2px solid #fff;
+  background: #000;
+
+  color: #fff;
+  fill: #fff;
+
+  transition:
+    border-color 0.2s ease,
+    fill 0.2s ease;
 }
 
-.autoplayButton:hover .autoplayInner {
+.autoplayInner:hover {
   border-color: #00ff00;
+  fill: #00ff00;
+}
+
+.autoplayInner:active {
+  border-color: #fff;
+  fill: #fff;
 }
 
 .playIcon {
-  width: 14px;
-  height: auto;
+  width: 0.875rem;
 }
 
 .autoplayText {
-  color: white;
   font-weight: 600;
-  font-size: 12px;
-  letter-spacing: 1px;
+  font-size: 0.625rem;
   text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: color 0.2s ease;
 }
 
-.autoplayButton:hover .autoplayText {
+.autoplayInner:hover .autoplayText {
   color: #00ff00;
 }
 
+.autoplayInner:active .autoplayText {
+  color: #fff;
+}
+
+@media (min-width: 640px) {
+  .autoplayText {
+    font-size: 0.8125rem;
+  }
+}
+
+/* Bonus banner */
 .bonusImage {
   position: absolute;
   left: 50%;
-  transform: translateX(-50%);
+  top: 40%;
+  transform: translate(-50%, -50%);
+  width: 112px;
 }

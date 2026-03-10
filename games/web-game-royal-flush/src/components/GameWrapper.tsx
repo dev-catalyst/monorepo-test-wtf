@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { AssetProvider } from '@/context/AssetContext';
 import { GameAssets, loadGameAssets } from '@/lib/assetLoader';
@@ -8,7 +8,8 @@ import { GameAssets, loadGameAssets } from '@/lib/assetLoader';
 import { GameProvider } from '@wtfstudios/game-ui';
 
 import { FlushGame } from './FlushGame';
-// import { GameFooter } from './GameFooter';
+import { FlushRoundManager } from './FlushRoundManager';
+import { GameFooter } from './GameFooter';
 import { GameHeader } from './GameHeader';
 import styles from './GameWrapper.module.css';
 import { IntroVideo } from './IntroVideo';
@@ -18,11 +19,6 @@ interface GameWrapperProps {
   url: string;
 }
 
-type LoadingPhase = 'auth' | 'assets' | 'ready';
-
-// Extracted to avoid creating new function on each render
-const AuthLoadingScreen = () => <LoadingScreen progress={0} />;
-
 const ErrorScreen = ({ message }: { message: string }) => (
   <div className={styles.errorContainer}>
     <p className={styles.errorText}>Application Error: {message}</p>
@@ -30,31 +26,23 @@ const ErrorScreen = ({ message }: { message: string }) => (
 );
 
 export function GameWrapper({ url }: Readonly<GameWrapperProps>) {
-  const [loadingPhase, setLoadingPhase] = useState<LoadingPhase>('auth');
+  const [assets, setAssets] = useState<GameAssets | null>(null);
   const [assetProgress, setAssetProgress] = useState(0);
   const [assetError, setAssetError] = useState<string | null>(null);
-  const [assets, setAssets] = useState<GameAssets | null>(null);
   const [showIntro, setShowIntro] = useState(true);
 
   const handleError = useCallback((error: Error) => {
     console.error('[GameProvider] Application Error:', error.message);
   }, []);
 
-  const handleAuthenticated = useCallback(() => {
-    setLoadingPhase('assets');
-  }, []);
-
   const loadAssets = useCallback(async () => {
-    // Reset state for clean retry
     setAssetError(null);
     setAssetProgress(0);
-    setLoadingPhase('assets');
 
     try {
       const loadedAssets = await loadGameAssets((progress) => {
         setAssetProgress(progress.progress);
       });
-
       setAssets(loadedAssets);
     } catch (error) {
       const message =
@@ -64,17 +52,7 @@ export function GameWrapper({ url }: Readonly<GameWrapperProps>) {
     }
   }, []);
 
-  // Load assets after authentication
-  useEffect(() => {
-    if (loadingPhase !== 'assets') return;
-    loadAssets();
-  }, [loadingPhase, loadAssets]);
-
-  const handleStartGame = () => {
-    setLoadingPhase('ready');
-  };
-
-  const handleRetryClick = useCallback(() => {
+  const handleAuthenticated = useCallback(() => {
     loadAssets();
   }, [loadAssets]);
 
@@ -87,43 +65,35 @@ export function GameWrapper({ url }: Readonly<GameWrapperProps>) {
     [],
   );
 
-  // Show loading screen during auth or asset loading
-  if (loadingPhase !== 'ready' || !assets) {
-    return (
-      <GameProvider
-        url={url}
-        onError={handleError}
-        onAuthenticated={handleAuthenticated}
-        renderLoader={AuthLoadingScreen}
-        renderError={renderErrorScreen}
-      >
-        <LoadingScreen
-          progress={loadingPhase === 'auth' ? 0 : assetProgress}
-          error={assetError}
-          onStartClick={handleStartGame}
-          onRetryClick={handleRetryClick}
-        />
-      </GameProvider>
-    );
-  }
-
-  // Show game content when ready
-  // IntroVideo overlays with z-50 and fades out when video ends
   return (
     <GameProvider
       url={url}
       onError={handleError}
       onAuthenticated={handleAuthenticated}
-      renderLoader={AuthLoadingScreen}
+      renderLoader={() => <LoadingScreen progress={0} />}
       renderError={renderErrorScreen}
     >
-      <AssetProvider assets={assets}>
-        {showIntro && <IntroVideo onVideoEnd={handleIntroEnd} />}
-        <div className={styles.layout}>
-          <GameHeader />
-          <FlushGame />
-        </div>
-      </AssetProvider>
+      {assets ? (
+        <AssetProvider assets={assets}>
+          <FlushRoundManager />
+          {showIntro && <IntroVideo onVideoEnd={handleIntroEnd} />}
+          <div className={styles.layout}>
+            {!showIntro && (
+              <>
+                <GameHeader />
+                <GameFooter />
+              </>
+            )}
+            <FlushGame />
+          </div>
+        </AssetProvider>
+      ) : (
+        <LoadingScreen
+          progress={assetProgress}
+          error={assetError}
+          onRetryClick={loadAssets}
+        />
+      )}
     </GameProvider>
   );
 }

@@ -8,6 +8,8 @@ export interface GameAssets {
   water: Texture;
   peeWater: Texture;
   pooWater: Texture;
+  phoneWater: Texture;
+  plungerWater: Texture;
   logo: Texture;
   turdTime: Texture;
   weeeBonus: Texture;
@@ -18,6 +20,7 @@ export interface GameAssets {
   sounds: {
     backgroundMusic: HTMLAudioElement;
     flush: HTMLAudioElement;
+    hit: HTMLAudioElement;
   };
 }
 
@@ -123,6 +126,8 @@ export async function loadGameAssets(
     water: ASSETS.WATER,
     peeWater: ASSETS.PEE_WATER,
     pooWater: ASSETS.POO_WATER,
+    phoneWater: ASSETS.PURPLE_WATER,
+    plungerWater: ASSETS.ORANGE_WATER,
     logo: ASSETS.LOGO,
     turdTime: ASSETS.TURD_TIME,
     weeeBonus: ASSETS.WEEE_BONUS,
@@ -176,10 +181,11 @@ export async function loadGameAssets(
     Promise.all([
       preloadAudio(SOUNDS.BACKGROUND_SOUNDS),
       preloadAudio(SOUNDS.FLUSH_SOUND),
-    ]).then(([backgroundMusic, flush]) => {
+      preloadAudio(SOUNDS.HIT_SOUND),
+    ]).then(([backgroundMusic, flush, hit]) => {
       audioLoaded = true;
       reportProgress();
-      return { backgroundMusic, flush };
+      return { backgroundMusic, flush, hit };
     }),
 
     // Fonts
@@ -200,6 +206,8 @@ export async function loadGameAssets(
     water: loadedAssets.water,
     peeWater: loadedAssets.peeWater,
     pooWater: loadedAssets.pooWater,
+    phoneWater: loadedAssets.phoneWater,
+    plungerWater: loadedAssets.plungerWater,
     logo: loadedAssets.logo,
     turdTime: loadedAssets.turdTime,
     weeeBonus: loadedAssets.weeeBonus,

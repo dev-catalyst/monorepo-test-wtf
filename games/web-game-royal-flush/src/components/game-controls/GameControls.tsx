@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 
 import * as PIXI from 'pixi.js';
 import { useAssets } from '@/context/AssetContext';
-import { getBonusAnimationType } from '@/lib/gameLogic';
 import { useFlushStore } from '@/store/useRoyalFlushStore';
 
 import { useGameClient, useGameStore } from '@wtfstudios/game-ui';
@@ -20,26 +19,21 @@ export const GameControls = () => {
   const {
     betAmount,
     addRound,
-    currentRisk,
     autoRemaining,
     startAutoplay,
     decrementAutoplay,
+    rounds,
   } = useFlushStore();
   const stopAutoplay = useFlushStore((s) => s.stopAutoplay);
+
+  // Disable risk selector when any bonus is active
+  const hasActiveBonus = Object.values(rounds).some(
+    (round) => round.status === 'bonus',
+  );
 
   const [showAutoplaySettings, setShowAutoplaySettings] = useState(false);
 
   const { flushingItems } = useAssets();
-
-  useEffect(() => {
-    if (!isAuto) return;
-
-    if (autoRemaining > 0) {
-      (async () => {
-        await startGame();
-      })();
-    }
-  }, [isAuto, autoRemaining]);
 
   const startGame = useCallback(async () => {
     if (
@@ -54,15 +48,6 @@ export const GameControls = () => {
     });
     setBalance(response.balance);
 
-    const trackResponse = await client.trackEvent({
-      round_id: response.round_id,
-      event_type: 'FLUSH_EVENT',
-    });
-
-    const multiplier = trackResponse.round_results?.multiplier || 0;
-    const result = trackResponse.round_results?.result || 0;
-    const bonusType = getBonusAnimationType(multiplier, currentRisk);
-
     const texture: PIXI.Texture =
       flushingItems.length > 0
         ? flushingItems[Math.floor(Math.random() * flushingItems.length)]
@@ -70,7 +55,7 @@ export const GameControls = () => {
 
     const roundId = response.round_id;
 
-    addRound(roundId, betAmount, texture, bonusType, multiplier, result);
+    addRound(roundId, betAmount, texture);
     if (isAuto) decrementAutoplay();
   }, [isAuto, balance, betAmount]);
 
@@ -90,11 +75,21 @@ export const GameControls = () => {
     }
   };
 
+  useEffect(() => {
+    if (!isAuto) return;
+
+    if (autoRemaining > 0) {
+      (async () => {
+        await startGame();
+      })();
+    }
+  }, [isAuto, autoRemaining, startGame]);
+
   return (
     <div className={styles.wrapper}>
       <div className={styles.leftContainer}>
         {/* RISK LEVEL */}
-        <RiskSelector />
+        <RiskSelector disabled={hasActiveBonus} />
 
         {/* GAME STATS */}
         <GameStats />

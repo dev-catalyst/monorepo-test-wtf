@@ -31,6 +31,7 @@ export interface NotificationPill {
 }
 
 export class PixiFloater {
+  id?: string;
   sprite: PIXI.Sprite;
   angle: number;
   radius: number;
@@ -58,7 +59,9 @@ export class PixiFloater {
     customSize?: number,
     isPoo?: boolean,
     isPhone?: boolean,
+    id?: string,
   ) {
+    this.id = id;
     this.size = customSize || (isMobile ? FLOATER.SIZE_MOBILE : FLOATER.SIZE);
     this.isMobile = isMobile || false;
     this.isPoo = isPoo || false;

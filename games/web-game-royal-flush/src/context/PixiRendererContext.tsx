@@ -2,22 +2,24 @@
 
 import { ReactNode, createContext, useContext, useState } from 'react';
 
-import * as PIXI from 'pixi.js';
+import { PixiGameRenderer } from '@/lib/pixiRenderUtils';
 
-interface PixiRendererState {
-  app: PIXI.Application;
-  itemsContainer: PIXI.Container;
-  particlesContainer: PIXI.Container;
-  particleTexture: PIXI.Texture | null;
-}
+// import * as PIXI from 'pixi.js';
 
-const PixiRendererContext = createContext<PixiRendererState | null>(null);
+// interface PixiRendererState {
+//   app: PIXI.Application;
+//   itemsContainer: PIXI.Container;
+//   particlesContainer: PIXI.Container;
+//   particleTexture: PIXI.Texture | null;
+// }
+
+const PixiRendererContext = createContext<PixiGameRenderer | null>(null);
 const PixiRendererSetterContext = createContext<
-  ((r: PixiRendererState | null) => void) | null
+  ((r: PixiGameRenderer | null) => void) | null
 >(null);
 
 export function PixiRendererProvider({ children }: { children: ReactNode }) {
-  const [renderer, setRenderer] = useState<PixiRendererState | null>(null);
+  const [renderer, setRenderer] = useState<PixiGameRenderer | null>(null);
 
   return (
     <PixiRendererSetterContext.Provider value={setRenderer}>

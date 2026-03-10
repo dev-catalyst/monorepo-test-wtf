@@ -33,6 +33,7 @@ interface FlushState {
   betAmount: number;
 
   rounds: Record<string, FlushRound>;
+  hasPlacedFirstBet: boolean;
 
   isAuto: boolean;
   autoRemaining: number;
@@ -41,18 +42,15 @@ interface FlushState {
   setRisk: (risk: RiskLevel) => void;
   setBetAmount: (amount: number) => void;
 
-  addRound: (
-    roundId: string,
-    betAmount: number,
-    texture: Texture,
-    bonusType: FlushBonusType,
-    multiplier: number,
-    result: number,
-  ) => void;
+  addRound: (roundId: string, betAmount: number, texture: Texture) => void;
 
-  startRound: (roundId: string) => void;
+  startRound: (
+    roundId: string,
+    multiplier: number,
+    bonusType: FlushBonusType,
+  ) => void;
   triggerBonus: (roundId: string, type: FlushBonusType) => void;
-  completeRound: (roundId: string, multiplier: number) => void;
+  completeRound: (roundId: string) => void;
   removeRound: (roundId: string) => void;
 
   startAutoplay: (plays: number, bet: number, risk: RiskLevel) => void;
@@ -71,6 +69,7 @@ export const useFlushStore = create<FlushState>((set, get) => ({
   betAmount: 1,
 
   rounds: {},
+  hasPlacedFirstBet: false,
 
   isAuto: false,
   autoRemaining: 0,
@@ -88,18 +87,17 @@ export const useFlushStore = create<FlushState>((set, get) => ({
      Round Lifecycle
   ================================ */
 
-  addRound: (roundId, betAmount, texture, bonusType, multiplier, result) =>
+  addRound: (roundId, betAmount, texture) =>
     set((state) => ({
       rounds: {
         ...state.rounds,
         [roundId]: {
           roundId,
           betAmount,
-          multiplier,
-          outcome: result,
+          outcome: 0,
 
           texture,
-          bonusType,
+          bonusType: 'none',
 
           isPoo: false,
           isPhone: false,
@@ -107,22 +105,27 @@ export const useFlushStore = create<FlushState>((set, get) => ({
 
           status: 'pending',
 
+          multiplier: 0,
           winAmount: 0,
         },
       },
+      hasPlacedFirstBet: true,
     })),
 
-  startRound: (roundId) =>
+  startRound: (roundId, multiplier, bonusType) =>
     set((state) => {
       const round = state.rounds[roundId];
       if (!round || round.status !== 'pending') return state;
 
+      console.log({ bonusType });
       return {
         rounds: {
           ...state.rounds,
           [roundId]: {
             ...round,
             status: 'spinning',
+            multiplier,
+            bonusType,
           },
         },
       };
@@ -151,7 +154,7 @@ export const useFlushStore = create<FlushState>((set, get) => ({
       };
     }),
 
-  completeRound: (roundId, multiplier) =>
+  completeRound: (roundId) =>
     set((state) => {
       const round = state.rounds[roundId];
       if (!round || round.status === 'completed') return state;
@@ -161,8 +164,7 @@ export const useFlushStore = create<FlushState>((set, get) => ({
           ...state.rounds,
           [roundId]: {
             ...round,
-            multiplier,
-            winAmount: round.betAmount * multiplier,
+            winAmount: round.betAmount * round.multiplier,
             status: 'completed',
           },
         },

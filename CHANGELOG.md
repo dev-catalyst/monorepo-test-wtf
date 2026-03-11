@@ -1,5 +1,49 @@
 # Changelog
 
+## [1.4.0](https://github.com/wtfstudios1/wtf-monorepo/compare/v1.3.0...v1.4.0) (2026-03-10)
+
+
+### 🚀 Features
+
+* **ci:** add ignore_missing option to build configurations for production and stage ([a11d6f8](https://github.com/wtfstudios1/wtf-monorepo/commit/a11d6f81063a9698ad4b9bee213330a57a60651e))
+* **config:** increase max concurrent tasks and update aggregator API URLs for production and staging ([0b3c787](https://github.com/wtfstudios1/wtf-monorepo/commit/0b3c787d4a35b3f68ae39fc047652047b543187a))
+* **core:** added merchant game config module with bet limits - WTF-118 ([#169](https://github.com/wtfstudios1/wtf-monorepo/issues/169)) ([e43238d](https://github.com/wtfstudios1/wtf-monorepo/commit/e43238d4739039acf3ae7fe4434f9749a8c523fc))
+* **core:** update game module with bet limits - WTF-118 ([#168](https://github.com/wtfstudios1/wtf-monorepo/issues/168)) ([1d0e518](https://github.com/wtfstudios1/wtf-monorepo/commit/1d0e5188be42093f0ee8fc858baf9590ff8e1a24))
+* Create FlushGame orchestrator component WTF-136 ([#187](https://github.com/wtfstudios1/wtf-monorepo/issues/187)) ([da276cd](https://github.com/wtfstudios1/wtf-monorepo/commit/da276cd95f9c2e86049410de702f04a9de195509))
+* **database:** update database connection handling and enable SSL configuration ([c01c86c](https://github.com/wtfstudios1/wtf-monorepo/commit/c01c86c5fdb6066557faa40a8cc6664ad28f2c69))
+* **demo-balance:** implement demo balance service with caching and D… NOTICKET ([#185](https://github.com/wtfstudios1/wtf-monorepo/issues/185)) ([c9ebf38](https://github.com/wtfstudios1/wtf-monorepo/commit/c9ebf381f34ebaa9b8df7f49a000e3b6cf0cdcab))
+* **health:** replace Prisma health check with raw database query for improved reliability ([0efbc2a](https://github.com/wtfstudios1/wtf-monorepo/commit/0efbc2a1cd259fc5362571af563091f8ad34ab93))
+* **prisma:** Prisma 7 NOTICKET ([#179](https://github.com/wtfstudios1/wtf-monorepo/issues/179)) ([26e96f5](https://github.com/wtfstudios1/wtf-monorepo/commit/26e96f5adfeb7218dc2ae62b524c171d983cc06d))
+* **royal-flush:** bet module integrated ([#189](https://github.com/wtfstudios1/wtf-monorepo/issues/189)) ([6faa27c](https://github.com/wtfstudios1/wtf-monorepo/commit/6faa27ce5e6a0c1441b4d3bdd6726da560f7e8fc))
+* **security headers:** implemented security header implementation - WTF-125 ([#171](https://github.com/wtfstudios1/wtf-monorepo/issues/171)) ([91e402f](https://github.com/wtfstudios1/wtf-monorepo/commit/91e402fdc8578a4c948728696d45a6245e440cc2))
+* **security-hardening:** Implement rate limiting per merchant and player WTF-122 ([#188](https://github.com/wtfstudios1/wtf-monorepo/issues/188)) ([fe3a196](https://github.com/wtfstudios1/wtf-monorepo/commit/fe3a1966a2cb97c59320d5e86d5d71c42f030cee))
+* **sentry:** integrate Sentry release creation in CI/CD pipeline and set release version dynamically ([32c9562](https://github.com/wtfstudios1/wtf-monorepo/commit/32c95628ac4877370446907201c84f87ae5fe5f9))
+* **shutdown:** Implement shutdown audit trail and pending transaction handling WTF-130 ([#162](https://github.com/wtfstudios1/wtf-monorepo/issues/162)) ([d2bb6db](https://github.com/wtfstudios1/wtf-monorepo/commit/d2bb6db29b9c902a5639d2a4d2e0b4f7b692cce7))
+* **transaction:** enhance transaction handling by separating HTTP call from DB operations NOTICKET ([#182](https://github.com/wtfstudios1/wtf-monorepo/issues/182)) ([97bf080](https://github.com/wtfstudios1/wtf-monorepo/commit/97bf0807f6db91679cb8b184effa1777411ff693))
+* **transaction:** optimize transaction commands for improved performance and reliability ([#183](https://github.com/wtfstudios1/wtf-monorepo/issues/183)) ([766b63f](https://github.com/wtfstudios1/wtf-monorepo/commit/766b63f89fb63a0684465b3e4a68fae3b6b36f97))
+* **transaction:** optimize transaction handling by separating HTTP c… NOTICKET ([#181](https://github.com/wtfstudios1/wtf-monorepo/issues/181)) ([2fa49da](https://github.com/wtfstudios1/wtf-monorepo/commit/2fa49da15763099750a6a07acc5bfd885ae3bee4))
+
+
+### 🐛 Bugfixes
+
+* **exception:** improve error logging by removing redundant exception stack logging ([805d160](https://github.com/wtfstudios1/wtf-monorepo/commit/805d1607ee46a2559519b8d8ee81e5dcca5c28d7))
+* **exception:** improve error logging by removing redundant exception stack logging ([eed295a](https://github.com/wtfstudios1/wtf-monorepo/commit/eed295a6de8e09245dea8985567624faad9d6804))
+
+
+### 💅🏼 Test
+
+* **logging:** add logging to game session command and activity service for improved traceability ([3190228](https://github.com/wtfstudios1/wtf-monorepo/commit/319022894d56baeb40e0cf3b2aa7a0f403946b3d))
+
+
+### 🧰 Maintenance
+
+* assets update ([#186](https://github.com/wtfstudios1/wtf-monorepo/issues/186)) ([536db1d](https://github.com/wtfstudios1/wtf-monorepo/commit/536db1da66948acb3932554544ef784e9aaf0e59))
+* Flush Game - migration from legacy pixi ([#192](https://github.com/wtfstudios1/wtf-monorepo/issues/192)) ([6e88221](https://github.com/wtfstudios1/wtf-monorepo/commit/6e88221adfb7d5dcbd73c12b6a0127d078eb4815))
+* **GameWrapper:** change props to readonly for better immutability ([1053314](https://github.com/wtfstudios1/wtf-monorepo/commit/1053314b360733588057849b75dc96c714779544))
+* Increased max pods value ([#184](https://github.com/wtfstudios1/wtf-monorepo/issues/184)) ([12f1f86](https://github.com/wtfstudios1/wtf-monorepo/commit/12f1f86ada04158f9791e89a38d79e526a891f17))
+* Merge remote-tracking branch 'origin/main' ([a3c6882](https://github.com/wtfstudios1/wtf-monorepo/commit/a3c6882e81d2e9d44b8280bb121c2b4dde885973))
+* update rtp simulation script ([dc2031f](https://github.com/wtfstudios1/wtf-monorepo/commit/dc2031f6376587db0fd21158f46f10e5ca117224))
+
 ## [1.3.0](https://github.com/wtfstudios1/wtf-monorepo/compare/v1.2.0...v1.3.0) (2026-02-28)
 
 

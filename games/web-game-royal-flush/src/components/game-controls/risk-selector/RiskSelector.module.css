@@ -21,15 +21,12 @@
 .riskLevelButtonWrapper {
   overflow: hidden;
   position: relative;
-  padding-top: 0.5rem;
-  padding-bottom: 0.5rem;
-  padding-left: 6px;
-  padding-right: 6px;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  padding: 0.5rem 6px;
+  border-radius: 10px;
   width: fit-content;
   background: rgba(0, 0, 0, 0.6);
-  font-size: 1rem /* 16px */;
-  line-height: 1.5rem /* 24px */;
-  border-radius: 10px;
   min-width: 80px;
 }
 
@@ -53,17 +50,17 @@
   animation: pulse 2s ease-in-out infinite;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 767px) {
   .headingWrapper {
     text-align: left;
   }
 
   .riskLevelButtonWrapper {
     min-width: 100px;
-    padding-top: 12;
-    padding-bottom: 12;
-    padding-left: 10;
-    padding-right: 10;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    padding-left: 10px;
+    padding-right: 10px;
   }
 
   .svgArrowCustomClass {

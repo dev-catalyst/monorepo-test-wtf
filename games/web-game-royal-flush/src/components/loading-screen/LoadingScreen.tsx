@@ -13,10 +13,18 @@ const STORAGE_KEY = 'wtf-royal-flush-dont-show-info';
 
 const safeLocalStorage = {
   getItem: (key: string): string | null => {
-    return localStorage.getItem(key);
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
   },
   setItem: (key: string, value: string): void => {
-    localStorage.setItem(key, value);
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // Silently fail in iframe contexts where localStorage might be blocked
+    }
   },
 };
 

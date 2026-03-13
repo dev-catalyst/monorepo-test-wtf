@@ -18,3 +18,11 @@
   filter: drop-shadow(0 25px 25px rgb(0 0 0 / 0.25));
   pointer-events: auto;
 }
+
+@media (max-width: 767px) {
+  .logoContainer {
+    width: 130px;
+    margin: auto;
+    padding-top: 0.5rem;
+  }
+}

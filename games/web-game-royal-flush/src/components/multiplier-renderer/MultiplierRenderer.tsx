@@ -57,8 +57,6 @@ export default function MultiplierRenderer({
   useEffect(() => {
     if (!app || !renderer) return;
 
-    console.log('MultiplierRenderer hideMultiplier:', hideMultiplier);
-
     const tick = () => {
       const now = Date.now();
       const centerX = app.screen.width / 2;

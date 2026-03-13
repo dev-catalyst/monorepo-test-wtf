@@ -117,7 +117,6 @@ export const useFlushStore = create<FlushState>((set, get) => ({
       const round = state.rounds[roundId];
       if (!round || round.status !== 'pending') return state;
 
-      console.log({ bonusType });
       return {
         rounds: {
           ...state.rounds,

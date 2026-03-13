@@ -5,9 +5,10 @@ import { useEffect, useRef } from 'react';
 import * as PIXI from 'pixi.js';
 import { usePixiRenderer } from '@/context/PixiRendererContext';
 import { useGameTextures } from '@/hooks/useGameTextures';
+import { useMobileDetect } from '@/hooks/useMobileDetect';
 import { BONUS_MODE } from '@/lib/constants';
 
-interface usePeeStreamAnimationProps {
+interface UsePeeStreamAnimationProps {
   enabled: boolean;
   onFinished: () => void;
 }
@@ -15,14 +16,13 @@ interface usePeeStreamAnimationProps {
 export function usePeeStreamAnimation({
   enabled,
   onFinished,
-}: usePeeStreamAnimationProps) {
+}: UsePeeStreamAnimationProps) {
   const renderer = usePixiRenderer();
   const { peeStreamTextures } = useGameTextures();
+  const { isMobile } = useMobileDetect();
   const peeStreamRef = useRef<PIXI.Sprite | null>(null);
   const peeAnimationStateRef = useRef<any>(null);
   const peeHitCenterRef = useRef(false);
-
-  const { isMobile } = { isMobile: false };
 
   useEffect(() => {
     if (!renderer || !enabled || peeStreamTextures.length === 0) return;

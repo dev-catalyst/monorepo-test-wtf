@@ -11,12 +11,14 @@ import {
 
 export const BonusOverlays = ({
   activeBonus,
+  onAnimationComplete,
 }: {
   activeBonus?: FlushRound;
+  onAnimationComplete: () => void;
 }) => {
   const handleBonusComplete = useCallback(() => {
     if (!activeBonus) return;
-    // finishRound(activeBonus.roundId);
+    onAnimationComplete();
   }, [activeBonus]);
 
   if (!activeBonus) return null;

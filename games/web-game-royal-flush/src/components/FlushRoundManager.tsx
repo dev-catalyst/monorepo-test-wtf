@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 
+import { BONUS_MODE } from '@/lib/constants';
 import { getBonusAnimationType } from '@/lib/gameLogic';
 import { useFlushStore } from '@/store/useRoyalFlushStore';
 
@@ -53,7 +54,11 @@ export function FlushRoundManager() {
           data: { risk_level: currentRiskRef.current.toUpperCase() },
         })
         .then((response) => {
-          const multiplier = response.round_results!.multiplier;
+          if (!response.round_results) {
+            return console.error('API response Error');
+          }
+
+          const multiplier = response.round_results.multiplier;
 
           const bonusType = getBonusAnimationType(
             multiplier,
@@ -79,14 +84,13 @@ export function FlushRoundManager() {
       clientRef.current
         .endRound({ round_id: round.roundId })
         .then((response) => {
-          actionsRef.current.completeRound(round.roundId);
-
           setBalanceRef.current(response.balance);
 
           setTimeout(() => {
             actionsRef.current.removeRound(round.roundId);
+
             processing.current.delete(round.roundId);
-          }, 2000);
+          }, BONUS_MODE.WINNER_DISPLAY_DURATION);
         })
         .catch((err) => {
           console.error('[FlushRoundManager] endRound failed:', err);

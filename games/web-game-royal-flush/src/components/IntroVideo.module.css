@@ -33,3 +33,11 @@
   object-fit: contain;
   filter: drop-shadow(0 25px 25px rgb(0 0 0 / 0.25));
 }
+
+@media (max-width: 767px) {
+  .logoContainer {
+    width: 230px;
+    margin: auto;
+    top: 1rem;
+  }
+}

@@ -5,3 +5,12 @@
   right: 0;
   z-index: 99;
 }
+
+@media (max-width: 767px) {
+  .footer {
+    position: relative;
+    display: flex;
+    order: 2;
+    height: 40%;
+  }
+}

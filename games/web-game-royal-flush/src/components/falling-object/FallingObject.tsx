@@ -4,10 +4,10 @@ import { useEffect, useRef } from 'react';
 
 import { useAssets } from '@/context/AssetContext';
 import { usePixiRenderer } from '@/context/PixiRendererContext';
+import { useMobileDetect } from '@/hooks/useMobileDetect';
 import { BONUS_MODE, GAME_SETTINGS } from '@/lib/constants';
 import { PixiFloater, PixiParticle } from '@/lib/pixiTypes';
-import { FlushBonusType, FlushRound } from '@/store/useRoyalFlushStore';
-import { isMobile } from 'pixi.js';
+import { FlushRound } from '@/store/useRoyalFlushStore';
 
 import { usePeeStreamAnimation } from './animations/usePeeAnimation';
 
@@ -15,17 +15,19 @@ interface FallingObjectProps {
   activeRounds: FlushRound[];
   activeBonus?: FlushRound;
   onRoundFinish: (roundId: string) => void;
-  onBonusStart: (roundId: string, bonusType: FlushBonusType) => void;
 }
 
 export default function FallingObject({
   activeRounds,
   activeBonus,
   onRoundFinish,
-  onBonusStart,
 }: FallingObjectProps) {
   const assets = useAssets();
   const renderer = usePixiRenderer();
+
+  const { isMobile: isMobileDevice } = useMobileDetect();
+
+  const flushPlayingRef = useRef(false);
 
   const processedBetIds = useRef<Set<string>>(new Set());
   const activeFloaters = useRef<PixiFloater[]>([]);
@@ -37,8 +39,15 @@ export default function FallingObject({
   const onRoundFinishRef = useRef(onRoundFinish);
   onRoundFinishRef.current = onRoundFinish;
 
-  const onBonusStartRef = useRef(onBonusStart);
-  onBonusStartRef.current = onBonusStart;
+  const isPooMode = activeBonus?.bonusType === 'poo';
+  const isPhoneMode = activeBonus?.bonusType === 'phone';
+
+  usePeeStreamAnimation({
+    enabled: activeBonus?.bonusType === 'pee',
+    onFinished: () => {
+      if (activeBonus) onRoundFinishRef.current(activeBonus?.roundId);
+    },
+  });
 
   // Initialize flush sound as looping
   useEffect(() => {
@@ -64,50 +73,54 @@ export default function FallingObject({
       processedBetIds.current.add(round.roundId);
 
       // Bonus round -> trigger bonus logic (Pee)
-      if (round.bonusType && round.bonusType !== 'none') {
-        onBonusStartRef.current(round.roundId, round.bonusType);
+      if (
+        round.bonusType &&
+        round.bonusType !== 'none' &&
+        round.bonusType !== 'poo' &&
+        round.bonusType !== 'phone'
+      ) {
         return;
       }
 
       const maxRadius = renderer.maxRadius;
 
-      const customSize =
-        activeBonus?.bonusType === 'poo'
-          ? isMobile
-            ? BONUS_MODE.POO_SIZE_MOBILE
-            : BONUS_MODE.POO_SIZE
-          : activeBonus?.bonusType === 'phone'
-            ? isMobile
-              ? BONUS_MODE.PHONE_SIZE_MOBILE
-              : BONUS_MODE.PHONE_SIZE
-            : undefined;
+      const customSize = isPooMode
+        ? isMobileDevice
+          ? BONUS_MODE.POO_SIZE_MOBILE
+          : BONUS_MODE.POO_SIZE
+        : isPhoneMode
+          ? isMobileDevice
+            ? BONUS_MODE.PHONE_SIZE_MOBILE
+            : BONUS_MODE.PHONE_SIZE
+          : undefined;
 
       const floater = new PixiFloater(
+        round.roundId,
         round.multiplier,
         round.betAmount,
         maxRadius / 2,
         round.texture,
-        isMobile.any,
-        isMobile.any,
+        isMobileDevice,
+        isMobileDevice,
         customSize,
-        activeBonus?.bonusType === 'poo',
-        activeBonus?.bonusType === 'phone',
-        round.roundId,
+        isPooMode,
+        isPhoneMode,
       );
 
       renderer.itemsContainer.addChild(floater.sprite);
       activeFloaters.current.push(floater);
     });
-  }, [activeRoundsRef.current, renderer, assets]);
+  }, [activeRounds, renderer, assets, activeBonus, isPooMode, isPhoneMode]);
 
   /** Ticker for floaters */
   useEffect(() => {
     if (!renderer) return;
 
-    const tick = () => {
-      const centerX = renderer.app.screen.width / 2;
-      const centerY = renderer.app.screen.height / 2;
+    const { width, height } = renderer.app.screen;
+    const centerX = width * 0.5;
+    const centerY = height * 0.5;
 
+    const tick = () => {
       for (let i = activeFloaters.current.length - 1; i >= 0; i--) {
         const floater = activeFloaters.current[i];
         floater.update(centerX, centerY);
@@ -130,10 +143,7 @@ export default function FallingObject({
             }
           }
 
-          const round = activeRoundsRef.current.find(
-            (r) => r.roundId === floater.id,
-          );
-          if (round) onRoundFinishRef.current(round.roundId);
+          onRoundFinishRef.current(floater.id);
 
           renderer.itemsContainer.removeChild(floater.sprite);
           floater.destroy();
@@ -142,19 +152,18 @@ export default function FallingObject({
       }
 
       // Control flush sound based on active items
-      if (activeFloaters.current.length > 0 && assets.sounds.flush) {
-        if (assets.sounds.flush.paused) {
-          assets.sounds.flush.play().catch(() => {
-            /* Ignore autoplay errors */
-          });
-        }
-      } else if (assets.sounds.flush) {
-        if (!assets.sounds.flush.paused) {
-          assets.sounds.flush.pause();
-          assets.sounds.flush.currentTime = 0;
-        }
+      const hasFloaters = activeFloaters.current.length > 0;
+
+      if (hasFloaters && !flushPlayingRef.current) {
+        assets.sounds.flush?.play();
+        flushPlayingRef.current = true;
       }
 
+      if (!hasFloaters && flushPlayingRef.current) {
+        assets.sounds.flush?.pause();
+        assets.sounds.flush.currentTime = 0;
+        flushPlayingRef.current = false;
+      }
       // Update and remove dead particles
       for (let i = particlesRef.current.length - 1; i >= 0; i--) {
         const particle = particlesRef.current[i];
@@ -169,16 +178,21 @@ export default function FallingObject({
 
     renderer.app.ticker.add(tick);
     return () => {
+      activeFloaters.current.forEach((f) => {
+        renderer?.itemsContainer.removeChild(f.sprite);
+        f.destroy();
+      });
+
+      particlesRef.current.forEach((p) => {
+        renderer?.particlesContainer.removeChild(p.sprite);
+        p.destroy();
+      });
+
+      activeFloaters.current = [];
+      particlesRef.current = [];
       renderer.app.ticker.remove(tick);
     };
   }, [renderer, assets]);
-
-  usePeeStreamAnimation({
-    enabled: activeBonus?.bonusType === 'pee',
-    onFinished: () => {
-      if (activeBonus) onRoundFinishRef.current(activeBonus?.roundId);
-    },
-  });
 
   return null;
 }

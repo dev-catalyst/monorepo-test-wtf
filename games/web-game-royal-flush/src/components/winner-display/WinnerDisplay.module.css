@@ -7,28 +7,6 @@
   pointer-events: none;
 }
 
-/* Outer glow layer */
-.outerGlow {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 200px;
-  height: 200px;
-  border-radius: 50%;
-  opacity: 0;
-  animation:
-    glowFadeIn 0.5s ease-out forwards,
-    pulse 1.5s ease-in-out infinite 0.5s;
-}
-
-@media (min-width: 640px) {
-  .outerGlow {
-    width: 280px;
-    height: 280px;
-  }
-}
-
 /* Circular container with border */
 .circleContainer {
   position: relative;

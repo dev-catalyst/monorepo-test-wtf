@@ -2,10 +2,11 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import { useAssets } from '@/context/AssetContext';
 import { PixiRendererProvider } from '@/context/PixiRendererContext';
-import { useBonusMode } from '@/hooks/useBonusMode';
+import { useBonusAudio } from '@/hooks/useBonusAudio';
 import { BONUS_MODE } from '@/lib/constants';
-import { FlushBonusType, useFlushStore } from '@/store/useRoyalFlushStore';
+import { useFlushStore } from '@/store/useRoyalFlushStore';
 
+import styles from './FlushGame.module.css';
 import { BonusOverlays } from './bonus-overlays/BonusOverlay';
 import FallingObject from './falling-object/FallingObject';
 import { FlushCanvas } from './flush-canvas/FlushCanvas';
@@ -17,34 +18,15 @@ import WinnerDisplay from './winner-display/WinnerDisplay';
 export function FlushGame() {
   const { rounds, triggerBonus, completeRound } = useFlushStore();
   const { sounds } = useAssets();
+
   const backgroundMusicRef = useRef(sounds.backgroundMusic);
+
+  const { playBonusSound, stopBonusSound, playWinSound } = useBonusAudio();
 
   // Update ref when sounds change
   useEffect(() => {
     backgroundMusicRef.current = sounds.backgroundMusic;
   }, [sounds.backgroundMusic]);
-
-  const handleBonusWin = useCallback((outcome: number, betAmount: number) => {
-    // This will be called when bonus finishes and winner is shown
-    console.log('Bonus win:', { outcome, betAmount });
-  }, []);
-
-  const bonusMode = useBonusMode(handleBonusWin);
-
-  // Debug winner display states
-  useEffect(() => {
-    console.log('Winner display states:', {
-      showPooWinner: bonusMode.showPooWinner,
-      showPeeWinner: bonusMode.showPeeWinner,
-      showPhoneWinner: bonusMode.showPhoneWinner,
-      showPlungerWinner: bonusMode.showPlungerWinner,
-    });
-  }, [
-    bonusMode.showPooWinner,
-    bonusMode.showPeeWinner,
-    bonusMode.showPhoneWinner,
-    bonusMode.showPlungerWinner,
-  ]);
 
   // All active rounds (not completed)
   const activeRounds = useMemo(
@@ -53,8 +35,25 @@ export function FlushGame() {
   );
 
   /** Bonus overlay */
+  const inActiveBonus = useMemo(
+    () =>
+      activeRounds.find(
+        (r) => r.status === 'spinning' && r.bonusType !== 'none',
+      ),
+    [activeRounds],
+  );
+
+  /** Active Bonus - after overlay */
   const activeBonus = useMemo(
     () => activeRounds.find((r) => r.status === 'bonus'),
+    [activeRounds],
+  );
+
+  const completedBonus = useMemo(
+    () =>
+      activeRounds.find(
+        (r) => r.status === 'completed' && r.bonusType !== 'none',
+      ),
     [activeRounds],
   );
 
@@ -63,84 +62,43 @@ export function FlushGame() {
       const round = rounds[roundId];
       if (!round) return;
 
-      // Calculate win amount
-      const winAmount = round.multiplier * round.betAmount;
+      completeRound(roundId);
 
-      console.log('Round complete:', {
-        roundId,
-        bonusType: round.bonusType,
-        multiplier: round.multiplier,
-        betAmount: round.betAmount,
-        winAmount,
-      });
+      if (round.bonusType === 'none') {
+        sounds.hit.play();
+      } else {
+        stopBonusSound(round.bonusType);
+        playWinSound();
 
-      // If this is a bonus round, handle via bonus mode
-      if (round.bonusType && round.bonusType !== 'none') {
-        switch (round.bonusType) {
-          case 'poo':
-            bonusMode.handlePooFinished(round.multiplier, round.betAmount);
-            break;
-          case 'pee':
-            bonusMode.handlePeeFinished(round.multiplier, round.betAmount);
-            break;
-          case 'phone':
-            bonusMode.handlePhoneFinished(round.multiplier, round.betAmount);
-            break;
-          case 'plunger':
-            bonusMode.handlePlungerFinished(round.multiplier, round.betAmount);
-            break;
-        }
-
-        // Resume background music after winner screen disappears
         setTimeout(() => {
           if (backgroundMusicRef.current) {
-            backgroundMusicRef.current.play().catch(() => {
-              /* Ignore autoplay errors */
-            });
+            backgroundMusicRef.current.play();
           }
         }, BONUS_MODE.WINNER_DISPLAY_DURATION);
-      } else {
-        // Regular round - just complete and play hit sound
-        sounds.hit.play();
       }
-
-      completeRound(roundId);
     },
-    [rounds, completeRound, bonusMode, sounds.hit],
+    [rounds, completeRound, sounds.hit],
   );
 
-  const handleBonusStart = useCallback(
-    (roundId: string, bonusType: FlushBonusType) => {
-      // Pause background music when bonus starts
-      if (backgroundMusicRef.current) {
-        backgroundMusicRef.current.pause();
-      }
+  const handleOverlayComplete = useCallback(() => {
+    if (!inActiveBonus) return;
 
-      // Trigger bonus audio via bonus mode
-      switch (bonusType) {
-        case 'poo':
-          bonusMode.triggerPooBonus();
-          break;
-        case 'pee':
-          bonusMode.triggerPeeBonus();
-          break;
-        case 'phone':
-          bonusMode.triggerPhoneBonus();
-          break;
-        case 'plunger':
-          bonusMode.triggerPlungerBonus();
-          break;
-      }
+    if (backgroundMusicRef.current) {
+      backgroundMusicRef.current.pause();
+    }
 
-      triggerBonus(roundId, bonusType);
-      console.log({ roundId, bonusType });
-    },
-    [triggerBonus, bonusMode],
-  );
+    // Trigger Bonus Sound
+    playBonusSound(inActiveBonus.bonusType);
 
+    // Trigger Bonus Round
+
+    triggerBonus(inActiveBonus.roundId, inActiveBonus.bonusType);
+  }, [inActiveBonus, triggerBonus, playBonusSound]);
+
+  console.log({ rounds, inActiveBonus, activeBonus });
   return (
     <PixiRendererProvider>
-      <div className="relative w-full h-full">
+      <div className={styles.flushGameRow}>
         <NotificationArea />
         <SettingsSidebar />
 
@@ -150,46 +108,21 @@ export function FlushGame() {
           activeRounds={activeRounds}
           activeBonus={activeBonus}
           onRoundFinish={handleRoundComplete}
-          onBonusStart={handleBonusStart}
-        />
-        <MultiplierRenderer
-          hideMultiplier={
-            bonusMode.showPooWinner ||
-            bonusMode.showPeeWinner ||
-            bonusMode.showPhoneWinner ||
-            bonusMode.showPlungerWinner
-          }
         />
 
-        <BonusOverlays activeBonus={activeBonus} />
+        <MultiplierRenderer hideMultiplier={!!completedBonus} />
+
+        {/* InActiveBonus */}
+        <BonusOverlays
+          activeBonus={inActiveBonus}
+          onAnimationComplete={handleOverlayComplete}
+        />
 
         {/* Winner displays */}
-        {bonusMode.showPooWinner && bonusMode.pooWinData && (
+        {!!completedBonus && (
           <WinnerDisplay
-            multiplier={bonusMode.pooWinData.multiplier}
-            winAmount={bonusMode.pooWinData.winAmount}
-            bonusType="poo"
-          />
-        )}
-        {bonusMode.showPeeWinner && bonusMode.peeWinData && (
-          <WinnerDisplay
-            multiplier={bonusMode.peeWinData.multiplier}
-            winAmount={bonusMode.peeWinData.winAmount}
-            bonusType="pee"
-          />
-        )}
-        {bonusMode.showPhoneWinner && bonusMode.phoneWinData && (
-          <WinnerDisplay
-            multiplier={bonusMode.phoneWinData.multiplier}
-            winAmount={bonusMode.phoneWinData.winAmount}
-            bonusType="phone"
-          />
-        )}
-        {bonusMode.showPlungerWinner && bonusMode.plungerWinData && (
-          <WinnerDisplay
-            multiplier={bonusMode.plungerWinData.multiplier}
-            winAmount={bonusMode.plungerWinData.winAmount}
-            bonusType="plunger"
+            multiplier={completedBonus.multiplier}
+            winAmount={completedBonus.winAmount}
           />
         )}
       </div>

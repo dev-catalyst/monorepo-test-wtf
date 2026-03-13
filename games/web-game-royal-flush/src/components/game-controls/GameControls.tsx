@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 
+import Image from 'next/image';
+
 import * as PIXI from 'pixi.js';
 import { useAssets } from '@/context/AssetContext';
+import { useMobileDetect } from '@/hooks/useMobileDetect';
+import { ASSETS } from '@/lib/constants';
 import { useFlushStore } from '@/store/useRoyalFlushStore';
 
 import { useGameClient, useGameStore } from '@wtfstudios/game-ui';
@@ -25,6 +29,8 @@ export const GameControls = () => {
     rounds,
   } = useFlushStore();
   const stopAutoplay = useFlushStore((s) => s.stopAutoplay);
+
+  const { isMobile } = useMobileDetect();
 
   // Disable risk selector when any bonus is active
   const hasActiveBonus = Object.values(rounds).some(
@@ -87,12 +93,22 @@ export const GameControls = () => {
 
   return (
     <div className={styles.wrapper}>
+      {isMobile && (
+        <div className={styles.marblesBG}>
+          <Image
+            src={ASSETS.MARBLES}
+            alt="Marbles Bg"
+            width={320}
+            height={400}
+          />
+        </div>
+      )}
       <div className={styles.leftContainer}>
         {/* RISK LEVEL */}
         <RiskSelector disabled={hasActiveBonus} />
 
         {/* GAME STATS */}
-        <GameStats />
+        {!isMobile && <GameStats />}
       </div>
 
       <div className={styles.rightContainer}>
@@ -112,6 +128,11 @@ export const GameControls = () => {
           onClose={() => setShowAutoplaySettings(false)}
         />
       </div>
+      {isMobile && (
+        <div className={styles.bottomContainer}>
+          <GameStats />
+        </div>
+      )}
     </div>
   );
 };

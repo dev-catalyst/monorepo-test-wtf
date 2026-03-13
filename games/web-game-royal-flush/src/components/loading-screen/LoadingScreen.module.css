@@ -7,6 +7,8 @@
   align-items: center;
   overflow: hidden;
   height: 100%;
+  user-select: none;
+  animation: fadeIn 0.3s ease-out;
 }
 
 .background {
@@ -48,6 +50,8 @@
   letter-spacing: 4px;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.4);
+  font-weight: 500;
+  text-shadow: 0.514px 0.411px 0.411px rgba(0, 0, 0, 0.25);
 }
 
 .progressTrack {
@@ -72,6 +76,8 @@
   flex-direction: column;
   align-items: center;
   gap: 32px;
+  animation: fadeIn 0.3s ease-out;
+  width: 100%;
 }
 
 .cardsRow {
@@ -92,6 +98,7 @@
   align-items: center;
   gap: 15px;
   flex-shrink: 0;
+  user-select: none;
 }
 
 .cardImage {
@@ -99,6 +106,13 @@
   height: 144px;
   border-radius: 8px;
   overflow: hidden;
+  pointer-events: none;
+}
+
+.cardImage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .cardTitle {
@@ -106,6 +120,7 @@
   font-size: 16px;
   text-align: center;
   font-weight: 600;
+  line-height: 1;
 }
 
 .mobileSlider {
@@ -116,6 +131,7 @@
 .sliderTrack {
   display: flex;
   gap: 24px;
+  will-change: transform;
 }
 
 .sliderAnimate {
@@ -125,6 +141,7 @@
 .dontShowRow {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 12px;
   margin-top: 32px;
 }
@@ -138,6 +155,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  cursor: pointer;
+  padding: 0;
 }
 
 .radioInner {
@@ -154,6 +173,8 @@
   letter-spacing: 1px;
   text-transform: uppercase;
   cursor: pointer;
+  user-select: none;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 1);
 }
 
 .startButton {
@@ -167,13 +188,58 @@
   border: none;
   cursor: pointer;
   box-shadow: 0 0 30px rgba(0, 255, 0, 0.5);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  transition: all 0.3s ease-out;
+}
+
+.startButton:hover {
+  background: #32ff32;
+  transform: scale(0.98);
+}
+
+.startButton:active {
+  transform: scale(0.98);
 }
 
 .footer {
   position: absolute;
   bottom: 24px;
+  animation: fadeIn 0.3s ease-out;
 }
 
+.footer img {
+  width: 150px;
+  height: auto;
+  object-fit: contain;
+}
+
+.infoSection {
+  width: 100%;
+  animation: fadeIn 0.3s ease-out;
+}
+
+@media (max-width: 767px) {
+  .footer {
+    bottom: 16px;
+  }
+
+  .startButton {
+    width: 200px;
+    font-size: 18px;
+    padding: 14px;
+  }
+
+  .dontShowText {
+    font-size: 11px;
+  }
+}
+
+@media (min-width: 640px) {
+  .footer {
+    bottom: 64px;
+  }
+}
 
 .errorContainer {
   display: flex;

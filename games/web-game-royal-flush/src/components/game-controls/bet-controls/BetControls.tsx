@@ -47,22 +47,22 @@ export default function BetControls({
     setBetAmount(Math.min(Math.min(balance ?? 0, 100), betAmount + 0.5));
   };
 
-  const activeRounds = useMemo(
-    () => Object.values(rounds).filter((r) => r.status !== 'pending'),
+  const hasActiveOrCompletedBonus = useMemo(
+    () =>
+      Object.values(rounds).find(
+        (round) =>
+          round.status === 'bonus' ||
+          (round.status === 'completed' && round.bonusType !== 'none'),
+      ),
     [rounds],
   );
 
-  const activeBonus = useMemo(
-    () => activeRounds.find((r) => r.status === 'bonus'),
-    [activeRounds],
-  );
-
-  const disabled = !!activeBonus;
+  const disabled = !!hasActiveOrCompletedBonus;
 
   const bonusImage =
-    activeBonus && activeBonus.bonusType !== 'none'
-      ? BONUS_IMAGE_MAP[activeBonus.bonusType]
-      : null;
+    !hasActiveOrCompletedBonus || hasActiveOrCompletedBonus.bonusType === 'none'
+      ? null
+      : BONUS_IMAGE_MAP[hasActiveOrCompletedBonus?.bonusType];
 
   return (
     <div className={styles.container}>

@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+'use client';
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useAssets } from '@/context/AssetContext';
 import { PixiRendererProvider } from '@/context/PixiRendererContext';
 import { useBonusAudio } from '@/hooks/useBonusAudio';
 import { BONUS_MODE } from '@/lib/constants';
-import { useFlushStore } from '@/store/useRoyalFlushStore';
+import { FlushRound, useFlushStore } from '@/store/useRoyalFlushStore';
 
 import styles from './FlushGame.module.css';
 import { BonusOverlays } from './bonus-overlays/BonusOverlay';
@@ -16,39 +18,39 @@ import SettingsSidebar from './settings-sidebar/SettingsSidebar';
 import WinnerDisplay from './winner-display/WinnerDisplay';
 
 export function FlushGame() {
-  const { rounds, triggerBonus, completeRound } = useFlushStore();
+  const { rounds, completeRound } = useFlushStore();
   const { sounds } = useAssets();
 
   const backgroundMusicRef = useRef(sounds.backgroundMusic);
+  const processedBonusesRef = useRef<Set<string>>(new Set());
 
   const { playBonusSound, stopBonusSound, playWinSound } = useBonusAudio();
 
-  // Update ref when sounds change
+  /** ACTIVE BONUS STATE */
+  const [activeBonus, setActiveBonus] = useState<FlushRound | null>(null);
+  const [overlayComplete, setOverlayComplete] = useState(false);
+
   useEffect(() => {
     backgroundMusicRef.current = sounds.backgroundMusic;
   }, [sounds.backgroundMusic]);
 
-  // All active rounds (not completed)
+  /** All active rounds */
   const activeRounds = useMemo(
     () => Object.values(rounds).filter((r) => r.status !== 'pending'),
     [rounds],
   );
 
-  /** Bonus overlay */
-  const inActiveBonus = useMemo(
+  /** queued bonuses */
+  const bonusRounds = useMemo(
     () =>
-      activeRounds.find(
-        (r) => r.status === 'spinning' && r.bonusType !== 'none',
+      activeRounds.filter(
+        (r) =>
+          r.status === 'bonus' && !processedBonusesRef.current.has(r.roundId),
       ),
     [activeRounds],
   );
 
-  /** Active Bonus - after overlay */
-  const activeBonus = useMemo(
-    () => activeRounds.find((r) => r.status === 'bonus'),
-    [activeRounds],
-  );
-
+  /** Winner display */
   const completedBonus = useMemo(
     () =>
       activeRounds.find(
@@ -57,6 +59,22 @@ export function FlushGame() {
     [activeRounds],
   );
 
+  /** Start next bonus */
+  useEffect(() => {
+    if (activeBonus) return;
+
+    const next = bonusRounds[0];
+    if (!next) return;
+
+    processedBonusesRef.current.add(next.roundId);
+
+    setActiveBonus(next);
+    setOverlayComplete(false);
+
+    playBonusSound(next.bonusType);
+  }, [bonusRounds, activeBonus, playBonusSound]);
+
+  /** Round completion */
   const handleRoundComplete = useCallback(
     (roundId: string) => {
       const round = rounds[roundId];
@@ -66,36 +84,28 @@ export function FlushGame() {
 
       if (round.bonusType === 'none') {
         sounds.hit.play();
-      } else {
-        stopBonusSound(round.bonusType);
-        playWinSound();
-
-        setTimeout(() => {
-          if (backgroundMusicRef.current) {
-            backgroundMusicRef.current.play();
-          }
-        }, BONUS_MODE.WINNER_DISPLAY_DURATION);
+        return;
       }
+
+      stopBonusSound(round.bonusType);
+      playWinSound();
+
+      setTimeout(() => {
+        setActiveBonus(null);
+        setOverlayComplete(false);
+
+        backgroundMusicRef.current?.play();
+      }, BONUS_MODE.WINNER_DISPLAY_DURATION);
     },
-    [rounds, completeRound, sounds.hit],
+    [rounds, completeRound, sounds.hit, stopBonusSound, playWinSound],
   );
 
+  /** Overlay finished */
   const handleOverlayComplete = useCallback(() => {
-    if (!inActiveBonus) return;
+    setOverlayComplete(true);
+    backgroundMusicRef.current?.pause();
+  }, []);
 
-    if (backgroundMusicRef.current) {
-      backgroundMusicRef.current.pause();
-    }
-
-    // Trigger Bonus Sound
-    playBonusSound(inActiveBonus.bonusType);
-
-    // Trigger Bonus Round
-
-    triggerBonus(inActiveBonus.roundId, inActiveBonus.bonusType);
-  }, [inActiveBonus, triggerBonus, playBonusSound]);
-
-  console.log({ rounds, inActiveBonus, activeBonus });
   return (
     <PixiRendererProvider>
       <div className={styles.flushGameRow}>
@@ -106,19 +116,19 @@ export function FlushGame() {
 
         <FallingObject
           activeRounds={activeRounds}
-          activeBonus={activeBonus}
+          activeBonus={overlayComplete ? (activeBonus ?? undefined) : undefined}
           onRoundFinish={handleRoundComplete}
         />
 
         <MultiplierRenderer hideMultiplier={!!completedBonus} />
 
-        {/* InActiveBonus */}
-        <BonusOverlays
-          activeBonus={inActiveBonus}
-          onAnimationComplete={handleOverlayComplete}
-        />
+        {!overlayComplete && activeBonus && (
+          <BonusOverlays
+            activeBonus={activeBonus}
+            onAnimationComplete={handleOverlayComplete}
+          />
+        )}
 
-        {/* Winner displays */}
         {!!completedBonus && (
           <WinnerDisplay
             multiplier={completedBonus.multiplier}

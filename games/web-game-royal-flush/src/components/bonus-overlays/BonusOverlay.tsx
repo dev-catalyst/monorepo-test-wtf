@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 
 import { FlushRound } from '@/store/useRoyalFlushStore';
 
@@ -8,6 +8,7 @@ import {
   TurdTimeOverlay,
   WeeBonusOverlay,
 } from '.';
+import PhoneInHandAnimation from './PhoneInHandOverlay';
 
 export const BonusOverlays = ({
   activeBonus,
@@ -16,9 +17,16 @@ export const BonusOverlays = ({
   activeBonus?: FlushRound;
   onAnimationComplete: () => void;
 }) => {
+  const [phoneDropReady, setPhoneDropReady] = useState(false);
+
+  const handlePhoneDropReady = () => {
+    setPhoneDropReady(true);
+  };
+
   const handleBonusComplete = useCallback(() => {
     if (!activeBonus) return;
     onAnimationComplete();
+    setPhoneDropReady(false);
   }, [activeBonus]);
 
   if (!activeBonus) return null;
@@ -33,8 +41,12 @@ export const BonusOverlays = ({
         <WeeBonusOverlay onAnimationComplete={handleBonusComplete} />
       )}
 
-      {activeBonus.bonusType === 'phone' && (
-        <BootyCallOverlay onAnimationComplete={handleBonusComplete} />
+      {activeBonus.bonusType === 'phone' && !phoneDropReady && (
+        <BootyCallOverlay onAnimationComplete={handlePhoneDropReady} />
+      )}
+
+      {activeBonus.bonusType === 'phone' && phoneDropReady && (
+        <PhoneInHandAnimation onSequenceComplete={handleBonusComplete} />
       )}
 
       {activeBonus.bonusType === 'plunger' && (

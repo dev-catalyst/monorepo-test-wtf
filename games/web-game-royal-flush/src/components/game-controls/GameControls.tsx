@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import Image from 'next/image';
 
@@ -33,8 +33,14 @@ export const GameControls = () => {
   const { isMobile } = useMobileDetect();
 
   // Disable risk selector when any bonus is active
-  const hasActiveBonus = Object.values(rounds).some(
-    (round) => round.status === 'bonus',
+  const hasActiveOrCompletedBonus = useMemo(
+    () =>
+      Object.values(rounds).some(
+        (round) =>
+          round.status === 'bonus' ||
+          (round.status === 'completed' && round.bonusType !== 'none'),
+      ),
+    [rounds],
   );
 
   const [showAutoplaySettings, setShowAutoplaySettings] = useState(false);
@@ -105,7 +111,7 @@ export const GameControls = () => {
       )}
       <div className={styles.leftContainer}>
         {/* RISK LEVEL */}
-        <RiskSelector disabled={hasActiveBonus} />
+        <RiskSelector disabled={hasActiveOrCompletedBonus} />
 
         {/* GAME STATS */}
         {!isMobile && <GameStats />}

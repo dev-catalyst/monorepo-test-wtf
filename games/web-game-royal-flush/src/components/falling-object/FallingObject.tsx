@@ -1,15 +1,16 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 import { useAssets } from '@/context/AssetContext';
 import { usePixiRenderer } from '@/context/PixiRendererContext';
 import { useMobileDetect } from '@/hooks/useMobileDetect';
 import { BONUS_MODE, GAME_SETTINGS } from '@/lib/constants';
 import { PixiFloater, PixiParticle } from '@/lib/pixiTypes';
-import { FlushRound } from '@/store/useRoyalFlushStore';
+import { FlushRound, useFlushStore } from '@/store/useRoyalFlushStore';
 
 import { usePeeStreamAnimation } from './animations/usePeeAnimation';
+import { usePlungerAnimation } from './animations/usePlungerAnimation';
 
 interface FallingObjectProps {
   activeRounds: FlushRound[];
@@ -42,12 +43,17 @@ export default function FallingObject({
   const isPooMode = activeBonus?.bonusType === 'poo';
   const isPhoneMode = activeBonus?.bonusType === 'phone';
 
-  usePeeStreamAnimation({
-    enabled: activeBonus?.bonusType === 'pee',
-    onFinished: () => {
-      if (activeBonus) onRoundFinishRef.current(activeBonus?.roundId);
-    },
-  });
+  const { rounds } = useFlushStore();
+
+  const hasActiveOrCompletedBonus = useMemo(
+    () =>
+      Object.values(rounds).some(
+        (round) =>
+          round.status === 'bonus' ||
+          (round.status === 'completed' && round.bonusType !== 'none'),
+      ),
+    [rounds],
+  );
 
   // Initialize flush sound as looping
   useEffect(() => {
@@ -64,35 +70,17 @@ export default function FallingObject({
     };
   }, [assets]);
 
-  /** Spawn new floaters or trigger bonus animations */
+  // Spawn Floater for normal rounds if no bonus active
   useEffect(() => {
-    if (!renderer || !assets) return;
+    if (!renderer || !assets || !!hasActiveOrCompletedBonus) return;
 
     activeRoundsRef.current.forEach((round) => {
       if (processedBetIds.current.has(round.roundId)) return;
+      if (round.bonusType && round.bonusType !== 'none') return;
+
       processedBetIds.current.add(round.roundId);
 
-      // Bonus round -> trigger bonus logic (Pee)
-      if (
-        round.bonusType &&
-        round.bonusType !== 'none' &&
-        round.bonusType !== 'poo' &&
-        round.bonusType !== 'phone'
-      ) {
-        return;
-      }
-
       const maxRadius = renderer.maxRadius;
-
-      const customSize = isPooMode
-        ? isMobileDevice
-          ? BONUS_MODE.POO_SIZE_MOBILE
-          : BONUS_MODE.POO_SIZE
-        : isPhoneMode
-          ? isMobileDevice
-            ? BONUS_MODE.PHONE_SIZE_MOBILE
-            : BONUS_MODE.PHONE_SIZE
-          : undefined;
 
       const floater = new PixiFloater(
         round.roundId,
@@ -102,15 +90,55 @@ export default function FallingObject({
         round.texture,
         isMobileDevice,
         isMobileDevice,
-        customSize,
-        isPooMode,
-        isPhoneMode,
       );
 
       renderer.itemsContainer.addChild(floater.sprite);
       activeFloaters.current.push(floater);
     });
-  }, [activeRounds, renderer, assets, activeBonus, isPooMode, isPhoneMode]);
+  }, [activeRounds, renderer, assets, hasActiveOrCompletedBonus]);
+
+  // Spawn floater for some bonus round after activeBonus is active
+  useEffect(() => {
+    if (!renderer || !assets || !activeBonus) return;
+
+    const round = activeBonus;
+
+    if (processedBetIds.current.has(round.roundId)) return;
+    if (!round.bonusType || round.bonusType === 'none') return;
+
+    // Only allow poo or phone floaters
+    if (round.bonusType !== 'poo' && round.bonusType !== 'phone') return;
+
+    processedBetIds.current.add(round.roundId);
+
+    const maxRadius = renderer.maxRadius;
+
+    const customSize = isPooMode
+      ? isMobileDevice
+        ? BONUS_MODE.POO_SIZE_MOBILE
+        : BONUS_MODE.POO_SIZE
+      : isPhoneMode
+        ? isMobileDevice
+          ? BONUS_MODE.PHONE_SIZE_MOBILE
+          : BONUS_MODE.PHONE_SIZE
+        : undefined;
+
+    const floater = new PixiFloater(
+      round.roundId,
+      round.multiplier,
+      round.betAmount,
+      maxRadius / 2,
+      round.texture,
+      isMobileDevice,
+      isMobileDevice,
+      customSize,
+      isPooMode,
+      isPhoneMode,
+    );
+
+    renderer.itemsContainer.addChild(floater.sprite);
+    activeFloaters.current.push(floater);
+  }, [activeBonus, renderer, assets, isPooMode, isPhoneMode]);
 
   /** Ticker for floaters */
   useEffect(() => {
@@ -193,6 +221,21 @@ export default function FallingObject({
       renderer.app.ticker.remove(tick);
     };
   }, [renderer, assets]);
+
+  /* Bonus Animations */
+  usePeeStreamAnimation({
+    enabled: activeBonus?.bonusType === 'pee',
+    onFinished: () => {
+      if (activeBonus) onRoundFinishRef.current(activeBonus?.roundId);
+    },
+  });
+
+  usePlungerAnimation({
+    enabled: activeBonus?.bonusType === 'plunger',
+    onFinished: () => {
+      if (activeBonus) onRoundFinishRef.current(activeBonus.roundId);
+    },
+  });
 
   return null;
 }

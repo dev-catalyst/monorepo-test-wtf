@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
+import { useGameTextures } from '@/hooks/useGameTextures';
 import { BONUS_MODE } from '@/lib/constants';
 import { getBonusAnimationType } from '@/lib/gameLogic';
 import { useFlushStore } from '@/store/useRoyalFlushStore';
@@ -37,45 +38,22 @@ export function FlushRoundManager() {
   const currentRiskRef = useRef(currentRisk);
   currentRiskRef.current = currentRisk;
 
+  const { pooTexture, phoneTexture } = useGameTextures();
+
+  const activeRounds = useMemo(
+    () => Object.values(rounds).filter((r) => r.status !== 'pending'),
+    [rounds],
+  );
+
+  const activeBonus = useMemo(
+    () => activeRounds.find((r) => r.bonusType !== 'none'),
+    [activeRounds],
+  );
+
   useEffect(() => {
     const allRounds = Object.values(rounds);
 
-    // 1️⃣ Handle pending rounds → start animation
-    for (const round of allRounds) {
-      if (round.status !== 'pending') continue;
-      if (processing.current.has(round.roundId)) continue;
-
-      processing.current.add(round.roundId);
-
-      clientRef.current
-        .trackEvent({
-          round_id: round.roundId,
-          event_type: 'FLUSH_EVENT',
-          data: { risk_level: currentRiskRef.current.toUpperCase() },
-        })
-        .then((response) => {
-          if (!response.round_results) {
-            return console.error('API response Error');
-          }
-
-          const multiplier = response.round_results.multiplier;
-
-          const bonusType = getBonusAnimationType(
-            multiplier,
-            currentRiskRef.current,
-          );
-
-          actionsRef.current.startRound(round.roundId, multiplier, bonusType);
-
-          processing.current.delete(round.roundId);
-        })
-        .catch((err) => {
-          console.error('[FlushRoundManager] trackEvent failed:', err);
-          processing.current.delete(round.roundId);
-        });
-    }
-
-    // 2️⃣ Handle completed rounds → settle via endRound API
+    // 1️⃣ Handle completed rounds → settle via endRound API
     for (const round of allRounds) {
       if (round.status !== 'completed') continue;
       if (processing.current.has(round.roundId)) continue;
@@ -97,7 +75,58 @@ export function FlushRoundManager() {
           processing.current.delete(round.roundId);
         });
     }
-  }, [rounds]);
+
+    //2️⃣ Handle pending rounds → start animation
+    for (const round of allRounds) {
+      if (round.status !== 'pending') continue;
+      if (processing.current.has(round.roundId)) continue;
+      if (activeBonus) return;
+
+      processing.current.add(round.roundId);
+
+      clientRef.current
+        .trackEvent({
+          round_id: round.roundId,
+          event_type: 'FLUSH_EVENT',
+          data: { risk_level: currentRiskRef.current.toUpperCase() },
+        })
+        .then((response) => {
+          if (!response.round_results) {
+            return console.error('API response Error');
+          }
+
+          const multiplier = response.round_results.multiplier;
+
+          const bonusType = getBonusAnimationType(
+            multiplier,
+            currentRiskRef.current,
+          );
+
+          let texture;
+          switch (bonusType) {
+            case 'poo':
+              texture = pooTexture;
+              break;
+            case 'phone':
+              texture = phoneTexture;
+              break;
+          }
+
+          actionsRef.current.startRound(
+            round.roundId,
+            multiplier,
+            bonusType,
+            texture,
+          );
+
+          processing.current.delete(round.roundId);
+        })
+        .catch((err) => {
+          console.error('[FlushRoundManager] trackEvent failed:', err);
+          processing.current.delete(round.roundId);
+        });
+    }
+  }, [rounds, activeBonus]);
 
   return null;
 }

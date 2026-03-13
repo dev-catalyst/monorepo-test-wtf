@@ -32,6 +32,7 @@ export class PixiGameRenderer {
   particleTexture: PIXI.Texture | null = null;
 
   vortexAngle = 0;
+  spinSpeedOverride: number | undefined = undefined;
   maxRadius = 0;
   centerX = 0;
   centerY = 0;

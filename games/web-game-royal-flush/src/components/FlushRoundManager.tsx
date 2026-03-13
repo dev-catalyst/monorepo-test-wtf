@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 
-import { useGameTextures } from '@/hooks/useGameTextures';
+import { useAssets } from '@/context/AssetContext';
 import { BONUS_MODE } from '@/lib/constants';
 import { getBonusAnimationType } from '@/lib/gameLogic';
 import { useFlushStore } from '@/store/useRoyalFlushStore';
@@ -38,7 +38,7 @@ export function FlushRoundManager() {
   const currentRiskRef = useRef(currentRisk);
   currentRiskRef.current = currentRisk;
 
-  const { pooTexture, phoneTexture } = useGameTextures();
+  const { poo: pooTexture, phone: phoneTexture } = useAssets();
 
   const activeRounds = useMemo(
     () => Object.values(rounds).filter((r) => r.status !== 'pending'),

@@ -3,8 +3,8 @@
 import { useEffect, useRef } from 'react';
 
 import * as PIXI from 'pixi.js';
+import { useAssets } from '@/context/AssetContext';
 import { usePixiRenderer } from '@/context/PixiRendererContext';
-import { useGameTextures } from '@/hooks/useGameTextures';
 import { useMobileDetect } from '@/hooks/useMobileDetect';
 import { BONUS_MODE } from '@/lib/constants';
 
@@ -29,7 +29,7 @@ export function usePeeStreamAnimation({
   onFinished,
 }: UsePeeStreamAnimationProps) {
   const renderer = usePixiRenderer();
-  const { peeStreamTextures } = useGameTextures();
+  const { peeStreams: peeStreamTextures } = useAssets();
   const { isMobile } = useMobileDetect();
 
   const peeStreamRef = useRef<PIXI.Sprite | null>(null);

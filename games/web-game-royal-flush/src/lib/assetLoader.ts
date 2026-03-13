@@ -15,12 +15,17 @@ export interface GameAssets {
   weeeBonus: Texture;
   marbles: Texture;
   poo: Texture;
+  phone: Texture;
+  plunger: Texture;
+  plungerSuccess: Texture;
+  peeStreams: Texture[];
   flushingItems: Texture[];
   introVideo: HTMLVideoElement;
   sounds: {
     backgroundMusic: HTMLAudioElement;
     flush: HTMLAudioElement;
     hit: HTMLAudioElement;
+    plungerSuckerSound: HTMLAudioElement;
   };
 }
 
@@ -133,6 +138,12 @@ export async function loadGameAssets(
     weeeBonus: ASSETS.WEEE_BONUS,
     marbles: ASSETS.MARBLES,
     poo: ASSETS.POO,
+    phone: ASSETS.PHONE,
+    plunger: ASSETS.PLUNGER,
+    plungerSuccess: ASSETS.PLUNGER_SUCCESS,
+    peeStream1: ASSETS.PEE_STREAM_1,
+    peeStream2: ASSETS.PEE_STREAM_2,
+    peeStream3: ASSETS.PEE_STREAM_3,
   };
 
   // Add flushing items to manifest
@@ -182,10 +193,11 @@ export async function loadGameAssets(
       preloadAudio(SOUNDS.BACKGROUND_SOUNDS),
       preloadAudio(SOUNDS.FLUSH_SOUND),
       preloadAudio(SOUNDS.HIT_SOUND),
-    ]).then(([backgroundMusic, flush, hit]) => {
+      preloadAudio(SOUNDS.TOILET_SUCKER_PLUNGER),
+    ]).then(([backgroundMusic, flush, hit, plungerSuckerSound]) => {
       audioLoaded = true;
       reportProgress();
-      return { backgroundMusic, flush, hit };
+      return { backgroundMusic, flush, hit, plungerSuckerSound };
     }),
 
     // Fonts
@@ -213,6 +225,14 @@ export async function loadGameAssets(
     weeeBonus: loadedAssets.weeeBonus,
     marbles: loadedAssets.marbles,
     poo: loadedAssets.poo,
+    phone: loadedAssets.phone,
+    plunger: loadedAssets.plunger,
+    plungerSuccess: loadedAssets.plungerSuccess,
+    peeStreams: [
+      loadedAssets.peeStream1,
+      loadedAssets.peeStream2,
+      loadedAssets.peeStream3,
+    ],
     flushingItems,
     introVideo,
     sounds,

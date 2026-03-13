@@ -3,12 +3,10 @@
 import { useEffect, useRef } from 'react';
 
 import * as PIXI from 'pixi.js';
+import { useAssets } from '@/context/AssetContext';
 import { usePixiRenderer } from '@/context/PixiRendererContext';
-import { useGameTextures } from '@/hooks/useGameTextures';
 import { useMobileDetect } from '@/hooks/useMobileDetect';
-import { BONUS_MODE, SOUNDS } from '@/lib/constants';
-
-import { useGameAudio } from '../../../hooks/useGameAudio';
+import { BONUS_MODE } from '@/lib/constants';
 
 type PlungerPhase = 'approach' | 'plunged' | 'pullout' | 'finished';
 
@@ -37,7 +35,8 @@ export function usePlungerAnimation({
   onFinished,
 }: UsePlungerAnimationProps): void {
   const renderer = usePixiRenderer();
-  const { plungerTexture, plungerSuccessTexture } = useGameTextures();
+  const { plunger: plungerTexture, plungerSuccess: plungerSuccessTexture } =
+    useAssets();
 
   const plungerSpriteRef = useRef<PIXI.Sprite | null>(null);
   const animationStateRef = useRef<PlungerAnimationState | null>(null);
@@ -45,11 +44,11 @@ export function usePlungerAnimation({
   const suckerSoundPlayedRef = useRef(false);
 
   const { isMobile } = useMobileDetect();
+  const { sounds } = useAssets();
 
-  const plungerSuckerSound = useGameAudio(SOUNDS.TOILET_SUCKER_PLUNGER, {
-    volume: 0.7,
-    loop: false,
-  });
+  const plungerSuckerSound = sounds.plungerSuckerSound;
+  plungerSuckerSound.volume = 0.7;
+  plungerSuckerSound.loop = false;
 
   useEffect(() => {
     if (!renderer || !enabled || !plungerTexture) return;

@@ -152,9 +152,9 @@ export const UI = {
 } as const;
 
 export const MULTIPLIER_RANGES = {
-  low: { min: 0, max: 50 },
-  medium: { min: 0, max: 100 },
-  high: { min: 0, max: 250 },
+  low: { min: 0.25, max: 50 },
+  medium: { min: 0.25, max: 100 },
+  high: { min: 0.25, max: 250 },
 } as const;
 
 export const BONUS_ANIMATION_RANGES = {

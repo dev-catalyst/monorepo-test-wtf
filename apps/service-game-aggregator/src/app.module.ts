@@ -19,6 +19,7 @@ import { ShutdownGuard } from './common/infrastructure/guards/shutdown.guard';
 import { GameModule } from './game/game.module';
 import { MerchantGameModule } from './merchant-game/merchant-game.module';
 import { MerchantModule } from './merchant/merchant.module';
+import { SecurityModule } from './security/security.module';
 import { ShutdownModule } from './shutdown/shutdown.module';
 import { TransactionModule } from './transaction/transaction.module';
 
@@ -32,6 +33,7 @@ import { TransactionModule } from './transaction/transaction.module';
     MerchantGameModule,
     TransactionModule,
     ShutdownModule,
+    SecurityModule,
   ],
   providers: [
     EventHandlerService,

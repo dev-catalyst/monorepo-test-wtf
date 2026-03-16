@@ -51,7 +51,7 @@ export class SeedController {
   }
 
   @Post('client-seed')
-  @RateLimit({ playerLimit: 20, merchantLimit: 200, windowSec: 60 })
+  @RateLimit()
   @ValidateSessionHash()
   @ApiOperation({
     summary: 'Update client seed',
@@ -74,7 +74,7 @@ export class SeedController {
   }
 
   @Post('rotate')
-  @RateLimit({ playerLimit: 20, merchantLimit: 200, windowSec: 60 })
+  @RateLimit()
   @ValidateSessionHash()
   @ApiOperation({
     summary: 'Rotate seed pair',

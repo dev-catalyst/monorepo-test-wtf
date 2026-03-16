@@ -8,6 +8,7 @@ import { Request } from 'express';
 import { randomUUID } from 'node:crypto';
 
 import {
+  AuthFailureTrackerService,
   GlobalExceptionFilter,
   LoggingInterceptor,
   MetricsInterceptor,
@@ -16,7 +17,7 @@ import {
 } from '@wtfstudios/common';
 
 import { EventDispatcher } from './application/event/event.dispatcher';
-import { DIToken } from './di-tokens';
+import { DIToken, ServiceToken } from './di-tokens';
 import { HealthController } from './infrastructure/api/health.controller';
 import { DatabaseClientModule } from './infrastructure/db-client/db-client.module';
 import { JobQueueModule } from './infrastructure/job-queue/job-queue.module';
@@ -66,6 +67,10 @@ import { RedisModule } from './infrastructure/redis/redis.module';
   providers: [
     SecurityService,
     {
+      provide: ServiceToken.AUTH_FAILURE_TRACKER,
+      useClass: AuthFailureTrackerService,
+    },
+    {
       provide: DIToken.EVENT_DISPATCHER,
       useClass: EventDispatcher,
     },
@@ -87,6 +92,7 @@ import { RedisModule } from './infrastructure/redis/redis.module';
   ],
   exports: [
     SecurityService,
+    ServiceToken.AUTH_FAILURE_TRACKER,
     {
       provide: DIToken.EVENT_DISPATCHER,
       useClass: EventDispatcher,

@@ -8,6 +8,7 @@ import { Request } from 'express';
 import { randomUUID } from 'node:crypto';
 
 import {
+  AuthFailureTrackerService,
   GlobalExceptionFilter,
   LoggingInterceptor,
   MetricsInterceptor,
@@ -71,6 +72,10 @@ import { SessionContext } from './infrastructure/services/session-context.servic
     },
     SessionHashInterceptor,
     {
+      provide: ServiceToken.AUTH_FAILURE_TRACKER,
+      useClass: AuthFailureTrackerService,
+    },
+    {
       provide: DIToken.EVENT_DISPATCHER,
       useClass: EventDispatcher,
     },
@@ -97,6 +102,7 @@ import { SessionContext } from './infrastructure/services/session-context.servic
       useClass: SessionContext,
     },
     SessionHashInterceptor,
+    ServiceToken.AUTH_FAILURE_TRACKER,
     {
       provide: DIToken.EVENT_DISPATCHER,
       useClass: EventDispatcher,

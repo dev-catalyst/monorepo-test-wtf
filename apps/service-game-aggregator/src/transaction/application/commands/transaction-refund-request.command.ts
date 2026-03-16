@@ -1,6 +1,10 @@
 import { Inject, Injectable, Scope } from '@nestjs/common';
 
-import { ApiErrorCode, ValidationException } from '@wtfstudios/common';
+import {
+  ApiErrorCode,
+  IntegrationErrorCode,
+  ValidationException,
+} from '@wtfstudios/common';
 
 import { Command } from '../../../common/application/command.interface';
 import { QueryToken, ServiceToken } from '../../../common/di-tokens';
@@ -100,7 +104,7 @@ export class TransactionRefundRequestCommand
 
     if (!merchant) {
       return {
-        error_code: 'merchant_not_found',
+        error_code: IntegrationErrorCode.MERCHANT_NOT_FOUND,
         error_description: 'Merchant not found',
       };
     }

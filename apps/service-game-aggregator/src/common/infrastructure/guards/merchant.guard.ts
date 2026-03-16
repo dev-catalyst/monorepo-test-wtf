@@ -7,11 +7,16 @@ import {
 } from '@nestjs/common';
 
 import * as Sentry from '@sentry/node';
-import { Request } from 'express';
+import { Request, Response } from 'express';
+
+import {
+  AuthBlockedException,
+  AuthFailureTrackerService,
+} from '@wtfstudios/common';
 
 import { GetMerchantByIdQueryInput } from '../../../merchant/application/queries/dto/get-merchant-by-id.dto';
 import { type IGetMerchantByIdQuery } from '../../../merchant/application/queries/get-merchant.query';
-import { QueryToken } from '../../di-tokens';
+import { QueryToken, ServiceToken } from '../../di-tokens';
 import { Utilities } from '../helpers/utilities';
 
 @Injectable()
@@ -19,6 +24,8 @@ export class MerchantGuard implements CanActivate {
   constructor(
     @Inject(QueryToken.GET_MERCHANT)
     private readonly _findMerchantById: IGetMerchantByIdQuery,
+    @Inject(ServiceToken.AUTH_FAILURE_TRACKER)
+    private readonly _authTracker: AuthFailureTrackerService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -40,6 +47,31 @@ export class MerchantGuard implements CanActivate {
 
     if (!merchant) {
       throw new UnauthorizedException('Invalid Merchant ID');
+    }
+
+    const ip: string = request.ip ?? 'unknown';
+    const identifier = `merchant:${merchantId}:${ip}`;
+
+    const blockRecord = await this._authTracker.isBlocked(identifier);
+    if (blockRecord) {
+      Sentry.captureException({
+        message: 'Blocked merchant auth attempt',
+        merchantId,
+        ip,
+        blockedUntil: blockRecord.blockedUntil,
+      });
+      const retryAfterSeconds = Math.max(
+        0,
+        Math.ceil(
+          (new Date(blockRecord.blockedUntil).getTime() - Date.now()) / 1000,
+        ),
+      );
+      const response = context.switchToHttp().getResponse<Response>();
+      response.setHeader('Retry-After', retryAfterSeconds);
+      throw new AuthBlockedException(
+        blockRecord.blockedUntil,
+        blockRecord.reason,
+      );
     }
 
     if (!merchantTimestamp || !nonce || !clientSign) {
@@ -72,6 +104,12 @@ export class MerchantGuard implements CanActivate {
     const valid = signature === clientSign;
 
     if (!valid) {
+      await this._authTracker.recordFailure(identifier, {
+        ip,
+        endpoint: request.url,
+        errorCode: 'INVALID_SIGNATURE',
+      });
+
       Sentry.captureException({
         message: 'Invalid merchant signature',
         client: {
@@ -86,6 +124,8 @@ export class MerchantGuard implements CanActivate {
       });
       throw new UnauthorizedException('Invalid signature');
     }
+
+    await this._authTracker.clearFailures(identifier);
 
     // Attach merchant info to request
     // @ts-expect-error - We know this is safe to do

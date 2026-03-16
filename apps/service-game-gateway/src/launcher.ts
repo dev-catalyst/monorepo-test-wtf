@@ -59,6 +59,10 @@ export default class Launcher {
 
     this._app.connectMicroservice(getKafkaConfig(configService));
 
+    // Trust proxy hops so request.ip resolves to the real client IP
+    const trustProxy = configService.get<string>('TRUST_PROXY', '1');
+    this._app.set('trust proxy', Number(trustProxy) || trustProxy);
+
     this._app.setGlobalPrefix('gateway', {
       exclude: [
         {

@@ -385,6 +385,7 @@ describe('RateLimitInterceptor', () => {
       expect(rateLimiterService.checkRateLimit).toHaveBeenCalledWith(
         expect.objectContaining({ limit: 10 }),
       );
+      // ConfigService should NOT be called for IP_LIMIT when playerLimit is explicit
       expect(configService.get).not.toHaveBeenCalledWith(
         'RATE_LIMIT_IP_LIMIT',
         30,
@@ -411,6 +412,8 @@ describe('RateLimitInterceptor', () => {
       rateLimiterService.checkRateLimit.mockResolvedValue({
         ...allowedResult,
         remaining: 25,
+        resetAt: 1800000000,
+        retryAfterSeconds: 0,
       });
 
       await interceptor.intercept(mockExecutionContext, mockCallHandler);
@@ -497,6 +500,7 @@ describe('RateLimitInterceptor', () => {
           limit: 10,
         }),
       );
+      // ConfigService should NOT be called for limits when explicitly provided
       expect(configService.get).not.toHaveBeenCalledWith(
         'RATE_LIMIT_PLAYER_LIMIT',
         60,

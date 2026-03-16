@@ -6,10 +6,13 @@ import {
   NestInterceptor,
 } from '@nestjs/common';
 
+import * as Sentry from '@sentry/node';
 import { Observable } from 'rxjs';
 
 import {
   ApiErrorCode,
+  AuthBlockedException,
+  AuthFailureTrackerService,
   BusinessLogicException,
   SecurityService,
 } from '@wtfstudios/common';
@@ -26,10 +29,18 @@ export class SessionHashInterceptor implements NestInterceptor {
     private readonly _securityService: SecurityService,
     @Inject(ServiceToken.SESSION_CONTEXT_SERVICE)
     private readonly _sessionContext: ISessionContext,
+    @Inject(ServiceToken.AUTH_FAILURE_TRACKER)
+    private readonly _authTracker: AuthFailureTrackerService,
   ) {}
 
-  intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
+  async intercept(
+    context: ExecutionContext,
+    next: CallHandler,
+  ): Promise<Observable<unknown>> {
     const request = context.switchToHttp().getRequest();
+    const ip: string = request.ip ?? 'unknown';
+    const identifier = `session:${ip}`;
+
     const hash = request.body?.hash || request.query?.hash;
 
     if (!hash) {
@@ -40,11 +51,44 @@ export class SessionHashInterceptor implements NestInterceptor {
       );
     }
 
+    const blockRecord = await this._authTracker.isBlocked(identifier);
+    if (blockRecord) {
+      Sentry.captureException({
+        message: 'Blocked session auth attempt',
+        ip,
+        blockedUntil: blockRecord.blockedUntil,
+      });
+      const retryAfterSeconds = Math.max(
+        0,
+        Math.ceil(
+          (new Date(blockRecord.blockedUntil).getTime() - Date.now()) / 1000,
+        ),
+      );
+      const response = context.switchToHttp().getResponse();
+      response.setHeader('Retry-After', retryAfterSeconds);
+      throw new AuthBlockedException(
+        blockRecord.blockedUntil,
+        blockRecord.reason,
+      );
+    }
+
     let sessionParams: SessionParams;
 
     try {
       sessionParams = JSON.parse(this._securityService.decrypt(hash));
     } catch {
+      await this._authTracker.recordFailure(identifier, {
+        ip,
+        endpoint: request.url as string,
+        errorCode: ApiErrorCode.GAME_SESSION_INVALID,
+      });
+
+      Sentry.captureException({
+        message: 'Invalid or tampered session hash',
+        ip,
+        endpoint: request.url as string,
+      });
+
       throw new BusinessLogicException(
         ApiErrorCode.GAME_SESSION_INVALID,
         'Invalid or tampered session hash',
@@ -72,6 +116,8 @@ export class SessionHashInterceptor implements NestInterceptor {
 
     // Store session params in CLS context
     this._sessionContext.setSessionParams(sessionParams);
+
+    await this._authTracker.clearFailures(identifier);
 
     return next.handle();
   }

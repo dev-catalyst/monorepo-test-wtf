@@ -1,5 +1,7 @@
 import { Inject, Injectable, Scope } from '@nestjs/common';
 
+import { IntegrationErrorCode } from '@wtfstudios/common';
+
 import { Command } from '../../../common/application/command.interface';
 import { QueryToken, ServiceToken } from '../../../common/di-tokens';
 import type { IGameSessionActivityService } from '../../../game/application/services/game-session-activity-service.interface';
@@ -79,7 +81,7 @@ export class TransactionBalanceRequestCommand
 
     if (!merchant) {
       return {
-        error_code: 'merchant_not_found',
+        error_code: IntegrationErrorCode.MERCHANT_NOT_FOUND,
         error_description: 'Merchant not found',
       };
     }

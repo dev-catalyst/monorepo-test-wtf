@@ -1,5 +1,7 @@
 import { Inject, Injectable, Scope } from '@nestjs/common';
 
+import { RiskLevelBetLimits } from '@wtfstudios/common';
+
 import { Query } from '../../../common/application/query.interface';
 import { ServiceToken } from '../../../common/di-tokens';
 import type { IBetLimitsCacheService } from '../services/bet-limits-cache.service.interface';
@@ -7,13 +9,12 @@ import type { IBetLimitsCacheService } from '../services/bet-limits-cache.servic
 export class GetEffectiveBetLimitsQueryInput {
   merchantId!: string;
   gameId!: string;
-  currency!: string;
 }
 
 export type GetEffectiveBetLimitsQueryOutput = {
   minBet: number;
   maxBet: number;
-  betLimits?: unknown;
+  betLimits?: RiskLevelBetLimits;
 } | null;
 
 export interface IGetEffectiveBetLimitsQuery {
@@ -38,13 +39,12 @@ export class GetEffectiveBetLimitsQuery
   }
 
   protected async implementation(): Promise<GetEffectiveBetLimitsQueryOutput> {
-    const { merchantId, gameId, currency } = this._input;
+    const { merchantId, gameId } = this._input;
 
     // ✅ cache first
     const cached = await this.betLimitsCache.getEffectiveBetLimits({
       merchantId,
       gameId,
-      currency,
     });
 
     if (cached) return cached;
@@ -63,7 +63,7 @@ export class GetEffectiveBetLimitsQuery
       };
 
       await this.betLimitsCache.setEffectiveBetLimits(
-        { merchantId, gameId, currency },
+        { merchantId, gameId },
         limits,
       );
 
@@ -83,7 +83,7 @@ export class GetEffectiveBetLimitsQuery
       };
 
       await this.betLimitsCache.setEffectiveBetLimits(
-        { merchantId, gameId, currency },
+        { merchantId, gameId },
         limits,
       );
 

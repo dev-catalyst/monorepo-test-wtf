@@ -23,7 +23,7 @@ export class BetLimitsCacheService implements IBetLimitsCacheService {
   ) {}
 
   protected buildKey(key: BetLimitsCacheKey): string {
-    return `${this.CACHE_PREFIX}${key.merchantId}:${key.gameId}:${key.currency}`;
+    return `${this.CACHE_PREFIX}${key.merchantId}:${key.gameId}`;
   }
 
   async getEffectiveBetLimits(

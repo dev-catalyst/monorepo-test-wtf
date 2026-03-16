@@ -1,12 +1,8 @@
 import { Injectable } from '@nestjs/common';
 
-import { AbstractMathModel, type MathModelData } from './abstract-math-model';
+import { RiskLevel } from '@wtfstudios/common';
 
-enum PlinkoRiskLevel {
-  LOW = 'LOW',
-  MEDIUM = 'MEDIUM',
-  HIGH = 'HIGH',
-}
+import { AbstractMathModel, type MathModelData } from './abstract-math-model';
 
 /**
  * Binomial probability for 16-row Plinko board.
@@ -41,13 +37,13 @@ function slot(k: number, multiplier: number) {
  * Risk Levels: LOW, MEDIUM, HIGH
  * SHA256 integrity hash validates riskLevelTables + targetRTP + version
  */
-const PLINKO_MODEL: MathModelData<PlinkoRiskLevel> = {
+export const PLINKO_MODEL: MathModelData<RiskLevel> = {
   name: 'Plinko',
   version: '1.0.0',
   targetRTP: 0.94,
   hash: '0306586ae2752df198afeb479cc9c69945d8289841b647e0211e5a2af58a29c5',
   riskLevelTables: {
-    [PlinkoRiskLevel.LOW]: [
+    [RiskLevel.LOW]: [
       slot(0, 15),
       slot(1, 5),
       slot(2, 2),
@@ -66,7 +62,7 @@ const PLINKO_MODEL: MathModelData<PlinkoRiskLevel> = {
       slot(15, 5),
       slot(16, 15),
     ],
-    [PlinkoRiskLevel.MEDIUM]: [
+    [RiskLevel.MEDIUM]: [
       slot(0, 50),
       slot(1, 15),
       slot(2, 5),
@@ -85,7 +81,7 @@ const PLINKO_MODEL: MathModelData<PlinkoRiskLevel> = {
       slot(15, 15),
       slot(16, 50),
     ],
-    [PlinkoRiskLevel.HIGH]: [
+    [RiskLevel.HIGH]: [
       slot(0, 400),
       slot(1, 70),
       slot(2, 15),
@@ -106,12 +102,8 @@ const PLINKO_MODEL: MathModelData<PlinkoRiskLevel> = {
     ],
   },
   riskLevelConfig: {
-    defaultLevel: PlinkoRiskLevel.MEDIUM,
-    availableLevels: [
-      PlinkoRiskLevel.LOW,
-      PlinkoRiskLevel.MEDIUM,
-      PlinkoRiskLevel.HIGH,
-    ],
+    defaultLevel: RiskLevel.MEDIUM,
+    availableLevels: [RiskLevel.LOW, RiskLevel.MEDIUM, RiskLevel.HIGH],
   },
 };
 

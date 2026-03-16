@@ -10,7 +10,7 @@ describe('MerchantGameMapper', () => {
         game_id: 'game-1',
         min_bet: 0.5,
         max_bet: 500,
-        bet_limits: { USD: { min: 1, max: 100 } },
+        bet_limits: { LOW: { min: 1, max: 100 }, MEDIUM: { min: 1, max: 50 } },
         is_enabled: true,
         created_at: new Date(),
         updated_at: new Date(),
@@ -23,11 +23,14 @@ describe('MerchantGameMapper', () => {
       expect(result.gameId).toBe('game-1');
       expect(result.minBet).toBe(0.5);
       expect(result.maxBet).toBe(500);
-      expect(result.betLimits).toEqual({ USD: { min: 1, max: 100 } });
+      expect(result.betLimits).toEqual({
+        LOW: { min: 1, max: 100 },
+        MEDIUM: { min: 1, max: 50 },
+      });
       expect(result.isEnabled).toBe(true);
     });
 
-    it('maps null bet_limits to null', () => {
+    it('maps null bet_limits to undefined', () => {
       const entity = {
         id: 'config-1',
         merchant_id: 'merchant-1',
@@ -42,7 +45,7 @@ describe('MerchantGameMapper', () => {
 
       const result = MerchantGameMapper.toDto(entity as any);
 
-      expect(result.betLimits).toBeNull();
+      expect(result.betLimits).toBeUndefined();
     });
   });
 
@@ -64,7 +67,7 @@ describe('MerchantGameMapper', () => {
         gameId: 'game-1',
         minBet: 5,
         maxBet: 500,
-        betLimits: { EUR: { min: 5, max: 200 } } as any,
+        betLimits: { HIGH: { min: 5, max: 200 } },
         isEnabled: true,
       });
 
@@ -75,7 +78,7 @@ describe('MerchantGameMapper', () => {
         game_id: 'game-1',
         min_bet: 5,
         max_bet: 500,
-        bet_limits: { EUR: { min: 5, max: 200 } },
+        bet_limits: { HIGH: { min: 5, max: 200 } },
         is_enabled: true,
       });
     });

@@ -1,15 +1,14 @@
-import { CurrencyBetLimits } from '@wtfstudios/common';
+import { RiskLevelBetLimits } from '@wtfstudios/common';
 
 export type BetLimitsCacheKey = {
   merchantId: string;
   gameId: string;
-  currency?: string;
 };
 
 export type EffectiveBetLimits = {
   minBet: number;
   maxBet: number;
-  betLimits?: CurrencyBetLimits;
+  betLimits?: RiskLevelBetLimits;
 };
 
 export interface IBetLimitsCacheService {

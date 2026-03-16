@@ -10,6 +10,9 @@
   "references": [
     {
       "path": "../../libs/db-client-game-gateway"
+    },
+    {
+      "path": "../service-game-gateway"
     }
   ]
 }

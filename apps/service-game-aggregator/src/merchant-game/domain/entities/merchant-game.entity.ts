@@ -1,11 +1,11 @@
-import { CurrencyBetLimits } from '@wtfstudios/common';
+import { RiskLevelBetLimits } from '@wtfstudios/common';
 
 export class MerchantGame {
   merchantId!: string;
   gameId!: string;
   minBet!: number;
   maxBet!: number;
-  betLimits?: CurrencyBetLimits;
+  betLimits?: RiskLevelBetLimits;
   isEnabled?: boolean;
 
   constructor(props: MerchantGame) {

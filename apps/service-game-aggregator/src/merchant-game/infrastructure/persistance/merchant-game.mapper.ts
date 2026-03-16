@@ -1,4 +1,4 @@
-import { CurrencyBetLimits } from '@wtfstudios/common';
+import { RiskLevelBetLimits } from '@wtfstudios/common';
 import {
   Prisma,
   MerchantGame as PrismaEntity,
@@ -15,7 +15,7 @@ export class MerchantGameMapper {
       gameId: entity.game_id,
       minBet: Number(entity.min_bet),
       maxBet: Number(entity.max_bet),
-      betLimits: entity.bet_limits as CurrencyBetLimits | undefined,
+      betLimits: (entity.bet_limits as RiskLevelBetLimits) ?? undefined,
       isEnabled: entity.is_enabled,
     });
   }

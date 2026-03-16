@@ -1,4 +1,4 @@
-import { Currency, CurrencyBetLimits } from '@wtfstudios/common';
+import { Currency, RiskLevelBetLimits } from '@wtfstudios/common';
 import { Game as GameEntity, Prisma } from '@wtfstudios/db-client-aggregator';
 
 import { Game } from '../../domain/entities/game.entity';
@@ -30,7 +30,7 @@ export class GameMapper {
       currencies: currencies as Currency[],
       minBet: Number(min_bet),
       maxBet: Number(max_bet),
-      betLimits: bet_limits as CurrencyBetLimits,
+      betLimits: (bet_limits as RiskLevelBetLimits) ?? undefined,
     });
   }
 

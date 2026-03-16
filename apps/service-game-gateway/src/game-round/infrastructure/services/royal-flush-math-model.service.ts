@@ -1,12 +1,8 @@
 import { Injectable } from '@nestjs/common';
 
-import { AbstractMathModel, type MathModelData } from './abstract-math-model';
+import { RiskLevel } from '@wtfstudios/common';
 
-enum RoyalFlushRiskLevel {
-  LOW = 'LOW',
-  MEDIUM = 'MEDIUM',
-  HIGH = 'HIGH',
-}
+import { AbstractMathModel, type MathModelData } from './abstract-math-model';
 
 /**
  * Royal Flush V7 - Certified Math Model
@@ -16,13 +12,13 @@ enum RoyalFlushRiskLevel {
  * No 0x outcomes - all outcomes pay at least 0.25x
  * SHA256 integrity hash validates riskLevelTables + targetRTP + version
  */
-const ROYAL_FLUSH_MODEL: MathModelData<RoyalFlushRiskLevel> = {
+export const ROYAL_FLUSH_MODEL: MathModelData<RiskLevel> = {
   name: 'Royal Flush V7',
   version: '13.0.0',
   targetRTP: 0.94,
   hash: 'ce5b1dbbb6edac07dc6c252deade7cb23081a3fadb1a778d69528bb7251d5dac',
   riskLevelTables: {
-    [RoyalFlushRiskLevel.LOW]: [
+    [RiskLevel.LOW]: [
       { outcome: 'Win 17', multiplier: 50, probability: 0.00002172338378 },
       { outcome: 'Win 16', multiplier: 35, probability: 0.00002529958151 },
       { outcome: 'Win 15', multiplier: 25, probability: 0.00003478013219 },
@@ -41,7 +37,7 @@ const ROYAL_FLUSH_MODEL: MathModelData<RoyalFlushRiskLevel> = {
       { outcome: 'Win 2', multiplier: 0.5, probability: 0.08401388337 },
       { outcome: 'Win 1', multiplier: 0.25, probability: 0.3924325403 },
     ],
-    [RoyalFlushRiskLevel.MEDIUM]: [
+    [RiskLevel.MEDIUM]: [
       { outcome: 'Win 18', multiplier: 100, probability: 0.0000233364514 },
       { outcome: 'Win 17', multiplier: 70, probability: 0.00002770558226 },
       { outcome: 'Win 16', multiplier: 50, probability: 0.00003317630415 },
@@ -61,7 +57,7 @@ const ROYAL_FLUSH_MODEL: MathModelData<RoyalFlushRiskLevel> = {
       { outcome: 'Win 2', multiplier: 0.5, probability: 0.03083448534 },
       { outcome: 'Win 1', multiplier: 0.25, probability: 0.5852629304 },
     ],
-    [RoyalFlushRiskLevel.HIGH]: [
+    [RiskLevel.HIGH]: [
       { outcome: 'Win 19', multiplier: 250, probability: 0.00001672658757 },
       { outcome: 'WIn 18', multiplier: 175, probability: 0.00002128896397 },
       { outcome: 'Win 17', multiplier: 125, probability: 0.00002602658047 },
@@ -84,12 +80,8 @@ const ROYAL_FLUSH_MODEL: MathModelData<RoyalFlushRiskLevel> = {
     ],
   },
   riskLevelConfig: {
-    defaultLevel: RoyalFlushRiskLevel.MEDIUM,
-    availableLevels: [
-      RoyalFlushRiskLevel.LOW,
-      RoyalFlushRiskLevel.MEDIUM,
-      RoyalFlushRiskLevel.HIGH,
-    ],
+    defaultLevel: RiskLevel.MEDIUM,
+    availableLevels: [RiskLevel.LOW, RiskLevel.MEDIUM, RiskLevel.HIGH],
   },
 };
 

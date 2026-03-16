@@ -1,26 +1,35 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 import { API } from '../../support/helpers/axios';
 import { createSessionHash } from '../../support/helpers/encryption';
 import { fakeAggregatorHelper } from '../../support/helpers/fake-aggregator-helper';
 
 /**
  * Valid multipliers for each math model / risk level.
- * Extracted from the certified probability tables.
+ * Derived at runtime from the certified probability tables (single source of truth).
  */
-const PLINKO_MULTIPLIERS = {
-  LOW: [15, 5, 2, 1.5, 1.3, 1.1, 1, 0.9, 0.65, 0.9, 1, 1.1, 1.3, 1.5, 2, 5, 15],
-  MEDIUM: [
-    50, 15, 5, 2.5, 1.5, 1.2, 1, 0.8, 0.53, 0.8, 1, 1.2, 1.5, 2.5, 5, 15, 50,
-  ],
-  HIGH: [
-    400, 70, 15, 8, 4, 1.5, 0.86, 0.2, 0, 0.2, 0.86, 1.5, 4, 8, 15, 70, 400,
-  ],
-};
+type RiskMultipliers = Record<string, number[]>;
 
-const ROYAL_FLUSH_MULTIPLIERS = {
-  LOW: [0, 50, 35, 25, 15, 10, 7, 5, 3.5, 2.5, 1.5, 1, 0.7, 0.5, 0.4, 0.25],
-  MEDIUM: [100, 70, 50, 30, 20, 15, 10, 7, 5, 3, 2, 1.5, 1, 0.7, 0.5, 0],
-  HIGH: [250, 175, 125, 80, 50, 35, 25, 20, 12.5, 7.5, 5, 3.5, 2.5, 2, 1.25, 0],
-};
+function extractMultipliers(model: {
+  riskLevelTables: Record<string, { multiplier: number }[]>;
+}): RiskMultipliers {
+  return Object.fromEntries(
+    Object.entries(model.riskLevelTables).map(([level, entries]) => [
+      level,
+      entries.map((e) => e.multiplier),
+    ]),
+  );
+}
+
+const {
+  PLINKO_MODEL,
+} = require('../../../../service-game-gateway/src/game-round/infrastructure/services/plinko-math-model.service');
+const {
+  ROYAL_FLUSH_MODEL,
+} = require('../../../../service-game-gateway/src/game-round/infrastructure/services/royal-flush-math-model.service');
+
+const PLINKO_MULTIPLIERS: RiskMultipliers = extractMultipliers(PLINKO_MODEL);
+const ROYAL_FLUSH_MULTIPLIERS: RiskMultipliers =
+  extractMultipliers(ROYAL_FLUSH_MODEL);
 
 function uniqueSession(prefix: string) {
   const ts = Date.now();

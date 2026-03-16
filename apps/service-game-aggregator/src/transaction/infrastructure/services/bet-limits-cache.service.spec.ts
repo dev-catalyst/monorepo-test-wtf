@@ -11,9 +11,8 @@ describe('BetLimitsCacheService', () => {
   const cacheKey = {
     merchantId: 'merchant-1',
     gameId: 'game-1',
-    currency: 'USD',
   };
-  const expectedRedisKey = 'bet_limits:merchant-1:game-1:USD';
+  const expectedRedisKey = 'bet_limits:merchant-1:game-1';
 
   beforeEach(() => {
     mockRedis = {

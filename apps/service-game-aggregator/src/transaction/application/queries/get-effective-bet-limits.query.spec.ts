@@ -8,7 +8,6 @@ describe('GetEffectiveBetLimitsQuery', () => {
   const DEFAULT_INPUT = {
     merchantId: 'merchant-1',
     gameId: 'game-1',
-    currency: 'USD',
   };
 
   beforeEach(() => {
@@ -46,7 +45,11 @@ describe('GetEffectiveBetLimitsQuery', () => {
     dbContext.merchantGameRepository.get.mockResolvedValue({
       minBet: 5,
       maxBet: 500,
-      betLimits: { USD: { min: 5, max: 500 } },
+      betLimits: {
+        LOW: { min: 5, max: 500 },
+        MEDIUM: { min: 5, max: 300 },
+        HIGH: { min: 5, max: 100 },
+      },
     });
 
     const result = await query.execute(DEFAULT_INPUT);
@@ -54,11 +57,23 @@ describe('GetEffectiveBetLimitsQuery', () => {
     expect(result).toEqual({
       minBet: 5,
       maxBet: 500,
-      betLimits: { USD: { min: 5, max: 500 } },
+      betLimits: {
+        LOW: { min: 5, max: 500 },
+        MEDIUM: { min: 5, max: 300 },
+        HIGH: { min: 5, max: 100 },
+      },
     });
     expect(betLimitsCache.setEffectiveBetLimits).toHaveBeenCalledWith(
-      { merchantId: 'merchant-1', gameId: 'game-1', currency: 'USD' },
-      { minBet: 5, maxBet: 500, betLimits: { USD: { min: 5, max: 500 } } },
+      { merchantId: 'merchant-1', gameId: 'game-1' },
+      {
+        minBet: 5,
+        maxBet: 500,
+        betLimits: {
+          LOW: { min: 5, max: 500 },
+          MEDIUM: { min: 5, max: 300 },
+          HIGH: { min: 5, max: 100 },
+        },
+      },
     );
     expect(dbContext.gameRepository.get).not.toHaveBeenCalled();
   });

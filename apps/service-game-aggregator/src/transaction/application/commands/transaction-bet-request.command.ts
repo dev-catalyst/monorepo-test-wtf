@@ -98,7 +98,6 @@ export class TransactionBetRequestCommand
     const limits = await this._betLimitsCache.getEffectiveBetLimits({
       merchantId,
       gameId: transaction.gameId,
-      currency: transaction.currency,
     });
 
     if (limits) {

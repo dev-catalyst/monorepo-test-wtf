@@ -1,11 +1,14 @@
-import { useMemo } from 'react';
-
 import Image from 'next/image';
 
 import SVGIcon from '@/components/svg-icon';
 import { useMobileDetect } from '@/hooks/useMobileDetect';
 import { ASSETS } from '@/lib/constants';
-import { FlushBonusType, useFlushStore } from '@/store/useRoyalFlushStore';
+import {
+  FlushBonusType,
+  selectActiveBonusRound,
+  selectCanPlaceBet,
+  useFlushStore,
+} from '@/store/useRoyalFlushStore';
 
 import { useGameStore } from '@wtfstudios/game-ui';
 
@@ -35,7 +38,7 @@ export default function BetControls({
   onBetClick,
   onAutoplayClick,
 }: BetControlsProps) {
-  const { rounds, betAmount, setBetAmount, isAuto } = useFlushStore();
+  const { betAmount, setBetAmount, isAuto } = useFlushStore();
   const { balance } = useGameStore();
   const { isMobile } = useMobileDetect();
 
@@ -47,22 +50,15 @@ export default function BetControls({
     setBetAmount(Math.min(Math.min(balance ?? 0, 100), betAmount + 0.5));
   };
 
-  const hasActiveOrCompletedBonus = useMemo(
-    () =>
-      Object.values(rounds).find(
-        (round) =>
-          round.status === 'bonus' ||
-          (round.status === 'completed' && round.bonusType !== 'none'),
-      ),
-    [rounds],
-  );
+  const canBet = useFlushStore(selectCanPlaceBet);
+  const activeBonus = useFlushStore(selectActiveBonusRound);
 
-  const disabled = !!hasActiveOrCompletedBonus;
+  const disabled = !canBet;
 
   const bonusImage =
-    !hasActiveOrCompletedBonus || hasActiveOrCompletedBonus.bonusType === 'none'
-      ? null
-      : BONUS_IMAGE_MAP[hasActiveOrCompletedBonus?.bonusType];
+    activeBonus && activeBonus.bonusType !== 'none'
+      ? BONUS_IMAGE_MAP[activeBonus.bonusType]
+      : undefined;
 
   return (
     <div className={styles.container}>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import Image from 'next/image';
 
@@ -6,7 +6,7 @@ import * as PIXI from 'pixi.js';
 import { useAssets } from '@/context/AssetContext';
 import { useMobileDetect } from '@/hooks/useMobileDetect';
 import { ASSETS } from '@/lib/constants';
-import { useFlushStore } from '@/store/useRoyalFlushStore';
+import { selectCanPlaceBet, useFlushStore } from '@/store/useRoyalFlushStore';
 
 import { useGameClient, useGameStore } from '@wtfstudios/game-ui';
 
@@ -26,22 +26,13 @@ export const GameControls = () => {
     autoRemaining,
     startAutoplay,
     decrementAutoplay,
-    rounds,
   } = useFlushStore();
   const stopAutoplay = useFlushStore((s) => s.stopAutoplay);
 
   const { isMobile } = useMobileDetect();
 
   // Disable risk selector when any bonus is active
-  const hasActiveOrCompletedBonus = useMemo(
-    () =>
-      Object.values(rounds).some(
-        (round) =>
-          round.status === 'bonus' ||
-          (round.status === 'completed' && round.bonusType !== 'none'),
-      ),
-    [rounds],
-  );
+  const canBet = useFlushStore(selectCanPlaceBet);
 
   const [showAutoplaySettings, setShowAutoplaySettings] = useState(false);
 
@@ -111,7 +102,7 @@ export const GameControls = () => {
       )}
       <div className={styles.leftContainer}>
         {/* RISK LEVEL */}
-        <RiskSelector disabled={hasActiveOrCompletedBonus} />
+        <RiskSelector disabled={!canBet} />
 
         {/* GAME STATS */}
         {!isMobile && <GameStats />}

@@ -6,7 +6,11 @@ import { usePixiRenderer } from '@/context/PixiRendererContext';
 import { useMobileDetect } from '@/hooks/useMobileDetect';
 import { ANIMATION } from '@/lib/constants';
 import { generateVisualOutcome } from '@/lib/gameLogic';
-import { useFlushStore } from '@/store/useRoyalFlushStore';
+import {
+  selectActiveFlushRounds,
+  selectCompletedFlushRounds,
+  useFlushStore,
+} from '@/store/useRoyalFlushStore';
 
 interface MultiplierRendererProps {
   hideMultiplier?: boolean;
@@ -18,14 +22,12 @@ export default function MultiplierRenderer({
   const renderer = usePixiRenderer();
   const app = renderer?.app;
   const { isMobile } = useMobileDetect();
-  const rounds = useFlushStore((s) => s.rounds);
   const currentRisk = useFlushStore((s) => s.currentRisk);
   const hasPlacedFirstBet = useFlushStore((s) => s.hasPlacedFirstBet);
 
   // Active rounds
-  const activeRounds = Object.values(rounds).filter(
-    (r) => r.status !== 'pending',
-  );
+  const activeRounds = useFlushStore(selectActiveFlushRounds);
+  const completedRounds = useFlushStore(selectCompletedFlushRounds);
   const hasActiveRounds = activeRounds.length > 0;
 
   // Refs for animation and last win
@@ -35,15 +37,12 @@ export default function MultiplierRenderer({
 
   /** Update last win multiplier when a round completes */
   useEffect(() => {
-    const completedRounds = Object.values(rounds).filter(
-      (r) => r.status === 'completed',
-    );
     if (!completedRounds.length) return;
 
     const lastRound = completedRounds[completedRounds.length - 1];
     lastMultiplierRef.current = lastRound.multiplier;
     displayMultiplierRef.current = lastRound.multiplier;
-  }, [rounds]);
+  }, [completedRounds]);
 
   /** Reset animation when new round starts */
   useEffect(() => {
@@ -101,7 +100,6 @@ export default function MultiplierRenderer({
     renderer,
     isMobile,
     hasActiveRounds,
-    rounds,
     currentRisk,
     hasPlacedFirstBet,
     hideMultiplier,

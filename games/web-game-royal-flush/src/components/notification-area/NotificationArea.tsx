@@ -1,10 +1,13 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useMobileDetect } from '@/hooks/useMobileDetect';
 import { getMultiplierColor } from '@/lib/gameLogic';
-import { useFlushStore } from '@/store/useRoyalFlushStore';
+import {
+  selectCompletedFlushRounds,
+  useFlushStore,
+} from '@/store/useRoyalFlushStore';
 
 import styles from './NotificationArea.module.css';
 
@@ -18,12 +21,7 @@ interface VisibleNotif {
 export default function NotificationArea() {
   const { isMobile } = useMobileDetect();
 
-  const { rounds } = useFlushStore();
-
-  const completedRounds = useMemo(
-    () => Object.values(rounds).filter((r) => r.status === 'completed'),
-    [rounds],
-  );
+  const completedRounds = useFlushStore(selectCompletedFlushRounds);
 
   const [visibleNotifications, setVisibleNotifications] = useState<
     VisibleNotif[]

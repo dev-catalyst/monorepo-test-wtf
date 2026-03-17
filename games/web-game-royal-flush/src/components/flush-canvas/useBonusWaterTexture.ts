@@ -1,25 +1,16 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect } from 'react';
 
 import { useAssets } from '@/context/AssetContext';
 import { usePixiRenderer } from '@/context/PixiRendererContext';
-import { useFlushStore } from '@/store/useRoyalFlushStore';
+import {
+  selectActiveBonusRound,
+  useFlushStore,
+} from '@/store/useRoyalFlushStore';
 
 export function useFlushBonusWaterTextures() {
   const { water, peeWater, pooWater, phoneWater, plungerWater } = useAssets();
 
-  const { rounds } = useFlushStore();
-
-  // All active rounds (not completed)
-  const activeRounds = useMemo(
-    () => Object.values(rounds).filter((r) => r.status !== 'pending'),
-    [rounds],
-  );
-
-  /** Bonus overlay */
-  const activeBonus = useMemo(
-    () => activeRounds.find((r) => r.status === 'bonus'),
-    [activeRounds],
-  );
+  const activeBonus = useFlushStore(selectActiveBonusRound);
 
   const renderer = usePixiRenderer();
 

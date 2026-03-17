@@ -40,19 +40,9 @@ export function FlushRoundManager() {
 
   const { poo: pooTexture, phone: phoneTexture } = useAssets();
 
-  const activeRounds = useMemo(
-    () => Object.values(rounds).filter((r) => r.status !== 'pending'),
-    [rounds],
-  );
-
-  const activeBonus = useMemo(
-    () => activeRounds.find((r) => r.bonusType !== 'none'),
-    [activeRounds],
-  );
+  const allRounds = useMemo(() => Object.values(rounds), [rounds]);
 
   useEffect(() => {
-    const allRounds = Object.values(rounds);
-
     // 1️⃣ Handle completed rounds → settle via endRound API
     for (const round of allRounds) {
       if (round.status !== 'completed') continue;
@@ -80,7 +70,6 @@ export function FlushRoundManager() {
     for (const round of allRounds) {
       if (round.status !== 'pending') continue;
       if (processing.current.has(round.roundId)) continue;
-      if (activeBonus) return;
 
       processing.current.add(round.roundId);
 
@@ -92,7 +81,7 @@ export function FlushRoundManager() {
         })
         .then((response) => {
           if (!response.round_results) {
-            return console.error('API response Error');
+            return console.warn('No result generated yet for the round');
           }
 
           const multiplier = response.round_results.multiplier;
@@ -126,7 +115,7 @@ export function FlushRoundManager() {
           processing.current.delete(round.roundId);
         });
     }
-  }, [rounds, activeBonus]);
+  }, [allRounds, pooTexture, phoneTexture]);
 
   return null;
 }

@@ -1,12 +1,17 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useAssets } from '@/context/AssetContext';
 import { PixiRendererProvider } from '@/context/PixiRendererContext';
 import { useBonusAudio } from '@/hooks/useBonusAudio';
-import { BONUS_MODE } from '@/lib/constants';
-import { FlushRound, useFlushStore } from '@/store/useRoyalFlushStore';
+import {
+  selectActiveBonusRound,
+  selectActiveFlushRounds,
+  selectCanPlaceBet,
+  selectCompletedBonusRound,
+  useFlushStore,
+} from '@/store/useRoyalFlushStore';
 
 import styles from './FlushGame.module.css';
 import { BonusOverlays } from './bonus-overlays/BonusOverlay';
@@ -18,61 +23,43 @@ import SettingsSidebar from './settings-sidebar/SettingsSidebar';
 import WinnerDisplay from './winner-display/WinnerDisplay';
 
 export function FlushGame() {
-  const { rounds, completeRound } = useFlushStore();
+  const { rounds, completeRound, triggerBonus } = useFlushStore();
   const { sounds } = useAssets();
 
   const backgroundMusicRef = useRef(sounds.backgroundMusic);
-  const processedBonusesRef = useRef<Set<string>>(new Set());
 
   const { playBonusSound, stopBonusSound, playWinSound } = useBonusAudio();
-
-  /** ACTIVE BONUS STATE */
-  const [activeBonus, setActiveBonus] = useState<FlushRound | null>(null);
-  const [overlayComplete, setOverlayComplete] = useState(false);
 
   useEffect(() => {
     backgroundMusicRef.current = sounds.backgroundMusic;
   }, [sounds.backgroundMusic]);
 
   /** All active rounds */
-  const activeRounds = useMemo(
-    () => Object.values(rounds).filter((r) => r.status !== 'pending'),
-    [rounds],
+  const canBet = useFlushStore(selectCanPlaceBet);
+  const activeRounds = useFlushStore(selectActiveFlushRounds);
+
+  // Bonus Rounds
+  const [overlayShown, setOverlayShown] = useState(false);
+
+  const activeBonusRound = useFlushStore(selectActiveBonusRound);
+  const completedBonusRound = useFlushStore(selectCompletedBonusRound);
+
+  const handleBonusStart = useCallback(
+    (roundId: string) => {
+      if (!canBet) return;
+      const round = rounds[roundId];
+      backgroundMusicRef.current?.pause();
+      playBonusSound(round.bonusType);
+      triggerBonus(roundId, round.bonusType);
+      setOverlayShown(false);
+    },
+    [canBet, rounds, playBonusSound, triggerBonus],
   );
 
-  /** queued bonuses */
-  const bonusRounds = useMemo(
-    () =>
-      activeRounds.filter(
-        (r) =>
-          r.status === 'bonus' && !processedBonusesRef.current.has(r.roundId),
-      ),
-    [activeRounds],
-  );
-
-  /** Winner display */
-  const completedBonus = useMemo(
-    () =>
-      activeRounds.find(
-        (r) => r.status === 'completed' && r.bonusType !== 'none',
-      ),
-    [activeRounds],
-  );
-
-  /** Start next bonus */
-  useEffect(() => {
-    if (activeBonus) return;
-
-    const next = bonusRounds[0];
-    if (!next) return;
-
-    processedBonusesRef.current.add(next.roundId);
-
-    setActiveBonus(next);
-    setOverlayComplete(false);
-
-    playBonusSound(next.bonusType);
-  }, [bonusRounds, activeBonus, playBonusSound]);
+  /** Overlay finished */
+  const handleOverlayComplete = useCallback(() => {
+    setOverlayShown(true);
+  }, []);
 
   /** Round completion */
   const handleRoundComplete = useCallback(
@@ -89,22 +76,16 @@ export function FlushGame() {
 
       stopBonusSound(round.bonusType);
       playWinSound();
-
-      setTimeout(() => {
-        setActiveBonus(null);
-        setOverlayComplete(false);
-
-        backgroundMusicRef.current?.play();
-      }, BONUS_MODE.WINNER_DISPLAY_DURATION);
     },
     [rounds, completeRound, sounds.hit, stopBonusSound, playWinSound],
   );
 
-  /** Overlay finished */
-  const handleOverlayComplete = useCallback(() => {
-    setOverlayComplete(true);
-    backgroundMusicRef.current?.pause();
-  }, []);
+  useEffect(() => {
+    if (!completedBonusRound) {
+      backgroundMusicRef.current?.play();
+      setOverlayShown(false);
+    }
+  }, [completedBonusRound]);
 
   return (
     <PixiRendererProvider>
@@ -116,23 +97,24 @@ export function FlushGame() {
 
         <FallingObject
           activeRounds={activeRounds}
-          activeBonus={overlayComplete ? (activeBonus ?? undefined) : undefined}
+          activeBonus={overlayShown ? activeBonusRound : undefined}
+          onBonusStart={handleBonusStart}
           onRoundFinish={handleRoundComplete}
         />
 
-        <MultiplierRenderer hideMultiplier={!!completedBonus} />
+        <MultiplierRenderer hideMultiplier={!!completedBonusRound} />
 
-        {!overlayComplete && activeBonus && (
+        {!overlayShown && activeBonusRound && (
           <BonusOverlays
-            activeBonus={activeBonus}
+            activeBonus={activeBonusRound}
             onAnimationComplete={handleOverlayComplete}
           />
         )}
 
-        {!!completedBonus && (
+        {!!completedBonusRound && (
           <WinnerDisplay
-            multiplier={completedBonus.multiplier}
-            winAmount={completedBonus.winAmount}
+            multiplier={completedBonusRound.multiplier}
+            winAmount={completedBonusRound.winAmount}
           />
         )}
       </div>

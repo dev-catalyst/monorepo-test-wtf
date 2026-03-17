@@ -123,7 +123,7 @@ export const useFlushStore = create<FlushState>((set, get) => ({
           ...state.rounds,
           [roundId]: {
             ...round,
-            status: bonusType !== 'none' ? 'bonus' : 'spinning',
+            status: 'spinning',
             multiplier,
             bonusType,
             texture: texture || round.texture,
@@ -218,15 +218,102 @@ export const useFlushStore = create<FlushState>((set, get) => ({
       return { autoRemaining: remaining };
     }),
 }));
+/* ================================
+   Selector Memoizer
+================================ */
+
+function memoizeSelector<T>(
+  selector: (state: FlushState) => T,
+): (state: FlushState) => T {
+  let lastRounds: FlushState['rounds'] | null = null;
+  let lastResult: T;
+
+  return (state: FlushState) => {
+    if (state.rounds === lastRounds) {
+      return lastResult;
+    }
+
+    lastRounds = state.rounds;
+    lastResult = selector(state);
+
+    return lastResult;
+  };
+}
 
 /* ================================
    Selectors
 ================================ */
 
-export function selectActiveFlushRounds(state: FlushState): FlushRound[] {
-  return Object.values(state.rounds).filter((r) => r.status !== 'completed');
+export const selectActiveFlushRounds = memoizeSelector((state: FlushState) => {
+  const result: FlushRound[] = [];
+  const rounds = state.rounds;
+
+  for (const id in rounds) {
+    const round = rounds[id];
+    if (round.status !== 'pending' && round.status !== 'completed') {
+      result.push(round);
+    }
+  }
+
+  return result;
+});
+
+export const selectCompletedFlushRounds = memoizeSelector(
+  (state: FlushState) => {
+    const result: FlushRound[] = [];
+    const rounds = state.rounds;
+
+    for (const id in rounds) {
+      const round = rounds[id];
+      if (round.status === 'completed') {
+        result.push(round);
+      }
+    }
+
+    return result;
+  },
+);
+
+export function selectActiveBonusRound(
+  state: FlushState,
+): FlushRound | undefined {
+  const rounds = state.rounds;
+
+  for (const id in rounds) {
+    const round = rounds[id];
+    if (round.status === 'bonus') {
+      return round;
+    }
+  }
+
+  return undefined;
+}
+
+export function selectCompletedBonusRound(
+  state: FlushState,
+): FlushRound | undefined {
+  const rounds = state.rounds;
+
+  for (const id in rounds) {
+    const round = rounds[id];
+    if (round.status === 'completed' && round.bonusType !== 'none') {
+      return round;
+    }
+  }
+
+  return undefined;
 }
 
 export function selectCanPlaceBet(state: FlushState): boolean {
-  return Object.values(state.rounds).every((r) => r.status !== 'bonus');
+  const rounds = state.rounds;
+
+  for (const id in rounds) {
+    const r = rounds[id];
+
+    if (r.status === 'bonus') return false;
+
+    if (r.status === 'completed' && r.bonusType !== 'none') return false;
+  }
+
+  return true;
 }

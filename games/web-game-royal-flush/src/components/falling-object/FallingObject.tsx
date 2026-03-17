@@ -1,13 +1,17 @@
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { useAssets } from '@/context/AssetContext';
 import { usePixiRenderer } from '@/context/PixiRendererContext';
 import { useMobileDetect } from '@/hooks/useMobileDetect';
 import { BONUS_MODE, GAME_SETTINGS } from '@/lib/constants';
 import { PixiFloater, PixiParticle } from '@/lib/pixiTypes';
-import { FlushRound, useFlushStore } from '@/store/useRoyalFlushStore';
+import {
+  FlushRound,
+  selectCanPlaceBet,
+  useFlushStore,
+} from '@/store/useRoyalFlushStore';
 
 import { usePeeStreamAnimation } from './animations/usePeeAnimation';
 import { usePlungerAnimation } from './animations/usePlungerAnimation';
@@ -15,12 +19,14 @@ import { usePlungerAnimation } from './animations/usePlungerAnimation';
 interface FallingObjectProps {
   activeRounds: FlushRound[];
   activeBonus?: FlushRound;
+  onBonusStart: (roundId: string) => void;
   onRoundFinish: (roundId: string) => void;
 }
 
 export default function FallingObject({
   activeRounds,
   activeBonus,
+  onBonusStart,
   onRoundFinish,
 }: FallingObjectProps) {
   const assets = useAssets();
@@ -39,23 +45,16 @@ export default function FallingObject({
   const activeRoundsRef = useRef(activeRounds);
   activeRoundsRef.current = activeRounds;
 
+  const onBonusStartRef = useRef(onBonusStart);
+  onBonusStartRef.current = onBonusStart;
+
   const onRoundFinishRef = useRef(onRoundFinish);
   onRoundFinishRef.current = onRoundFinish;
 
   const isPooMode = activeBonus?.bonusType === 'poo';
   const isPhoneMode = activeBonus?.bonusType === 'phone';
 
-  const { rounds } = useFlushStore();
-
-  const hasActiveOrCompletedBonus = useMemo(
-    () =>
-      Object.values(rounds).some(
-        (round) =>
-          round.status === 'bonus' ||
-          (round.status === 'completed' && round.bonusType !== 'none'),
-      ),
-    [rounds],
-  );
+  const canBet = useFlushStore(selectCanPlaceBet);
 
   // Initialize flush sound as looping
   useEffect(() => {
@@ -74,11 +73,12 @@ export default function FallingObject({
 
   // Spawn Floater for normal rounds if no bonus active
   useEffect(() => {
-    if (!renderer || !assets || !!hasActiveOrCompletedBonus) return;
+    if (!renderer || !assets || !canBet) return;
 
     activeRoundsRef.current.forEach((round) => {
       if (processedBetIds.current.has(round.roundId)) return;
-      if (round.bonusType && round.bonusType !== 'none') return;
+      if (round.bonusType && round.bonusType !== 'none')
+        return onBonusStartRef.current(round.roundId);
 
       processedBetIds.current.add(round.roundId);
 
@@ -97,7 +97,7 @@ export default function FallingObject({
       renderer.itemsContainer.addChild(floater.sprite);
       activeFloaters.current.push(floater);
     });
-  }, [activeRounds, renderer, assets, hasActiveOrCompletedBonus]);
+  }, [activeRounds, renderer, assets, canBet]);
 
   // Spawn floater for some bonus round after activeBonus is active
   useEffect(() => {

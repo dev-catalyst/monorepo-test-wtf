@@ -17,6 +17,7 @@ import {
   selectMerchantId,
   selectPlayerId,
   selectSessionId,
+  selectShowDashboard,
   selectValidGameLaunch,
   selectValidLeagueLaunch,
 } from '@/lib/store/query/querySelectors';
@@ -68,6 +69,7 @@ export default function Home() {
   const gameId = useSelector(selectGameId);
   const sessionId = useSelector(selectSessionId);
   const currencyCode = useSelector(selectCurrencyCode);
+  const showDashboard = useSelector(selectShowDashboard);
 
   const isAuthed = useSelector(selectIsAuthenticated);
   const user = useSelector(selectUser);
@@ -138,8 +140,9 @@ export default function Home() {
       <div className="containerWrapper">
         {/* Balance Header Overlay */}
 
-        <Header balance={playerBalance} currencyCode={currencyCode} />
-
+        {!!showDashboard && (
+          <Header balance={playerBalance} currencyCode={currencyCode} />
+        )}
         <p>Auth Status: {isAuthed ? 'authenticated' : 'guest'}</p>
         {isAuthed && <p>User: {user?.name ?? user?.email ?? user?.id}</p>}
         <hr />

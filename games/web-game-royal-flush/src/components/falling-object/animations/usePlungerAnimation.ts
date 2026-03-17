@@ -21,7 +21,6 @@ interface PlungerAnimationState {
   animationStartTime: number;
   phase: PlungerPhase;
   phaseSwitchTime: number;
-  isSuccess: boolean;
   currentSpinSpeed: number;
 }
 
@@ -38,13 +37,12 @@ export function usePlungerAnimation({
   const { plunger: plungerTexture, plungerSuccess: plungerSuccessTexture } =
     useAssets();
 
+  const { sounds } = useAssets();
+  const { isMobile } = useMobileDetect();
+
   const plungerSpriteRef = useRef<PIXI.Sprite | null>(null);
   const animationStateRef = useRef<PlungerAnimationState | null>(null);
-  const hitCenterRef = useRef(false);
   const suckerSoundPlayedRef = useRef(false);
-
-  const { isMobile } = useMobileDetect();
-  const { sounds } = useAssets();
 
   const plungerSuckerSound = sounds.plungerSuckerSound;
   plungerSuckerSound.volume = 0.7;
@@ -54,27 +52,32 @@ export function usePlungerAnimation({
     if (!renderer || !enabled || !plungerTexture) return;
 
     const app = renderer.app;
+
     const centerX = app.screen.width / 2;
     const centerY = app.screen.height / 2;
     const maxRadius = renderer.maxRadius || 200;
     const bottomEdge = centerY + maxRadius * 0.75;
-    const winRadius = isMobile ? 70 : 100;
-    const minAnimationDuration = 2000;
 
-    // Initialize sprite
+    const APPROACH_DURATION = 2000;
+    const PLUNGE_HOLD_DURATION = 1000;
+    const PULLOUT_DURATION = 1000;
+
+    /** Create sprite */
     const plungerSize = isMobile
       ? BONUS_MODE.PLUNGER_SIZE_MOBILE
       : BONUS_MODE.PLUNGER_SIZE;
+
     const plunger = new PIXI.Sprite(plungerTexture);
     plunger.anchor.set(0.5, 0.8);
     plunger.width = plungerSize;
     plunger.height = plungerSize * 2.2;
-    plungerSpriteRef.current = plunger;
-    renderer.particlesContainer.addChild(plunger);
 
-    // Initialize animation state
-    hitCenterRef.current = false;
+    renderer.particlesContainer.addChild(plunger);
+    plungerSpriteRef.current = plunger;
+
+    /** Init state */
     suckerSoundPlayedRef.current = false;
+
     animationStateRef.current = {
       angle: Math.random() * Math.PI * 2,
       flowAngle: Math.random() * Math.PI * 2,
@@ -82,129 +85,119 @@ export function usePlungerAnimation({
       swingAmplitude: maxRadius * (0.35 + Math.random() * 0.15),
       flowWobble: 0.03 + Math.random() * 0.015,
       directionBias: (Math.random() - 0.5) * 0.6,
-      baseHeight: plungerSize * 2.2,
+      baseHeight: plunger.height,
       animationStartTime: Date.now(),
       phase: 'approach',
       phaseSwitchTime: 0,
-      isSuccess: false,
       currentSpinSpeed: 0.05,
     };
 
     const animate = () => {
-      if (!plungerSpriteRef.current || !animationStateRef.current) return;
-
-      const state = animationStateRef.current;
       const sprite = plungerSpriteRef.current;
+      const state = animationStateRef.current;
 
-      // Phase: APPROACH - Swing toward center
+      if (!sprite || !state) return;
+
+      /** =========================
+       * APPROACH PHASE (~2s)
+       * ========================= */
       if (state.phase === 'approach') {
+        const elapsed = Date.now() - state.animationStartTime;
+        const progress = Math.min(elapsed / APPROACH_DURATION, 1);
+
         state.angle += state.swingSpeed;
         state.flowAngle += state.flowWobble;
 
+        const swingDecay = 1 - progress * progress;
+
         const horizontalSwing =
-          Math.sin(state.angle) * state.swingAmplitude +
-          state.directionBias * state.swingAmplitude * 0.5;
-        const wobbleX = Math.sin(state.flowAngle * 1.5) * 10;
+          (Math.sin(state.angle) * state.swingAmplitude +
+            state.directionBias * state.swingAmplitude * 0.5) *
+          swingDecay;
+
+        const wobbleX = Math.sin(state.flowAngle * 1.5) * 10 * swingDecay;
+
         const heightVariationAmount =
           0.275 + Math.sin(state.angle * 0.7) * 0.125;
-        const heightVariation =
-          Math.sin(state.angle * 1.5) * heightVariationAmount;
-        const dynamicHeight = state.baseHeight * (1 + heightVariation);
 
-        const x = centerX + horizontalSwing + wobbleX;
-        const y = bottomEdge;
+        const dynamicHeight =
+          state.baseHeight *
+          (1 + Math.sin(state.angle * 1.5) * heightVariationAmount);
 
-        sprite.x = x;
-        sprite.y = y;
+        sprite.x = centerX + horizontalSwing + wobbleX;
+        sprite.y = bottomEdge;
         sprite.height = dynamicHeight;
-        sprite.rotation =
-          Math.sin(state.angle) * 0.18 + Math.sin(state.flowAngle) * 0.08;
 
-        // Slow down water vortex spin
+        sprite.rotation =
+          Math.sin(state.angle) * 0.18 * swingDecay +
+          Math.sin(state.flowAngle) * 0.08 * swingDecay;
+
+        /** Slow vortex spin */
         state.currentSpinSpeed *= BONUS_MODE.PLUNGER_SPIN_SLOWDOWN_RATE;
         if (state.currentSpinSpeed < 0.001) state.currentSpinSpeed = 0;
+
         renderer.spinSpeedOverride = state.currentSpinSpeed;
 
-        // Calculate top of plunger position (accounting for rotation)
-        const rotation = sprite.rotation;
-        const topOffsetFromAnchor = dynamicHeight * sprite.anchor.y - 85;
-        const topX = x + Math.sin(rotation) * topOffsetFromAnchor;
-        const topY = y - Math.cos(rotation) * topOffsetFromAnchor;
-
-        const distanceFromCenter = Math.hypot(topX - centerX, topY - centerY);
-        const elapsedTime = Date.now() - state.animationStartTime;
-
-        if (
-          distanceFromCenter <= winRadius &&
-          elapsedTime >= minAnimationDuration
-        ) {
-          // Hit center! Switch to PLUNGED phase
+        /** Reach center after ~2s */
+        if (progress >= 1) {
           state.phase = 'plunged';
           state.phaseSwitchTime = Date.now();
-          state.isSuccess = true;
 
-          // Change to success texture
+          sprite.x = centerX;
+          sprite.rotation = 0;
+
           if (plungerSuccessTexture) {
             sprite.texture = plungerSuccessTexture;
           }
 
-          // Play plunger sucker sound
           if (!suckerSoundPlayedRef.current) {
             plungerSuckerSound.play();
             suckerSoundPlayedRef.current = true;
           }
         }
-      }
-
-      // Phase: PLUNGED - Hold at center with success texture
-      else if (state.phase === 'plunged') {
+      } else if (state.phase === 'plunged') {
+        /** =========================
+         * PLUNGED HOLD (~1s)
+         * ========================= */
         sprite.x = centerX;
         sprite.y = bottomEdge;
         sprite.rotation = 0;
 
-        // Resume water vortex spin slowly
+        /** Resume vortex spin slowly */
         if (state.currentSpinSpeed < 0.05) {
           state.currentSpinSpeed += BONUS_MODE.PLUNGER_SPIN_RESUME_SPEED;
         }
+
         renderer.spinSpeedOverride = state.currentSpinSpeed;
 
-        // Check if sucker duration elapsed
-        if (
-          Date.now() - state.phaseSwitchTime >=
-          BONUS_MODE.PLUNGER_SUCKER_DURATION
-        ) {
+        if (Date.now() - state.phaseSwitchTime >= PLUNGE_HOLD_DURATION) {
           state.phase = 'pullout';
           state.phaseSwitchTime = Date.now();
 
-          // Change back to normal plunger texture
-          if (plungerTexture) {
-            sprite.texture = plungerTexture;
-          }
+          sprite.texture = plungerTexture;
         }
-      }
+      } else if (state.phase === 'pullout') {
+        /** =========================
+         * PULLOUT (~1s)
+         * ========================= */
+        const progress =
+          (Date.now() - state.phaseSwitchTime) / PULLOUT_DURATION;
 
-      // Phase: PULLOUT - Pull plunger down off screen
-      else if (state.phase === 'pullout') {
-        const pulloutProgress =
-          (Date.now() - state.phaseSwitchTime) /
-          BONUS_MODE.PLUNGER_PULLOUT_DURATION;
+        const screenBottom = app.screen.height + sprite.height;
 
         sprite.x = centerX;
         sprite.rotation = 0;
 
-        // Animate Y moving down off screen
-        const screenBottom = app.screen.height + sprite.height;
-        const startY = bottomEdge;
-        const endY = screenBottom;
-        sprite.y = startY + (endY - startY) * Math.min(pulloutProgress, 1);
+        sprite.y =
+          bottomEdge + (screenBottom - bottomEdge) * Math.min(progress, 1);
 
-        if (pulloutProgress >= 1) {
-          hitCenterRef.current = true;
+        if (progress >= 1) {
           state.phase = 'finished';
           renderer.spinSpeedOverride = undefined;
 
-          onFinished();
           app.ticker.remove(animate);
+
+          onFinished();
         }
       }
     };
@@ -221,8 +214,8 @@ export function usePlungerAnimation({
       }
 
       animationStateRef.current = null;
-      hitCenterRef.current = false;
       suckerSoundPlayedRef.current = false;
+
       renderer.spinSpeedOverride = undefined;
     };
   }, [

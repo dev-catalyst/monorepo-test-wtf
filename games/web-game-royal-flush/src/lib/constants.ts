@@ -157,25 +157,6 @@ export const MULTIPLIER_RANGES = {
   high: { min: 0.25, max: 250 },
 } as const;
 
-export const BONUS_ANIMATION_RANGES = {
-  low: {
-    pee: { min: 3.5, max: 7 },
-    poo: { min: 10, max: 50 },
-  },
-  medium: {
-    pee: { min: 5, max: 7 },
-    poo: { min: 10, max: 20 },
-    phone: { min: 30, max: 50 },
-    plunger: { min: 70, max: 100 },
-  },
-  high: {
-    pee: { min: 7.5, max: 12.5 },
-    poo: { min: 20, max: 35 },
-    phone: { min: 50, max: 80 },
-    plunger: { min: 125, max: 250 },
-  },
-} as const;
-
 export const BONUS_MODE = {
   // PEE bonus settings
   WEEE_BONUS_DURATION: 3500,

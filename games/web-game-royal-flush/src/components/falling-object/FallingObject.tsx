@@ -34,6 +34,8 @@ export default function FallingObject({
   const activeFloaters = useRef<PixiFloater[]>([]);
   const particlesRef = useRef<PixiParticle[]>([]);
 
+  const floaterStartTimes = useRef<Map<string, number>>(new Map());
+
   const activeRoundsRef = useRef(activeRounds);
   activeRoundsRef.current = activeRounds;
 
@@ -138,11 +140,16 @@ export default function FallingObject({
 
     renderer.itemsContainer.addChild(floater.sprite);
     activeFloaters.current.push(floater);
+
+    /** Track spawn time for 3s timeout */
+    floaterStartTimes.current.set(round.roundId, Date.now());
   }, [activeBonus, renderer, assets, isPooMode, isPhoneMode]);
 
   /** Ticker for floaters */
   useEffect(() => {
     if (!renderer) return;
+
+    const POO_ANIMATION_DURATION = 3000;
 
     const { width, height } = renderer.app.screen;
     const centerX = width * 0.5;
@@ -151,12 +158,21 @@ export default function FallingObject({
     const tick = () => {
       for (let i = activeFloaters.current.length - 1; i >= 0; i--) {
         const floater = activeFloaters.current[i];
+
         floater.update(centerX, centerY);
 
-        if (floater.finished) {
-          // Spawn water-colored particles when item hits center
+        const startTime = floaterStartTimes.current.get(floater.id);
+        const elapsed = startTime ? Date.now() - startTime : 0;
+
+        const timedOut = startTime ? elapsed >= POO_ANIMATION_DURATION : false;
+
+        if (floater.finished || timedOut) {
+          if (timedOut) {
+            // snap to center so particles spawn correctly
+            floater.sprite.x = centerX;
+            floater.sprite.y = centerY;
+          }
           if (renderer.particleTexture) {
-            // Water blue color
             const waterColor = 0x48c8ff;
 
             for (let j = 0; j < GAME_SETTINGS.PARTICLE_COUNT; j++) {
@@ -166,10 +182,13 @@ export default function FallingObject({
                 waterColor,
                 renderer.particleTexture,
               );
+
               renderer.particlesContainer.addChild(particle.sprite);
               particlesRef.current.push(particle);
             }
           }
+
+          floaterStartTimes.current.delete(floater.id);
 
           onRoundFinishRef.current(floater.id);
 

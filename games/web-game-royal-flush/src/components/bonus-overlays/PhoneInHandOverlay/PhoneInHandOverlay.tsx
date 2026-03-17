@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useRef } from 'react';
 
 import { ASSETS } from '@/lib/constants';
@@ -14,17 +16,16 @@ const FRAMES = [
   ASSETS.PHONE_IN_HAND_3,
 ];
 
-const T_ENTER = 700;
-const T_CROSSFADE = 300;
-const T_CROSSFADE_FAST = 100;
-const T_HOLD = 900;
-const T_EXIT = 700;
+const T_ENTER = 500;
+const T_CROSSFADE = 200;
+const T_CROSSFADE_FAST = 80;
+const T_HOLD = 600;
+const T_EXIT = 500;
 
-const AT_START = 16;
-const AT_SWAP_1_2 = AT_START + 634;
-const AT_EXIT_START = AT_START + T_ENTER + T_HOLD; // 1616ms
-// const AT_COMPLETE = AT_EXIT_START + T_EXIT; // 2316ms
-const AT_TRIGGER_FLUSH = AT_EXIT_START + 100;
+const AT_START = 10;
+const AT_SWAP_1_2 = AT_START + 420;
+const AT_EXIT_START = AT_START + T_ENTER + T_HOLD;
+const AT_TRIGGER_FLUSH = AT_EXIT_START + 120;
 
 export default function PhoneInHandAnimation({
   onSequenceComplete,
@@ -35,6 +36,7 @@ export default function PhoneInHandAnimation({
   useEffect(() => {
     const wrapper = wrapperRef.current;
     if (!wrapper) return;
+
     const timers: ReturnType<typeof setTimeout>[] = [];
 
     const slide = (y: string, duration: number, easing: string) => {
@@ -48,21 +50,22 @@ export default function PhoneInHandAnimation({
       el.style.opacity = String(to);
     };
 
-    // Initial state
+    /** Initial state */
     wrapper.style.transition = 'none';
     wrapper.style.transform = 'translateY(110%)';
+
     fade(imgRefs.current[0], 1, 0);
     fade(imgRefs.current[1], 0, 0);
     fade(imgRefs.current[2], 0, 0);
 
-    // Slide UP
+    /** Slide UP */
     timers.push(
       setTimeout(() => {
         slide('15%', T_ENTER, 'cubic-bezier(0.22, 1, 0.36, 1)');
       }, AT_START),
     );
 
-    // Mid-swing Swap
+    /** Mid-swing swap */
     timers.push(
       setTimeout(() => {
         fade(imgRefs.current[0], 0, T_CROSSFADE_FAST);
@@ -70,7 +73,7 @@ export default function PhoneInHandAnimation({
       }, AT_SWAP_1_2),
     );
 
-    // Slide DOWN
+    /** Slide DOWN */
     timers.push(
       setTimeout(() => {
         slide('110%', T_EXIT, 'cubic-bezier(0.64, 0, 0.78, 0)');
@@ -79,7 +82,7 @@ export default function PhoneInHandAnimation({
       }, AT_EXIT_START),
     );
 
-    // Trigger Pixi phone spawn
+    /** Trigger Pixi phone animation */
     timers.push(
       setTimeout(() => {
         onSequenceComplete();

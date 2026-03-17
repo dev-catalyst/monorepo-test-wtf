@@ -1,33 +1,76 @@
-import { BONUS_ANIMATION_RANGES, COLORS, MULTIPLIER_RANGES } from './constants';
-import { RiskLevel } from './types';
+/* ================================
+   Types
+================================ */
+import { COLORS, MULTIPLIER_RANGES, RiskLevel } from './constants';
 
-export type BonusAnimationType = 'none' | 'pee' | 'poo' | 'phone' | 'plunger';
+export type BonusAnimationType = 'pee' | 'phone' | 'poo' | 'plunger' | 'none';
 
-export const EMOJIS = ['💩', '🐠', '💊', '💎', '🦆', '🧼', '🚬'];
+type MultiplierRange = {
+  min: number;
+  max: number;
+};
+
+type RiskAnimationRanges = {
+  pee: MultiplierRange;
+  phone: MultiplierRange;
+  poo: MultiplierRange;
+  plunger: MultiplierRange;
+};
+
+/* ================================
+   Bonus Animation Config
+================================ */
+
+export const BONUS_ANIMATION_RANGES: Record<RiskLevel, RiskAnimationRanges> = {
+  low: {
+    pee: { min: 7.46, max: 9.98 },
+    phone: { min: 15.02, max: 15.02 },
+    poo: { min: 25, max: 35 },
+    plunger: { min: 50, max: 50 },
+  },
+
+  medium: {
+    pee: { min: 10.08, max: 14.92 },
+    phone: { min: 19.96, max: 19.96 },
+    poo: { min: 30.04, max: 70 },
+    plunger: { min: 100, max: 100 },
+  },
+
+  high: {
+    pee: { min: 15, max: 20 },
+    phone: { min: 25.21, max: 37.29 },
+    poo: { min: 49.89, max: 125 },
+    plunger: { min: 175, max: 250 },
+  },
+};
+
+/* ================================
+   Bonus Animation Resolver
+================================ */
 
 /**
- * Generate demo outcome for testing (matches math model probabilities).
- * NOTE: In production, outcomes will come from backend math model.
- *
- * Low Risk (0-50x):
- * - 89% chance: 0-2.5x (no animation)
- * - 8% chance: 3.5-7x (pee animation)
- * - 3% chance: 10-50x (poo animation)
- *
- * Medium Risk (0-100x):
- * - 87% chance: 0-3x (no animation)
- * - 9% chance: 5-7x (pee animation)
- * - 3% chance: 10-20x (poo animation)
- * - 0.9% chance: 30-50x (phone animation)
- * - 0.1% chance: 70-100x (plunger animation)
- *
- * High Risk (0-250x):
- * - 93% chance: 0-5x (no animation)
- * - 4% chance: 7.5-12.5x (pee animation)
- * - 2% chance: 20-35x (poo animation)
- * - 0.8% chance: 50-80x (phone animation)
- * - 0.2% chance: 125-250x (plunger animation)
+ * Determine which bonus animation should trigger
+ * based on multiplier and risk level.
  */
+export function getBonusAnimationType(
+  multiplier: number,
+  riskLevel: RiskLevel,
+): BonusAnimationType {
+  const ranges = BONUS_ANIMATION_RANGES[riskLevel];
+
+  const priority: BonusAnimationType[] = ['plunger', 'poo', 'phone', 'pee'];
+
+  for (const type of priority) {
+    const range = ranges[type as keyof RiskAnimationRanges];
+
+    if (multiplier >= range.min && multiplier <= range.max) {
+      return type;
+    }
+  }
+
+  return 'none';
+}
+
 export function generateOutcome(currentRisk: RiskLevel): number {
   const r = Math.random();
 
@@ -93,49 +136,4 @@ export function generateVisualOutcome(
   const visualOutcome = range.min + Math.random() * (range.max - range.min);
 
   return parseFloat(visualOutcome.toFixed(2));
-}
-
-/**
- * Determine which bonus animation should be triggered based on multiplier and risk level.
- *
- * @param multiplier - The win multiplier
- * @param riskLevel - The current risk level (low, medium, high)
- * @returns The bonus animation type to trigger
- */
-export function getBonusAnimationType(
-  multiplier: number,
-  riskLevel: RiskLevel,
-): BonusAnimationType {
-  const ranges = BONUS_ANIMATION_RANGES[riskLevel];
-
-  // Check plunger first (highest multipliers)
-  if (
-    'plunger' in ranges &&
-    multiplier >= ranges.plunger.min &&
-    multiplier <= ranges.plunger.max
-  ) {
-    return 'plunger';
-  }
-
-  // Check phone
-  if (
-    'phone' in ranges &&
-    multiplier >= ranges.phone.min &&
-    multiplier <= ranges.phone.max
-  ) {
-    return 'phone';
-  }
-
-  // Check poo
-  if (multiplier >= ranges.poo.min && multiplier <= ranges.poo.max) {
-    return 'poo';
-  }
-
-  // Check pee
-  if (multiplier >= ranges.pee.min && multiplier <= ranges.pee.max) {
-    return 'pee';
-  }
-
-  // No animation for small wins
-  return 'none';
 }

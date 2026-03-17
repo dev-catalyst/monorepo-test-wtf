@@ -47,7 +47,7 @@ export function usePeeStreamAnimation({
     const maxRadius = renderer.maxRadius || 200;
     const bottomEdge = centerY + maxRadius * 0.75;
 
-    const winRadius = isMobile ? 70 : 100;
+    // const winRadius = isMobile ? 70 : 100;
     const minAnimationDuration = 2000;
 
     finishedRef.current = false;
@@ -84,8 +84,14 @@ export function usePeeStreamAnimation({
 
       if (!stream || !state || finishedRef.current) return;
 
+      const elapsed = Date.now() - state.animationStartTime;
+      const progress = Math.min(elapsed / minAnimationDuration, 1);
+
       state.angle += state.swingSpeed;
       state.flowAngle += state.flowWobble;
+
+      /** gradually reduce swing so it converges to center */
+      const swingDecay = 1 - progress;
 
       const heightVariationAmount = 0.275 + Math.sin(state.angle * 0.7) * 0.125;
 
@@ -94,10 +100,11 @@ export function usePeeStreamAnimation({
         (1 + Math.sin(state.angle * 1.5) * heightVariationAmount);
 
       const horizontalSwing =
-        Math.sin(state.angle) * state.swingAmplitude +
-        state.directionBias * state.swingAmplitude * 0.5;
+        (Math.sin(state.angle) * state.swingAmplitude +
+          state.directionBias * state.swingAmplitude * 0.5) *
+        swingDecay;
 
-      const wobbleX = Math.sin(state.flowAngle * 1.5) * 10;
+      const wobbleX = Math.sin(state.flowAngle * 1.5) * 10 * swingDecay;
 
       const x = centerX + horizontalSwing + wobbleX;
       const y = bottomEdge;
@@ -107,7 +114,8 @@ export function usePeeStreamAnimation({
       stream.height = dynamicHeight;
 
       stream.rotation =
-        Math.sin(state.angle) * 0.18 + Math.sin(state.flowAngle) * 0.08;
+        Math.sin(state.angle) * 0.18 * swingDecay +
+        Math.sin(state.flowAngle) * 0.08 * swingDecay;
 
       /** Frame animation */
       const frameIndex =
@@ -115,16 +123,8 @@ export function usePeeStreamAnimation({
 
       stream.texture = peeStreamTextures[frameIndex];
 
-      /** Hit detection */
-      const topOffset = dynamicHeight * stream.anchor.y - 85;
-
-      const topX = x + Math.sin(stream.rotation) * topOffset;
-      const topY = y - Math.cos(stream.rotation) * topOffset;
-
-      const distance = Math.hypot(topX - centerX, topY - centerY);
-      const elapsed = Date.now() - state.animationStartTime;
-
-      if (distance <= winRadius && elapsed >= minAnimationDuration) {
+      /** Force finish after ~2 seconds */
+      if (progress >= 1) {
         finishedRef.current = true;
 
         cleanup();

@@ -7,6 +7,8 @@ import {
 } from '@nestjs/common';
 
 import * as Sentry from '@sentry/node';
+import { InjectMetric } from '@willsoto/nestjs-prometheus';
+import { Counter } from 'prom-client';
 import { Observable } from 'rxjs';
 
 import {
@@ -17,7 +19,8 @@ import {
   SecurityService,
 } from '@wtfstudios/common';
 
-import { ServiceToken } from '../../di-tokens';
+import { SessionCacheService } from '../../../application/services/session-cache.service';
+import { MetricName, ServiceToken } from '../../di-tokens';
 import {
   type ISessionContext,
   type SessionParams,
@@ -31,6 +34,11 @@ export class SessionHashInterceptor implements NestInterceptor {
     private readonly _sessionContext: ISessionContext,
     @Inject(ServiceToken.AUTH_FAILURE_TRACKER)
     private readonly _authTracker: AuthFailureTrackerService,
+    private readonly _sessionCache: SessionCacheService,
+    @InjectMetric(MetricName.SESSION_CACHE_HITS)
+    private readonly _cacheHitCounter: Counter,
+    @InjectMetric(MetricName.SESSION_CACHE_MISSES)
+    private readonly _cacheMissCounter: Counter,
   ) {}
 
   async intercept(
@@ -72,6 +80,21 @@ export class SessionHashInterceptor implements NestInterceptor {
       );
     }
 
+    // Cache-first: try cached session before decrypting
+    const cached = await this._sessionCache.get(hash);
+
+    if (cached) {
+      this.validateRequiredFields(cached);
+      this._sessionContext.setSessionParams(cached);
+      this._cacheHitCounter.inc();
+      await this._sessionCache.touch(hash);
+      await this._authTracker.clearFailures(identifier);
+      return next.handle();
+    }
+
+    // Cache miss: decrypt and validate
+    this._cacheMissCounter.inc();
+
     let sessionParams: SessionParams;
 
     try {
@@ -96,6 +119,18 @@ export class SessionHashInterceptor implements NestInterceptor {
       );
     }
 
+    this.validateRequiredFields(sessionParams);
+
+    // Cache for future requests (SessionCacheService handles errors internally)
+    await this._sessionCache.set(hash, sessionParams);
+
+    this._sessionContext.setSessionParams(sessionParams);
+    await this._authTracker.clearFailures(identifier);
+
+    return next.handle();
+  }
+
+  private validateRequiredFields(sessionParams: SessionParams): void {
     const requiredFields: (keyof SessionParams)[] = [
       'currency',
       'session_id',
@@ -113,12 +148,5 @@ export class SessionHashInterceptor implements NestInterceptor {
         );
       }
     }
-
-    // Store session params in CLS context
-    this._sessionContext.setSessionParams(sessionParams);
-
-    await this._authTracker.clearFailures(identifier);
-
-    return next.handle();
   }
 }

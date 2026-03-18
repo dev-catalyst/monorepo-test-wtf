@@ -1,5 +1,6 @@
 import { ExecutionContext } from '@nestjs/common';
 
+import { Counter } from 'prom-client';
 import { of } from 'rxjs';
 
 import {
@@ -10,6 +11,7 @@ import {
   SecurityService,
 } from '@wtfstudios/common';
 
+import { SessionCacheService } from '../../../application/services/session-cache.service';
 import { SessionHashInterceptor } from './session-hash.interceptor';
 
 const mockResponse = { setHeader: jest.fn() };
@@ -49,6 +51,15 @@ describe('SessionHashInterceptor', () => {
     clearFailures: jest.fn().mockResolvedValue(undefined),
   };
 
+  const mockSessionCache = {
+    get: jest.fn().mockResolvedValue(null),
+    set: jest.fn().mockResolvedValue(undefined),
+    touch: jest.fn().mockResolvedValue(undefined),
+  };
+
+  const mockCacheHitCounter = { inc: jest.fn() };
+  const mockCacheMissCounter = { inc: jest.fn() };
+
   const mockCallHandler = {
     handle: jest.fn().mockReturnValue(of('ok')),
   };
@@ -65,11 +76,15 @@ describe('SessionHashInterceptor', () => {
     jest.clearAllMocks();
     mockResponse.setHeader.mockClear();
     mockAuthTracker.isBlocked.mockResolvedValue(null);
+    mockSessionCache.get.mockResolvedValue(null);
 
     interceptor = new SessionHashInterceptor(
       mockSecurityService as unknown as SecurityService,
       mockSessionContext as any,
       mockAuthTracker as unknown as AuthFailureTrackerService,
+      mockSessionCache as unknown as SessionCacheService,
+      mockCacheHitCounter as unknown as Counter,
+      mockCacheMissCounter as unknown as Counter,
     );
   });
 
@@ -134,7 +149,7 @@ describe('SessionHashInterceptor', () => {
     ).rejects.toThrow(BusinessLogicException);
   });
 
-  it('should set session context and clear failures on valid hash', async () => {
+  it('should set session context and clear failures on valid hash (cache miss)', async () => {
     mockSecurityService.decrypt.mockReturnValue(JSON.stringify(validSession));
 
     const ctx = buildContext({ body: { hash: 'valid-hash' } });
@@ -147,6 +162,11 @@ describe('SessionHashInterceptor', () => {
     expect(mockAuthTracker.clearFailures).toHaveBeenCalledWith(
       'session:192.0.2.1',
     );
+    expect(mockSessionCache.set).toHaveBeenCalledWith(
+      'valid-hash',
+      validSession,
+    );
+    expect(mockCacheMissCounter.inc).toHaveBeenCalled();
     expect(mockCallHandler.handle).toHaveBeenCalled();
   });
 
@@ -175,5 +195,54 @@ describe('SessionHashInterceptor', () => {
       'session:unknown',
       expect.any(Object),
     );
+  });
+
+  // --- Cache-specific tests ---
+
+  it('should return cached session on cache hit without decrypting', async () => {
+    mockSessionCache.get.mockResolvedValue(validSession);
+
+    const ctx = buildContext({ body: { hash: 'cached-hash' } });
+
+    await interceptor.intercept(ctx, mockCallHandler as any);
+
+    expect(mockSecurityService.decrypt).not.toHaveBeenCalled();
+    expect(mockSessionContext.setSessionParams).toHaveBeenCalledWith(
+      validSession,
+    );
+    expect(mockSessionCache.touch).toHaveBeenCalledWith('cached-hash');
+    expect(mockCacheHitCounter.inc).toHaveBeenCalled();
+    expect(mockCacheMissCounter.inc).not.toHaveBeenCalled();
+    expect(mockAuthTracker.clearFailures).toHaveBeenCalledWith(
+      'session:192.0.2.1',
+    );
+    expect(mockCallHandler.handle).toHaveBeenCalled();
+  });
+
+  it('should decrypt and cache on cache miss', async () => {
+    mockSessionCache.get.mockResolvedValue(null);
+    mockSecurityService.decrypt.mockReturnValue(JSON.stringify(validSession));
+
+    const ctx = buildContext({ body: { hash: 'new-hash' } });
+
+    await interceptor.intercept(ctx, mockCallHandler as any);
+
+    expect(mockSecurityService.decrypt).toHaveBeenCalledWith('new-hash');
+    expect(mockSessionCache.set).toHaveBeenCalledWith('new-hash', validSession);
+    expect(mockCacheMissCounter.inc).toHaveBeenCalled();
+    expect(mockCacheHitCounter.inc).not.toHaveBeenCalled();
+  });
+
+  it('should throw when cached session has missing required field', async () => {
+    const incomplete = { ...validSession, player_id: undefined };
+    mockSessionCache.get.mockResolvedValue(incomplete);
+
+    const ctx = buildContext({ body: { hash: 'bad-cache-hash' } });
+
+    await expect(
+      interceptor.intercept(ctx, mockCallHandler as any),
+    ).rejects.toThrow(BusinessLogicException);
+
+    expect(mockSecurityService.decrypt).not.toHaveBeenCalled();
   });
 });

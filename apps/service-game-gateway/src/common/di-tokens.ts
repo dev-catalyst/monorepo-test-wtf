@@ -27,6 +27,11 @@ export enum QueryToken {
   GET_ACTIVE_SEED = 'GET_ACTIVE_SEED',
 }
 
+export enum MetricName {
+  SESSION_CACHE_HITS = 'session_cache_hits_total',
+  SESSION_CACHE_MISSES = 'session_cache_misses_total',
+}
+
 export enum CommandToken {
   PLAY_BET = 'PLAY_BET',
   END_ROUND = 'END_ROUND',

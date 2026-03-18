@@ -57,7 +57,7 @@ export class RateLimitInterceptor implements NestInterceptor {
 
     const windowSec =
       metadata.windowSec ??
-      this._configService.get<number>('RATE_LIMIT_WINDOW_SEC', 60);
+      this._configService.get<number>('RATE_LIMIT_WINDOW_SEC', 1);
     const response = context.switchToHttp().getResponse<Response>();
 
     if (metadata.useIp) {
@@ -90,7 +90,7 @@ export class RateLimitInterceptor implements NestInterceptor {
     const ip = request.ip ?? request.socket?.remoteAddress ?? 'unknown';
     const ipLimit =
       metadata.ipLimit ??
-      this._configService.get<number>('RATE_LIMIT_IP_LIMIT', 30);
+      this._configService.get<number>('RATE_LIMIT_IP_LIMIT', 5);
 
     const result = await this._rateLimiterService.checkRateLimit({
       key: `ip:${ip}`,
@@ -119,13 +119,13 @@ export class RateLimitInterceptor implements NestInterceptor {
   ): Promise<Observable<unknown>> {
     const playerLimit =
       metadata.playerLimit ??
-      this._configService.get<number>('RATE_LIMIT_PLAYER_LIMIT', 60);
+      this._configService.get<number>('RATE_LIMIT_PLAYER_LIMIT', 10);
     const merchantLimit =
       metadata.merchantLimit ??
-      this._configService.get<number>('RATE_LIMIT_MERCHANT_LIMIT', 600);
+      this._configService.get<number>('RATE_LIMIT_MERCHANT_LIMIT', 1000);
     const merchantGlobalLimit =
       metadata.merchantGlobalLimit ??
-      this._configService.get<number>('RATE_LIMIT_MERCHANT_GLOBAL_LIMIT', 1000);
+      this._configService.get<number>('RATE_LIMIT_MERCHANT_GLOBAL_LIMIT', 5000);
     const { merchantId, playerId, sessionId } = this._sessionContext;
     const handlerName = context.getHandler().name;
 

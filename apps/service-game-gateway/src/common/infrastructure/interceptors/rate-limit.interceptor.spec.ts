@@ -49,9 +49,9 @@ describe('RateLimitInterceptor', () => {
   } as unknown as ExecutionContext;
 
   const metadata: RateLimitMetadata = {
-    playerLimit: 60,
-    merchantLimit: 600,
-    windowSec: 60,
+    playerLimit: 10,
+    merchantLimit: 1000,
+    windowSec: 1,
   };
 
   const allowedResult = {
@@ -65,7 +65,7 @@ describe('RateLimitInterceptor', () => {
     allowed: false,
     remaining: 0,
     resetAt: 1800000000,
-    retryAfterSeconds: 60,
+    retryAfterSeconds: 1,
   };
 
   beforeEach(async () => {
@@ -174,7 +174,7 @@ describe('RateLimitInterceptor', () => {
 
     expect(mockResponse.setHeader).toHaveBeenCalledWith(
       'X-RateLimit-Limit',
-      60,
+      10,
     );
     expect(mockResponse.setHeader).toHaveBeenCalledWith(
       'X-RateLimit-Remaining',
@@ -199,19 +199,19 @@ describe('RateLimitInterceptor', () => {
     expect(rateLimiterService.checkRateLimit).toHaveBeenCalledWith(
       expect.objectContaining({
         key: 'merchant:merchant-1:global',
-        limit: 1000,
+        limit: 5000,
       }),
     );
     expect(rateLimiterService.checkRateLimit).toHaveBeenCalledWith(
       expect.objectContaining({
         key: expect.stringContaining('merchant:merchant-1:'),
-        limit: 600,
+        limit: 1000,
       }),
     );
     expect(rateLimiterService.checkRateLimit).toHaveBeenCalledWith(
       expect.objectContaining({
         key: expect.stringContaining('player:merchant-1:player-1:session-1:'),
-        limit: 60,
+        limit: 10,
       }),
     );
   });
@@ -227,7 +227,7 @@ describe('RateLimitInterceptor', () => {
       interceptor.intercept(mockExecutionContext, mockCallHandler),
     ).rejects.toThrow(TooManyRequestsException);
 
-    expect(mockResponse.setHeader).toHaveBeenCalledWith('Retry-After', 60);
+    expect(mockResponse.setHeader).toHaveBeenCalledWith('Retry-After', 1);
   });
 
   it('should throw TooManyRequestsException when per-endpoint merchant limit is exceeded', async () => {
@@ -243,9 +243,9 @@ describe('RateLimitInterceptor', () => {
 
     expect(mockResponse.setHeader).toHaveBeenCalledWith(
       'X-RateLimit-Limit',
-      600,
+      1000,
     );
-    expect(mockResponse.setHeader).toHaveBeenCalledWith('Retry-After', 60);
+    expect(mockResponse.setHeader).toHaveBeenCalledWith('Retry-After', 1);
   });
 
   it('should throw TooManyRequestsException when global merchant limit is exceeded', async () => {
@@ -261,9 +261,9 @@ describe('RateLimitInterceptor', () => {
 
     expect(mockResponse.setHeader).toHaveBeenCalledWith(
       'X-RateLimit-Limit',
-      1000,
+      5000,
     );
-    expect(mockResponse.setHeader).toHaveBeenCalledWith('Retry-After', 60);
+    expect(mockResponse.setHeader).toHaveBeenCalledWith('Retry-After', 1);
   });
 
   it('should use the longer Retry-After when multiple limits are exceeded', async () => {
@@ -370,9 +370,9 @@ describe('RateLimitInterceptor', () => {
 
       await interceptor.intercept(mockExecutionContext, mockCallHandler);
 
-      expect(configService.get).toHaveBeenCalledWith('RATE_LIMIT_IP_LIMIT', 30);
+      expect(configService.get).toHaveBeenCalledWith('RATE_LIMIT_IP_LIMIT', 5);
       expect(rateLimiterService.checkRateLimit).toHaveBeenCalledWith(
-        expect.objectContaining({ limit: 30 }),
+        expect.objectContaining({ limit: 5 }),
       );
     });
 
@@ -388,7 +388,7 @@ describe('RateLimitInterceptor', () => {
       // ConfigService should NOT be called for IP_LIMIT when playerLimit is explicit
       expect(configService.get).not.toHaveBeenCalledWith(
         'RATE_LIMIT_IP_LIMIT',
-        30,
+        5,
       );
     });
 
@@ -403,7 +403,7 @@ describe('RateLimitInterceptor', () => {
       );
       expect(configService.get).not.toHaveBeenCalledWith(
         'RATE_LIMIT_WINDOW_SEC',
-        60,
+        1,
       );
     });
 
@@ -420,7 +420,7 @@ describe('RateLimitInterceptor', () => {
 
       expect(mockResponse.setHeader).toHaveBeenCalledWith(
         'X-RateLimit-Limit',
-        30,
+        5,
       );
       expect(mockResponse.setHeader).toHaveBeenCalledWith(
         'X-RateLimit-Remaining',
@@ -440,7 +440,7 @@ describe('RateLimitInterceptor', () => {
         interceptor.intercept(mockExecutionContext, mockCallHandler),
       ).rejects.toThrow(TooManyRequestsException);
 
-      expect(mockResponse.setHeader).toHaveBeenCalledWith('Retry-After', 60);
+      expect(mockResponse.setHeader).toHaveBeenCalledWith('Retry-After', 1);
     });
   });
 
@@ -456,15 +456,15 @@ describe('RateLimitInterceptor', () => {
 
       expect(configService.get).toHaveBeenCalledWith(
         'RATE_LIMIT_PLAYER_LIMIT',
-        60,
+        10,
       );
       expect(configService.get).toHaveBeenCalledWith(
         'RATE_LIMIT_MERCHANT_LIMIT',
-        600,
+        1000,
       );
       expect(configService.get).toHaveBeenCalledWith(
         'RATE_LIMIT_MERCHANT_GLOBAL_LIMIT',
-        1000,
+        5000,
       );
     });
 
@@ -503,15 +503,15 @@ describe('RateLimitInterceptor', () => {
       // ConfigService should NOT be called for limits when explicitly provided
       expect(configService.get).not.toHaveBeenCalledWith(
         'RATE_LIMIT_PLAYER_LIMIT',
-        60,
+        10,
       );
       expect(configService.get).not.toHaveBeenCalledWith(
         'RATE_LIMIT_MERCHANT_LIMIT',
-        600,
+        1000,
       );
       expect(configService.get).not.toHaveBeenCalledWith(
         'RATE_LIMIT_MERCHANT_GLOBAL_LIMIT',
-        1000,
+        5000,
       );
     });
   });

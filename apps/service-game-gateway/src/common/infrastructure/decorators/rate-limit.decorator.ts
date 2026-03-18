@@ -13,27 +13,27 @@ export interface RateLimitMetadata {
   useIp?: boolean;
   /**
    * Max requests per IP per window (only used when `useIp: true`).
-   * Falls back to RATE_LIMIT_IP_LIMIT env var (default: 30).
+   * Falls back to RATE_LIMIT_IP_LIMIT env var (default: 5).
    */
   ipLimit?: number;
   /**
    * Max requests per player (within a merchant) per window.
-   * Falls back to RATE_LIMIT_PLAYER_LIMIT env var (default: 60).
+   * Falls back to RATE_LIMIT_PLAYER_LIMIT env var (default: 10).
    */
   playerLimit?: number;
   /**
    * Max requests across all players for a merchant per endpoint per window.
-   * Falls back to RATE_LIMIT_MERCHANT_LIMIT env var (default: 600).
+   * Falls back to RATE_LIMIT_MERCHANT_LIMIT env var (default: 1000).
    */
   merchantLimit?: number;
   /**
    * Global cap across all endpoints for a merchant per window.
-   * Falls back to RATE_LIMIT_MERCHANT_GLOBAL_LIMIT env var (default: 1000).
+   * Falls back to RATE_LIMIT_MERCHANT_GLOBAL_LIMIT env var (default: 5000).
    */
   merchantGlobalLimit?: number;
   /**
    * Sliding window size in seconds.
-   * Falls back to RATE_LIMIT_WINDOW_SEC env var (default: 60).
+   * Falls back to RATE_LIMIT_WINDOW_SEC env var (default: 1).
    */
   windowSec?: number;
 }
@@ -48,11 +48,11 @@ export interface RateLimitMetadata {
  * Place it **above** all other decorators so it runs first.
  *
  * Limits fall back to environment variables when not explicitly set:
- * - `RATE_LIMIT_PLAYER_LIMIT` (default: 60)
- * - `RATE_LIMIT_MERCHANT_LIMIT` (default: 600)
- * - `RATE_LIMIT_MERCHANT_GLOBAL_LIMIT` (default: 1000)
- * - `RATE_LIMIT_IP_LIMIT` (default: 30, used when `useIp: true`)
- * - `RATE_LIMIT_WINDOW_SEC` (default: 60)
+ * - `RATE_LIMIT_PLAYER_LIMIT` (default: 10)
+ * - `RATE_LIMIT_MERCHANT_LIMIT` (default: 1000)
+ * - `RATE_LIMIT_MERCHANT_GLOBAL_LIMIT` (default: 5000)
+ * - `RATE_LIMIT_IP_LIMIT` (default: 5, used when `useIp: true`)
+ * - `RATE_LIMIT_WINDOW_SEC` (default: 1)
  *
  * @example authenticated
  * ```ts

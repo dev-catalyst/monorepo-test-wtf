@@ -6,13 +6,29 @@
 - Prefer minimal, focused changes. Do NOT over-engineer or add logic/fields/features the user didn't explicitly ask for. When in doubt, do less and ask.
 - When fixing bugs, always run the relevant tests (`npm test` or `npm run test:e2e`) after applying changes rather than just analyzing code. Do not stop at diagnosis — apply the fix and verify it passes.
 
-## Project Context
-
-This is a NestJS monorepo using CQRS pattern, Prisma ORM, Redis, and Kafka. E2E tests use Jest (NOT Playwright). Use existing test helpers and axios utilities rather than creating new ones.
-
 ## Project Architecture
 
-This is an Nx monorepo with NestJS backend (CQRS pattern) and React/PixiJS frontend using TypeScript. Key packages: game-template, game-client, common. Always check which library/package a file belongs to before editing.
+Nx monorepo with NestJS backend (CQRS pattern) and React/PixiJS frontend, all TypeScript.
+Stack: Prisma ORM, Redis, Kafka. E2E tests use Jest (NOT Playwright).
+
+- `apps/` — services (`service-game-aggregator`, `service-game-gateway`, `service-league-management`) + web apps (`web-game-template`, `web-game-integration`) + e2e test projects
+- `libs/` — shared libraries (`common`, `game-client`, `game-ui`, `rng`, `db-client-*`, `prisma`)
+- `games/` — game implementations (`web-game-royal-flush`)
+
+Always check which app/lib a file belongs to before editing. Use existing test helpers and axios utilities rather than creating new ones.
+
+## Commands
+
+```bash
+npx nx build <project>          # Build a specific project
+npx nx test <project>           # Unit tests for a project
+npx nx test <project>-e2e      # E2E tests
+npx nx run-many -t build        # Build all
+npx nx run-many -t test         # Test all
+npx nx run-many -t lint         # Lint all
+npm run prisma:generate         # Generate all 3 Prisma clients
+npm run prisma:migrate:dev      # Run migrations for all schemas
+```
 
 ## Architecture
 
@@ -36,7 +52,9 @@ When creating test utilities or shared logic, always check for existing shared h
 
 ## Prisma
 
-After Prisma schema changes, always run `npx prisma generate` and ensure generated types are fresh before debugging type errors. Stale dist/generated Prisma types are a common source of false compilation errors.
+Three separate Prisma schemas under `libs/prisma/`: `client-aggregator`, `client-game-gateway`, `client-league-management`.
+After schema changes, run `npm run prisma:generate` (generates all three clients).
+Stale dist/generated Prisma types are a common source of false compilation errors.
 
 ## Docker / CI
 

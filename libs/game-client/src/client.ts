@@ -1,3 +1,5 @@
+import { type RiskLevelBetLimits } from '@wtfstudios/common';
+
 import { Fetcher } from './fetcher';
 import {
   AuthenticateResponse,
@@ -26,6 +28,7 @@ export interface GameClientOptions {
 export class GameClient {
   private readonly options: GameClientOptions;
   private readonly fetcher: Fetcher;
+  private _betLimits: RiskLevelBetLimits | null = null;
 
   constructor(options: GameClientOptions) {
     if (!options.hash) {
@@ -49,13 +52,42 @@ export class GameClient {
    * @throws GameClientError if authentication fails
    */
   async authenticate(): Promise<AuthenticateResponse> {
-    return await this.fetcher.post<AuthenticateResponse>(
+    const response = await this.fetcher.post<AuthenticateResponse>(
       '/wallet/authenticate',
       { hash: this.options.hash },
     );
+
+    if (response.bet_limits) {
+      this._betLimits = response.bet_limits;
+    }
+
+    return response;
+  }
+
+  get betLimits(): RiskLevelBetLimits | null {
+    return this._betLimits;
   }
 
   async placeBet(payload: PlaceBetRequest): Promise<PlaceBetResponse> {
+    if (this._betLimits && payload.risk_level) {
+      const riskLevel = payload.risk_level;
+      const limits = this._betLimits[riskLevel];
+
+      if (limits) {
+        if (payload.amount < limits.min) {
+          throw new GameClientError(
+            `Bet amount ${payload.amount} is below minimum ${limits.min} for the risk level ${riskLevel}`,
+          );
+        }
+
+        if (payload.amount > limits.max) {
+          throw new GameClientError(
+            `Bet amount ${payload.amount} exceeds maximum ${limits.max} for the risk level ${riskLevel}`,
+          );
+        }
+      }
+    }
+
     try {
       return await this.fetcher.post<PlaceBetResponse>('/wallet/play', {
         ...payload,

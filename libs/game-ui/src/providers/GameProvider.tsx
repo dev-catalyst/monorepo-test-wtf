@@ -52,6 +52,7 @@ export function GameProvider({
         initialize({
           currency: authResponse.currency,
           sessionId: authResponse.session_id,
+          betLimits: authResponse.bet_limits,
         });
 
         setClient(gameClient);

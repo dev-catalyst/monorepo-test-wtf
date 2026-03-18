@@ -1,3 +1,5 @@
+import { RiskLevel, type RiskLevelBetLimits } from '@wtfstudios/common';
+
 export interface AuthenticateRequest {
   hash: string;
 }
@@ -31,10 +33,12 @@ export interface AuthenticateResponse {
   currency: string;
   session_id: string;
   latest_round?: LatestRoundResponse;
+  bet_limits?: RiskLevelBetLimits;
 }
 
 export interface PlaceBetRequest {
   amount: number;
+  risk_level?: RiskLevel;
 }
 
 export interface PlaceBetResponse {

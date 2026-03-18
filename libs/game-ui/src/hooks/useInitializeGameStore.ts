@@ -1,11 +1,14 @@
 import { useEffect, useRef } from 'react';
 
+import { type RiskLevelBetLimits } from '@wtfstudios/common';
+
 import { useGameStore } from '../store';
 
 export interface InitialGameData {
   currency: string;
   sessionId: string;
   balance?: number;
+  betLimits?: RiskLevelBetLimits;
 }
 
 /**

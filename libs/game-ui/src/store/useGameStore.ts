@@ -1,9 +1,12 @@
 import { create } from 'zustand';
 
+import { type RiskLevelBetLimits } from '@wtfstudios/common';
+
 export interface InitializeData {
   currency?: string;
   sessionId?: string;
   balance?: number;
+  betLimits?: RiskLevelBetLimits;
 }
 
 export interface GameState {
@@ -12,6 +15,7 @@ export interface GameState {
   currency: string | null;
   sessionId: string | null;
   balance: number | null;
+  betLimits: RiskLevelBetLimits | null;
 
   setIsLoading: (isLoading: boolean) => void;
   setBalance: (balance: number) => void;
@@ -25,6 +29,7 @@ export const useGameStore = create<GameState>((set, get) => ({
   currency: null,
   sessionId: null,
   balance: null,
+  betLimits: null,
 
   // Session actions
   setIsLoading: (isLoading: boolean) => set({ isLoading }),
@@ -36,6 +41,7 @@ export const useGameStore = create<GameState>((set, get) => ({
       currency: data.currency ?? null,
       sessionId: data.sessionId ?? null,
       balance: data.balance ?? null,
+      betLimits: data.betLimits ?? null,
     });
   },
 
@@ -45,5 +51,6 @@ export const useGameStore = create<GameState>((set, get) => ({
       currency: null,
       sessionId: null,
       balance: null,
+      betLimits: null,
     }),
 }));

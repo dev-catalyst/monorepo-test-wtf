@@ -6,8 +6,10 @@ import * as PIXI from 'pixi.js';
 import { useAssets } from '@/context/AssetContext';
 import { useMobileDetect } from '@/hooks/useMobileDetect';
 import { ASSETS } from '@/lib/constants';
+import type { RiskLevel } from '@/lib/constants';
 import { selectCanPlaceBet, useFlushStore } from '@/store/useRoyalFlushStore';
 
+import type { PlaceBetRequest } from '@wtfstudios/game-client';
 import { useGameClient, useGameStore } from '@wtfstudios/game-ui';
 
 import styles from './GameControls.module.css';
@@ -15,6 +17,14 @@ import AutoplaySettings from './autoplay-settings';
 import BetControls from './bet-controls';
 import GameStats from './game-stats/GameStats';
 import RiskSelector from './risk-selector';
+
+type ServerRiskLevel = NonNullable<PlaceBetRequest['risk_level']>;
+
+const RISK_LEVEL_MAP: Record<RiskLevel, ServerRiskLevel> = {
+  low: 'LOW' as ServerRiskLevel,
+  medium: 'MEDIUM' as ServerRiskLevel,
+  high: 'HIGH' as ServerRiskLevel,
+};
 
 export const GameControls = () => {
   const client = useGameClient();
@@ -28,6 +38,7 @@ export const GameControls = () => {
     decrementAutoplay,
   } = useFlushStore();
   const stopAutoplay = useFlushStore((s) => s.stopAutoplay);
+  const currentRisk = useFlushStore((s) => s.currentRisk);
 
   const { isMobile } = useMobileDetect();
 
@@ -46,21 +57,27 @@ export const GameControls = () => {
       betAmount > balance
     )
       return;
-    const response = await client.placeBet({
-      amount: betAmount,
-    });
-    setBalance(response.balance);
 
-    const texture: PIXI.Texture =
-      flushingItems.length > 0
-        ? flushingItems[Math.floor(Math.random() * flushingItems.length)]
-        : PIXI.Texture.EMPTY;
+    try {
+      const response = await client.placeBet({
+        amount: betAmount,
+        risk_level: RISK_LEVEL_MAP[currentRisk],
+      });
+      setBalance(response.balance);
 
-    const roundId = response.round_id;
+      const texture: PIXI.Texture =
+        flushingItems.length > 0
+          ? flushingItems[Math.floor(Math.random() * flushingItems.length)]
+          : PIXI.Texture.EMPTY;
 
-    addRound(roundId, betAmount, texture);
-    if (isAuto) decrementAutoplay();
-  }, [isAuto, balance, betAmount]);
+      const roundId = response.round_id;
+
+      addRound(roundId, betAmount, texture);
+      if (isAuto) decrementAutoplay();
+    } catch {
+      if (isAuto) stopAutoplay();
+    }
+  }, [isAuto, balance, betAmount, currentRisk]);
 
   const handleBetClick = async () => {
     if (isAuto) {

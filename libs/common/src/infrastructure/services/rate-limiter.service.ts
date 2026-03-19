@@ -79,13 +79,10 @@ export class RateLimiterService {
       : Math.max(0, Math.ceil((windowClearsAtMs - nowMs) / 1000));
 
     if (!allowed) {
+      this._logger.warn(`${redisKey}; count=${count}/${limit}`);
       // Remove the rejected entry so the counter stays accurate
       await this._redis.zrem(redisKey, member);
     }
-
-    this._logger.debug(
-      `Rate limit check [${redisKey}]: count=${count}/${limit} allowed=${allowed}`,
-    );
 
     return { allowed, remaining, resetAt: resetAtSec, retryAfterSeconds };
   }

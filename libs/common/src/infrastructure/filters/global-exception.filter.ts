@@ -59,7 +59,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     this.logException(request);
 
     if (exception instanceof HttpException) {
-      return this.handleHttpException(exception);
+      return this.handleHttpException(exception, request);
     }
 
     return this.handleGenericException();
@@ -75,12 +75,24 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     };
   }
 
-  private handleHttpException(exception: HttpException): {
+  private handleHttpException(
+    exception: HttpException,
+    request: Request,
+  ): {
     status: HttpStatus;
     errorResponse: ApiErrorResponse | ValidationErrorResponse;
   } {
     const status = exception.getStatus();
     const exceptionResponse = exception.getResponse();
+
+    if (this.isValidationError(status, exceptionResponse)) {
+      const messages = Array.isArray((exceptionResponse as any).message)
+        ? (exceptionResponse as any).message
+        : [(exceptionResponse as any).message];
+      this._logger.warn(
+        `${request.method} ${request.path} - ValidationError: ${JSON.stringify(messages)}`,
+      );
+    }
 
     const baseErrorResponse: ApiErrorResponse = {
       success: false,

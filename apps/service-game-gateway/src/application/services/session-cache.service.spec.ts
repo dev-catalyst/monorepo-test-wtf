@@ -24,6 +24,11 @@ describe('SessionCacheService', () => {
     merchant_id: 'merchant-789',
     game_id: 'game-001',
     currency: Currency.USD,
+    bet_limits: {
+      LOW: { min: 0.1, max: 1000 },
+      MEDIUM: { min: 0.1, max: 500 },
+      HIGH: { min: 0.1, max: 200 },
+    },
   };
 
   beforeEach(() => {
@@ -205,6 +210,71 @@ describe('SessionCacheService', () => {
       const [call1] = mockRedis.get.mock.calls[0];
       const [call2] = mockRedis.get.mock.calls[1];
       expect(call1).not.toBe(call2);
+    });
+
+    describe('bet_limits handling', () => {
+      it('should return null when bet_limits is absent (backward compatibility)', async () => {
+        const payloadWithoutLimits = {
+          player_id: 'player-123',
+          session_id: 'session-456',
+          merchant_id: 'merchant-789',
+          game_id: 'game-001',
+          currency: Currency.USD,
+          // no bet_limits
+        };
+
+        mockRedis.get.mockResolvedValue(JSON.stringify(payloadWithoutLimits));
+
+        const result = await service.get(sessionHash);
+
+        expect(result?.bet_limits ?? null).toBeNull();
+      });
+
+      it('should return full risk-level map when bet_limits is present', async () => {
+        mockRedis.get.mockResolvedValue(JSON.stringify(sessionParams));
+
+        const result = await service.get(sessionHash);
+
+        expect(result?.bet_limits).toEqual(sessionParams.bet_limits);
+      });
+
+      it('should support partial bet_limits (missing MEDIUM)', async () => {
+        const partialLimits = {
+          player_id: 'player-123',
+          session_id: 'session-456',
+          merchant_id: 'merchant-789',
+          game_id: 'game-001',
+          currency: Currency.USD,
+          bet_limits: {
+            LOW: { min: 0.1, max: 1000 },
+            HIGH: { min: 0.1, max: 200 },
+          },
+        };
+
+        mockRedis.get.mockResolvedValue(JSON.stringify(partialLimits));
+
+        const result = await service.get(sessionHash);
+
+        expect(result?.bet_limits).toEqual(partialLimits.bet_limits);
+        expect(result?.bet_limits?.MEDIUM).toBeUndefined();
+      });
+
+      it('should handle empty bet_limits safely', async () => {
+        const emptyLimits = {
+          player_id: 'player-123',
+          session_id: 'session-456',
+          merchant_id: 'merchant-789',
+          game_id: 'game-001',
+          currency: Currency.USD,
+          bet_limits: {},
+        };
+
+        mockRedis.get.mockResolvedValue(JSON.stringify(emptyLimits));
+
+        const result = await service.get(sessionHash);
+
+        expect(result?.bet_limits).toEqual({});
+      });
     });
   });
 });

@@ -9,6 +9,9 @@
   "include": ["jest.config.cts", "src/**/*.ts"],
   "references": [
     {
+      "path": "../../libs/common"
+    },
+    {
       "path": "../../libs/db-client-game-gateway"
     },
     {

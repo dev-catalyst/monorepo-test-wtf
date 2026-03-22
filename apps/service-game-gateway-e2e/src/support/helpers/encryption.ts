@@ -1,5 +1,7 @@
 import * as crypto from 'crypto';
 
+import { type RiskLevelBetLimits } from '@wtfstudios/common';
+
 const ENCRYPTION_ALGORITHM = 'aes-256-cbc';
 const ENCRYPTION_KEY =
   process.env.ENCRYPTION_KEY ||
@@ -65,6 +67,7 @@ export function createSessionHash(sessionData: {
   player_id: string;
   merchant_id: string;
   session_id: string;
+  bet_limits?: RiskLevelBetLimits;
 }): string {
   const jsonData = JSON.stringify(sessionData);
   return encrypt(jsonData);

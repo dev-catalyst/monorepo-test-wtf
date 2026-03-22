@@ -3,7 +3,7 @@ import { ApiProperty } from '@nestjs/swagger';
 
 import { IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
-import { Currency } from '@wtfstudios/common';
+import { Currency, type RiskLevelBetLimits } from '@wtfstudios/common';
 
 import { Query } from '../../../common/application/query.interface';
 import { ServiceToken } from '../../../common/di-tokens';
@@ -85,6 +85,27 @@ export class AuthenticateSessionQueryOutput {
   })
   @IsOptional()
   latest_round?: LatestRoundDto;
+
+  @ApiProperty({
+    description:
+      'Risk-level-keyed bet limits for this session (from merchant config)',
+    type: 'object',
+    additionalProperties: {
+      type: 'object',
+      properties: {
+        min: { type: 'number' },
+        max: { type: 'number' },
+      },
+    },
+    example: {
+      LOW: { min: 0.1, max: 1000 },
+      MEDIUM: { min: 0.1, max: 500 },
+      HIGH: { min: 0.1, max: 200 },
+    },
+    nullable: true,
+  })
+  @IsOptional()
+  bet_limits?: RiskLevelBetLimits;
 }
 
 export interface IAuthenticateSessionQuery {
@@ -106,13 +127,18 @@ export class AuthenticateSessionQuery
   }
 
   protected async implementation(): Promise<AuthenticateSessionQueryOutput> {
-    const { currency, gameId, playerId, merchantId, sessionId } =
+    const { currency, gameId, playerId, merchantId, sessionId, betLimits } =
       this._sessionContext;
 
     const response: AuthenticateSessionQueryOutput = {
       currency,
       session_id: sessionId,
     };
+
+    // Risk-level bet limits from hash (optional)
+    if (betLimits && Object.keys(betLimits).length > 0) {
+      response.bet_limits = betLimits;
+    }
 
     const gameRound = await this._dbContext.gameRoundRepository.getLatest({
       currency,

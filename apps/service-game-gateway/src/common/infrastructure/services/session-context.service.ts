@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 
-import { Currency } from '@wtfstudios/common';
+import { Currency, RiskLevelBetLimits } from '@wtfstudios/common';
 
 export interface SessionParams {
   currency: Currency;
@@ -9,6 +9,7 @@ export interface SessionParams {
   player_id: string;
   merchant_id: string;
   session_id: string;
+  bet_limits?: RiskLevelBetLimits;
 }
 
 export interface ISessionContext {
@@ -19,6 +20,7 @@ export interface ISessionContext {
   readonly playerId: string;
   readonly merchantId: string;
   readonly sessionId: string;
+  readonly betLimits: RiskLevelBetLimits | null;
 }
 
 const SESSION_PARAMS_KEY = 'sessionParams';
@@ -61,5 +63,9 @@ export class SessionContext implements ISessionContext {
 
   get sessionId(): string {
     return this.getSessionParams().session_id;
+  }
+
+  get betLimits(): RiskLevelBetLimits | null {
+    return this.getSessionParams().bet_limits ?? null;
   }
 }

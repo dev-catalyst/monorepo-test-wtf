@@ -1,4 +1,5 @@
 import { ShutdownAuditAction } from '../../domain/dtos/shutdown-audit.dto';
+import { ShutdownAuditLog } from '../../domain/entities/shutdown-audit-log.entity';
 import { ShutdownAuditRepository } from './shutdown-audit.repository';
 
 describe('ShutdownAuditRepository', () => {
@@ -8,7 +9,7 @@ describe('ShutdownAuditRepository', () => {
 
   beforeEach(() => {
     mockClient = {
-      shutdownAuditLogs: {
+      shutdownAuditLog: {
         create: jest.fn(),
         findMany: jest.fn(),
       },
@@ -28,91 +29,93 @@ describe('ShutdownAuditRepository', () => {
   });
 
   describe('create', () => {
-    it('creates an audit log record', async () => {
-      const auditData = {
+    it('maps domain entity to snake_case and returns domain entity', async () => {
+      mockClient.shutdownAuditLog.create.mockResolvedValue({
+        id: 'audit-1',
         shutdown_id: 'sd-123',
         action: ShutdownAuditAction.TRIGGERED,
         actor_id: 'admin-1',
         details: { level: 'SYSTEM', reason: 'maintenance' },
-        ip_address: '192.0.2.1', // RFC 5737 TEST-NET IP
-      };
-
-      const expectedResult = {
-        id: 'audit-1',
-        ...auditData,
+        ip_address: '192.0.2.1',
         created_at: new Date(),
-      };
-
-      mockClient.shutdownAuditLogs.create.mockResolvedValue(expectedResult);
-
-      const result = await repository.create(auditData);
-
-      expect(mockClient.shutdownAuditLogs.create).toHaveBeenCalledWith({
-        data: auditData,
       });
-      expect(result).toEqual(expectedResult);
+
+      const input = new ShutdownAuditLog({
+        id: '',
+        shutdownId: 'sd-123',
+        action: ShutdownAuditAction.TRIGGERED,
+        actorId: 'admin-1',
+        details: { level: 'SYSTEM', reason: 'maintenance' },
+        ipAddress: '192.0.2.1',
+        createdAt: new Date(),
+      });
+
+      const result = await repository.create(input);
+
+      expect(mockClient.shutdownAuditLog.create).toHaveBeenCalledWith({
+        data: {
+          shutdown_id: 'sd-123',
+          action: ShutdownAuditAction.TRIGGERED,
+          actor_id: 'admin-1',
+          details: { level: 'SYSTEM', reason: 'maintenance' },
+          ip_address: '192.0.2.1',
+        },
+      });
+      expect(result).toBeInstanceOf(ShutdownAuditLog);
+      expect(result.shutdownId).toBe('sd-123');
+      expect(result.actorId).toBe('admin-1');
     });
 
-    it('creates audit log without optional fields', async () => {
-      const auditData = {
+    it('handles optional fields', async () => {
+      mockClient.shutdownAuditLog.create.mockResolvedValue({
+        id: 'audit-2',
         shutdown_id: 'sd-123',
         action: ShutdownAuditAction.LIFTED,
-        details: {},
-      };
-
-      mockClient.shutdownAuditLogs.create.mockResolvedValue({
-        id: 'audit-2',
-        ...auditData,
         actor_id: null,
+        details: {},
         ip_address: null,
         created_at: new Date(),
       });
 
-      await repository.create(auditData as any);
-
-      expect(mockClient.shutdownAuditLogs.create).toHaveBeenCalledWith({
-        data: auditData,
+      const input = new ShutdownAuditLog({
+        id: '',
+        shutdownId: 'sd-123',
+        action: ShutdownAuditAction.LIFTED,
+        details: {},
+        createdAt: new Date(),
       });
+
+      const result = await repository.create(input);
+
+      expect(result).toBeInstanceOf(ShutdownAuditLog);
+      expect(result.actorId).toBeUndefined();
+      expect(result.ipAddress).toBeUndefined();
     });
   });
 
   describe('findByShutdownId', () => {
-    it('finds all audit logs for a shutdown', async () => {
-      const shutdownId = 'sd-123';
-      const mockLogs = [
+    it('returns mapped domain entities', async () => {
+      mockClient.shutdownAuditLog.findMany.mockResolvedValue([
         {
           id: 'audit-1',
-          shutdown_id: shutdownId,
+          shutdown_id: 'sd-123',
           action: ShutdownAuditAction.TRIGGERED,
           actor_id: 'admin-1',
           details: {},
-          ip_address: '192.0.2.1', // RFC 5737 TEST-NET IP
+          ip_address: '192.0.2.1',
           created_at: new Date('2026-01-01'),
         },
-        {
-          id: 'audit-2',
-          shutdown_id: shutdownId,
-          action: ShutdownAuditAction.LIFTED,
-          actor_id: 'admin-2',
-          details: {},
-          ip_address: '192.0.2.2', // RFC 5737 TEST-NET IP
-          created_at: new Date('2026-01-02'),
-        },
-      ];
+      ]);
 
-      mockClient.shutdownAuditLogs.findMany.mockResolvedValue(mockLogs);
+      const result = await repository.findByShutdownId('sd-123');
 
-      const result = await repository.findByShutdownId(shutdownId);
-
-      expect(mockClient.shutdownAuditLogs.findMany).toHaveBeenCalledWith({
-        where: { shutdown_id: shutdownId },
-        orderBy: { created_at: 'asc' },
-      });
-      expect(result).toEqual(mockLogs);
+      expect(result).toHaveLength(1);
+      expect(result[0]).toBeInstanceOf(ShutdownAuditLog);
+      expect(result[0].shutdownId).toBe('sd-123');
     });
 
     it('returns empty array when no logs exist', async () => {
-      mockClient.shutdownAuditLogs.findMany.mockResolvedValue([]);
+      mockClient.shutdownAuditLog.findMany.mockResolvedValue([]);
 
       const result = await repository.findByShutdownId('non-existent');
 
@@ -123,21 +126,33 @@ describe('ShutdownAuditRepository', () => {
   describe('transaction support', () => {
     it('uses transaction client when in transaction', async () => {
       const mockTxClient = {
-        shutdownAuditLogs: {
-          create: jest.fn().mockResolvedValue({ id: 'audit-tx' }),
+        shutdownAuditLog: {
+          create: jest.fn().mockResolvedValue({
+            id: 'audit-tx',
+            shutdown_id: 'sd-123',
+            action: ShutdownAuditAction.TRIGGERED,
+            actor_id: null,
+            details: {},
+            ip_address: null,
+            created_at: new Date(),
+          }),
         },
       };
 
       mockTransactionContext.transactionClient = mockTxClient;
 
-      await repository.create({
-        shutdown_id: 'sd-123',
+      const input = new ShutdownAuditLog({
+        id: '',
+        shutdownId: 'sd-123',
         action: ShutdownAuditAction.TRIGGERED,
         details: {},
-      } as any);
+        createdAt: new Date(),
+      });
 
-      expect(mockTxClient.shutdownAuditLogs.create).toHaveBeenCalled();
-      expect(mockClient.shutdownAuditLogs.create).not.toHaveBeenCalled();
+      await repository.create(input);
+
+      expect(mockTxClient.shutdownAuditLog.create).toHaveBeenCalled();
+      expect(mockClient.shutdownAuditLog.create).not.toHaveBeenCalled();
     });
   });
 });

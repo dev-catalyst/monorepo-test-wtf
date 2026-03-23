@@ -7,7 +7,7 @@ import { ShutdownLevel } from '@wtfstudios/common';
 import { Command } from '../../../common/application/command.interface';
 import { ServiceToken } from '../../../common/di-tokens';
 import { ShutdownAuditAction } from '../../domain/dtos/shutdown-audit.dto';
-import type { ShutdownAuditService } from '../services/shutdown-audit.service';
+import type { IShutdownAuditService } from '../services/shutdown-audit.service.interface';
 
 export class LiftShutdownCommandInput {
   @IsEnum(ShutdownLevel)
@@ -42,7 +42,7 @@ export class LiftShutdownCommand
 {
   constructor(
     @Inject(ServiceToken.SHUTDOWN_AUDIT_SERVICE)
-    private readonly auditService: ShutdownAuditService,
+    private readonly auditService: IShutdownAuditService,
   ) {
     super();
   }

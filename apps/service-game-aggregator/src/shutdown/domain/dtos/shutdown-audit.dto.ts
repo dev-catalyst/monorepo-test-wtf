@@ -1,8 +1,5 @@
-import {
-  ShutdownAffectedTransactions,
-  ShutdownAuditLogs,
-} from '@wtfstudios/db-client-aggregator';
-
+import type { ShutdownAffectedTransaction } from '../entities/shutdown-affected-transaction.entity';
+import type { ShutdownAuditLog } from '../entities/shutdown-audit-log.entity';
 import { Shutdown } from '../entities/shutdown.entity';
 
 export enum ShutdownAuditAction {
@@ -49,7 +46,7 @@ export interface PendingTransactionResult {
 
 export interface ShutdownReport {
   shutdown: Shutdown;
-  auditLogs: ShutdownAuditLogs[];
+  auditLogs: ShutdownAuditLog[];
   summary: {
     blockedTransactions: number;
     refundedTransactions: number;
@@ -58,5 +55,5 @@ export interface ShutdownReport {
     affectedPlayers: number;
     affectedMerchants: number;
   };
-  affectedTransactions: ShutdownAffectedTransactions[];
+  affectedTransactions: ShutdownAffectedTransaction[];
 }

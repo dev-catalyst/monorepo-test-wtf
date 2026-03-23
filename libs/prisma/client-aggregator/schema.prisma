@@ -155,7 +155,7 @@ model Shutdowns {
   @@map("shutdowns")
 }
 
-model ShutdownAuditLogs {
+model ShutdownAuditLog {
   id          String   @id @default(uuid(7))
   shutdown_id String   @db.Uuid
   action      String   @db.VarChar(30) // TRIGGERED, LIFTED, TX_BLOCKED, TX_REFUNDED
@@ -170,7 +170,7 @@ model ShutdownAuditLogs {
   @@map("shutdown_audit_logs")
 }
 
-model ShutdownAffectedTransactions {
+model ShutdownAffectedTransaction {
   id             String   @id @default(uuid(7))
   shutdown_id    String   @db.Uuid
   transaction_id String   @db.Uuid
@@ -189,4 +189,36 @@ model ShutdownAffectedTransactions {
   @@index([player_id])
   @@index([merchant_id])
   @@map("shutdown_affected_transactions")
+}
+
+model AuditLog {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  timestamp     DateTime @default(now()) @db.Timestamptz(6)
+  service       String   @db.VarChar(50)
+  action        String   @db.VarChar(100)
+  actor_type    String   @db.VarChar(20)
+  actor_id      String   @db.VarChar(255)
+  resource_type String   @db.VarChar(50)
+  resource_id   String   @db.VarChar(255)
+  merchant_id   String?  @db.Uuid
+  session_id    String?  @db.Uuid
+  before_state  Json?
+  after_state   Json?
+  metadata      Json?
+  ip_address    String?  @db.VarChar(45)
+  request_id    String?  @db.VarChar(100)
+  duration_ms   Int?
+  status        String   @db.VarChar(20)
+  error_code    String?  @db.VarChar(50)
+  error_message String?
+
+  @@index([timestamp])
+  @@index([service])
+  @@index([action])
+  @@index([actor_id])
+  @@index([resource_type, resource_id])
+  @@index([merchant_id])
+  @@index([session_id])
+  @@index([request_id])
+  @@map("audit_logs")
 }

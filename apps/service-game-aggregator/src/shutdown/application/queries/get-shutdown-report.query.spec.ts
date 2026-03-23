@@ -1,8 +1,31 @@
 import { ResourceNotFoundException, ShutdownLevel } from '@wtfstudios/common';
 
 import { ShutdownAuditAction } from '../../domain/dtos/shutdown-audit.dto';
+import { ShutdownAffectedTransaction } from '../../domain/entities/shutdown-affected-transaction.entity';
+import { ShutdownAuditLog } from '../../domain/entities/shutdown-audit-log.entity';
 import { Shutdown } from '../../domain/entities/shutdown.entity';
 import { GetShutdownReportQuery } from './get-shutdown-report.query';
+
+function makeAffectedTx(
+  overrides: Partial<
+    ConstructorParameters<typeof ShutdownAffectedTransaction>[0]
+  >,
+): ShutdownAffectedTransaction {
+  return new ShutdownAffectedTransaction({
+    id: 'tx-1',
+    shutdownId: 'sd-123',
+    transactionId: 'tx-1',
+    playerId: 'player-1',
+    merchantId: 'merchant-1',
+    sessionId: 'session-1',
+    action: 'BET',
+    amount: 100,
+    currency: 'USD',
+    status: 'BLOCKED',
+    createdAt: new Date(),
+    ...overrides,
+  });
+}
 
 describe('GetShutdownReportQuery', () => {
   let query: GetShutdownReportQuery;
@@ -35,30 +58,17 @@ describe('GetShutdownReportQuery', () => {
       });
 
       const auditLogs = [
-        {
+        new ShutdownAuditLog({
           id: 'audit-1',
-          shutdown_id: 'sd-123',
+          shutdownId: 'sd-123',
           action: ShutdownAuditAction.TRIGGERED,
           details: { level: 'SYSTEM' },
-          ip_address: '192.0.2.1', // RFC 5737 TEST-NET IP
-          created_at: new Date(),
-        },
+          ipAddress: '192.0.2.1',
+          createdAt: new Date(),
+        }),
       ];
 
-      const affectedTxs = [
-        {
-          id: 'affected-1',
-          shutdown_id: 'sd-123',
-          transaction_id: 'tx-1',
-          player_id: 'player-1',
-          merchant_id: 'merchant-1',
-          action: 'BET',
-          amount: { toNumber: () => 100 },
-          currency: 'USD',
-          status: 'BLOCKED',
-          created_at: new Date(),
-        },
-      ];
+      const affectedTxs = [makeAffectedTx({ amount: 100 })];
 
       mockDbContext.shutdownRepository.findById.mockResolvedValue(
         activeShutdown,
@@ -146,54 +156,42 @@ describe('GetShutdownReportQuery', () => {
       });
 
       const affectedTxs = [
-        {
+        makeAffectedTx({
           id: 'tx-1',
-          shutdown_id: 'sd-789',
-          transaction_id: 'tx-1',
-          player_id: 'player-1',
-          merchant_id: 'merchant-1',
-          action: 'BET',
-          amount: { toNumber: () => 100 },
-          currency: 'USD',
+          shutdownId: 'sd-789',
+          amount: 100,
+          playerId: 'player-1',
+          merchantId: 'merchant-1',
           status: 'BLOCKED',
-          created_at: new Date(),
-        },
-        {
+        }),
+        makeAffectedTx({
           id: 'tx-2',
-          shutdown_id: 'sd-789',
-          transaction_id: 'tx-2',
-          player_id: 'player-1',
-          merchant_id: 'merchant-2',
-          action: 'BET',
-          amount: { toNumber: () => 250 },
-          currency: 'USD',
+          shutdownId: 'sd-789',
+          amount: 250,
+          playerId: 'player-1',
+          merchantId: 'merchant-2',
           status: 'BLOCKED',
-          created_at: new Date(),
-        },
-        {
+        }),
+        makeAffectedTx({
           id: 'tx-3',
-          shutdown_id: 'sd-789',
-          transaction_id: 'tx-3',
-          player_id: 'player-2',
-          merchant_id: 'merchant-1',
+          shutdownId: 'sd-789',
+          amount: 50,
+          playerId: 'player-2',
+          merchantId: 'merchant-1',
           action: 'PENDING',
-          amount: { toNumber: () => 50 },
           currency: 'EUR',
           status: 'REFUNDED',
-          created_at: new Date(),
-        },
-        {
+        }),
+        makeAffectedTx({
           id: 'tx-4',
-          shutdown_id: 'sd-789',
-          transaction_id: 'tx-4',
-          player_id: 'player-2',
-          merchant_id: 'merchant-2',
+          shutdownId: 'sd-789',
+          amount: 75,
+          playerId: 'player-2',
+          merchantId: 'merchant-2',
           action: 'PENDING',
-          amount: { toNumber: () => 75 },
           currency: 'EUR',
           status: 'REFUNDED',
-          created_at: new Date(),
-        },
+        }),
       ];
 
       mockDbContext.shutdownRepository.findById.mockResolvedValue(shutdown);
@@ -217,7 +215,7 @@ describe('GetShutdownReportQuery', () => {
       expect(result.affectedTransactions).toHaveLength(4);
     });
 
-    it('handles amounts without toNumber method (fallback to Number)', async () => {
+    it('handles plain number amounts', async () => {
       const shutdown = new Shutdown({
         shutdownId: 'sd-999',
         level: ShutdownLevel.SYSTEM,
@@ -226,30 +224,19 @@ describe('GetShutdownReportQuery', () => {
       });
 
       const affectedTxs = [
-        {
+        makeAffectedTx({
           id: 'tx-1',
-          shutdown_id: 'sd-999',
-          transaction_id: 'tx-1',
-          player_id: 'player-1',
-          merchant_id: 'merchant-1',
-          action: 'BET',
-          amount: 100 as any, // Raw number without toNumber method
-          currency: 'USD',
+          shutdownId: 'sd-999',
+          amount: 100,
           status: 'BLOCKED',
-          created_at: new Date(),
-        },
-        {
+        }),
+        makeAffectedTx({
           id: 'tx-2',
-          shutdown_id: 'sd-999',
-          transaction_id: 'tx-2',
-          player_id: 'player-1',
-          merchant_id: 'merchant-1',
+          shutdownId: 'sd-999',
+          amount: 50,
           action: 'PENDING',
-          amount: 50 as any, // Raw number without toNumber method
-          currency: 'USD',
           status: 'REFUNDED',
-          created_at: new Date(),
-        },
+        }),
       ];
 
       mockDbContext.shutdownRepository.findById.mockResolvedValue(shutdown);

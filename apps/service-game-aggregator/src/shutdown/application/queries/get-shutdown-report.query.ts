@@ -59,8 +59,8 @@ export class GetShutdownReportQuery
     const blockedTxs = affectedTxs.filter((t) => t.status === 'BLOCKED');
     const refundedTxs = affectedTxs.filter((t) => t.status === 'REFUNDED');
 
-    const affectedPlayerIds = new Set(affectedTxs.map((t) => t.player_id));
-    const affectedMerchantIds = new Set(affectedTxs.map((t) => t.merchant_id));
+    const affectedPlayerIds = new Set(affectedTxs.map((t) => t.playerId));
+    const affectedMerchantIds = new Set(affectedTxs.map((t) => t.merchantId));
 
     return {
       shutdown: foundShutdown,
@@ -77,13 +77,7 @@ export class GetShutdownReportQuery
     };
   }
 
-  private sumAmounts(
-    transactions: Array<{ amount: { toNumber(): number } }>,
-  ): number {
-    return transactions.reduce(
-      (sum, tx) =>
-        sum + (tx.amount.toNumber ? tx.amount.toNumber() : Number(tx.amount)),
-      0,
-    );
+  private sumAmounts(transactions: Array<{ amount: number }>): number {
+    return transactions.reduce((sum, tx) => sum + tx.amount, 0);
   }
 }

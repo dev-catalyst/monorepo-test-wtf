@@ -17,8 +17,8 @@ import { ServiceToken } from '../../../common/di-tokens';
 import type { PendingTransactionResult } from '../../domain/dtos/shutdown-audit.dto';
 import { ShutdownAuditAction } from '../../domain/dtos/shutdown-audit.dto';
 import { Shutdown } from '../../domain/entities/shutdown.entity';
-import type { ShutdownAuditService } from '../services/shutdown-audit.service';
-import type { ShutdownTransactionHandlerService } from '../services/shutdown-transaction-handler.service';
+import type { IShutdownAuditService } from '../services/shutdown-audit.service.interface';
+import type { IShutdownTransactionHandlerService } from '../services/shutdown-transaction-handler.service.interface';
 
 export class TriggerShutdownCommandInput {
   @IsEnum(ShutdownLevel)
@@ -74,9 +74,9 @@ export class TriggerShutdownCommand
 {
   constructor(
     @Inject(ServiceToken.SHUTDOWN_AUDIT_SERVICE)
-    private readonly auditService: ShutdownAuditService,
+    private readonly auditService: IShutdownAuditService,
     @Inject(ServiceToken.SHUTDOWN_TRANSACTION_HANDLER)
-    private readonly transactionHandler: ShutdownTransactionHandlerService,
+    private readonly transactionHandler: IShutdownTransactionHandlerService,
   ) {
     super();
   }

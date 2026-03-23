@@ -1,5 +1,6 @@
 import { Global, Module } from '@nestjs/common';
 
+import { AuditLogRepository } from '../../../audit/infrastructure/persistence/audit-log.repository';
 import { GameSessionActivityRepository } from '../../../game/infrastructure/persistence/game-session-activity.repository';
 import { GameSessionRepository } from '../../../game/infrastructure/persistence/game-session.repository';
 import { GameRepository } from '../../../game/infrastructure/persistence/game.repository';
@@ -59,6 +60,10 @@ import { TransactionContext } from './transaction-context';
     {
       provide: DbContextToken.SHUTDOWN_AFFECTED_TX_REPOSITORY,
       useClass: ShutdownAffectedTransactionRepository,
+    },
+    {
+      provide: DbContextToken.AUDIT_LOG_REPOSITORY,
+      useClass: AuditLogRepository,
     },
   ],
   exports: [

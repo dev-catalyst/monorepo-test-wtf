@@ -2,6 +2,7 @@ import { Inject, Injectable, Logger, Scope } from '@nestjs/common';
 
 import { Prisma } from '@wtfstudios/db-client-aggregator';
 
+import { type IAuditLogRepository } from '../../../audit/application/boundaries/audit-log-repository.interface';
 import { type IGameRepository } from '../../../game/application/boundaries/game-repository.interface';
 import { type IGameSessionActivityRepository } from '../../../game/application/boundaries/game-session-activity-repository.interface';
 import { type IGameSessionRepository } from '../../../game/application/boundaries/game-session-repository.interface';
@@ -43,6 +44,8 @@ export class DbContext implements IDbContext {
     private readonly _shutdownAuditRepository: IShutdownAuditRepository,
     @Inject(DbContextToken.SHUTDOWN_AFFECTED_TX_REPOSITORY)
     private readonly _shutdownAffectedTxRepository: IShutdownAffectedTransactionRepository,
+    @Inject(DbContextToken.AUDIT_LOG_REPOSITORY)
+    private readonly _auditLogRepository: IAuditLogRepository,
   ) {}
 
   get gameRepository(): IGameRepository {
@@ -78,6 +81,10 @@ export class DbContext implements IDbContext {
 
   get shutdownAffectedTxRepository(): IShutdownAffectedTransactionRepository {
     return this._shutdownAffectedTxRepository;
+  }
+
+  get auditLogRepository(): IAuditLogRepository {
+    return this._auditLogRepository;
   }
 
   get transactionClient(): Prisma.TransactionClient | null {

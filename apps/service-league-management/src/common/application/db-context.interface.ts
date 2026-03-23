@@ -1,5 +1,3 @@
-import { Prisma } from '@wtfstudios/db-client-league-management';
-
 import { IGameRoundRepository } from '../../game-round/application/boundaries/game-round-repository.interface';
 import { IJackpotPoolRepository } from '../../jackpot-pool/application/boundaries/jackpot-pool-repository.interface';
 import { ILiveLeagueRoundRepository } from '../../live-league-round/application/boundaries/live-league-round-repository.interface';
@@ -14,7 +12,7 @@ export interface IDbContext {
 
   get jackpotPoolRepository(): IJackpotPoolRepository;
 
-  get transactionClient(): Prisma.TransactionClient | null;
+  get transactionClient(): unknown;
 
   startTransaction(): Promise<void>;
 

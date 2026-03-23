@@ -8,13 +8,13 @@ import { GameSessionStatus } from '../../../game/domain/enums/game-session.enum'
 import { Transaction } from '../../../transaction/domain/entities/transaction.entity';
 import { TransactionAction } from '../../../transaction/domain/enums/transaction-action.enum';
 import { TransactionEvent } from '../../../transaction/domain/events/transaction.event';
-import type { ShutdownAuditService } from './shutdown-audit.service';
+import type { IShutdownAuditService } from './shutdown-audit.service.interface';
 import { ShutdownTransactionHandlerService } from './shutdown-transaction-handler.service';
 
 describe('ShutdownTransactionHandlerService', () => {
   let service: ShutdownTransactionHandlerService;
   let mockDbContext: any;
-  let mockAuditService: jest.Mocked<ShutdownAuditService>;
+  let mockAuditService: jest.Mocked<IShutdownAuditService>;
   let mockMessageQueue: any;
 
   beforeEach(() => {

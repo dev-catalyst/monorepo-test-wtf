@@ -1,5 +1,4 @@
-import { Prisma } from '@wtfstudios/db-client-aggregator';
-
+import type { IAuditLogRepository } from '../../audit/application/boundaries/audit-log-repository.interface';
 import { IGameRepository } from '../../game/application/boundaries/game-repository.interface';
 import { IGameSessionActivityRepository } from '../../game/application/boundaries/game-session-activity-repository.interface';
 import { IGameSessionRepository } from '../../game/application/boundaries/game-session-repository.interface';
@@ -29,7 +28,9 @@ export interface IDbContext {
 
   get shutdownAffectedTxRepository(): IShutdownAffectedTransactionRepository;
 
-  get transactionClient(): Prisma.TransactionClient | null;
+  get auditLogRepository(): IAuditLogRepository;
+
+  get transactionClient(): unknown;
 
   startTransaction(): Promise<void>;
 

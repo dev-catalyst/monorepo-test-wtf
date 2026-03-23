@@ -1,4 +1,6 @@
 import { ShutdownAuditAction } from '../../domain/dtos/shutdown-audit.dto';
+import { ShutdownAffectedTransaction } from '../../domain/entities/shutdown-affected-transaction.entity';
+import { ShutdownAuditLog } from '../../domain/entities/shutdown-audit-log.entity';
 import { ShutdownAuditService } from './shutdown-audit.service';
 
 describe('ShutdownAuditService', () => {
@@ -36,13 +38,18 @@ describe('ShutdownAuditService', () => {
       await service.logAction(mockDbContext, auditData);
 
       expect(mockDbContext.shutdownAuditRepository.create).toHaveBeenCalledWith(
-        {
-          shutdown_id: 'sd-123',
-          action: ShutdownAuditAction.TRIGGERED,
-          details: { level: 'SYSTEM', reason: 'maintenance' },
-          ip_address: '192.0.2.1', // RFC 5737 TEST-NET IP
-        },
+        expect.any(ShutdownAuditLog),
       );
+
+      const entity =
+        mockDbContext.shutdownAuditRepository.create.mock.calls[0][0];
+      expect(entity.shutdownId).toBe('sd-123');
+      expect(entity.action).toBe(ShutdownAuditAction.TRIGGERED);
+      expect(entity.details).toEqual({
+        level: 'SYSTEM',
+        reason: 'maintenance',
+      });
+      expect(entity.ipAddress).toBe('192.0.2.1');
     });
 
     it('creates audit log without optional fields', async () => {
@@ -54,14 +61,13 @@ describe('ShutdownAuditService', () => {
 
       await service.logAction(mockDbContext, auditData);
 
-      expect(mockDbContext.shutdownAuditRepository.create).toHaveBeenCalledWith(
-        {
-          shutdown_id: 'sd-123',
-          action: ShutdownAuditAction.LIFTED,
-          details: {},
-          ip_address: undefined,
-        },
-      );
+      const entity =
+        mockDbContext.shutdownAuditRepository.create.mock.calls[0][0];
+      expect(entity).toBeInstanceOf(ShutdownAuditLog);
+      expect(entity.shutdownId).toBe('sd-123');
+      expect(entity.action).toBe(ShutdownAuditAction.LIFTED);
+      expect(entity.details).toEqual({});
+      expect(entity.ipAddress).toBeUndefined();
     });
   });
 
@@ -85,18 +91,20 @@ describe('ShutdownAuditService', () => {
 
       expect(
         mockDbContext.shutdownAffectedTxRepository.create,
-      ).toHaveBeenCalledWith({
-        shutdown_id: 'sd-123',
-        transaction_id: 'tx-123',
-        round_id: 'round-456',
-        player_id: 'player-1',
-        merchant_id: 'merchant-1',
-        session_id: 'session-1',
-        action: 'BET',
-        amount: 100,
-        currency: 'USD',
-        status: 'BLOCKED',
-      });
+      ).toHaveBeenCalledWith(expect.any(ShutdownAffectedTransaction));
+
+      const entity =
+        mockDbContext.shutdownAffectedTxRepository.create.mock.calls[0][0];
+      expect(entity.shutdownId).toBe('sd-123');
+      expect(entity.transactionId).toBe('tx-123');
+      expect(entity.roundId).toBe('round-456');
+      expect(entity.playerId).toBe('player-1');
+      expect(entity.merchantId).toBe('merchant-1');
+      expect(entity.sessionId).toBe('session-1');
+      expect(entity.action).toBe('BET');
+      expect(entity.amount).toBe(100);
+      expect(entity.currency).toBe('USD');
+      expect(entity.status).toBe('BLOCKED');
     });
 
     it('records blocked transaction without roundId', async () => {
@@ -115,20 +123,14 @@ describe('ShutdownAuditService', () => {
         transaction,
       );
 
-      expect(
-        mockDbContext.shutdownAffectedTxRepository.create,
-      ).toHaveBeenCalledWith({
-        shutdown_id: 'sd-123',
-        transaction_id: 'tx-123',
-        round_id: undefined,
-        player_id: 'player-1',
-        merchant_id: 'merchant-1',
-        session_id: 'session-2',
-        action: 'BET',
-        amount: 50,
-        currency: 'EUR',
-        status: 'BLOCKED',
-      });
+      const entity =
+        mockDbContext.shutdownAffectedTxRepository.create.mock.calls[0][0];
+      expect(entity).toBeInstanceOf(ShutdownAffectedTransaction);
+      expect(entity.transactionId).toBe('tx-123');
+      expect(entity.roundId).toBeUndefined();
+      expect(entity.amount).toBe(50);
+      expect(entity.currency).toBe('EUR');
+      expect(entity.status).toBe('BLOCKED');
     });
   });
 
@@ -153,21 +155,23 @@ describe('ShutdownAuditService', () => {
 
       expect(
         mockDbContext.shutdownAffectedTxRepository.create,
-      ).toHaveBeenCalledWith({
-        shutdown_id: 'sd-123',
-        transaction_id: 'tx-123',
-        round_id: 'round-789',
-        player_id: 'player-1',
-        merchant_id: 'merchant-1',
-        session_id: 'session-1',
-        action: 'PENDING',
-        amount: 100,
-        currency: 'USD',
-        status: 'REFUNDED',
-        details: {
-          refundTxId: 'refund-456',
-          originalTxId: 'tx-123',
-        },
+      ).toHaveBeenCalledWith(expect.any(ShutdownAffectedTransaction));
+
+      const entity =
+        mockDbContext.shutdownAffectedTxRepository.create.mock.calls[0][0];
+      expect(entity.shutdownId).toBe('sd-123');
+      expect(entity.transactionId).toBe('tx-123');
+      expect(entity.roundId).toBe('round-789');
+      expect(entity.playerId).toBe('player-1');
+      expect(entity.merchantId).toBe('merchant-1');
+      expect(entity.sessionId).toBe('session-1');
+      expect(entity.action).toBe('PENDING');
+      expect(entity.amount).toBe(100);
+      expect(entity.currency).toBe('USD');
+      expect(entity.status).toBe('REFUNDED');
+      expect(entity.details).toEqual({
+        refundTxId: 'refund-456',
+        originalTxId: 'tx-123',
       });
     });
   });

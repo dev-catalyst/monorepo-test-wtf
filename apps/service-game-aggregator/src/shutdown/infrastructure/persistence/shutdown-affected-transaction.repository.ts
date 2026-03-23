@@ -1,58 +1,39 @@
 import { Injectable, Scope } from '@nestjs/common';
 
-import {
-  Prisma,
-  ShutdownAffectedTransactions,
-} from '@wtfstudios/db-client-aggregator';
-
 import { DatabaseClient } from '../../../common/infrastructure/db-client/db-client';
 import { PrismaRepository } from '../../../common/infrastructure/db-client/prisma.repository';
 import { TransactionContext } from '../../../common/infrastructure/db-client/transaction-context';
 import type { IShutdownAffectedTransactionRepository } from '../../application/boundaries/shutdown-affected-transaction-repository.interface';
+import type { ShutdownAffectedTransaction } from '../../domain/entities/shutdown-affected-transaction.entity';
+import { ShutdownAffectedTransactionMapper } from './shutdown-affected-transaction.mapper';
 
 @Injectable({ scope: Scope.REQUEST })
 export class ShutdownAffectedTransactionRepository
-  extends PrismaRepository<'shutdownAffectedTransactions'>
+  extends PrismaRepository<'shutdownAffectedTransaction'>
   implements IShutdownAffectedTransactionRepository
 {
   constructor(
     protected readonly _client: DatabaseClient,
     protected readonly _transactionContext: TransactionContext,
   ) {
-    super(_client, _transactionContext, 'shutdownAffectedTransactions');
+    super(_client, _transactionContext, 'shutdownAffectedTransaction');
   }
 
-  async create(data: {
-    shutdown_id: string;
-    transaction_id: string;
-    round_id?: string;
-    player_id: string;
-    merchant_id: string;
-    session_id: string;
-    action: string;
-    amount: string | number; // Use string for precise decimal values to avoid JS number precision loss
-    currency: string;
-    status: string;
-    details?: Record<string, unknown>;
-  }): Promise<ShutdownAffectedTransactions> {
-    return await this.repositoryTx.create({
-      data: {
-        ...data,
-        details: data.details as Prisma.InputJsonValue,
-      },
-    });
+  async create(
+    args: ShutdownAffectedTransaction,
+  ): Promise<ShutdownAffectedTransaction> {
+    const data = ShutdownAffectedTransactionMapper.toCreateEntity(args);
+    const result = await this.repositoryTx.create({ data });
+    return ShutdownAffectedTransactionMapper.toDto(result);
   }
 
   async findByShutdownId(
     shutdownId: string,
-  ): Promise<ShutdownAffectedTransactions[]> {
-    return await this.repositoryTx.findMany({
-      where: {
-        shutdown_id: shutdownId,
-      },
-      orderBy: {
-        created_at: 'asc',
-      },
+  ): Promise<ShutdownAffectedTransaction[]> {
+    const results = await this.repositoryTx.findMany({
+      where: { shutdown_id: shutdownId },
+      orderBy: { created_at: 'asc' },
     });
+    return results.map(ShutdownAffectedTransactionMapper.toDto);
   }
 }

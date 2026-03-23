@@ -10,17 +10,20 @@ import { Transaction } from '../../../transaction/domain/entities/transaction.en
 import { TransactionAction } from '../../../transaction/domain/enums/transaction-action.enum';
 import { TransactionEvent } from '../../../transaction/domain/events/transaction.event';
 import { type PendingTransactionResult } from '../../domain/dtos/shutdown-audit.dto';
-import type { ShutdownAuditService } from './shutdown-audit.service';
+import type { IShutdownAuditService } from './shutdown-audit.service.interface';
+import type { IShutdownTransactionHandlerService } from './shutdown-transaction-handler.service.interface';
 
 @Injectable({ scope: Scope.REQUEST })
-export class ShutdownTransactionHandlerService {
+export class ShutdownTransactionHandlerService
+  implements IShutdownTransactionHandlerService
+{
   private readonly logger = new Logger(ShutdownTransactionHandlerService.name);
 
   constructor(
     @Inject(DIToken.DB_CONTEXT)
     private readonly dbContext: IDbContext,
     @Inject(ServiceToken.SHUTDOWN_AUDIT_SERVICE)
-    private readonly auditService: ShutdownAuditService,
+    private readonly auditService: IShutdownAuditService,
     @Inject(DIToken.MESSAGE_QUEUE_SERVICE)
     private readonly messageQueue: IMessageQueue,
   ) {}

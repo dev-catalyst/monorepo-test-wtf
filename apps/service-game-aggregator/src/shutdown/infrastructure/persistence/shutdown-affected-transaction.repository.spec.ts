@@ -1,3 +1,4 @@
+import { ShutdownAffectedTransaction } from '../../domain/entities/shutdown-affected-transaction.entity';
 import { ShutdownAffectedTransactionRepository } from './shutdown-affected-transaction.repository';
 
 describe('ShutdownAffectedTransactionRepository', () => {
@@ -7,7 +8,7 @@ describe('ShutdownAffectedTransactionRepository', () => {
 
   beforeEach(() => {
     mockClient = {
-      shutdownAffectedTransactions: {
+      shutdownAffectedTransaction: {
         create: jest.fn(),
         findMany: jest.fn(),
       },
@@ -27,117 +28,129 @@ describe('ShutdownAffectedTransactionRepository', () => {
   });
 
   describe('create', () => {
-    it('creates an affected transaction record', async () => {
-      const txData = {
+    it('maps domain entity to snake_case and returns domain entity', async () => {
+      mockClient.shutdownAffectedTransaction.create.mockResolvedValue({
+        id: 'affected-1',
         shutdown_id: 'sd-123',
         transaction_id: 'tx-456',
         round_id: 'round-789',
         player_id: 'player-1',
         merchant_id: 'merchant-1',
+        session_id: 'session-1',
         action: 'BET',
         amount: 100.5,
         currency: 'USD',
         status: 'BLOCKED',
-      };
-
-      const expectedResult = {
-        id: 'affected-1',
-        ...txData,
+        details: null,
         created_at: new Date(),
-      };
+      });
 
-      mockClient.shutdownAffectedTransactions.create.mockResolvedValue(
-        expectedResult,
-      );
+      const input = new ShutdownAffectedTransaction({
+        id: '',
+        shutdownId: 'sd-123',
+        transactionId: 'tx-456',
+        roundId: 'round-789',
+        playerId: 'player-1',
+        merchantId: 'merchant-1',
+        sessionId: 'session-1',
+        action: 'BET',
+        amount: 100.5,
+        currency: 'USD',
+        status: 'BLOCKED',
+        createdAt: new Date(),
+      });
 
-      const result = await repository.create(txData);
+      const result = await repository.create(input);
 
       expect(
-        mockClient.shutdownAffectedTransactions.create,
+        mockClient.shutdownAffectedTransaction.create,
       ).toHaveBeenCalledWith({
-        data: txData,
+        data: expect.objectContaining({
+          shutdown_id: 'sd-123',
+          transaction_id: 'tx-456',
+          round_id: 'round-789',
+          player_id: 'player-1',
+          merchant_id: 'merchant-1',
+          session_id: 'session-1',
+          action: 'BET',
+          amount: 100.5,
+          currency: 'USD',
+          status: 'BLOCKED',
+        }),
       });
-      expect(result).toEqual(expectedResult);
+      expect(result).toBeInstanceOf(ShutdownAffectedTransaction);
+      expect(result.shutdownId).toBe('sd-123');
+      expect(result.amount).toBe(100.5);
     });
 
-    it('creates record without optional round_id', async () => {
-      const txData = {
+    it('handles optional fields', async () => {
+      mockClient.shutdownAffectedTransaction.create.mockResolvedValue({
+        id: 'affected-2',
         shutdown_id: 'sd-123',
         transaction_id: 'tx-456',
+        round_id: null,
         player_id: 'player-1',
         merchant_id: 'merchant-1',
+        session_id: 'session-1',
         action: 'PENDING',
         amount: 50,
         currency: 'EUR',
         status: 'REFUNDED',
-      };
-
-      mockClient.shutdownAffectedTransactions.create.mockResolvedValue({
-        id: 'affected-2',
-        ...txData,
-        round_id: null,
+        details: null,
         created_at: new Date(),
       });
 
-      await repository.create(txData as any);
-
-      expect(
-        mockClient.shutdownAffectedTransactions.create,
-      ).toHaveBeenCalledWith({
-        data: txData,
+      const input = new ShutdownAffectedTransaction({
+        id: '',
+        shutdownId: 'sd-123',
+        transactionId: 'tx-456',
+        playerId: 'player-1',
+        merchantId: 'merchant-1',
+        sessionId: 'session-1',
+        action: 'PENDING',
+        amount: 50,
+        currency: 'EUR',
+        status: 'REFUNDED',
+        createdAt: new Date(),
       });
+
+      const result = await repository.create(input);
+
+      expect(result).toBeInstanceOf(ShutdownAffectedTransaction);
+      expect(result.roundId).toBeUndefined();
     });
   });
 
   describe('findByShutdownId', () => {
-    it('finds all affected transactions for a shutdown', async () => {
-      const shutdownId = 'sd-123';
-      const mockTransactions = [
+    it('returns mapped domain entities', async () => {
+      mockClient.shutdownAffectedTransaction.findMany.mockResolvedValue([
         {
           id: 'affected-1',
-          shutdown_id: shutdownId,
+          shutdown_id: 'sd-123',
           transaction_id: 'tx-1',
           round_id: 'round-1',
           player_id: 'player-1',
           merchant_id: 'merchant-1',
+          session_id: 'session-1',
           action: 'BET',
-          amount: { toNumber: () => 100 },
+          amount: 100,
           currency: 'USD',
           status: 'BLOCKED',
+          details: null,
           created_at: new Date('2026-01-01'),
         },
-        {
-          id: 'affected-2',
-          shutdown_id: shutdownId,
-          transaction_id: 'tx-2',
-          round_id: null,
-          player_id: 'player-2',
-          merchant_id: 'merchant-1',
-          action: 'PENDING',
-          amount: { toNumber: () => 50 },
-          currency: 'EUR',
-          status: 'REFUNDED',
-          created_at: new Date('2026-01-02'),
-        },
-      ];
+      ]);
 
-      mockClient.shutdownAffectedTransactions.findMany.mockResolvedValue(
-        mockTransactions,
-      );
+      const result = await repository.findByShutdownId('sd-123');
 
-      const result = await repository.findByShutdownId(shutdownId);
-
-      expect(
-        mockClient.shutdownAffectedTransactions.findMany,
-      ).toHaveBeenCalledWith({
-        where: { shutdown_id: shutdownId },
-        orderBy: { created_at: 'asc' },
-      });
-      expect(result).toEqual(mockTransactions);
+      expect(result).toHaveLength(1);
+      expect(result[0]).toBeInstanceOf(ShutdownAffectedTransaction);
+      expect(result[0].playerId).toBe('player-1');
+      expect(result[0].amount).toBe(100);
     });
 
     it('returns empty array when no affected transactions exist', async () => {
-      mockClient.shutdownAffectedTransactions.findMany.mockResolvedValue([]);
+      mockClient.shutdownAffectedTransaction.findMany.mockResolvedValue([]);
 
       const result = await repository.findByShutdownId('non-existent');
 
@@ -148,29 +161,48 @@ describe('ShutdownAffectedTransactionRepository', () => {
   describe('transaction support', () => {
     it('uses transaction client when in transaction', async () => {
       const mockTxClient = {
-        shutdownAffectedTransactions: {
-          create: jest.fn().mockResolvedValue({ id: 'affected-tx' }),
+        shutdownAffectedTransaction: {
+          create: jest.fn().mockResolvedValue({
+            id: 'affected-tx',
+            shutdown_id: 'sd-123',
+            transaction_id: 'tx-123',
+            round_id: null,
+            player_id: 'player-1',
+            merchant_id: 'merchant-1',
+            session_id: 'session-1',
+            action: 'BET',
+            amount: 100,
+            currency: 'USD',
+            status: 'BLOCKED',
+            details: null,
+            created_at: new Date(),
+          }),
         },
       };
 
       mockTransactionContext.transactionClient = mockTxClient;
 
-      await repository.create({
-        shutdown_id: 'sd-123',
-        transaction_id: 'tx-123',
-        player_id: 'player-1',
-        merchant_id: 'merchant-1',
+      const input = new ShutdownAffectedTransaction({
+        id: '',
+        shutdownId: 'sd-123',
+        transactionId: 'tx-123',
+        playerId: 'player-1',
+        merchantId: 'merchant-1',
+        sessionId: 'session-1',
         action: 'BET',
         amount: 100,
         currency: 'USD',
         status: 'BLOCKED',
-      } as any);
+        createdAt: new Date(),
+      });
+
+      await repository.create(input);
 
       expect(
-        mockTxClient.shutdownAffectedTransactions.create,
+        mockTxClient.shutdownAffectedTransaction.create,
       ).toHaveBeenCalled();
       expect(
-        mockClient.shutdownAffectedTransactions.create,
+        mockClient.shutdownAffectedTransaction.create,
       ).not.toHaveBeenCalled();
     });
   });

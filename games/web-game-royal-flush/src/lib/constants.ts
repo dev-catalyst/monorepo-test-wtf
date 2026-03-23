@@ -166,6 +166,7 @@ export const BONUS_MODE = {
   PEE_STREAM_DURATION: 4000,
   PEE_STREAM_FRAME_DURATION: 200,
   PEE_STREAM_SIZE: 400,
+  PEE_STREAM_SIZE_SMALL_DESKTOP: 300,
   PEE_STREAM_SIZE_MOBILE: 180,
 
   // POO bonus settings
@@ -192,6 +193,7 @@ export const BONUS_MODE = {
 
   // PLUNGER bonus settings
   PLUNGER_SIZE: 400,
+  PLUNGER_SIZE_SMALL_DESKTOP: 300,
   PLUNGER_SIZE_MOBILE: 200,
   PLUNGER_RUSH_DURATION: 3500, // Logo display duration (same as TURD_TIME/WEEE_BONUS)
   PLUNGER_RUSH_SCALE: 1.3,
@@ -205,6 +207,7 @@ export const BONUS_MODE = {
   PLUNGER_SWING_SPEED: 0.02, // Swing speed
   PLUNGER_SPIN_SLOWDOWN_RATE: 0.98, // Water spin slowdown rate (0.98 = 2% slower each frame)
   PLUNGER_SPIN_RESUME_SPEED: 0.05, // Rate at which water resumes spinning after plunge
+  PLUNGER_SUCCESS_Y_OFFSET_SMALL_DESKTOP: 110, // Y-axis offset to center plunger success texture on small desktop screens
 
   // General settings
   WINNER_DISPLAY_DURATION: 5000,

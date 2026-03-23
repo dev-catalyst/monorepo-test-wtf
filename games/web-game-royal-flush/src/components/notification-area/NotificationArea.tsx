@@ -28,6 +28,7 @@ export default function NotificationArea() {
   >([]);
 
   const processed = useRef<Set<string>>(new Set());
+  const MAX_VISIBLE_NOTIFICATIONS = isMobile ? 9 : 12;
 
   /* ===============================
      Detect new completed rounds
@@ -67,24 +68,12 @@ export default function NotificationArea() {
   }, [completedRounds]);
 
   /* ===============================
-     Responsive height
-  =============================== */
-
-  const getMaxHeight = () => {
-    if (isMobile) {
-      return 'max(150px, min(calc(100dvh - 350px), calc(100% - 200px)))';
-    }
-
-    return 'min(calc(100dvh - 240px), calc(100% - 200px), 400px)';
-  };
-
-  /* ===============================
      Render
   =============================== */
 
   return (
-    <div className={styles.container} style={{ maxHeight: getMaxHeight() }}>
-      {visibleNotifications.map((notif) => {
+    <div className={styles.container}>
+      {visibleNotifications.slice(0, MAX_VISIBLE_NOTIFICATIONS).map((notif) => {
         const color = getMultiplierColor(notif.multiplier);
 
         return (

@@ -63,7 +63,11 @@ export function FlushCanvas() {
         const centerX = app.screen.width / 2;
         const centerY = app.screen.height / 2;
 
-        rendererRef.current?.drawBowl(centerX, centerY);
+        rendererRef.current?.drawBowl(
+          centerX,
+          centerY,
+          rendererRef.current.spinSpeedOverride,
+        );
       };
 
       rendererRef.current?.resize(isMobile());

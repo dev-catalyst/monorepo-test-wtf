@@ -46,16 +46,20 @@ export function usePeeStreamAnimation({
     const centerY = app.screen.height / 2;
     const maxRadius = renderer.maxRadius || 200;
     const bottomEdge = centerY + maxRadius * 0.75;
+    const screenHeight = app.screen.height;
 
     // const winRadius = isMobile ? 70 : 100;
     const minAnimationDuration = 2000;
 
     finishedRef.current = false;
 
-    /** Create sprite */
+    /** Create sprite - size based on screen type */
+    const isSmallDesktop = !isMobile && screenHeight < 700;
     const size = isMobile
       ? BONUS_MODE.PEE_STREAM_SIZE_MOBILE
-      : BONUS_MODE.PEE_STREAM_SIZE;
+      : isSmallDesktop
+        ? BONUS_MODE.PEE_STREAM_SIZE_SMALL_DESKTOP
+        : BONUS_MODE.PEE_STREAM_SIZE;
 
     const stream = new PIXI.Sprite(peeStreamTextures[0]);
 

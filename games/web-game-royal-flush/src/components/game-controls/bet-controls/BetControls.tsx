@@ -38,7 +38,7 @@ export default function BetControls({
   onBetClick,
   onAutoplayClick,
 }: BetControlsProps) {
-  const { betAmount, setBetAmount, isAuto } = useFlushStore();
+  const { betAmount, setBetAmount, isAuto, autoRemaining } = useFlushStore();
   const { balance } = useGameStore();
   const { isMobile } = useMobileDetect();
 
@@ -92,7 +92,8 @@ export default function BetControls({
               disabled={disabled}
               className={`${styles.mainButton} ${isAuto ? styles.mainButtonAuto : ''}`}
             >
-              {isAuto ? 'Stop' : ''}
+              <span> {isAuto ? 'Stop' : ''}</span>
+              <span> {isAuto ? autoRemaining : ''}</span>
             </button>
           </div>
         </div>

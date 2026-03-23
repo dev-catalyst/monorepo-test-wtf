@@ -21,7 +21,6 @@ interface PlungerAnimationState {
   animationStartTime: number;
   phase: PlungerPhase;
   phaseSwitchTime: number;
-  currentSpinSpeed: number;
 }
 
 interface UsePlungerAnimationProps {
@@ -57,15 +56,19 @@ export function usePlungerAnimation({
     const centerY = app.screen.height / 2;
     const maxRadius = renderer.maxRadius || 200;
     const bottomEdge = centerY + maxRadius * 0.75;
+    const screenHeight = app.screen.height;
 
     const APPROACH_DURATION = 2000;
     const PLUNGE_HOLD_DURATION = 1000;
     const PULLOUT_DURATION = 1000;
 
-    /** Create sprite */
+    /** Create sprite - size based on screen type */
+    const isSmallDesktop = !isMobile && screenHeight < 700;
     const plungerSize = isMobile
       ? BONUS_MODE.PLUNGER_SIZE_MOBILE
-      : BONUS_MODE.PLUNGER_SIZE;
+      : isSmallDesktop
+        ? BONUS_MODE.PLUNGER_SIZE_SMALL_DESKTOP
+        : BONUS_MODE.PLUNGER_SIZE;
 
     const plunger = new PIXI.Sprite(plungerTexture);
     plunger.anchor.set(0.5, 0.8);
@@ -89,8 +92,10 @@ export function usePlungerAnimation({
       animationStartTime: Date.now(),
       phase: 'approach',
       phaseSwitchTime: 0,
-      currentSpinSpeed: 0.05,
     };
+
+    // Pause the vortex spin immediately when plunger starts
+    renderer.spinSpeedOverride = 0;
 
     const animate = () => {
       const sprite = plungerSpriteRef.current;
@@ -132,11 +137,8 @@ export function usePlungerAnimation({
           Math.sin(state.angle) * 0.18 * swingDecay +
           Math.sin(state.flowAngle) * 0.08 * swingDecay;
 
-        /** Slow vortex spin */
-        state.currentSpinSpeed *= BONUS_MODE.PLUNGER_SPIN_SLOWDOWN_RATE;
-        if (state.currentSpinSpeed < 0.001) state.currentSpinSpeed = 0;
-
-        renderer.spinSpeedOverride = state.currentSpinSpeed;
+        /** Keep vortex spin paused during approach */
+        renderer.spinSpeedOverride = 0;
 
         /** Reach center after ~2s */
         if (progress >= 1) {
@@ -145,6 +147,9 @@ export function usePlungerAnimation({
 
           sprite.x = centerX;
           sprite.rotation = 0;
+
+          // Resume normal vortex spin immediately
+          renderer.spinSpeedOverride = undefined;
 
           if (plungerSuccessTexture) {
             sprite.texture = plungerSuccessTexture;
@@ -160,15 +165,15 @@ export function usePlungerAnimation({
          * PLUNGED HOLD (~1s)
          * ========================= */
         sprite.x = centerX;
-        sprite.y = bottomEdge;
+        sprite.y =
+          bottomEdge +
+          (isSmallDesktop
+            ? BONUS_MODE.PLUNGER_SUCCESS_Y_OFFSET_SMALL_DESKTOP
+            : 0);
         sprite.rotation = 0;
 
-        /** Resume vortex spin slowly */
-        if (state.currentSpinSpeed < 0.05) {
-          state.currentSpinSpeed += BONUS_MODE.PLUNGER_SPIN_RESUME_SPEED;
-        }
-
-        renderer.spinSpeedOverride = state.currentSpinSpeed;
+        /** Keep vortex spinning at normal speed */
+        // spinSpeedOverride stays undefined (normal speed)
 
         if (Date.now() - state.phaseSwitchTime >= PLUNGE_HOLD_DURATION) {
           state.phase = 'pullout';
@@ -190,6 +195,9 @@ export function usePlungerAnimation({
 
         sprite.y =
           bottomEdge + (screenBottom - bottomEdge) * Math.min(progress, 1);
+
+        /** Keep vortex spinning at normal speed during pullout */
+        // spinSpeedOverride stays undefined (normal speed)
 
         if (progress >= 1) {
           state.phase = 'finished';

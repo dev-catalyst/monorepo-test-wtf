@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import Image from 'next/image';
 
@@ -39,7 +39,16 @@ export const GameControls = () => {
 
   const { flushingItems } = useAssets();
 
+  const lastRunRef = useRef(0);
+  const THROTTLE_MS = 600;
+
   const startGame = useCallback(async () => {
+    const now = Date.now();
+
+    // 🚫 Throttle
+    if (now - lastRunRef.current < THROTTLE_MS) return;
+    lastRunRef.current = now;
+
     if (
       betAmount == null ||
       balance == null ||
@@ -87,11 +96,13 @@ export const GameControls = () => {
   useEffect(() => {
     if (!isAuto) return;
 
-    if (autoRemaining > 0) {
-      (async () => {
-        await startGame();
-      })();
-    }
+    const interval = setInterval(() => {
+      if (autoRemaining > 0) {
+        startGame();
+      }
+    }, THROTTLE_MS * 1.5);
+
+    return () => clearInterval(interval);
   }, [isAuto, autoRemaining, startGame]);
 
   return (

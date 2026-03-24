@@ -422,4 +422,36 @@ describe('[POST /shutdowns] TriggerShutdown', () => {
       createdShutdownIds.push(res2.data.id);
     });
   });
+
+  // --- refundPendingBets parameter ---
+
+  describe('refundPendingBets parameter', () => {
+    it('should accept refundPendingBets=true query parameter', async () => {
+      const res = await API.post(
+        '/shutdowns?refundPendingBets=true',
+        {
+          level: 'SYSTEM',
+          reason: 'E2E refund pending bets test',
+        },
+        { headers: adminHeaders() },
+      );
+
+      expect(res.status).toBe(201);
+      createdShutdownIds.push(res.data.id);
+    });
+
+    it('should accept refundPendingBets=false query parameter', async () => {
+      const res = await API.post(
+        '/shutdowns?refundPendingBets=false',
+        {
+          level: 'SYSTEM',
+          reason: 'E2E no refund test',
+        },
+        { headers: adminHeaders() },
+      );
+
+      expect(res.status).toBe(201);
+      createdShutdownIds.push(res.data.id);
+    });
+  });
 });

@@ -222,7 +222,7 @@ describe('AuditService', () => {
   });
 
   describe('logAsync', () => {
-    it('registers an event without dispatching', () => {
+    it('registers an event and dispatches it', () => {
       const entry: AuditLogEntry = {
         service: 'game-aggregator',
         action: AuditAction.BET_PLACED,
@@ -247,7 +247,7 @@ describe('AuditService', () => {
       expect(mockEventDispatcher.register).toHaveBeenCalledWith(
         expect.any(MockEvent),
       );
-      expect(mockEventDispatcher.dispatchEvents).not.toHaveBeenCalled();
+      expect(mockEventDispatcher.dispatchEvents).toHaveBeenCalled();
     });
 
     it('sanitizes sensitive fields before dispatching', () => {

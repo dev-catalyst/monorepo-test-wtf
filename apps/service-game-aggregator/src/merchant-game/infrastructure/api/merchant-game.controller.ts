@@ -4,12 +4,14 @@ import {
   Get,
   Inject,
   Param,
-  Patch,
   Post,
   UseGuards,
 } from '@nestjs/common';
 import { ApiResponse, ApiTags } from '@nestjs/swagger';
 
+import { ActorType, AuditAction, ResourceType } from '@wtfstudios/common';
+
+import { Audit } from '../../../audit/infrastructure/decorators/audit.decorator';
 import { CommandToken, QueryToken } from '../../../common/di-tokens';
 import { AdminGuard } from '../../../common/infrastructure/guards/admin.guard';
 import {
@@ -38,6 +40,13 @@ export class MerchantGameController {
    */
   @UseGuards(AdminGuard)
   @Get(':merchantId/:gameId')
+  @Audit({
+    action: AuditAction.MERCHANT_GAME_CONFIG_VIEWED,
+    resourceType: ResourceType.MERCHANT,
+    actorType: ActorType.ADMIN,
+    extractResourceId: (req) =>
+      `${req.params['merchantId']}:${req.params['gameId']}`,
+  })
   @ApiResponse({
     status: 200,
     description: 'Merchant game config',
@@ -58,6 +67,13 @@ export class MerchantGameController {
    */
   @UseGuards(AdminGuard)
   @Post(':merchantId/:gameId')
+  @Audit({
+    action: AuditAction.MERCHANT_GAME_BET_LIMITS_UPDATED,
+    resourceType: ResourceType.MERCHANT,
+    actorType: ActorType.ADMIN,
+    extractResourceId: (req) =>
+      `${req.params['merchantId']}:${req.params['gameId']}`,
+  })
   @ApiResponse({
     status: 200,
     description: 'Merchant bet limits updated',

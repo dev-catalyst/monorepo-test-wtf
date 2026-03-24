@@ -8,7 +8,7 @@ import { IsNumber, IsOptional, Max, Min } from 'class-validator';
 import { DIToken } from '../di-tokens';
 import { type IDbContext } from './db-context.interface';
 
-export class PaginationQueryInput {
+export class PaginationQueryInput<T = unknown> {
   @ApiProperty({
     description: 'Page number for pagination',
     required: false,
@@ -36,6 +36,9 @@ export class PaginationQueryInput {
   @Max(100, { message: 'Page size must be 100 or less' })
   @IsOptional()
   pageSize?: number = 50;
+
+  @IsOptional()
+  options?: Partial<T>;
 }
 
 export class PaginationQueryOutput<T> {

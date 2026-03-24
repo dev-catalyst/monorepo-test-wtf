@@ -8,5 +8,5 @@ export class AuditLogCreatedEvent extends Event<
   EventType,
   AuditLogCreatedPayload
 > {
-  readonly eventType = EventType.AUDIT_LOG_CREATED;
+  readonly eventType = EventType.AUDIT_LOG_REQUEST;
 }

@@ -17,7 +17,7 @@ export class AuditControllerKafka {
     private readonly _createAuditLogCommand: ICreateAuditLogCommand,
   ) {}
 
-  @EventPattern(EventType.AUDIT_LOG_CREATED)
+  @EventPattern(EventType.AUDIT_LOG_REQUEST)
   async handleAuditLogCreated(
     @MessageQueuePayload() payload: AuditLogCreatedPayload,
   ): Promise<void> {

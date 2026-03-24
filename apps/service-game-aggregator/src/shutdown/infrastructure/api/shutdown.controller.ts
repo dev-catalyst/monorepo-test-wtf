@@ -12,6 +12,9 @@ import {
 } from '@nestjs/common';
 import { ApiResponse } from '@nestjs/swagger';
 
+import { ActorType, AuditAction, ResourceType } from '@wtfstudios/common';
+
+import { Audit } from '../../../audit/infrastructure/decorators/audit.decorator';
 import { CommandToken, QueryToken } from '../../../common/di-tokens';
 import { AdminGuard } from '../../../common/infrastructure/guards/admin.guard';
 import {
@@ -62,6 +65,11 @@ export class ShutdownController {
   ) {}
 
   @Post()
+  @Audit({
+    action: AuditAction.SHUTDOWN_TRIGGERED,
+    resourceType: ResourceType.SHUTDOWN,
+    actorType: ActorType.ADMIN,
+  })
   @ApiResponse({
     status: 201,
     description: 'Shutdown initiated successfully',
@@ -80,6 +88,11 @@ export class ShutdownController {
   }
 
   @Put()
+  @Audit({
+    action: AuditAction.SHUTDOWN_LIFTED,
+    resourceType: ResourceType.SHUTDOWN,
+    actorType: ActorType.ADMIN,
+  })
   @ApiResponse({
     status: 200,
     description: 'Shutdown lifted successfully',
@@ -91,6 +104,11 @@ export class ShutdownController {
   }
 
   @Get('status')
+  @Audit({
+    action: AuditAction.SHUTDOWN_STATUS_VIEWED,
+    resourceType: ResourceType.SHUTDOWN,
+    actorType: ActorType.ADMIN,
+  })
   @ApiResponse({
     status: 200,
     description: 'Shutdown status',
@@ -102,6 +120,11 @@ export class ShutdownController {
   }
 
   @Get()
+  @Audit({
+    action: AuditAction.SHUTDOWN_LIST_VIEWED,
+    resourceType: ResourceType.SHUTDOWN,
+    actorType: ActorType.ADMIN,
+  })
   @ApiResponse({
     status: 200,
     description: 'List of active shutdowns',
@@ -111,6 +134,11 @@ export class ShutdownController {
   }
 
   @Get('history')
+  @Audit({
+    action: AuditAction.SHUTDOWN_HISTORY_VIEWED,
+    resourceType: ResourceType.SHUTDOWN,
+    actorType: ActorType.ADMIN,
+  })
   @ApiResponse({
     status: 200,
     description: 'Shutdown history',
@@ -122,6 +150,12 @@ export class ShutdownController {
   }
 
   @Get(':shutdownId/report')
+  @Audit({
+    action: AuditAction.SHUTDOWN_REPORT_VIEWED,
+    resourceType: ResourceType.SHUTDOWN,
+    actorType: ActorType.ADMIN,
+    extractResourceId: (req) => req.params['shutdownId'],
+  })
   @ApiResponse({
     status: 200,
     description: 'Shutdown audit report with affected transactions',

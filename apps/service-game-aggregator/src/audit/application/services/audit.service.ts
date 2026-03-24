@@ -72,6 +72,7 @@ export class AuditService implements IAuditService {
     });
 
     eventDispatcher.register(event);
+    eventDispatcher.dispatchEvents();
   }
 
   private sanitizeEntry(entry: AuditLogEntry): AuditLogEntry {

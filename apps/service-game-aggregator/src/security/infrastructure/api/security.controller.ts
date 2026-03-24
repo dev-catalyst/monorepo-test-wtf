@@ -9,11 +9,15 @@ import {
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import {
+  ActorType,
+  AuditAction,
   AuthFailureTrackerService,
   BlockRecord,
   FailureRecord,
+  ResourceType,
 } from '@wtfstudios/common';
 
+import { Audit } from '../../../audit/infrastructure/decorators/audit.decorator';
 import { ServiceToken } from '../../../common/di-tokens';
 import { AdminGuard } from '../../../common/infrastructure/guards/admin.guard';
 
@@ -27,6 +31,11 @@ export class SecurityController {
   ) {}
 
   @Get('blocked')
+  @Audit({
+    action: AuditAction.SECURITY_BLOCKED_LIST_VIEWED,
+    resourceType: ResourceType.SECURITY,
+    actorType: ActorType.ADMIN,
+  })
   @ApiOperation({ summary: 'List all currently blocked identifiers' })
   @ApiResponse({ status: 200 })
   async getBlockedIdentifiers(): Promise<
@@ -36,6 +45,12 @@ export class SecurityController {
   }
 
   @Post('unblock/:identifier')
+  @Audit({
+    action: AuditAction.SECURITY_IDENTIFIER_UNBLOCKED,
+    resourceType: ResourceType.SECURITY,
+    actorType: ActorType.ADMIN,
+    extractResourceId: (req) => req.params['identifier'],
+  })
   @ApiOperation({ summary: 'Manually unblock an identifier' })
   @ApiResponse({ status: 200 })
   async unblock(
@@ -46,6 +61,12 @@ export class SecurityController {
   }
 
   @Get('failures/:identifier')
+  @Audit({
+    action: AuditAction.SECURITY_FAILURE_HISTORY_VIEWED,
+    resourceType: ResourceType.SECURITY,
+    actorType: ActorType.ADMIN,
+    extractResourceId: (req) => req.params['identifier'],
+  })
   @ApiOperation({ summary: 'Get failure history for an identifier' })
   @ApiResponse({ status: 200 })
   async getFailureHistory(

@@ -10,6 +10,9 @@ import {
 } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
 
+import { ActorType, AuditAction, ResourceType } from '@wtfstudios/common';
+
+import { Audit } from '../../../audit/infrastructure/decorators/audit.decorator';
 import { CommandToken } from '../../../common/di-tokens';
 import { AdminGuard } from '../../../common/infrastructure/guards/admin.guard';
 import { MerchantGuard } from '../../../common/infrastructure/guards/merchant.guard';
@@ -31,6 +34,11 @@ export class GameSessionController {
 
   @UseGuards(MerchantGuard)
   @Post(':sessionId/invalidate')
+  @Audit({
+    action: AuditAction.SESSION_INVALIDATED,
+    resourceType: ResourceType.SESSION,
+    extractResourceId: (req) => req.params['sessionId'],
+  })
   @ApiResponse({
     status: 200,
     description: 'Session invalidated successfully',
@@ -60,6 +68,12 @@ export class GameSessionController {
 
   @UseGuards(AdminGuard)
   @Post('players/:playerId/invalidate')
+  @Audit({
+    action: AuditAction.SESSION_INVALIDATED,
+    resourceType: ResourceType.SESSION,
+    actorType: ActorType.ADMIN,
+    extractResourceId: (req) => req.params['playerId'],
+  })
   @ApiOperation({
     summary: 'Force close all sessions for a player',
     description:

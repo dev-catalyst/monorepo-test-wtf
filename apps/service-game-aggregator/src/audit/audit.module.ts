@@ -23,5 +23,6 @@ import { AuditControllerKafka } from './infrastructure/kafka/audit.controller.ka
       useClass: GetAuditLogsQuery,
     },
   ],
+  exports: [ServiceToken.AUDIT_SERVICE],
 })
 export class AuditModule {}

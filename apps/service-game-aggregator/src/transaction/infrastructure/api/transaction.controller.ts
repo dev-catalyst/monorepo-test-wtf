@@ -9,6 +9,9 @@ import {
 } from '@nestjs/common';
 import { ApiParam, ApiResponse } from '@nestjs/swagger';
 
+import { AuditAction, ResourceType } from '@wtfstudios/common';
+
+import { Audit } from '../../../audit/infrastructure/decorators/audit.decorator';
 import { CommandToken } from '../../../common/di-tokens';
 import { ShutdownGuard } from '../../../common/infrastructure/guards/shutdown.guard';
 import {
@@ -26,6 +29,10 @@ export class TransactionController {
   ) {}
 
   @Post(':client')
+  @Audit({
+    action: AuditAction.TRANSACTION_CREATED,
+    resourceType: ResourceType.TRANSACTION,
+  })
   @ApiParam({
     name: 'client',
     description: 'Game client name',

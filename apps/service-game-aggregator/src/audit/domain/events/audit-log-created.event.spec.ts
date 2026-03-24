@@ -20,7 +20,7 @@ describe('AuditLogCreatedEvent', () => {
       status: AuditStatus.SUCCESS,
     });
 
-    expect(event.eventType).toBe(EventType.AUDIT_LOG_CREATED);
+    expect(event.eventType).toBe(EventType.AUDIT_LOG_REQUEST);
   });
 
   it('stores eventId and payload', () => {

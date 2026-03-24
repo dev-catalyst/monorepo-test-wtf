@@ -12,7 +12,6 @@ import {
   SwaggerService,
 } from '@wtfstudios/common';
 
-import { AuditModule } from './audit/audit.module';
 import { CommonModule } from './common/common.module';
 import { AdminGuard } from './common/infrastructure/guards/admin.guard';
 import { MerchantGuard } from './common/infrastructure/guards/merchant.guard';
@@ -35,7 +34,6 @@ import { TransactionModule } from './transaction/transaction.module';
     TransactionModule,
     ShutdownModule,
     SecurityModule,
-    AuditModule,
   ],
   providers: [
     EventHandlerService,

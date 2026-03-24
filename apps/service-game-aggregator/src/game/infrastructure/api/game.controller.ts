@@ -10,6 +10,9 @@ import {
 } from '@nestjs/common';
 import { ApiResponse } from '@nestjs/swagger';
 
+import { AuditAction, ResourceType } from '@wtfstudios/common';
+
+import { Audit } from '../../../audit/infrastructure/decorators/audit.decorator';
 import { CommandToken, QueryToken } from '../../../common/di-tokens';
 import { MerchantGuard } from '../../../common/infrastructure/guards/merchant.guard';
 import { ShutdownGuard } from '../../../common/infrastructure/guards/shutdown.guard';
@@ -42,6 +45,10 @@ export class GameController {
 
   @UseGuards(MerchantGuard)
   @Get()
+  @Audit({
+    action: AuditAction.GAME_LIST_VIEWED,
+    resourceType: ResourceType.GAME,
+  })
   @ApiResponse({
     status: 200,
     description: 'List of games',
@@ -55,6 +62,10 @@ export class GameController {
 
   @UseGuards(MerchantGuard, ShutdownGuard)
   @Post('init')
+  @Audit({
+    action: AuditAction.SESSION_CREATED,
+    resourceType: ResourceType.SESSION,
+  })
   @ApiResponse({
     status: 200,
     description: 'URL to access the initialized game',
@@ -72,6 +83,11 @@ export class GameController {
 
   @UseGuards(MerchantGuard)
   @Get('sessions/:sessionId/activities')
+  @Audit({
+    action: AuditAction.GAME_SESSION_ACTIVITIES_VIEWED,
+    resourceType: ResourceType.SESSION,
+    extractResourceId: (req) => req.params['sessionId'],
+  })
   @ApiResponse({
     status: 200,
     description: 'Session activities audit trail',

@@ -1,6 +1,11 @@
 import { ConsoleLogger, Global, Module } from '@nestjs/common';
 import { ConfigModule as NestConfigModule } from '@nestjs/config';
-import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
+import {
+  APP_FILTER,
+  APP_INTERCEPTOR,
+  ModuleRef,
+  Reflector,
+} from '@nestjs/core';
 import { TerminusModule } from '@nestjs/terminus';
 import { ClsModule } from 'nestjs-cls';
 
@@ -16,6 +21,13 @@ import {
   SecurityService,
 } from '@wtfstudios/common';
 
+import { AuditModule } from '../audit/audit.module';
+import { AuditLogCreatedEvent } from '../audit/domain/events/audit-log-created.event';
+import {
+  AUDIT_EVENT_CLASS,
+  AUDIT_SERVICE_NAME,
+  AuditInterceptor,
+} from '../audit/infrastructure/interceptors/audit.interceptor';
 import { EventDispatcher } from './application/event/event.dispatcher';
 import { DIToken, ServiceToken } from './di-tokens';
 import { HealthController } from './infrastructure/api/health.controller';
@@ -62,6 +74,7 @@ import { RedisModule } from './infrastructure/redis/redis.module';
       appName: 'service-game-aggregator',
       path: 'metrics',
     }),
+    AuditModule,
   ],
   controllers: [HealthController],
   providers: [
@@ -84,6 +97,27 @@ import { RedisModule } from './infrastructure/redis/redis.module';
     {
       provide: APP_INTERCEPTOR,
       useClass: MetricsInterceptor,
+    },
+    {
+      provide: AUDIT_SERVICE_NAME,
+      useValue: 'service-game-aggregator',
+    },
+    {
+      provide: AUDIT_EVENT_CLASS,
+      useValue: AuditLogCreatedEvent,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useFactory: (...args: ConstructorParameters<typeof AuditInterceptor>) => {
+        return new AuditInterceptor(...args);
+      },
+      inject: [
+        Reflector,
+        ModuleRef,
+        ServiceToken.AUDIT_SERVICE,
+        AUDIT_SERVICE_NAME,
+        AUDIT_EVENT_CLASS,
+      ],
     },
     {
       provide: APP_FILTER,

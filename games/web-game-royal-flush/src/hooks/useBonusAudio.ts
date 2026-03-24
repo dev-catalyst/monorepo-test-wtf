@@ -3,6 +3,11 @@ import { useCallback, useRef } from 'react';
 import { SOUNDS } from '@/lib/constants';
 import { FlushBonusType } from '@/store/useRoyalFlushStore';
 
+/** Type guard to check if an audio element is currently playing */
+function isPlaying(audio: HTMLAudioElement | null): audio is HTMLAudioElement {
+  return !!audio && !audio.paused && !audio.ended;
+}
+
 export function useBonusAudio() {
   const pooAudioRef = useRef<HTMLAudioElement | null>(null);
   const peeAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -10,6 +15,9 @@ export function useBonusAudio() {
   const phoneMusicRef = useRef<HTMLAudioElement | null>(null);
   const plungerAudioRef = useRef<HTMLAudioElement | null>(null);
   const winAudioRef = useRef<HTMLAudioElement | null>(null);
+
+  // Tracks which bonus audio elements were playing before a visibility pause
+  const playingBeforePauseRef = useRef<Set<HTMLAudioElement>>(new Set());
 
   const initWinAudio = () => {
     if (!winAudioRef.current) {
@@ -101,9 +109,41 @@ export function useBonusAudio() {
     winAudioRef.current.play();
   }, []);
 
+  // Pause all currently playing bonus audio sounds (without resetting currentTime)
+  const pauseAllBonusSounds = useCallback(() => {
+    const allRefs = [
+      pooAudioRef,
+      peeAudioRef,
+      phoneRingRef,
+      phoneMusicRef,
+      plungerAudioRef,
+      winAudioRef,
+    ];
+
+    playingBeforePauseRef.current.clear();
+
+    for (const ref of allRefs) {
+      const audio = ref.current;
+      if (isPlaying(audio)) {
+        playingBeforePauseRef.current.add(audio);
+        audio.pause();
+      }
+    }
+  }, []);
+
+  // Resume only the bonus audio that was playing before the last pause
+  const resumeBonusSounds = useCallback(() => {
+    for (const audio of playingBeforePauseRef.current) {
+      audio.play();
+    }
+    playingBeforePauseRef.current.clear();
+  }, []);
+
   return {
     playBonusSound,
     stopBonusSound,
     playWinSound,
+    pauseAllBonusSounds,
+    resumeBonusSounds,
   };
 }

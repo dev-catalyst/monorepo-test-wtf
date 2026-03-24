@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAssets } from '@/context/AssetContext';
 import { PixiRendererProvider } from '@/context/PixiRendererContext';
 import { useBonusAudio } from '@/hooks/useBonusAudio';
+import { usePageVisibility } from '@/hooks/usePageVisibility';
 import {
   selectActiveBonusRound,
   selectActiveFlushRounds,
@@ -28,11 +29,34 @@ export function FlushGame() {
 
   const backgroundMusicRef = useRef(sounds.backgroundMusic);
 
-  const { playBonusSound, stopBonusSound, playWinSound } = useBonusAudio();
+  const {
+    playBonusSound,
+    stopBonusSound,
+    playWinSound,
+    pauseAllBonusSounds,
+    resumeBonusSounds,
+  } = useBonusAudio();
+
+  const bgMusicWasPlayingRef = useRef(false);
 
   useEffect(() => {
     backgroundMusicRef.current = sounds.backgroundMusic;
   }, [sounds.backgroundMusic]);
+
+  usePageVisibility({
+    onHidden: useCallback(() => {
+      const bgMusic = backgroundMusicRef.current;
+      bgMusicWasPlayingRef.current = !!bgMusic && !bgMusic.paused;
+      bgMusic?.pause();
+      pauseAllBonusSounds();
+    }, [pauseAllBonusSounds]),
+    onVisible: useCallback(() => {
+      if (bgMusicWasPlayingRef.current) {
+        backgroundMusicRef.current?.play();
+      }
+      resumeBonusSounds();
+    }, [resumeBonusSounds]),
+  });
 
   /** All active rounds */
   const canBet = useFlushStore(selectCanPlaceBet);

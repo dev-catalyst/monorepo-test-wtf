@@ -26,7 +26,6 @@ export default function RiskSelector({
         cursor: disabled ? 'not-allowed' : 'pointer',
       }}
     >
-      <div className={styles.headingWrapper}>Risk Level</div>
       <button
         onClick={handleCycleRisk}
         disabled={disabled}
@@ -46,16 +45,18 @@ export default function RiskSelector({
             customClass={styles.svgArrowCustomClass}
           />
 
-          {/* Risk Text */}
-          <div
-            className={styles.riskText}
-            style={{ color: COLORS[currentRisk] }}
-          >
-            {currentRisk === 'low'
-              ? 'LOW'
-              : currentRisk === 'medium'
-                ? 'MED'
-                : 'HIGH'}
+          <div className={styles.btnTextRow}>
+            <div className={styles.riskTopText}>Risk</div>
+            <div
+              className={styles.riskText}
+              style={{ color: COLORS[currentRisk] }}
+            >
+              {currentRisk === 'low'
+                ? 'LOW'
+                : currentRisk === 'medium'
+                  ? 'MED'
+                  : 'HIGH'}
+            </div>
           </div>
 
           {/* Right Arrow */}

@@ -103,35 +103,125 @@
   text-align: center;
 }
 
-.buttonGroup {
+.riskSelectorWrapper {
   display: flex;
-  gap: 0.75rem;
+  justify-content: center;
+  align-items: center;
 }
 
-.riskButton {
-  flex: 1;
-  padding: 0.75rem 1rem;
-  border-radius: 0.5rem;
-  border: 2px solid rgba(0, 0, 0, 0.5);
-  background: rgba(0, 0, 0, 0.5);
-  font-weight: 600;
-  font-size: 0.875rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #ccc;
+.riskLevelButton {
+  overflow: hidden;
+  position: relative;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  padding: 0.5rem 6px;
+  border-radius: 10px;
+  width: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  min-width: 100px;
   transition: all 0.2s;
 }
 
-.riskButtonActive {
-  color: rgb(156 163 175 / 1); /* #9ca3af */
-  border-color: rgb(120 120 120 / 1) /* #787878 */;
+.riskLevelButtonContainer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
-.betAmountGroup {
+.svgArrow {
+  width: 1.25rem;
+  height: 1.25rem;
+  animation: smallBounce 2s ease-in-out infinite;
+}
+
+.btnTextRow {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.riskTopText {
+  color: #fff;
+  text-align: center;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 120%;
+}
+
+.riskText {
+  font-weight: 600;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: white;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@media (min-width: 767px) {
+  .riskLevelButton {
+    min-width: 120px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .svgArrow {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .riskText {
+    font-size: 1rem;
+    line-height: 100%;
+  }
+}
+
+.betAmountContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.betAmountDisplay {
+  color: #fff;
+  text-align: left;
+  min-width: 180px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 1px;
+  height: 48px;
+  padding: 12px 0 12px 24px;
+  border-radius: 40px;
+  border: 2px solid #787878;
+  background: #000;
+  position: relative;
+}
+
+.betAmountDisplay .label {
+  margin-bottom: 0;
+  color: #a5a5a5;
+}
+
+.betAmountText {
+  color: #fff;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.4);
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 120%;
+}
+
+.betAmountControls {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1.25rem;
+  gap: 1rem;
 }
 
 .adjustButton {
@@ -143,8 +233,9 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.5);
+  background: transparent;
   color: #fff;
+  fill: #fff;
   transition: all 0.2s;
   border: 2px solid #fff;
 }
@@ -152,38 +243,46 @@
 .adjustButton:hover {
   border-color: #00ff00;
   color: #00ff00;
+  fill: #00ff00;
 }
 
-.betInputWrapper {
-  position: relative;
-  min-width: 137px;
+.adjustButton:active {
+  transform: scale(0.95);
 }
 
-.dollarSign {
+.maxButton {
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  justify-content: center;
+  align-items: center;
+  transition: all 0.2s;
+  display: flex;
   position: absolute;
-  left: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 1rem;
-  font-weight: 600;
-  color: #fff;
-}
-
-.betInput {
-  width: 100%;
-  background: #000;
-  border: 2px solid #787878;
-  border-radius: 6px;
-  padding: 0.75rem 0.875rem 0.75rem 1.875rem;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  margin: auto;
+  width: 62px;
+  height: 48px;
+  padding: 6px 10px;
+  border-radius: 24px;
+  border: 2px solid #fff;
+  background: rgba(0, 0, 0, 0.5);
   text-align: center;
-  font-size: 1rem;
+  font-size: 11px;
+  font-style: normal;
   font-weight: 600;
-  color: #fff;
-  outline: none;
+  line-height: 100%;
 }
 
-.betInput:focus {
+.maxButton:hover {
   border-color: #00ff00;
+  color: #00ff00;
+}
+
+.maxButton:active {
+  transform: scale(0.95);
 }
 
 .rangeWrapper {
@@ -255,6 +354,37 @@
   text-align: center;
 }
 
+.maxPlaysButton {
+  display: flex;
+  padding: 8px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+  border-radius: 4px;
+  background: #303030;
+  transition: all 0.2s;
+}
+
+.maxPlaysButton:hover {
+  background: #00ff00;
+}
+
+.maxPlaysButton svg {
+  width: 24px;
+  height: 24px;
+  fill: #d2d2d2;
+  transition: all 0.2s;
+}
+
+.maxPlaysButton:hover svg {
+  fill: #000;
+}
+
+.maxPlaysButton svg path {
+  fill: inherit;
+}
+
 .startButton {
   width: 100%;
   background: #00ff00;
@@ -263,6 +393,7 @@
   font-size: 1rem;
   padding: 1rem 1.5rem;
   border-radius: 8px;
+  text-transform: uppercase;
   box-shadow: 0 0 30px rgba(0, 255, 0, 0.5);
   transition: all 0.2s;
 }
@@ -281,5 +412,21 @@
   }
   to {
     opacity: 1;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes smallBounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
   }
 }

@@ -36,8 +36,6 @@ export default function AutoplaySettings({
   const stopAutoplay = useFlushStore((s) => s.stopAutoplay);
   const balance = useGameStore((s) => s.balance); // ! TO FIX - check balance logic
 
-  const [inputValue, setInputValue] = useState(betAmount.toString());
-
   const [numberOfPlays, setNumberOfPlays] = useState(100);
 
   if (!isOpen) return null;
@@ -50,13 +48,16 @@ export default function AutoplaySettings({
   };
 
   const incrementBet = () => {
-    const newAmount = Math.min(
-      betAmount + GAME_SETTINGS.BET_INCREMENT,
-      Math.min(balance ?? 0, GAME_SETTINGS.MAX_BET),
-    );
+    // Guard against null/undefined balance
+    if (balance == null) return;
 
-    setInputValue(newAmount.toString());
-    setBetAmount(newAmount);
+    const newAmount = Math.min(
+      balance,
+      GAME_SETTINGS.MAX_BET,
+      betAmount + GAME_SETTINGS.BET_INCREMENT,
+    );
+    // Ensure we don't go below minimum
+    setBetAmount(Math.max(GAME_SETTINGS.MIN_BET, newAmount));
   };
 
   const decrementBet = () => {
@@ -65,8 +66,16 @@ export default function AutoplaySettings({
       GAME_SETTINGS.MIN_BET,
     );
 
-    setInputValue(newAmount.toString());
     setBetAmount(newAmount);
+  };
+
+  const setMaxBet = () => {
+    // Guard against null/undefined balance
+    if (balance == null) return;
+
+    const maxBet = Math.min(balance, GAME_SETTINGS.MAX_BET);
+    // Ensure we don't go below minimum
+    setBetAmount(Math.max(GAME_SETTINGS.MIN_BET, maxBet));
   };
 
   return (
@@ -96,81 +105,77 @@ export default function AutoplaySettings({
 
           {/* Risk Level */}
           <div className={styles.section}>
-            <label className={styles.label}>Risk Level</label>
-            <div className={styles.buttonGroup}>
-              {RISK_LEVELS.map((level) => (
-                <button
-                  key={level}
-                  onClick={() => setRisk(level)}
-                  className={`${styles.riskButton} ${
-                    risk === level ? styles.riskButtonActive : ''
-                  }`}
-                  style={{
-                    ...(risk === level && {
-                      color: COLORS[level],
-                      borderColor: COLORS[level],
-                      boxShadow: `0 0 20px ${COLORS[level]}80`,
-                    }),
-                  }}
-                >
-                  {level === 'medium'
-                    ? 'Med'
-                    : level.charAt(0).toUpperCase() + level.slice(1)}
-                </button>
-              ))}
+            <div className={styles.riskSelectorWrapper}>
+              <button
+                onClick={() => {
+                  const currentIndex = RISK_LEVELS.indexOf(risk);
+                  const nextIndex = (currentIndex + 1) % RISK_LEVELS.length;
+                  setRisk(RISK_LEVELS[nextIndex]);
+                }}
+                className={styles.riskLevelButton}
+                style={{
+                  border: `2px solid ${COLORS[risk]}`,
+                }}
+              >
+                <div className={styles.riskLevelButtonContainer}>
+                  {/* Left Arrow */}
+                  <SVGIcon
+                    name="leftArrow"
+                    style={{
+                      color: COLORS[risk],
+                      fill: COLORS[risk],
+                    }}
+                    customClass={styles.svgArrow}
+                  />
+
+                  <div className={styles.btnTextRow}>
+                    <div className={styles.riskTopText}>Risk</div>
+                    <div
+                      className={styles.riskText}
+                      style={{ color: COLORS[risk] }}
+                    >
+                      {risk === 'low'
+                        ? 'LOW'
+                        : risk === 'medium'
+                          ? 'MED'
+                          : 'HIGH'}
+                    </div>
+                  </div>
+
+                  {/* Right Arrow */}
+                  <SVGIcon
+                    name="rightArrow"
+                    style={{
+                      color: COLORS[risk],
+                      fill: COLORS[risk],
+                    }}
+                    customClass={styles.svgArrow}
+                  />
+                </div>
+              </button>
             </div>
           </div>
 
           {/* Bet Amount */}
           <div className={styles.section}>
-            <label className={styles.label}>Bet Amount</label>
-            <div className={styles.betAmountGroup}>
-              <button onClick={decrementBet} className={styles.adjustButton}>
-                <SVGIcon name="minsIcon" />
-              </button>
-              <div className={styles.betInputWrapper}>
-                <span className={styles.dollarSign}>$</span>
-                <input
-                  type="text"
-                  inputMode="decimal"
-                  value={inputValue}
-                  onChange={(e) => {
-                    const value = e.target.value;
-                    // Allow empty, numbers, and decimal point
-                    if (value === '' || /^\d*\.?\d*$/.test(value)) {
-                      setInputValue(value);
-                      const numValue = parseFloat(value);
-                      if (!isNaN(numValue) && numValue > 0) {
-                        setBetAmount(
-                          Math.min(
-                            numValue,
-                            Math.min(balance ?? 0, GAME_SETTINGS.MAX_BET),
-                          ),
-                        );
-                      }
-                    }
-                  }}
-                  onBlur={() => {
-                    const numValue = parseFloat(inputValue);
-                    if (isNaN(numValue) || numValue < GAME_SETTINGS.MIN_BET) {
-                      setBetAmount(GAME_SETTINGS.MIN_BET);
-                      setInputValue(GAME_SETTINGS.MIN_BET.toString());
-                    } else {
-                      const finalAmount = Math.min(
-                        numValue,
-                        Math.min(balance ?? 0, GAME_SETTINGS.MAX_BET),
-                      );
-                      setBetAmount(finalAmount);
-                      setInputValue(finalAmount.toString());
-                    }
-                  }}
-                  onFocus={(e) => e.target.select()}
-                  className={styles.betInput}
-                />
+            <div className={styles.betAmountContainer}>
+              <div className={styles.betAmountControls}>
+                <button onClick={decrementBet} className={styles.adjustButton}>
+                  <SVGIcon name="minsIcon" />
+                </button>
+                <div className={styles.betAmountDisplay}>
+                  <label className={styles.label}>Bet Amount</label>
+                  <span className={styles.betAmountText}>
+                    ${betAmount.toFixed(2)}
+                  </span>
+                  <button onClick={setMaxBet} className={styles.maxButton}>
+                    MAX
+                  </button>
+                </div>
+                <button onClick={incrementBet} className={styles.adjustButton}>
+                  <SVGIcon name="plusIcon" />
+                </button>
               </div>
-              <button onClick={incrementBet} className={styles.adjustButton}>
-                <SVGIcon name="plusIcon" />
-              </button>
             </div>
           </div>
 
@@ -194,6 +199,13 @@ export default function AutoplaySettings({
               />
               <div className={styles.rangeValueWrapper}>
                 <span className={styles.rangeValue}>{numberOfPlays}</span>
+                <button
+                  className={styles.maxPlaysButton}
+                  onClick={() => setNumberOfPlays(100)}
+                  aria-label="Set number of plays to maximum"
+                >
+                  <SVGIcon name="infiniteIcon" />
+                </button>
               </div>
             </div>
           </div>

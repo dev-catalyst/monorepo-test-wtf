@@ -9,15 +9,6 @@
   opacity: 0.2;
 }
 
-.headingWrapper {
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-align: center;
-  color: #ffffff;
-  text-transform: uppercase;
-  font-size: 10px;
-}
-
 .riskLevelButtonWrapper {
   overflow: hidden;
   position: relative;
@@ -41,20 +32,34 @@
   animation: smallBounce 2s ease-in-out infinite;
 }
 
-.riskText {
+.btnTextRow {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.riskTopText {
+  color: #fff;
+  text-align: center;
+  font-size: 10px;
+  font-style: normal;
   font-weight: 600;
-  font-size: 14px;
+  line-height: 120%;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: white;
+}
+
+.riskText {
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 100%;
+  text-transform: uppercase;
+  color: #fff;
   animation: pulse 2s ease-in-out infinite;
 }
 
 @media (min-width: 767px) {
-  .headingWrapper {
-    text-align: left;
-  }
-
   .riskLevelButtonWrapper {
     min-width: 100px;
     padding-top: 12px;
@@ -64,13 +69,8 @@
   }
 
   .svgArrowCustomClass {
-    width: 1.5rem /* 24px */;
-    height: 1.5rem /* 24px */;
-  }
-
-  .riskText {
-    font-size: 1rem /* 16px */;
-    line-height: 1.5rem /* 24px */;
+    width: 1.5rem;
+    height: 1.5rem;
   }
 }
 

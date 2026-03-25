@@ -1,14 +1,18 @@
+import {
+  adminHeaders,
+  cleanupTestApiKeys,
+  seedTestApiKey,
+} from '../support/helpers/api-key-seed';
 import { API } from '../support/helpers/axios';
 import { prisma } from '../support/helpers/prisma';
 
-const ADMIN_API_KEY = process.env.ADMIN_API_KEY ?? 'admin-api-key';
-
-function adminHeaders() {
-  return { 'x-admin-api-key': ADMIN_API_KEY };
-}
-
 describe('[GET /admin/audit] AuditLogs', () => {
+  beforeAll(async () => {
+    await seedTestApiKey();
+  });
+
   afterAll(async () => {
+    await cleanupTestApiKeys();
     await prisma.$disconnect();
   });
 

@@ -1,15 +1,14 @@
 import { Game, GameSession, Merchant } from '@wtfstudios/db-client-aggregator';
 
+import {
+  adminHeaders,
+  cleanupTestApiKeys,
+  seedTestApiKey,
+} from '../support/helpers/api-key-seed';
 import { API } from '../support/helpers/axios';
 import { fakeMerchantHelper } from '../support/helpers/fake-merchant-helper';
 import { getMerchantHeaders } from '../support/helpers/merchant-authentication';
 import { prisma } from '../support/helpers/prisma';
-
-const ADMIN_API_KEY = process.env.ADMIN_API_KEY ?? 'admin-api-key';
-
-function adminHeaders() {
-  return { 'x-admin-api-key': ADMIN_API_KEY };
-}
 
 let merchant: Merchant;
 let testGame: Game;
@@ -44,6 +43,7 @@ describe('[POST /game-sessions/players/:playerId/invalidate] CloseAllPlayerSessi
   }
 
   beforeAll(async () => {
+    await seedTestApiKey();
     merchant = (await prisma.merchant.findFirst({
       where: { name: 'E2E Merchant' },
     })) as Merchant;
@@ -60,6 +60,7 @@ describe('[POST /game-sessions/players/:playerId/invalidate] CloseAllPlayerSessi
     await prisma.gameSession.deleteMany({
       where: { player_id: { contains: 'player-close' } },
     });
+    await cleanupTestApiKeys();
     await prisma.$disconnect();
   });
 
@@ -82,7 +83,7 @@ describe('[POST /game-sessions/players/:playerId/invalidate] CloseAllPlayerSessi
         await API.post(
           `/game-sessions/players/${playerId}/invalidate?merchant_id=${merchant.id}`,
           {},
-          { headers: { 'x-admin-api-key': 'wrong-key' } },
+          { headers: { 'x-api-key': 'wrong-key' } },
         );
         fail('Expected 401');
       } catch (error: any) {

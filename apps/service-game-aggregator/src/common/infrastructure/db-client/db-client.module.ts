@@ -1,5 +1,6 @@
 import { Global, Module } from '@nestjs/common';
 
+import { ApiKeyRepository } from '../../../api-key/infrastructure/persistence/api-key.repository';
 import { AuditLogRepository } from '../../../audit/infrastructure/persistence/audit-log.repository';
 import { GameSessionActivityRepository } from '../../../game/infrastructure/persistence/game-session-activity.repository';
 import { GameSessionRepository } from '../../../game/infrastructure/persistence/game-session.repository';
@@ -65,6 +66,10 @@ import { TransactionContext } from './transaction-context';
       provide: DbContextToken.AUDIT_LOG_REPOSITORY,
       useClass: AuditLogRepository,
     },
+    {
+      provide: DbContextToken.API_KEY_REPOSITORY,
+      useClass: ApiKeyRepository,
+    },
   ],
   exports: [
     DatabaseClient,
@@ -72,6 +77,10 @@ import { TransactionContext } from './transaction-context';
     {
       provide: DIToken.DB_CONTEXT,
       useClass: DbContext,
+    },
+    {
+      provide: DbContextToken.API_KEY_REPOSITORY,
+      useClass: ApiKeyRepository,
     },
   ],
 })

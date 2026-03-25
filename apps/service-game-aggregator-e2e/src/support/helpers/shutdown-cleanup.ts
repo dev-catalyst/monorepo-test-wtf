@@ -1,10 +1,5 @@
+import { adminHeaders } from './api-key-seed';
 import { API } from './axios';
-
-const ADMIN_API_KEY = process.env.ADMIN_API_KEY ?? 'admin-api-key';
-
-function adminHeaders() {
-  return { 'x-admin-api-key': ADMIN_API_KEY };
-}
 
 /**
  * Lifts all active shutdowns via the API, which triggers Kafka events

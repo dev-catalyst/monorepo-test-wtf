@@ -1,21 +1,21 @@
 import { IntegrationErrorCode } from '@wtfstudios/common';
 import { Game, Merchant } from '@wtfstudios/db-client-aggregator';
 
+import {
+  adminHeaders,
+  cleanupTestApiKeys,
+  seedTestApiKey,
+} from '../support/helpers/api-key-seed';
 import { API } from '../support/helpers/axios';
 import { getMerchantHeaders } from '../support/helpers/merchant-authentication';
 import { prisma } from '../support/helpers/prisma';
-
-const ADMIN_API_KEY = process.env.ADMIN_API_KEY ?? 'admin-api-key';
-
-function adminHeaders() {
-  return { 'x-admin-api-key': ADMIN_API_KEY };
-}
 
 describe('[/merchant-games/*]', () => {
   let merchant: Merchant;
   let testGame: Game;
 
   beforeAll(async () => {
+    await seedTestApiKey();
     merchant = (await prisma.merchant.findFirst({
       where: { name: 'E2E Merchant' },
     })) as Merchant;
@@ -260,6 +260,7 @@ describe('[/merchant-games/*]', () => {
       },
     });
 
+    await cleanupTestApiKeys();
     await prisma.$disconnect();
   });
 });

@@ -12,6 +12,7 @@ import {
   SwaggerService,
 } from '@wtfstudios/common';
 
+import { ApiKeyModule } from './api-key/api-key.module';
 import { CommonModule } from './common/common.module';
 import { AdminGuard } from './common/infrastructure/guards/admin.guard';
 import { MerchantGuard } from './common/infrastructure/guards/merchant.guard';
@@ -27,6 +28,7 @@ import { TransactionModule } from './transaction/transaction.module';
   imports: [
     SentryModule.forRoot(),
     HttpModule,
+    ApiKeyModule,
     CommonModule,
     GameModule,
     MerchantModule,

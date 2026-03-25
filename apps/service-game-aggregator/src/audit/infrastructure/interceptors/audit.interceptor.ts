@@ -99,12 +99,16 @@ export class AuditInterceptor implements NestInterceptor {
       const merchant = (request as unknown as Record<string, unknown>)[
         'merchant'
       ] as { id?: string } | undefined;
+      const apiKeyIdentity = (request as unknown as Record<string, unknown>)[
+        'apiKey'
+      ] as { id?: string; name?: string } | undefined;
       const durationMs = Date.now() - startTime;
 
-      const actorType = config.actorType ?? this.resolveActorType(merchant);
+      const actorType =
+        config.actorType ?? this.resolveActorType(merchant, apiKeyIdentity);
       const actorId = config.extractActorId
         ? config.extractActorId(request)
-        : (merchant?.id ?? 'system');
+        : (apiKeyIdentity?.id ?? merchant?.id ?? 'system');
 
       const resourceId = config.extractResourceId
         ? config.extractResourceId(request, response)
@@ -138,7 +142,11 @@ export class AuditInterceptor implements NestInterceptor {
     }
   }
 
-  private resolveActorType(merchant: { id?: string } | undefined): ActorType {
+  private resolveActorType(
+    merchant: { id?: string } | undefined,
+    apiKeyIdentity: { id?: string } | undefined,
+  ): ActorType {
+    if (apiKeyIdentity) return ActorType.ADMIN;
     return merchant ? ActorType.MERCHANT : ActorType.SYSTEM;
   }
 }

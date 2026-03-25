@@ -1,15 +1,15 @@
 import { Merchant } from '@wtfstudios/db-client-aggregator';
 
+import {
+  adminHeaders,
+  cleanupTestApiKeys,
+  seedTestApiKey,
+} from '../support/helpers/api-key-seed';
 import { API } from '../support/helpers/axios';
 import { getMerchantHeaders } from '../support/helpers/merchant-authentication';
 import { prisma } from '../support/helpers/prisma';
 
-const ADMIN_API_KEY = process.env.ADMIN_API_KEY ?? 'admin-api-key';
 const AUTH_MAX_FAILURES = 5;
-
-function adminHeaders() {
-  return { 'x-admin-api-key': ADMIN_API_KEY };
-}
 
 describe('[Admin Security] Blocking and Unblocking', () => {
   let merchant: Merchant;
@@ -18,6 +18,7 @@ describe('[Admin Security] Blocking and Unblocking', () => {
   let blockedIdentifier: string;
 
   beforeAll(async () => {
+    await seedTestApiKey();
     merchant = (await prisma.merchant.findFirst({
       where: { name: 'E2E Merchant' },
     })) as Merchant;
@@ -36,6 +37,7 @@ describe('[Admin Security] Blocking and Unblocking', () => {
         // Ignore
       }
     }
+    await cleanupTestApiKeys();
     await prisma.$disconnect();
   });
 

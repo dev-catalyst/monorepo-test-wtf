@@ -2,17 +2,16 @@ import { randomUUID } from 'node:crypto';
 
 import { Game, GameSession, Merchant } from '@wtfstudios/db-client-aggregator';
 
+import {
+  adminHeaders,
+  cleanupTestApiKeys,
+  seedTestApiKey,
+} from '../support/helpers/api-key-seed';
 import { API } from '../support/helpers/axios';
 import { fakeMerchantHelper } from '../support/helpers/fake-merchant-helper';
 import { getMerchantHeaders } from '../support/helpers/merchant-authentication';
 import { prisma } from '../support/helpers/prisma';
 import { liftAllActiveShutdownsViaApi } from '../support/helpers/shutdown-cleanup';
-
-const ADMIN_API_KEY = process.env.ADMIN_API_KEY ?? 'admin-api-key';
-
-function adminHeaders() {
-  return { 'x-admin-api-key': ADMIN_API_KEY };
-}
 
 let merchant: Merchant;
 let testGame: Game;
@@ -49,6 +48,7 @@ describe('[ShutdownGuard] BET blocking during shutdowns', () => {
   const sessionExtId = `session-guard-${timestamp}`;
 
   beforeAll(async () => {
+    await seedTestApiKey();
     await liftAllActiveShutdownsViaApi();
 
     merchant = (await prisma.merchant.findFirst({
@@ -116,6 +116,7 @@ describe('[ShutdownGuard] BET blocking during shutdowns', () => {
       where: { player_id: { contains: 'player-guard' } },
     });
 
+    await cleanupTestApiKeys();
     await prisma.$disconnect();
   });
 

@@ -1,14 +1,13 @@
 import { randomUUID } from 'node:crypto';
 
+import {
+  adminHeaders,
+  cleanupTestApiKeys,
+  seedTestApiKey,
+} from '../support/helpers/api-key-seed';
 import { API } from '../support/helpers/axios';
 import { prisma } from '../support/helpers/prisma';
 import { liftAllActiveShutdownsViaApi } from '../support/helpers/shutdown-cleanup';
-
-const ADMIN_API_KEY = process.env.ADMIN_API_KEY ?? 'admin-api-key';
-
-function adminHeaders() {
-  return { 'x-admin-api-key': ADMIN_API_KEY };
-}
 
 const createdShutdownIds: string[] = [];
 
@@ -32,6 +31,7 @@ async function deactivateAllShutdowns() {
 
 describe('[POST /shutdowns] TriggerShutdown', () => {
   beforeAll(async () => {
+    await seedTestApiKey();
     await deactivateAllShutdowns();
   });
 
@@ -41,6 +41,7 @@ describe('[POST /shutdowns] TriggerShutdown', () => {
 
   afterAll(async () => {
     await cleanupCreated();
+    await cleanupTestApiKeys();
     await prisma.$disconnect();
   });
 
@@ -67,7 +68,7 @@ describe('[POST /shutdowns] TriggerShutdown', () => {
             level: 'SYSTEM',
             reason: 'Test shutdown with bad auth',
           },
-          { headers: { 'x-admin-api-key': 'wrong-key' } },
+          { headers: { 'x-api-key': 'wrong-key' } },
         );
         fail('Expected 401');
       } catch (error: any) {

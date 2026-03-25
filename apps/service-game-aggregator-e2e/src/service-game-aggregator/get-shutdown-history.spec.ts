@@ -1,12 +1,11 @@
+import {
+  adminHeaders,
+  cleanupTestApiKeys,
+  seedTestApiKey,
+} from '../support/helpers/api-key-seed';
 import { API } from '../support/helpers/axios';
 import { prisma } from '../support/helpers/prisma';
 import { liftAllActiveShutdownsViaApi } from '../support/helpers/shutdown-cleanup';
-
-const ADMIN_API_KEY = process.env.ADMIN_API_KEY ?? 'admin-api-key';
-
-function adminHeaders() {
-  return { 'x-admin-api-key': ADMIN_API_KEY };
-}
 
 const createdShutdownIds: string[] = [];
 
@@ -36,6 +35,7 @@ async function deactivateAllShutdowns() {
 
 describe('[GET /shutdowns/history] GetShutdownHistory', () => {
   beforeAll(async () => {
+    await seedTestApiKey();
     await deactivateAllShutdowns();
   });
 
@@ -45,6 +45,7 @@ describe('[GET /shutdowns/history] GetShutdownHistory', () => {
 
   afterAll(async () => {
     await cleanup();
+    await cleanupTestApiKeys();
     await prisma.$disconnect();
   });
 

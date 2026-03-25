@@ -16,10 +16,10 @@ describe('getCorsConfig', () => {
     expect(config.maxAge).toBe(86400);
   });
 
-  it('should include X-Admin-Api-Key in allowedHeaders', () => {
+  it('should include X-Api-Key in allowedHeaders', () => {
     const config = getCorsConfig();
 
-    expect(config.allowedHeaders).toContain('X-Admin-Api-Key');
+    expect(config.allowedHeaders).toContain('X-Api-Key');
   });
 
   it('should include X-Request-Id in exposedHeaders', () => {

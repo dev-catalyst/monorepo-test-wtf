@@ -27,7 +27,7 @@ export function getCorsConfig(): CorsOptions {
       'X-Timestamp',
       'X-Nonce',
       'X-Sign',
-      'X-Admin-Api-Key', // Used by AdminGuard
+      'X-Api-Key', // Used by AdminGuard
       'X-Request-Id',
     ],
     exposedHeaders: [

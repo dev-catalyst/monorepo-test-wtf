@@ -1,5 +1,45 @@
 # Changelog
 
+## [1.5.0](https://github.com/wtfstudios1/wtf-monorepo/compare/v1.4.0...v1.5.0) (2026-03-24)
+
+
+### 🚀 Features
+
+* added client side bet validation WTF-158 ([#211](https://github.com/wtfstudios1/wtf-monorepo/issues/211)) ([67dc59b](https://github.com/wtfstudios1/wtf-monorepo/commit/67dc59b4e55e3a46aac31fb32548cf156ac66a64))
+* **audit-compliance:** Create persistent audit log storage infrastructure WTF-114 ([#204](https://github.com/wtfstudios1/wtf-monorepo/issues/204)) ([85564da](https://github.com/wtfstudios1/wtf-monorepo/commit/85564da606ca3e9c644648499ed729485609451a))
+* **audit-compliance:** Integrated audit logging WTF-115 ([#210](https://github.com/wtfstudios1/wtf-monorepo/issues/210)) ([541701a](https://github.com/wtfstudios1/wtf-monorepo/commit/541701aa9f863e3650caeb4fa3fe15d0c9fcc4e9))
+* implement risk level based bet limits and refactor related enti… WTF-171 ([#205](https://github.com/wtfstudios1/wtf-monorepo/issues/205)) ([8806b02](https://github.com/wtfstudios1/wtf-monorepo/commit/8806b02cef6255f17bc7f4c7709366e6d8680b18))
+* **rate-limit:** refactor rate limiting to per-second sliding window with updated limits ([#212](https://github.com/wtfstudios1/wtf-monorepo/issues/212)) ([6c09c2b](https://github.com/wtfstudios1/wtf-monorepo/commit/6c09c2b3cff5c69d81550b0f2b5426e359cf551f))
+* **royal-flush:** refinements ([#199](https://github.com/wtfstudios1/wtf-monorepo/issues/199)) ([b438cb5](https://github.com/wtfstudios1/wtf-monorepo/commit/b438cb5a422094680a633f2c7dc57f7a2942b602))
+* **royal-flush:** update to version 7 with new multipliers and probabilities ([7b870ee](https://github.com/wtfstudios1/wtf-monorepo/commit/7b870ee7559483d6fdeb7343840fdbb079cc04d8))
+* **security-hardening:** Implement failed authentication tracking and blocking WTF-124 ([#193](https://github.com/wtfstudios1/wtf-monorepo/issues/193)) ([f424c10](https://github.com/wtfstudios1/wtf-monorepo/commit/f424c1043a6239a3fab2c1ce6a6dac68b9b53318))
+* **session-validation:** session validation caching - WTF-123 ([#195](https://github.com/wtfstudios1/wtf-monorepo/issues/195)) ([644797f](https://github.com/wtfstudios1/wtf-monorepo/commit/644797f8e107674b2c61eb81a02e7b153429bd80))
+* **wtf-136:** bonus round refinements ([#201](https://github.com/wtfstudios1/wtf-monorepo/issues/201)) ([69a9858](https://github.com/wtfstudios1/wtf-monorepo/commit/69a9858ba3f33d8359b6dca7f73ca192eed34317))
+* **wtf-154:** optimized selectors and bonus round lifecycle ([#209](https://github.com/wtfstudios1/wtf-monorepo/issues/209)) ([6be23f0](https://github.com/wtfstudios1/wtf-monorepo/commit/6be23f05b81d32dae384af731d715ea29149c630))
+* **WTF-157:** bet limits in auth response ([#213](https://github.com/wtfstudios1/wtf-monorepo/issues/213)) ([38a4a9a](https://github.com/wtfstudios1/wtf-monorepo/commit/38a4a9ac1cc60e58306872b839ed43a43a0f23e0))
+* **wtf-172:** hide header based on showDashboard query param , default false ([#207](https://github.com/wtfstudios1/wtf-monorepo/issues/207)) ([bde4ba7](https://github.com/wtfstudios1/wtf-monorepo/commit/bde4ba710df8f595f6e16fd56e339adc276984ef))
+* **WTF-173:** bonus animations , timing and occurence updates ([#208](https://github.com/wtfstudios1/wtf-monorepo/issues/208)) ([6de81b5](https://github.com/wtfstudios1/wtf-monorepo/commit/6de81b53325ec90727dbcbb8309ff4005b2836a2))
+* **WTF-178:** update betting ui ([#221](https://github.com/wtfstudios1/wtf-monorepo/issues/221)) ([1fdede6](https://github.com/wtfstudios1/wtf-monorepo/commit/1fdede6fd8554b69af1f6a1baf6cc6c75da431f2))
+
+
+### 🐛 Bugfixes
+
+* **GameControls:** remove unused risk level mapping and update bet placement logic ([b68d82d](https://github.com/wtfstudios1/wtf-monorepo/commit/b68d82daec95b7d6096d2a51ddacd3ab2b0c725c))
+* replaced useGameAudio and useGameTextures hook with useAssets hook ([#202](https://github.com/wtfstudios1/wtf-monorepo/issues/202)) ([cb1dd09](https://github.com/wtfstudios1/wtf-monorepo/commit/cb1dd0937800e5136856fdec1c93b4fa03bf0055))
+* **royal-flush:** fixed background music control on page visibility ([#217](https://github.com/wtfstudios1/wtf-monorepo/issues/217)) ([5359fab](https://github.com/wtfstudios1/wtf-monorepo/commit/5359fab5c0682095ec7b9f9f221bf18f4292cbdc))
+* **royal-flush:** throttle added on gameplay and animations bug fixes ([#219](https://github.com/wtfstudios1/wtf-monorepo/issues/219)) ([d15b5c7](https://github.com/wtfstudios1/wtf-monorepo/commit/d15b5c7ca208927b45c259475a0b035486dd7542))
+
+
+### 💅🏼 Test
+
+* **aggregator-e2e:** expand e2e test coverage for untested endpoints NOTICKET ([#220](https://github.com/wtfstudios1/wtf-monorepo/issues/220)) ([9909948](https://github.com/wtfstudios1/wtf-monorepo/commit/9909948af3d5afd29cb33801b3323ec5fb185862))
+
+
+### 🧰 Maintenance
+
+* **cors.config:** simplify CORS configuration for development ([94f29a4](https://github.com/wtfstudios1/wtf-monorepo/commit/94f29a4994e934ee2a23965b93de346e4cb77d0f))
+* update project architecture and commands in CLAUDE.md ([86d1a3b](https://github.com/wtfstudios1/wtf-monorepo/commit/86d1a3b17bb4a052d5f9f606c712199ec2eb8dfe))
+
 ## [1.4.0](https://github.com/wtfstudios1/wtf-monorepo/compare/v1.3.0...v1.4.0) (2026-03-10)
 
 

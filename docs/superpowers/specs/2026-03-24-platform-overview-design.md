@@ -28,21 +28,42 @@ This is what game developers actually use. It is a set of ready-made building bl
 
 *Diagram brief for designer:*
 
-Create a clean, left-to-right horizontal flow with five elements connected by arrows:
+Create a layered left-to-right flow with three distinct zones separated by clear boundaries:
 
 ```
-[Player] → [Game (built with Toolkit)] → [Session Hub] → [Wallet Engine] → [Casino Operator]
+┌── Casino Side ──────┐     ┌── WTF Studios Cloud ──────────┐     ┌── Partner Side ──┐
+│                      │     │                                │     │                   │
+│  👤 Players          │     │   Session Hub                  │     │  Partner Game A   │
+│                      │     │   Wallet Engine                │     │  Partner Game B   │
+│  Casino Platform A  ─┼────→│                                │←───┼─ (use our API)    │
+│  Casino Platform B  ─┼────→│   🎮 Our Game 1               │     │                   │
+│  Casino Platform C  ─┼────→│   🎮 Our Game 2               │     └───────────────────┘
+│                      │     │   (built with Game Toolkit)    │
+└──────────────────────┘     └────────────────────────────────┘
 ```
 
-- **Player**: Icon of a person or mobile device
-- **Game**: Shown as a game screen/card. Label underneath: "Built with Game Toolkit"
-- **Session Hub**: Shown as a shield or hub icon. Label underneath: "Authentication, rounds, fairness"
-- **Wallet Engine**: Shown as a vault or ledger icon. Label underneath: "Transactions, compliance, audit"
-- **Casino Operator**: Shown as a building or merchant icon. Label underneath: "Multi-currency, multi-operator"
+**Casino Side (left zone):**
+- Multiple casino platforms shown as separate cards/blocks
+- Player icons sitting inside/above the casino blocks — casinos are the entry point for players
+- Each casino connects to the WTF Cloud via arrows labeled "requests game"
 
-Arrows should be labeled with simple actions: "plays" → "manages session" → "processes money" → "settles with operator"
+**WTF Studios Cloud (center zone):**
+- Enclosed in a clear cloud/container boundary labeled "WTF Studios Cloud"
+- **Session Hub** at the top — icon: shield. Label: "Authentication, rounds, fairness"
+- **Wallet Engine** below it — icon: vault/ledger. Label: "Transactions, compliance, audit"
+- **Our Games** at the bottom — shown as 2-3 game cards. Label: "Built with Game Toolkit"
+- Internal arrows from Session Hub → Wallet Engine labeled "processes money"
 
-Use a clean, modern style. Light background, consistent iconography, no technical jargon on the diagram itself.
+**Partner Side (right zone):**
+- 1-2 partner game blocks shown outside the cloud boundary
+- Connected back to the cloud via arrows labeled "connects via API"
+- Label: "Third-party games using our SDK"
+
+**Key visual notes:**
+- Casinos load games in iframes on their side — a small "iframe" indicator on the casino-to-game connection conveys this
+- Arrows from casinos into the cloud should feel like the primary flow (thicker/bolder)
+- The cloud boundary is the most important visual element — it shows what WTF manages
+- Clean, modern style. Dark black background, green text color consistent iconography, no technical jargon beyond "API" and "SDK"
 
 ## Why This Matters
 

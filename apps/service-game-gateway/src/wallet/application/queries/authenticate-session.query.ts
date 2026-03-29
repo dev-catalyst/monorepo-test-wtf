@@ -8,6 +8,7 @@ import { Currency, type RiskLevelBetLimits } from '@wtfstudios/common';
 import { Query } from '../../../common/application/query.interface';
 import { ServiceToken } from '../../../common/di-tokens';
 import { type ISessionContext } from '../../../common/infrastructure/services/session-context.service';
+import { type IMathModelService } from '../../../game-round/application/boundaries/math-model.interface';
 import { GameRoundStatus } from '../../../game-round/domain/enums/game-round.enum';
 
 export class AuthenticateSessionQueryInput {
@@ -106,6 +107,28 @@ export class AuthenticateSessionQueryOutput {
   })
   @IsOptional()
   bet_limits?: RiskLevelBetLimits;
+
+  @ApiProperty({
+    description: 'Per-event-type multiplier arrays keyed by risk level',
+    type: 'object',
+    additionalProperties: {
+      type: 'object',
+      properties: {
+        LOW: { type: 'array' },
+        MEDIUM: { type: 'array' },
+        HIGH: { type: 'array' },
+      },
+    },
+    example: {
+      FLUSH_EVENT: {
+        LOW: [0.25, 0.5, 1, 2, 5, 10, 25, 50],
+        MEDIUM: [0.25, 0.5, 1, 2, 5, 10, 25, 50, 100],
+        HIGH: [0.25, 0.5, 1, 2, 5, 10, 25, 50, 100, 250],
+      },
+    },
+  })
+  @IsOptional()
+  event_types?: Record<string, Record<string, number[]>>;
 }
 
 export interface IAuthenticateSessionQuery {
@@ -122,6 +145,8 @@ export class AuthenticateSessionQuery
   constructor(
     @Inject(ServiceToken.SESSION_CONTEXT_SERVICE)
     private readonly _sessionContext: ISessionContext,
+    @Inject(ServiceToken.MATH_MODEL)
+    private readonly _mathModelService: IMathModelService,
   ) {
     super();
   }
@@ -138,6 +163,23 @@ export class AuthenticateSessionQuery
     // Risk-level bet limits from hash (optional)
     if (betLimits && Object.keys(betLimits).length > 0) {
       response.bet_limits = betLimits;
+    }
+
+    // Event type multipliers from math models (optional)
+    const { eventTypes } = this._sessionContext;
+    if (eventTypes.length > 0) {
+      const eventTypesResult: Record<string, Record<string, number[]>> = {};
+
+      for (const eventType of eventTypes) {
+        const multipliers = this._mathModelService.getMultipliers(eventType);
+        if (multipliers) {
+          eventTypesResult[eventType] = multipliers;
+        }
+      }
+
+      if (Object.keys(eventTypesResult).length > 0) {
+        response.event_types = eventTypesResult;
+      }
     }
 
     const gameRound = await this._dbContext.gameRoundRepository.getLatest({

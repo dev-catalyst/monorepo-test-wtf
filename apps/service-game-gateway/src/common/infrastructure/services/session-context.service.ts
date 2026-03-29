@@ -10,6 +10,7 @@ export interface SessionParams {
   merchant_id: string;
   session_id: string;
   bet_limits?: RiskLevelBetLimits;
+  event_types?: string[];
 }
 
 export interface ISessionContext {
@@ -21,6 +22,7 @@ export interface ISessionContext {
   readonly merchantId: string;
   readonly sessionId: string;
   readonly betLimits: RiskLevelBetLimits | null;
+  readonly eventTypes: string[];
 }
 
 const SESSION_PARAMS_KEY = 'sessionParams';
@@ -67,5 +69,9 @@ export class SessionContext implements ISessionContext {
 
   get betLimits(): RiskLevelBetLimits | null {
     return this.getSessionParams().bet_limits ?? null;
+  }
+
+  get eventTypes(): string[] {
+    return this.getSessionParams().event_types ?? [];
   }
 }

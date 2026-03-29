@@ -114,6 +114,19 @@ export abstract class AbstractMathModel implements IMathModel {
     };
   }
 
+  getMultipliersByRiskLevel(): Record<string, number[]> {
+    const result: Record<string, number[]> = {};
+
+    for (const level of this.modelData.riskLevelConfig.availableLevels) {
+      const table = this.modelData.riskLevelTables[level];
+      if (table) {
+        result[level] = table.map((entry) => entry.multiplier);
+      }
+    }
+
+    return result;
+  }
+
   private resolveRiskLevel(data?: Record<string, unknown>): string {
     const riskLevel: string = data?.risk_level as string;
     const defaultLevel = this.modelData.riskLevelConfig.defaultLevel;

@@ -26,6 +26,7 @@ model Game {
   min_bet      Decimal       @default(0.01) @db.Decimal(18, 8)
   max_bet      Decimal       @default(10000) @db.Decimal(18, 8)
   bet_limits   Json? // Per-currency limits: {"USD": {"min": 1, "max": 1000}}
+  event_types  String[] @default([])
 
   merchantGames MerchantGame[]
 

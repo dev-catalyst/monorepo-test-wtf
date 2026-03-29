@@ -17,6 +17,11 @@ describe('MathModelRegistryService', () => {
         result: 7,
         multiplier: 0.5,
       }),
+      getMultipliersByRiskLevel: jest.fn().mockReturnValue({
+        LOW: [1.0, 1.2, 1.5],
+        MEDIUM: [0.5, 1.5, 3.0],
+        HIGH: [0.2, 2.0, 10.0],
+      }),
     };
 
     mockRoyalFlushModel = {
@@ -26,6 +31,11 @@ describe('MathModelRegistryService', () => {
         outcome: 'Win 7',
         result: 9,
         multiplier: 5,
+      }),
+      getMultipliersByRiskLevel: jest.fn().mockReturnValue({
+        LOW: [0.25, 0.5, 1, 2, 5, 10, 25, 50],
+        MEDIUM: [0.25, 0.5, 1, 2, 5, 10, 25, 50, 100],
+        HIGH: [0.25, 0.5, 1, 2, 5, 10, 25, 50, 100, 250],
       }),
     };
 
@@ -73,6 +83,7 @@ describe('MathModelRegistryService', () => {
       randomNumberCount: 1,
       getEventType: jest.fn().mockReturnValue('PLINKO_DROP'),
       play: jest.fn(),
+      getMultipliersByRiskLevel: jest.fn(),
     };
 
     expect(
@@ -90,5 +101,24 @@ describe('MathModelRegistryService', () => {
       expect(response.error.details).toContain('PLINKO_DROP');
       expect(response.error.details).toContain('FLUSH_EVENT');
     }
+  });
+
+  describe('getMultipliers', () => {
+    it('returns multipliers for a known event type', () => {
+      const result = registry.getMultipliers('FLUSH_EVENT');
+
+      expect(result).not.toBeNull();
+      expect(result).toHaveProperty('LOW');
+      expect(result).toHaveProperty('MEDIUM');
+      expect(result).toHaveProperty('HIGH');
+      expect(Array.isArray(result!['LOW'])).toBe(true);
+      expect(mockRoyalFlushModel.getMultipliersByRiskLevel).toHaveBeenCalled();
+    });
+
+    it('returns null for an unknown event type', () => {
+      const result = registry.getMultipliers('UNKNOWN_EVENT');
+
+      expect(result).toBeNull();
+    });
   });
 });

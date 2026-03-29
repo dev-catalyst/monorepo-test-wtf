@@ -34,6 +34,7 @@ export interface AuthenticateResponse {
   session_id: string;
   latest_round?: LatestRoundResponse;
   bet_limits?: RiskLevelBetLimits;
+  event_types?: Record<string, Record<string, number[]>>;
 }
 
 export interface PlaceBetRequest {

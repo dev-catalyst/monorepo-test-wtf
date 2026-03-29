@@ -43,6 +43,14 @@ export class MathModelRegistryService implements IMathModelService {
     return this.resolveModel(eventType).play(randomNumbers, data);
   }
 
+  getMultipliers(eventType: string): Record<string, number[]> | null {
+    const model = this._models.get(eventType);
+    if (!model) {
+      return null;
+    }
+    return model.getMultipliersByRiskLevel();
+  }
+
   private resolveModel(eventType: string): IMathModel {
     const model = this._models.get(eventType);
 

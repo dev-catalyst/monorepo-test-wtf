@@ -12,6 +12,8 @@ export interface IMathModelService {
   ): GameResult;
 
   getRandomNumberCount(eventType: string): number;
+
+  getMultipliers(eventType: string): Record<string, number[]> | null;
 }
 
 /**
@@ -24,4 +26,5 @@ export interface IMathModel {
 
   getEventType(): string;
   play(randomNumbers: number[], data?: Record<string, unknown>): GameResult;
+  getMultipliersByRiskLevel(): Record<string, number[]>;
 }

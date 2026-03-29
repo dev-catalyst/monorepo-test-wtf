@@ -312,5 +312,45 @@ describe('InitGameSessionCommand', () => {
         },
       );
     });
+
+    it('includes event_types in encrypted session hash', async () => {
+      const merchant = createMerchant();
+      const session = createSession();
+
+      dbContext.gameRepository.get.mockResolvedValue({
+        gameId: 'game-1',
+        isEncrypted: true,
+        eventTypes: ['FLUSH_EVENT'],
+      });
+      dbContext.merchantRepository.get.mockResolvedValue(merchant);
+      dbContext.gameSessionRepository.countActiveSessions.mockResolvedValue(0);
+      dbContext.gameSessionRepository.create.mockResolvedValue(session);
+
+      await command.execute(DEFAULT_INPUT);
+
+      const encryptCall = securityService.encrypt.mock.calls[0][0];
+      const parsed = JSON.parse(encryptCall);
+      expect(parsed.event_types).toEqual(['FLUSH_EVENT']);
+    });
+
+    it('includes empty event_types when game has none', async () => {
+      const merchant = createMerchant();
+      const session = createSession();
+
+      dbContext.gameRepository.get.mockResolvedValue({
+        gameId: 'game-1',
+        isEncrypted: true,
+        eventTypes: [],
+      });
+      dbContext.merchantRepository.get.mockResolvedValue(merchant);
+      dbContext.gameSessionRepository.countActiveSessions.mockResolvedValue(0);
+      dbContext.gameSessionRepository.create.mockResolvedValue(session);
+
+      await command.execute(DEFAULT_INPUT);
+
+      const encryptCall = securityService.encrypt.mock.calls[0][0];
+      const parsed = JSON.parse(encryptCall);
+      expect(parsed.event_types).toEqual([]);
+    });
   });
 });

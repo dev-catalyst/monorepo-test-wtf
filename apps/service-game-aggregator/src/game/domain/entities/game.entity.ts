@@ -12,6 +12,7 @@ export class Game {
   private readonly _minBet: number;
   private readonly _maxBet: number;
   private readonly _betLimits?: RiskLevelBetLimits;
+  private readonly _eventTypes: string[];
 
   constructor({
     gameId,
@@ -24,6 +25,7 @@ export class Game {
     minBet,
     maxBet,
     betLimits,
+    eventTypes,
   }: {
     gameId?: string;
     name: string;
@@ -35,6 +37,7 @@ export class Game {
     minBet: number;
     maxBet: number;
     betLimits?: RiskLevelBetLimits;
+    eventTypes?: string[];
   }) {
     if (gameId) {
       this._gameId = gameId;
@@ -49,6 +52,7 @@ export class Game {
     this._minBet = minBet;
     this._maxBet = maxBet;
     this._betLimits = betLimits;
+    this._eventTypes = eventTypes || [];
   }
 
   get gameId(): string {
@@ -89,5 +93,9 @@ export class Game {
 
   get betLimits(): RiskLevelBetLimits | undefined {
     return this._betLimits;
+  }
+
+  get eventTypes(): string[] {
+    return this._eventTypes;
   }
 }

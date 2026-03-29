@@ -230,6 +230,7 @@ export class InitGameSessionCommand
       player_id,
       merchant_id: merchantId,
       session_id: session.gameSessionId,
+      event_types: game.eventTypes,
     };
     const hash = this._securityService.encrypt(JSON.stringify(gameParams));
     const gameUrlParams = Utilities.toQueryString(

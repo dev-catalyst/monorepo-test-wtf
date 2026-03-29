@@ -1,5 +1,5 @@
 import { Currency } from '@wtfstudios/common';
-import { Game as GameEntity } from '@wtfstudios/db-client-aggregator';
+import { Game as GameEntity, Prisma } from '@wtfstudios/db-client-aggregator';
 
 import { Game } from '../../domain/entities/game.entity';
 import { GameMapper } from './game.mapper';
@@ -17,6 +17,10 @@ describe('GameMapper', () => {
         currencies: ['USD', 'EUR'],
         created_at: new Date(),
         updated_at: new Date(),
+        min_bet: new Prisma.Decimal(1),
+        max_bet: new Prisma.Decimal(1000),
+        bet_limits: null,
+        event_types: [],
       };
 
       const game = GameMapper.toDto(entity);
@@ -42,6 +46,10 @@ describe('GameMapper', () => {
         currencies: [],
         created_at: new Date(),
         updated_at: new Date(),
+        min_bet: new Prisma.Decimal(1),
+        max_bet: new Prisma.Decimal(1000),
+        bet_limits: null,
+        event_types: [],
       };
 
       const game = GameMapper.toDto(entity);
@@ -60,11 +68,59 @@ describe('GameMapper', () => {
         currencies: [],
         created_at: new Date(),
         updated_at: new Date(),
+        min_bet: new Prisma.Decimal(1),
+        max_bet: new Prisma.Decimal(1000),
+        bet_limits: null,
+        event_types: [],
       };
 
       const game = GameMapper.toDto(entity);
 
       expect(game.isEncrypted).toBe(false);
+    });
+
+    it('maps event_types array', () => {
+      const entity: GameEntity = {
+        id: 'game-1',
+        name: 'Test Game',
+        image: 'img.png',
+        type: 'slots',
+        is_encrypted: false,
+        url: null,
+        currencies: [],
+        created_at: new Date(),
+        updated_at: new Date(),
+        min_bet: new Prisma.Decimal(1),
+        max_bet: new Prisma.Decimal(1000),
+        bet_limits: null,
+        event_types: ['FLUSH_EVENT'],
+      };
+
+      const game = GameMapper.toDto(entity);
+
+      expect(game.eventTypes).toEqual(['FLUSH_EVENT']);
+    });
+
+    it('maps empty event_types to empty array', () => {
+      const entity: GameEntity = {
+        id: 'game-1',
+        name: 'Test Game',
+        image: 'img.png',
+        type: 'slots',
+        is_encrypted: false,
+        url: null,
+        currencies: [],
+        created_at: new Date(),
+        updated_at: new Date(),
+        min_bet: new Prisma.Decimal(1),
+        max_bet: new Prisma.Decimal(1000),
+        bet_limits: null,
+        event_types: [],
+      };
+
+      const game = GameMapper.toDto(entity);
+
+      expect(game.eventTypes).toEqual([]);
     });
   });
 

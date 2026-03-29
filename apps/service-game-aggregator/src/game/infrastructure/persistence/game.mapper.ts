@@ -18,6 +18,7 @@ export class GameMapper {
       min_bet,
       max_bet,
       bet_limits,
+      event_types,
     } = entity;
 
     return new Game({
@@ -31,6 +32,7 @@ export class GameMapper {
       minBet: Number(min_bet),
       maxBet: Number(max_bet),
       betLimits: (bet_limits as RiskLevelBetLimits) ?? undefined,
+      eventTypes: event_types,
     });
   }
 

@@ -12,8 +12,10 @@ describe('AuthenticateSessionQuery', () => {
     merchantId: string;
     sessionId: string;
     betLimits: Record<string, { min: number; max: number }> | null;
+    eventTypes: string[];
   };
   let mockGameRoundRepository: { getLatest: jest.Mock };
+  let mockMathModelService: { getMultipliers: jest.Mock };
 
   beforeEach(() => {
     mockSessionContext = {
@@ -23,11 +25,19 @@ describe('AuthenticateSessionQuery', () => {
       merchantId: 'merchant-1',
       sessionId: 'session-1',
       betLimits: null,
+      eventTypes: [],
     };
 
     mockGameRoundRepository = { getLatest: jest.fn().mockResolvedValue(null) };
 
-    query = new AuthenticateSessionQuery(mockSessionContext as any);
+    mockMathModelService = {
+      getMultipliers: jest.fn().mockReturnValue(null),
+    };
+
+    query = new AuthenticateSessionQuery(
+      mockSessionContext as any,
+      mockMathModelService as any,
+    );
 
     (query as any)._dbContext = {
       gameRoundRepository: mockGameRoundRepository,
@@ -111,5 +121,65 @@ describe('AuthenticateSessionQuery', () => {
       merchantId: 'merchant-1',
       sessionId: 'session-1',
     });
+  });
+
+  it('should include event_types when session has event types with known models', async () => {
+    mockSessionContext.eventTypes = ['FLUSH_EVENT'];
+    mockMathModelService.getMultipliers.mockReturnValue({
+      LOW: [0.25, 0.5, 1, 2, 5, 10, 25, 50],
+      MEDIUM: [0.25, 0.5, 1, 2, 5, 10, 25, 50, 100],
+      HIGH: [0.25, 0.5, 1, 2, 5, 10, 25, 50, 100, 250],
+    });
+
+    const result = await query.execute({ hash: 'test-hash' });
+
+    expect(result.event_types).toEqual({
+      FLUSH_EVENT: {
+        LOW: [0.25, 0.5, 1, 2, 5, 10, 25, 50],
+        MEDIUM: [0.25, 0.5, 1, 2, 5, 10, 25, 50, 100],
+        HIGH: [0.25, 0.5, 1, 2, 5, 10, 25, 50, 100, 250],
+      },
+    });
+    expect(mockMathModelService.getMultipliers).toHaveBeenCalledWith(
+      'FLUSH_EVENT',
+    );
+  });
+
+  it('should omit event_types when session has no event types', async () => {
+    mockSessionContext.eventTypes = [];
+
+    const result = await query.execute({ hash: 'test-hash' });
+
+    expect(result.event_types).toBeUndefined();
+  });
+
+  it('should skip unknown event types silently', async () => {
+    mockSessionContext.eventTypes = ['UNKNOWN_EVENT', 'FLUSH_EVENT'];
+    mockMathModelService.getMultipliers
+      .mockReturnValueOnce(null)
+      .mockReturnValueOnce({
+        LOW: [2, 5],
+        MEDIUM: [3, 10],
+        HIGH: [1, 25],
+      });
+
+    const result = await query.execute({ hash: 'test-hash' });
+
+    expect(result.event_types).toEqual({
+      FLUSH_EVENT: {
+        LOW: [2, 5],
+        MEDIUM: [3, 10],
+        HIGH: [1, 25],
+      },
+    });
+  });
+
+  it('should omit event_types when all event types are unknown', async () => {
+    mockSessionContext.eventTypes = ['UNKNOWN_EVENT'];
+    mockMathModelService.getMultipliers.mockReturnValue(null);
+
+    const result = await query.execute({ hash: 'test-hash' });
+
+    expect(result.event_types).toBeUndefined();
   });
 });

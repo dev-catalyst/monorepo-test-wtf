@@ -1,7 +1,7 @@
 /* ================================
    Types
 ================================ */
-import { COLORS, MULTIPLIER_RANGES, RiskLevel } from './constants';
+import { COLORS, MULTIPLIER_TABLES, RiskLevel } from './constants';
 
 export type BonusAnimationType = 'pee' | 'phone' | 'poo' | 'plunger' | 'none';
 
@@ -131,9 +131,9 @@ export function generateVisualOutcome(
     return parseFloat(visualOutcome.toFixed(2));
   }
 
-  // Otherwise use the risk level ranges from math model
-  const range = MULTIPLIER_RANGES[currentRisk];
-  const visualOutcome = range.min + Math.random() * (range.max - range.min);
+  // Otherwise pick a random multiplier from the actual math model outcomes
+  const table = MULTIPLIER_TABLES[currentRisk];
+  const index = Math.floor(Math.random() * table.length);
 
-  return parseFloat(visualOutcome.toFixed(2));
+  return table[index].multiplier;
 }

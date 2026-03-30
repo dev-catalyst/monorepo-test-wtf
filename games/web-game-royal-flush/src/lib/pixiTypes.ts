@@ -164,14 +164,20 @@ export class PixiParticle {
   life: number;
   decay: number;
 
-  constructor(x: number, y: number, color: number, texture: PIXI.Texture) {
+  constructor(
+    x: number,
+    y: number,
+    color: number,
+    texture: PIXI.Texture,
+    scale = 0.75,
+  ) {
     // Use a shared texture instead of creating Graphics
     this.sprite = new PIXI.Sprite(texture);
     this.sprite.anchor.set(0.5);
     this.sprite.x = x;
     this.sprite.y = y;
     this.sprite.tint = color;
-    this.sprite.scale.set(0.7);
+    this.sprite.scale.set(scale);
 
     const angle = Math.random() * Math.PI * 2;
     const speed = Math.random() * 3 + 1;

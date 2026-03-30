@@ -95,6 +95,27 @@ export default function FallingObject({
       );
 
       renderer.itemsContainer.addChild(floater.sprite);
+
+      // Set initial sprite position so we can spawn particles at the drop point
+      const { width, height } = renderer.app.screen;
+      const cx = width * 0.5;
+      const cy = height * 0.5;
+      floater.update(cx, cy);
+
+      if (renderer.particleTexture) {
+        const waterColor = 0x48c8ff;
+        for (let j = 0; j < GAME_SETTINGS.INITIAL_PARTICLE_COUNT; j++) {
+          const particle = new PixiParticle(
+            floater.sprite.x,
+            floater.sprite.y,
+            waterColor,
+            renderer.particleTexture,
+          );
+          renderer.particlesContainer.addChild(particle.sprite);
+          particlesRef.current.push(particle);
+        }
+      }
+
       activeFloaters.current.push(floater);
     });
   }, [activeRounds, renderer, assets, canBet]);
@@ -155,11 +176,20 @@ export default function FallingObject({
     const centerX = width * 0.5;
     const centerY = height * 0.5;
 
+    const circleRadius = renderer.maxRadius * 0.225;
+
     const tick = () => {
+      // tracks whether an item is inside the multiplier circle
+      let anyInsideCircle = false;
+
       for (let i = activeFloaters.current.length - 1; i >= 0; i--) {
         const floater = activeFloaters.current[i];
 
         floater.update(centerX, centerY);
+
+        if (floater.radius < circleRadius) {
+          anyInsideCircle = true;
+        }
 
         const startTime = floaterStartTimes.current.get(floater.id);
         const elapsed = startTime ? Date.now() - startTime : 0;
@@ -175,12 +205,13 @@ export default function FallingObject({
           if (renderer.particleTexture) {
             const waterColor = 0x48c8ff;
 
-            for (let j = 0; j < GAME_SETTINGS.PARTICLE_COUNT; j++) {
+            for (let j = 0; j < GAME_SETTINGS.FINAL_PARTICLE_COUNT; j++) {
               const particle = new PixiParticle(
                 floater.sprite.x,
                 floater.sprite.y,
                 waterColor,
                 renderer.particleTexture,
+                1.2, // increase scale size of particles when item reaches the center, for better visibility
               );
 
               renderer.particlesContainer.addChild(particle.sprite);
@@ -197,6 +228,8 @@ export default function FallingObject({
           activeFloaters.current.splice(i, 1);
         }
       }
+
+      renderer.itemInsideCircle = anyInsideCircle;
 
       // Control flush sound based on active items
       const hasFloaters = activeFloaters.current.length > 0;

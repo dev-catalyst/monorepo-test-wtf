@@ -33,6 +33,7 @@ export class PixiGameRenderer {
 
   vortexAngle = 0;
   spinSpeedOverride: number | undefined = undefined;
+  itemInsideCircle = false;
   maxRadius = 0;
   centerX = 0;
   centerY = 0;
@@ -345,7 +346,7 @@ export class PixiGameRenderer {
 
     // Only show READY if no bet has ever been placed
     if (!hasPlacedFirstBet && activeItemsCount === 0) {
-      const circleRadius = this.maxRadius * 0.2;
+      const circleRadius = this.maxRadius * 0.17; // reduced from 0.2 to 0.17 (around 15%)
 
       // Draw black background with 80% opacity
       this.multiplierGraphics.circle(centerX, centerY, circleRadius);
@@ -357,7 +358,7 @@ export class PixiGameRenderer {
 
       this.multiplierText.text = 'READY';
       this.multiplierText.style.fontSize = isMobile ? 16 : 20;
-      this.multiplierText.style.fill = 'rgba(255, 255, 255, 0.3)';
+      this.multiplierText.style.fill = 'rgba(255, 255, 255, 0.5)';
       this.multiplierText.x = centerX;
       this.multiplierText.y = centerY;
       this.multiplierText.visible = true;
@@ -377,21 +378,23 @@ export class PixiGameRenderer {
     );
     const colHex = getMultiplierColor(displayMultiplier);
 
-    // Draw outer glow
-    const glowRadius = isMobile ? FLOATER.SIZE_MOBILE : FLOATER.SIZE;
-    this.multiplierGraphics.circle(centerX, centerY, glowRadius);
+    // Draw outer glow - decreased size by 15% to match new multiplier circle size
+    // added pulse scale to avoid background leak when multiplier circle is small
+    const glowRadius = (isMobile ? FLOATER.SIZE_MOBILE : FLOATER.SIZE) * 0.85;
+    this.multiplierGraphics.circle(centerX, centerY, glowRadius * pulseScale);
     this.multiplierGraphics.fill({ color: col, alpha: 0.3 });
 
     // Use larger circle for winner display
-    const baseCircleRadius = this.maxRadius * 0.26;
+    const baseCircleRadius = this.maxRadius * 0.225;
     const circleRadius =
       showWinnerDisplay && pooItem
         ? baseCircleRadius * 1.8 // 80% larger circle for winner display
         : baseCircleRadius;
 
-    // Draw black background with 80% opacity
+    // Draw black background — increase opacity when an item is inside the circle
+    const bgAlpha = this.itemInsideCircle ? 0.9 : 0.6;
     this.multiplierGraphics.circle(centerX, centerY, circleRadius * pulseScale);
-    this.multiplierGraphics.fill({ color: 0x000000, alpha: 0.6 });
+    this.multiplierGraphics.fill({ color: 0x000000, alpha: bgAlpha });
 
     // Draw colored circle background with opacity
     this.multiplierGraphics.circle(centerX, centerY, circleRadius * pulseScale);

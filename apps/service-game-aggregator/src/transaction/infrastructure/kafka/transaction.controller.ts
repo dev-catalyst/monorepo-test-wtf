@@ -1,4 +1,4 @@
-import { Controller, Inject } from '@nestjs/common';
+import { Controller, Inject, Logger } from '@nestjs/common';
 import { MessagePattern } from '@nestjs/microservices';
 
 import { MessageQueuePayload } from '@wtfstudios/common';
@@ -30,6 +30,8 @@ import {
 
 @Controller()
 export class TransactionControllerKafka {
+  private readonly _logger = new Logger(TransactionControllerKafka.name);
+
   constructor(
     @Inject(CommandToken.TRANSACTION_BALANCE_REQUEST)
     private readonly _balanceRequestCommand: ITransactionBalanceRequestCommand,
@@ -42,6 +44,23 @@ export class TransactionControllerKafka {
     @Inject(CommandToken.REFUND_PENDING_TRANSACTIONS)
     private readonly _refundPendingTransactionsCommand: IRefundPendingTransactionsCommand,
   ) {}
+
+  private async processSessionRefund(
+    sessionId: string,
+    eventType: string,
+  ): Promise<void> {
+    try {
+      await this._refundPendingTransactionsCommand.execute({
+        sessionId,
+      });
+    } catch (error) {
+      this._logger.error(
+        `Failed to refund pending transactions for session ${sessionId} on ${eventType}`,
+        error instanceof Error ? error.stack : undefined,
+      );
+      throw error;
+    }
+  }
 
   @MessagePattern(EventType.TRANSACTION_BALANCE_REQUEST)
   handleBalanceRequest(
@@ -83,8 +102,16 @@ export class TransactionControllerKafka {
   async handleGameSessionInvalidated(
     @MessageQueuePayload() payload: { id: string },
   ): Promise<void> {
-    await this._refundPendingTransactionsCommand.execute({
-      sessionId: payload.id,
-    });
+    await this.processSessionRefund(
+      payload.id,
+      EventType.GAME_SESSION_INVALIDATED,
+    );
+  }
+
+  @MessagePattern(EventType.GAME_SESSION_EXPIRED)
+  async handleGameSessionExpired(
+    @MessageQueuePayload() payload: { id: string },
+  ): Promise<void> {
+    await this.processSessionRefund(payload.id, EventType.GAME_SESSION_EXPIRED);
   }
 }

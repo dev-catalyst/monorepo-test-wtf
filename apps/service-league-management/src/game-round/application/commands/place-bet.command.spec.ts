@@ -2,7 +2,6 @@ import { BadRequestException } from '@nestjs/common';
 
 import { GameID } from '../../../game-difficulty/domain/enums/game-id.enum';
 import { GameRound } from '../../domain/entities/game-round.entity';
-import { GameRoundStatus } from '../../domain/enums/game-round.enum';
 import { PlaceBetCommand } from './place-bet.command';
 
 // Mock the environment enum before importing command
@@ -17,6 +16,7 @@ jest.mock('@wtfstudios/rng', () => ({
     serverSeedHash: 'mock-server-seed-hash',
     clientSeed: 'mock-client-seed',
   })),
+  generateRandomNumber: jest.fn(() => 0.5),
   generateRandomNumbers: jest.fn(() => [0.1, 0.5, 0.9]),
   computeCombinedHash: jest.fn(() => 'mock-combined-hash'),
 }));
@@ -190,13 +190,60 @@ describe('PlaceBetCommand', () => {
   it('should use STG difficulty service for STG game', async () => {
     (command as any)._input = { ...baseInput, gameId: GameID.STG };
     mockStgDifficultyService.calculateDifficulty.mockReturnValue({
-      finishPosition: 3,
+      outcome: '93%',
+      multiplier: 2,
+      difficulty: { shakeIntensity: 0.2, level: 3 },
     });
 
     const result = await (command as any).implementation();
 
-    expect(mockStgDifficultyService.calculateDifficulty).toHaveBeenCalled();
-    expect(result.gameDifficulty).toEqual({ finishPosition: 3 });
+    expect(mockStgDifficultyService.calculateDifficulty).toHaveBeenCalledWith(
+      0.5, // mock generateRandomNumber return value
+    );
+    expect(result.gameDifficulty).toEqual({ shakeIntensity: 0.2, level: 3 });
+  });
+
+  it('should store predeterminedOutcome in resultMeta for STG', async () => {
+    (command as any)._input = { ...baseInput, gameId: GameID.STG };
+    mockStgDifficultyService.calculateDifficulty.mockReturnValue({
+      outcome: '95%',
+      multiplier: 2.5,
+      difficulty: { shakeIntensity: 0.1, level: 2 },
+    });
+
+    await (command as any).implementation();
+
+    const createCall =
+      mockDbContext.gameRoundRepository.create.mock.calls[0][0];
+    expect(createCall.resultMeta).toEqual({
+      predeterminedOutcome: {
+        outcome: '95%',
+        multiplier: 2.5,
+      },
+    });
+  });
+
+  it('should not call getLastGameResult for STG game', async () => {
+    (command as any)._input = { ...baseInput, gameId: GameID.STG };
+    mockStgDifficultyService.calculateDifficulty.mockReturnValue({
+      outcome: '93%',
+      multiplier: 2,
+      difficulty: { shakeIntensity: 0.2, level: 3 },
+    });
+
+    await (command as any).implementation();
+
+    expect(
+      mockDbContext.gameRoundRepository.getLastGameResult,
+    ).not.toHaveBeenCalled();
+  });
+
+  it('should call getLastGameResult for WTC game', async () => {
+    await (command as any).implementation();
+
+    expect(
+      mockDbContext.gameRoundRepository.getLastGameResult,
+    ).toHaveBeenCalledWith('merchant-1', GameID.WTC, 'player-1');
   });
 
   it('should pass random numbers to difficulty service', async () => {
@@ -209,6 +256,23 @@ describe('PlaceBetCommand', () => {
       }),
       false, // useLegacyRng = false
       [0.1, 0.5, 0.9], // mock random numbers
+    );
+  });
+
+  it('should throw ValidationException when betAmount is negative', async () => {
+    (command as any)._input = {
+      ...baseInput,
+      payload: { betAmount: -10, betType: 'standard' },
+    };
+
+    await expect((command as any).implementation()).rejects.toThrow();
+  });
+
+  it('should throw when aggregator returns null', async () => {
+    mockAggregatorService.call.mockResolvedValue(null);
+
+    await expect((command as any).implementation()).rejects.toThrow(
+      BadRequestException,
     );
   });
 });

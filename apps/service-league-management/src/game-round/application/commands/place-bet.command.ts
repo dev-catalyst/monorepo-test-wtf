@@ -20,6 +20,7 @@ import {
 import {
   computeCombinedHash,
   createSeedPair,
+  generateRandomNumber,
   generateRandomNumbers,
 } from '@wtfstudios/rng';
 
@@ -29,10 +30,7 @@ import { useLegacyRng } from '../../../common/domain/enums/environment.enum';
 import { StgDifficultyService } from '../../../game-difficulty/application/services/stg-difficulty.service';
 import { WtcDifficultyService } from '../../../game-difficulty/application/services/wtc-difficulty.service';
 import { GameID } from '../../../game-difficulty/domain/enums/game-id.enum';
-import type {
-  STGGameResult,
-  WTCGameResult,
-} from '../../../game-difficulty/domain/types/game-result.interface';
+import type { WTCGameResult } from '../../../game-difficulty/domain/types/game-result.interface';
 import { GameRound } from '../../domain/entities/game-round.entity';
 
 export class BetPayload {
@@ -182,6 +180,9 @@ export class PlaceBetCommand
         'Prize pool not found for this merchant/game',
       );
     }
+
+    let resultMeta: object | undefined;
+
     if (gameRound) {
       gameDifficulty = gameRound.gameDifficulty;
     } else {
@@ -197,50 +198,45 @@ export class PlaceBetCommand
         betAmount,
       );
 
-      // Generate provably fair random numbers
-      if (!useLegacyRng) {
-        const seedPair = createSeedPair();
-        const count = 3;
-        const nonce = 1;
-        const randomNumbers = generateRandomNumbers(
-          seedPair.serverSeed,
-          seedPair.clientSeed,
-          nonce,
-          count,
-        );
-        const resultHash = computeCombinedHash(
-          seedPair.serverSeed,
-          seedPair.clientSeed,
-          nonce,
-        );
-        rngResponse = {
-          randomNumbers,
-          seedData: {
-            seedId: randomUUID(),
-            serverSeed: seedPair.serverSeed,
-            serverSeedHash: seedPair.serverSeedHash,
-            clientSeed: seedPair.clientSeed,
-            nonce,
-            resultHash,
-          },
-        };
-      }
+      // Generate provably fair random numbers and calculate difficulty
+      const seedPair = createSeedPair();
+      const nonce = 1;
 
-      // Calculate game difficulty based on game id
-      gameDifficulty = await this.getGameDifficultyByGameId(
+      const difficultyResult = await this.getGameDifficultyByGameId(
         gameId,
         merchantId,
         playerId,
         betAmount,
         prizePool.balance,
-        rngResponse?.randomNumbers,
+        seedPair,
+        nonce,
       );
 
-      if (gameDifficulty === null) {
+      if (difficultyResult === null) {
         throw new BadRequestException('Unsupported Game Type');
       }
 
-      const gameRoundId = `gr_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+      gameDifficulty = difficultyResult.gameDifficulty;
+      resultMeta = difficultyResult.resultMeta;
+
+      const resultHash = computeCombinedHash(
+        seedPair.serverSeed,
+        seedPair.clientSeed,
+        nonce,
+      );
+
+      rngResponse = {
+        seedData: {
+          seedId: randomUUID(),
+          serverSeed: seedPair.serverSeed,
+          serverSeedHash: seedPair.serverSeedHash,
+          clientSeed: seedPair.clientSeed,
+          nonce,
+          resultHash,
+        },
+      };
+
+      const gameRoundId = `gr_${Date.now()}_${randomUUID().slice(0, 8)}`;
 
       const response = await this._aggregatorService.call({
         action: 'BET',
@@ -249,8 +245,8 @@ export class PlaceBetCommand
         round_id: gameRoundId,
       });
 
-      if (!response || response.status !== 'success') {
-        throw new BadRequestException(response ?? 'Aggregator Error');
+      if (response?.status !== 'success') {
+        throw new BadRequestException('Aggregator Error');
       }
 
       gameRound = await this._dbContext.gameRoundRepository.create(
@@ -263,13 +259,14 @@ export class PlaceBetCommand
           prizePoolSeed: ppSeed,
           jackpotPoolSeed: jpSeed,
           gameDifficulty,
+          resultMeta,
           // RNG Seed Data
-          seedId: rngResponse?.seedData.seedId,
-          serverSeed: rngResponse?.seedData.serverSeed,
-          serverSeedHash: rngResponse?.seedData.serverSeedHash,
-          clientSeed: rngResponse?.seedData.clientSeed,
-          nonce: rngResponse?.seedData.nonce,
-          resultHash: rngResponse?.seedData.resultHash,
+          seedId: rngResponse.seedData.seedId,
+          serverSeed: rngResponse.seedData.serverSeed,
+          serverSeedHash: rngResponse.seedData.serverSeedHash,
+          clientSeed: rngResponse.seedData.clientSeed,
+          nonce: rngResponse.seedData.nonce,
+          resultHash: rngResponse.seedData.resultHash,
           gameRoundId,
         }),
       );
@@ -288,13 +285,22 @@ export class PlaceBetCommand
     playerId: string,
     betAmount: number,
     prizePoolBalance: number,
-    randomNumbers?: number[],
-  ): Promise<any> {
-    let gameDifficulty: any;
-
-    // Calculate game difficulty based on game type
+    seedPair: {
+      serverSeed: string;
+      clientSeed: string;
+      serverSeedHash: string;
+    },
+    nonce: number,
+  ): Promise<{ gameDifficulty: any; resultMeta?: object } | null> {
     switch (gameId) {
       case GameID.WTC: {
+        const randomNumbers = generateRandomNumbers(
+          seedPair.serverSeed,
+          seedPair.clientSeed,
+          nonce,
+          3,
+        );
+
         const lastGameResult =
           await this._dbContext.gameRoundRepository.getLastGameResult<WTCGameResult>(
             merchantId,
@@ -302,7 +308,7 @@ export class PlaceBetCommand
             playerId,
           );
 
-        gameDifficulty = this._wtcDifficultyService.calculateDifficulty(
+        const gameDifficulty = this._wtcDifficultyService.calculateDifficulty(
           {
             previousGamesCount: lastGameResult?.gamesCount ?? 0,
             firstPlaces: lastGameResult?.firstPlaces ?? 0,
@@ -314,34 +320,31 @@ export class PlaceBetCommand
           useLegacyRng,
           randomNumbers,
         );
-        break;
+        return { gameDifficulty };
       }
       case GameID.STG: {
-        const lastGameResult =
-          await this._dbContext.gameRoundRepository.getLastGameResult<STGGameResult>(
-            merchantId,
-            gameId,
-            playerId,
-          );
-
-        gameDifficulty = this._stgDifficultyService.calculateDifficulty(
-          {
-            previousGamesCount: lastGameResult?.gamesCount ?? 0,
-            firstPlaces: lastGameResult?.firstPlaces ?? 0,
-            secondPlaces: lastGameResult?.secondPlaces ?? 0,
-            thirdPlaces: lastGameResult?.thirdPlaces ?? 0,
-            regularWalletBalance: prizePoolBalance,
-            betAmount,
-          },
-          useLegacyRng,
-          randomNumbers,
+        // STG uses the new math model: 1 random number → predetermined outcome
+        const randomNumber = generateRandomNumber(
+          seedPair.serverSeed,
+          seedPair.clientSeed,
+          nonce,
         );
-        break;
+
+        const outcomeResult =
+          this._stgDifficultyService.calculateDifficulty(randomNumber);
+
+        return {
+          gameDifficulty: outcomeResult.difficulty,
+          resultMeta: {
+            predeterminedOutcome: {
+              outcome: outcomeResult.outcome,
+              multiplier: outcomeResult.multiplier,
+            },
+          },
+        };
       }
       default:
         return null;
     }
-
-    return gameDifficulty;
   }
 }

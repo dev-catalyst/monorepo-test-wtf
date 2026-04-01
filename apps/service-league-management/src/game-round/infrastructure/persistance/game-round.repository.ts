@@ -89,12 +89,12 @@ export class GameRoundRepository
       },
     });
 
-    if (lastSettledRound && lastSettledRound.result_meta) {
+    if (lastSettledRound?.result_meta) {
       try {
         return typeof lastSettledRound.result_meta === 'string'
           ? (JSON.parse(lastSettledRound.result_meta) as T)
           : (lastSettledRound.result_meta as T);
-      } catch (e) {
+      } catch {
         // Failed to parse, return null
       }
     }
@@ -161,6 +161,7 @@ export class GameRoundRepository
         session_id: true,
         status: true,
         bet_amount: true,
+        result_meta: true,
       },
     });
 
@@ -176,6 +177,7 @@ export class GameRoundRepository
       sessionId: round.session_id,
       status: round.status as GameRoundStatus,
       betAmount: Number(round.bet_amount),
+      resultMeta: round.result_meta,
     };
   }
 

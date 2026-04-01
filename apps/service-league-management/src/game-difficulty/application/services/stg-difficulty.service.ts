@@ -2,50 +2,34 @@ import { Injectable } from '@nestjs/common';
 
 import { ApiErrorCode, BusinessLogicException } from '@wtfstudios/common';
 
-import type {
-  DifficultyCalculationParams,
-  GameDifficultyMetadata,
-} from '../../domain/types/difficulty-params.interface';
-import { getSTGDifficultyParams } from '../helpers/stg/calculate';
-import { calculateGameDifficultyByRNG } from '../helpers/stg/calculateRNG';
-import { STG_RNG_PROFILES } from '../helpers/stg/config';
-import { stgDifficultyParams } from '../helpers/stg/difficultyParams';
-import type { IGameDifficultyService } from '../interfaces/game-difficulty.service.interface';
+import {
+  type STGOutcomeResult,
+  computeSTGOutcome,
+} from '../helpers/stg/stg-math-model';
 
 /**
  * STG Difficulty Calculation Service
- * Calculates game difficulty based on player performance and game context
+ * Uses a certified probability table and cryptographic RNG
+ * to predetermine game outcome and map to difficulty params.
  */
 @Injectable()
-export class StgDifficultyService implements IGameDifficultyService {
+export class StgDifficultyService {
   /**
-   * Calculate STG game difficulty
-   * @param params - Player performance and game context parameters
-   * @param useLegacyRng - Whether to use legacy RNG algorithm
-   * @param randomNumbers - Provably fair random numbers (required if not using legacy)
-   * @returns Game difficulty metadata
+   * Calculate STG game difficulty and predetermined outcome
+   * using the certified math model.
+   *
+   * @param randomNumber - A single provably fair random number in [0, 1)
+   * @returns Outcome result containing difficulty params, outcome, and multiplier
    */
-  calculateDifficulty(
-    params: DifficultyCalculationParams,
-    useLegacyRng = false,
-    randomNumbers?: number[],
-  ): GameDifficultyMetadata {
-    if (useLegacyRng) {
-      return getSTGDifficultyParams(params.firstPlaces);
-    } else {
-      if (!randomNumbers || randomNumbers.length < 3) {
-        throw new BusinessLogicException(
-          ApiErrorCode.MISSING_REQUIRED_PARAMETER,
-          'Random numbers are required for provably fair difficulty calculation',
-          'At least 3 random numbers must be provided when not using legacy RNG',
-        );
-      }
-      const diffLevel = calculateGameDifficultyByRNG(
-        randomNumbers,
-        params,
-        STG_RNG_PROFILES,
+  calculateDifficulty(randomNumber: number): STGOutcomeResult {
+    if (randomNumber < 0 || randomNumber >= 1) {
+      throw new BusinessLogicException(
+        ApiErrorCode.INVALID_PARAMETER_VALUE,
+        'Invalid random number',
+        'Random number must be in range [0, 1)',
       );
-      return stgDifficultyParams[diffLevel];
     }
+
+    return computeSTGOutcome(randomNumber);
   }
 }

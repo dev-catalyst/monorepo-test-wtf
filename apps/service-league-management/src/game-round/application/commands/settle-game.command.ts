@@ -20,13 +20,10 @@ import { Command } from '../../../common/application/command.interface';
 import { DIToken } from '../../../common/di-tokens';
 import { gameResultEncryptionKey } from '../../../common/domain/enums/environment.enum';
 import { decryptBase64 } from '../../../common/domain/utils/crypto-utils';
-import { StgResultService } from '../../../game-difficulty/application/services/stg-result.service';
 import { WtcResultService } from '../../../game-difficulty/application/services/wtc-result.service';
 import { GameID } from '../../../game-difficulty/domain/enums/game-id.enum';
-import type {
-  STGGameResult,
-  WTCGameResult,
-} from '../../../game-difficulty/domain/types/game-result.interface';
+import type { WTCGameResult } from '../../../game-difficulty/domain/types/game-result.interface';
+import type { GameRoundInfo } from '../../application/boundaries/game-round-repository.interface';
 import { GameRoundStatus } from '../../domain/enums/game-round.enum';
 
 export class SettleGameCommandInput {
@@ -134,7 +131,6 @@ export class SettleGameCommand
     @Inject(DIToken.AGGREGATOR_SERVICE)
     private readonly _aggregatorService: AggregatorAPIService,
     private readonly _wtcResultService: WtcResultService,
-    private readonly _stgResultService: StgResultService,
   ) {
     super();
   }
@@ -191,7 +187,6 @@ export class SettleGameCommand
 
     // Calculate game results
     let gamePrize: GamePrize | null = null;
-    let resultMeta = {};
     let winLoss = 0;
     let jackpotPayout = 0;
     let payout = 0;
@@ -206,65 +201,17 @@ export class SettleGameCommand
         decryptedPayload,
       });
 
-      switch (gameId) {
-        case GameID.WTC: {
-          const parsedGameResult: WTCGameResult = JSON.parse(decryptedPayload);
+      const settlement = await this.calculateGameSettlement(
+        gameId,
+        currentRound,
+        decryptedPayload,
+        prizePool.balance,
+        jackpotPool.balance,
+        merchantId,
+      );
 
-          const lastGameResult =
-            await this._dbContext.gameRoundRepository.getLastGameResult<WTCGameResult>(
-              merchantId,
-              gameId,
-              currentRound.userId,
-            );
-
-          const winLossResult = this._wtcResultService.calculateWinLossResult(
-            currentRound.betAmount,
-            prizePool.balance,
-            parsedGameResult,
-            lastGameResult,
-          );
-
-          winLoss = winLossResult.payout;
-          jackpotPayout = this._wtcResultService.calculateJackpot(
-            winLossResult.position,
-            jackpotPool.balance,
-          );
-          resultMeta = winLossResult.result;
-          break;
-        }
-        case GameID.STG: {
-          const parsedGameResult: STGGameResult = JSON.parse(decryptedPayload);
-
-          // TODO: Implement mode selection logic
-          const mode = 'normal';
-
-          const lastGameResult =
-            await this._dbContext.gameRoundRepository.getLastGameResult<STGGameResult>(
-              merchantId,
-              gameId,
-              currentRound.userId,
-            );
-
-          const winLossResult = this._stgResultService.calculateWinLossResult(
-            currentRound.betAmount,
-            prizePool.balance,
-            mode,
-            parsedGameResult,
-            lastGameResult,
-          );
-
-          winLoss = winLossResult.payout;
-          jackpotPayout = this._stgResultService.calculateJackpot(
-            parsedGameResult.gameAccuracy || 0,
-            mode,
-            jackpotPool.balance,
-          );
-          resultMeta = winLossResult.result;
-          break;
-        }
-        default:
-          throw new BadRequestException('Unsupported Game Type');
-      }
+      winLoss = settlement.winLoss;
+      jackpotPayout = settlement.jackpotPayout;
 
       // Update game round with results
       await this._dbContext.gameRoundRepository.updateGameResult(
@@ -274,7 +221,7 @@ export class SettleGameCommand
         {
           winLoss,
           jpWon: jackpotPayout,
-          resultMeta,
+          resultMeta: settlement.resultMeta,
         },
       );
 
@@ -299,7 +246,7 @@ export class SettleGameCommand
           round_id: currentRound.id,
         });
 
-      if (!response || response.status !== 'success') {
+      if (response?.status !== 'success') {
         this._logger.error('Aggregator settlement failed', {
           response,
           roundId,
@@ -323,6 +270,88 @@ export class SettleGameCommand
         }),
       );
       throw new BadRequestException('Game settlement service unavailable');
+    }
+  }
+
+  private async calculateGameSettlement(
+    gameId: string,
+    currentRound: GameRoundInfo,
+    decryptedPayload: string,
+    prizePoolBalance: number,
+    jackpotPoolBalance: number,
+    merchantId: string,
+  ): Promise<{
+    winLoss: number;
+    jackpotPayout: number;
+    resultMeta: object;
+  }> {
+    switch (gameId) {
+      case GameID.WTC: {
+        const parsedGameResult: WTCGameResult = JSON.parse(decryptedPayload);
+
+        const lastGameResult =
+          await this._dbContext.gameRoundRepository.getLastGameResult<WTCGameResult>(
+            merchantId,
+            gameId,
+            currentRound.userId,
+          );
+
+        const winLossResult = this._wtcResultService.calculateWinLossResult(
+          currentRound.betAmount,
+          prizePoolBalance,
+          parsedGameResult,
+          lastGameResult,
+        );
+
+        return {
+          winLoss: winLossResult.payout,
+          jackpotPayout: this._wtcResultService.calculateJackpot(
+            winLossResult.position,
+            jackpotPoolBalance,
+          ),
+          resultMeta: winLossResult.result,
+        };
+      }
+      case GameID.STG: {
+        // STG uses predetermined outcome from math model (set at bet time)
+        const predeterminedOutcome =
+          currentRound.resultMeta?.predeterminedOutcome;
+
+        if (!predeterminedOutcome) {
+          throw new BadRequestException(
+            'Predetermined outcome not found for this STG round',
+          );
+        }
+
+        const { multiplier, outcome } = predeterminedOutcome;
+        const stgMultiplier =
+          typeof multiplier === 'number' ? multiplier : Number(multiplier);
+        if (!Number.isFinite(stgMultiplier)) {
+          throw new BadRequestException(
+            'Invalid predetermined outcome multiplier for this STG round',
+          );
+        }
+        if (typeof outcome !== 'string' || outcome.trim() === '') {
+          throw new BadRequestException(
+            'Invalid predetermined outcome value for this STG round',
+          );
+        }
+
+        return {
+          winLoss:
+            stgMultiplier > 0
+              ? currentRound.betAmount * stgMultiplier
+              : -currentRound.betAmount,
+          jackpotPayout: 0,
+          resultMeta: {
+            ...currentRound.resultMeta,
+            outcome,
+            multiplier: stgMultiplier,
+          },
+        };
+      }
+      default:
+        throw new BadRequestException('Unsupported Game Type');
     }
   }
 }

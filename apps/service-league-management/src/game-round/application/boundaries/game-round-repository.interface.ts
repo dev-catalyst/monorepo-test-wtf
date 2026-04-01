@@ -15,6 +15,7 @@ export interface GameRoundInfo {
   sessionId: string;
   status: GameRoundStatus;
   betAmount: number;
+  resultMeta: any;
 }
 
 export interface GameResultUpdateData {

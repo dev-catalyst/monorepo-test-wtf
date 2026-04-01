@@ -54,49 +54,38 @@ export class GameRoundMapper {
   }
 
   static toWhereEntity(dto: Partial<GameRound>): GameRoundWhereInput {
-    const {
-      gameRoundId,
-      gameId,
-      merchantId,
-      sessionId,
-      playerId,
-      status,
-      betAmount,
-      winAmount,
-      prizePoolSeed,
-      jackpotPoolSeed,
-      jackpotAmount,
-      seedId,
-      serverSeed,
-      serverSeedHash,
-      clientSeed,
-      nonce,
-      resultHash,
-      resultMeta,
-    } = dto;
+    const fieldMap: [unknown, string][] = [
+      [dto.gameRoundId, 'id'],
+      [dto.gameId, 'game_id'],
+      [dto.merchantId, 'merchant_id'],
+      [dto.sessionId, 'session_id'],
+      [dto.playerId, 'player_id'],
+      [dto.status, 'status'],
+      [dto.betAmount, 'bet_amount'],
+      [dto.winAmount, 'win_amount'],
+      [dto.prizePoolSeed, 'prize_pool_seed'],
+      [dto.jackpotPoolSeed, 'jackpot_pool_seed'],
+      [dto.jackpotAmount, 'jackpot_amount'],
+      [dto.seedId, 'seed_id'],
+      [dto.serverSeed, 'server_seed'],
+      [dto.serverSeedHash, 'server_seed_hash'],
+      [dto.clientSeed, 'client_seed'],
+      [dto.nonce, 'nonce'],
+      [dto.resultHash, 'result_hash'],
+      [dto.resultMeta, 'result_meta'],
+    ];
 
-    return {
-      ...(gameRoundId && { id: gameRoundId }),
-      ...(gameId && { game_id: gameId }),
-      ...(merchantId && { merchant_id: merchantId }),
-      ...(sessionId && { session_id: sessionId }),
-      ...(playerId && { player_id: playerId }),
-      ...(status !== undefined && { status: status }),
-      ...(betAmount !== undefined && { bet_amount: betAmount }),
-      ...(winAmount !== undefined && { win_amount: winAmount }),
-      ...(prizePoolSeed !== undefined && { prize_pool_seed: prizePoolSeed }),
-      ...(jackpotPoolSeed !== undefined && {
-        jackpot_pool_seed: jackpotPoolSeed,
-      }),
-      ...(jackpotAmount !== undefined && { jackpot_amount: jackpotAmount }),
-      ...(seedId !== undefined && { seed_id: seedId }),
-      ...(serverSeed !== undefined && { server_seed: serverSeed }),
-      ...(serverSeedHash !== undefined && { server_seed_hash: serverSeedHash }),
-      ...(clientSeed !== undefined && { client_seed: clientSeed }),
-      ...(nonce !== undefined && { nonce: nonce }),
-      ...(resultHash !== undefined && { result_hash: resultHash }),
-      ...(resultMeta !== undefined && { result_meta: resultMeta }),
-    };
+    const where: Record<string, unknown> = {};
+    for (const [value, dbField] of fieldMap) {
+      if (
+        value !== undefined &&
+        value !== null &&
+        !(typeof value === 'string' && value.length === 0)
+      ) {
+        where[dbField] = value;
+      }
+    }
+    return where as GameRoundWhereInput;
   }
 
   static toCreateEntity(dto: GameRound): Prisma.GameRoundCreateInput {

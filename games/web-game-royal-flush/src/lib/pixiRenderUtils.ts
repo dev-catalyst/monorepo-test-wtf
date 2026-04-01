@@ -1,6 +1,6 @@
 import * as PIXI from 'pixi.js';
 
-import { ANIMATION, BONUS_MODE, FLOATER } from './constants';
+import { ANIMATION, BONUS_MODE, COLORS, FLOATER } from './constants';
 import { getMultiplierColor } from './gameLogic';
 
 export class PixiGameRenderer {
@@ -382,7 +382,10 @@ export class PixiGameRenderer {
     // added pulse scale to avoid background leak when multiplier circle is small
     const glowRadius = (isMobile ? FLOATER.SIZE_MOBILE : FLOATER.SIZE) * 0.85;
     this.multiplierGraphics.circle(centerX, centerY, glowRadius * pulseScale);
-    this.multiplierGraphics.fill({ color: col, alpha: 0.3 });
+    this.multiplierGraphics.fill({
+      color: col,
+      alpha: colHex === COLORS.low ? 0.2 : 0.3, // slightly increase glow opacity for pink color (low risk state) to improve visibility
+    });
 
     // Use larger circle for winner display
     const baseCircleRadius = this.maxRadius * 0.225;
@@ -391,8 +394,9 @@ export class PixiGameRenderer {
         ? baseCircleRadius * 1.8 // 80% larger circle for winner display
         : baseCircleRadius;
 
+    const baseBgAlpha = colHex === COLORS.low ? 0.5 : 0.6; // slightly increase bgAlpha for pink color (low risk state) to improve visibility
     // Draw black background — increase opacity when an item is inside the circle
-    const bgAlpha = this.itemInsideCircle ? 0.9 : 0.6;
+    const bgAlpha = this.itemInsideCircle ? 0.9 : baseBgAlpha;
     this.multiplierGraphics.circle(centerX, centerY, circleRadius * pulseScale);
     this.multiplierGraphics.fill({ color: 0x000000, alpha: bgAlpha });
 

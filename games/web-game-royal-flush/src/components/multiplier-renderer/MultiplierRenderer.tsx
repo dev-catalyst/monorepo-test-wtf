@@ -34,6 +34,7 @@ export default function MultiplierRenderer({
   const displayMultiplierRef = useRef(1); // Current animated multiplier
   const lastMultiplierRef = useRef(1); // Store last win for reference
   const lastUpdateRef = useRef(Date.now()); // Ticker timing
+  const freezeUntilRef = useRef(0); // Freeze display to show actual outcome after round is completed and item hits centre
 
   /** Update last win multiplier when a round completes */
   useEffect(() => {
@@ -42,6 +43,7 @@ export default function MultiplierRenderer({
     const lastRound = completedRounds[completedRounds.length - 1];
     lastMultiplierRef.current = lastRound.multiplier;
     displayMultiplierRef.current = lastRound.multiplier;
+    freezeUntilRef.current = Date.now() + 500; // freeze the multiplier display for 500ms
   }, [completedRounds]);
 
   /** Reset animation when new round starts */
@@ -64,6 +66,7 @@ export default function MultiplierRenderer({
       // Update multiplier at intervals using generateVisualOutcome (continuously after first bet)
       if (
         hasPlacedFirstBet &&
+        now > freezeUntilRef.current &&
         now - lastUpdateRef.current > ANIMATION.MULTIPLIER_UPDATE_INTERVAL
       ) {
         displayMultiplierRef.current = generateVisualOutcome(currentRisk);

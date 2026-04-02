@@ -5,7 +5,8 @@ import { useEffect, useRef } from 'react';
 import { useAssets } from '@/context/AssetContext';
 import { usePixiRenderer } from '@/context/PixiRendererContext';
 import { useMobileDetect } from '@/hooks/useMobileDetect';
-import { BONUS_MODE, GAME_SETTINGS } from '@/lib/constants';
+import { ANIMATION, BONUS_MODE, GAME_SETTINGS } from '@/lib/constants';
+import { getMultiplierColor } from '@/lib/gameLogic';
 import { PixiFloater, PixiParticle } from '@/lib/pixiTypes';
 import {
   FlushRound,
@@ -181,6 +182,7 @@ export default function FallingObject({
     const tick = () => {
       // tracks whether an item is inside the multiplier circle
       let anyInsideCircle = false;
+      let anyInsideBowl = false;
 
       for (let i = activeFloaters.current.length - 1; i >= 0; i--) {
         const floater = activeFloaters.current[i];
@@ -189,6 +191,10 @@ export default function FallingObject({
 
         if (floater.radius < circleRadius) {
           anyInsideCircle = true;
+        }
+
+        if (floater.radius < renderer.maxRadius) {
+          anyInsideBowl = true;
         }
 
         const startTime = floaterStartTimes.current.get(floater.id);
@@ -203,15 +209,18 @@ export default function FallingObject({
             floater.sprite.y = centerY;
           }
           if (renderer.particleTexture) {
-            const waterColor = 0x48c8ff;
+            const splashColor = Number.parseInt(
+              getMultiplierColor(floater.outcome).replace('#', ''),
+              16,
+            );
 
             for (let j = 0; j < GAME_SETTINGS.FINAL_PARTICLE_COUNT; j++) {
               const particle = new PixiParticle(
                 floater.sprite.x,
                 floater.sprite.y,
-                waterColor,
+                splashColor,
                 renderer.particleTexture,
-                1.2, // increase scale size of particles when item reaches the center, for better visibility
+                1.75, // increase scale size of particles when item reaches the center, for better visibility
               );
 
               renderer.particlesContainer.addChild(particle.sprite);
@@ -226,10 +235,18 @@ export default function FallingObject({
           renderer.itemsContainer.removeChild(floater.sprite);
           floater.destroy();
           activeFloaters.current.splice(i, 1);
+
+          // Freeze circle state for 500ms so it doesn't snap back immediately
+          renderer.circleFreezeUntil =
+            Date.now() + ANIMATION.OUTCOME_ANIMATION_FREEZE_DURATION;
         }
       }
 
-      renderer.itemInsideCircle = anyInsideCircle;
+      // Only update flags if not frozen
+      if (Date.now() > renderer.circleFreezeUntil) {
+        renderer.itemInsideCircle = anyInsideCircle;
+        renderer.itemInsideBowl = anyInsideBowl;
+      }
 
       // Control flush sound based on active items
       const hasFloaters = activeFloaters.current.length > 0;

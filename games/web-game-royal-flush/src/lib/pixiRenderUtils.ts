@@ -1,6 +1,6 @@
 import * as PIXI from 'pixi.js';
 
-import { ANIMATION, BONUS_MODE, COLORS, FLOATER } from './constants';
+import { ANIMATION, BONUS_MODE, COLORS } from './constants';
 import { getMultiplierColor } from './gameLogic';
 
 export class PixiGameRenderer {
@@ -34,6 +34,8 @@ export class PixiGameRenderer {
   vortexAngle = 0;
   spinSpeedOverride: number | undefined = undefined;
   itemInsideCircle = false;
+  itemInsideBowl = false;
+  circleFreezeUntil = 0;
   maxRadius = 0;
   centerX = 0;
   centerY = 0;
@@ -339,6 +341,7 @@ export class PixiGameRenderer {
     lastWinMultiplier: number,
     hasPlacedFirstBet: boolean,
     isMobile?: boolean,
+    isTablet?: boolean,
     showWinnerDisplay?: boolean,
     pooItem?: { outcome: number; betAmount: number } | null,
   ): void {
@@ -346,7 +349,7 @@ export class PixiGameRenderer {
 
     // Only show READY if no bet has ever been placed
     if (!hasPlacedFirstBet && activeItemsCount === 0) {
-      const circleRadius = this.maxRadius * 0.17; // reduced from 0.2 to 0.17 (around 15%)
+      const circleRadius = this.maxRadius * 0.15; // reduced from 0.2 to 0.15 (around 25%)
 
       // Draw black background with 80% opacity
       this.multiplierGraphics.circle(centerX, centerY, circleRadius);
@@ -370,7 +373,9 @@ export class PixiGameRenderer {
 
     // Pulsating scale effect
     const pulseTime = Date.now() / 400;
-    const pulseScale = 1 + Math.sin(pulseTime) * 0.08;
+    const pulseAmplitude = this.itemInsideBowl ? 0.15 : 0.08;
+    const pulseScale =
+      1.08 - pulseAmplitude + Math.sin(pulseTime) * pulseAmplitude;
 
     const col = parseInt(
       getMultiplierColor(displayMultiplier).replace('#', ''),
@@ -378,25 +383,36 @@ export class PixiGameRenderer {
     );
     const colHex = getMultiplierColor(displayMultiplier);
 
+    // REMOVED OUTER GLOW BUT KEEPING IT AS COMMENT
     // Draw outer glow - decreased size by 15% to match new multiplier circle size
     // added pulse scale to avoid background leak when multiplier circle is small
-    const glowRadius = (isMobile ? FLOATER.SIZE_MOBILE : FLOATER.SIZE) * 0.85;
-    this.multiplierGraphics.circle(centerX, centerY, glowRadius * pulseScale);
-    this.multiplierGraphics.fill({
-      color: col,
-      alpha: colHex === COLORS.low ? 0.2 : 0.3, // slightly increase glow opacity for pink color (low risk state) to improve visibility
-    });
+    // const glowRadius = (isMobile ? FLOATER.SIZE_MOBILE : FLOATER.SIZE) * 0.75;
+    //     this.multiplierGraphics.circle(centerX, centerY, glowRadius * pulseScale);
+    //     this.multiplierGraphics.fill({
+    //       color: col,
+    //       alpha: colHex === COLORS.low ? 0.2 : 0.3, // slightly increase glow opacity for pink color (low risk state) to improve visibility
+    //     });
 
     // Use larger circle for winner display
     const baseCircleRadius = this.maxRadius * 0.225;
-    const circleRadius =
-      showWinnerDisplay && pooItem
-        ? baseCircleRadius * 1.8 // 80% larger circle for winner display
-        : baseCircleRadius;
+    let circleRadius: number;
+    if (showWinnerDisplay && pooItem) {
+      circleRadius = baseCircleRadius * 1.8; // 80% larger circle for winner display
+    } else if (this.itemInsideBowl) {
+      circleRadius = baseCircleRadius * 1.2; // 20% bigger when item in bowl
+    } else {
+      circleRadius = baseCircleRadius * 0.9; // 10% smaller when no item
+    }
 
-    const baseBgAlpha = colHex === COLORS.low ? 0.5 : 0.6; // slightly increase bgAlpha for pink color (low risk state) to improve visibility
-    // Draw black background — increase opacity when an item is inside the circle
-    const bgAlpha = this.itemInsideCircle ? 0.9 : baseBgAlpha;
+    const baseBgAlpha = colHex === COLORS.low ? 0.6 : 0.7; // slightly increase bgAlpha for pink color (low risk state) to improve visibility
+
+    // Draw black background — increase opacity when an item is closer to center
+    const bgAlpha = this.itemInsideCircle
+      ? 0.9
+      : this.itemInsideBowl
+        ? 0.5
+        : baseBgAlpha;
+
     this.multiplierGraphics.circle(centerX, centerY, circleRadius * pulseScale);
     this.multiplierGraphics.fill({ color: 0x000000, alpha: bgAlpha });
 
@@ -458,8 +474,14 @@ export class PixiGameRenderer {
       this.multiplierValueText.visible = false;
       this.amountText.visible = false;
 
-      this.multiplierText.text = displayMultiplier.toFixed(1) + 'x';
-      this.multiplierText.style.fontSize = isMobile ? 24 : 40;
+      this.multiplierText.text = displayMultiplier.toFixed(2) + 'x';
+      const [baseFontSize, bowlFontSize] = isMobile
+        ? [24, 28]
+        : isTablet
+          ? [28, 32]
+          : [32, 40];
+      const fontSize = this.itemInsideBowl ? bowlFontSize : baseFontSize;
+      this.multiplierText.style.fontSize = fontSize;
       this.multiplierText.style.fill = col;
       this.multiplierText.style.dropShadow = {
         alpha: 1,

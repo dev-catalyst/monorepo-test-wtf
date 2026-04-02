@@ -21,7 +21,7 @@ export default function MultiplierRenderer({
 }: MultiplierRendererProps) {
   const renderer = usePixiRenderer();
   const app = renderer?.app;
-  const { isMobile } = useMobileDetect();
+  const { isMobile, isTablet } = useMobileDetect();
   const currentRisk = useFlushStore((s) => s.currentRisk);
   const hasPlacedFirstBet = useFlushStore((s) => s.hasPlacedFirstBet);
 
@@ -43,7 +43,8 @@ export default function MultiplierRenderer({
     const lastRound = completedRounds[completedRounds.length - 1];
     lastMultiplierRef.current = lastRound.multiplier;
     displayMultiplierRef.current = lastRound.multiplier;
-    freezeUntilRef.current = Date.now() + 500; // freeze the multiplier display for 500ms
+    freezeUntilRef.current =
+      Date.now() + ANIMATION.OUTCOME_ANIMATION_FREEZE_DURATION; // freeze the multiplier display for 500ms
   }, [completedRounds]);
 
   /** Reset animation when new round starts */
@@ -84,6 +85,7 @@ export default function MultiplierRenderer({
           lastMultiplierRef.current,
           hasPlacedFirstBet,
           isMobile,
+          isTablet,
           false,
           null,
         );
@@ -102,6 +104,7 @@ export default function MultiplierRenderer({
     app,
     renderer,
     isMobile,
+    isTablet,
     hasActiveRounds,
     currentRisk,
     hasPlacedFirstBet,

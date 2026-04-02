@@ -169,7 +169,7 @@ export class PixiParticle {
     y: number,
     color: number,
     texture: PIXI.Texture,
-    scale = 0.75,
+    scale = 1.0,
   ) {
     // Use a shared texture instead of creating Graphics
     this.sprite = new PIXI.Sprite(texture);

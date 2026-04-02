@@ -85,7 +85,7 @@ export default function NotificationArea() {
               boxShadow: notif.fading ? 'none' : `0 0 15px ${color}60`,
             }}
           >
-            <span style={{ color }}>{notif.multiplier.toFixed(1)}x</span>
+            <span style={{ color }}>{notif.multiplier.toFixed(2)}x</span>
 
             <span className={styles.amount}>${notif.winAmount.toFixed(2)}</span>
           </div>

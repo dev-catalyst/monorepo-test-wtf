@@ -1,7 +1,7 @@
 /* ================================
    Types
 ================================ */
-import { COLORS, MULTIPLIER_TABLES, RiskLevel } from './constants';
+import { COLORS, RiskLevel } from './constants';
 
 export type BonusAnimationType = 'pee' | 'phone' | 'poo' | 'plunger' | 'none';
 
@@ -114,14 +114,17 @@ export function getMultiplierColor(val: number): string {
 
 /**
  * Generate a visual multiplier for animation display.
- * This matches the math model ranges for each risk level.
+ * Samples from backend-provided multiplier outcomes when available,
+ * falls back to local random distribution otherwise.
  *
  * @param currentRisk - The current risk level (low, medium, high)
+ * @param multipliers - Backend-provided multiplier values for the current risk level
  * @param customRange - Optional custom range for bonus modes (e.g., { min: 5, max: 25 } for pee bonus)
  * @returns A random multiplier within the appropriate range
  */
 export function generateVisualOutcome(
   currentRisk: RiskLevel,
+  multipliers: number[],
   customRange?: { min: number; max: number },
 ): number {
   // Use custom range if provided (for bonus modes like pee animation)
@@ -131,9 +134,12 @@ export function generateVisualOutcome(
     return parseFloat(visualOutcome.toFixed(2));
   }
 
-  // Otherwise pick a random multiplier from the actual math model outcomes
-  const table = MULTIPLIER_TABLES[currentRisk];
-  const index = Math.floor(Math.random() * table.length);
+  // Pick a random multiplier from the backend-provided math model outcomes
+  if (multipliers && multipliers.length > 0) {
+    const index = Math.floor(Math.random() * multipliers.length);
+    return multipliers[index];
+  }
 
-  return table[index].multiplier;
+  // Fallback: generate a visual-only outcome when backend data is not yet available
+  return generateOutcome(currentRisk);
 }

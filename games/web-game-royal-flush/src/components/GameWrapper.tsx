@@ -4,7 +4,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { AssetProvider } from '@/context/AssetContext';
 import { GameAssets, loadGameAssets } from '@/lib/assetLoader';
+import { RISK_LEVELS, RiskLevel } from '@/lib/constants';
+import { useFlushStore } from '@/store/useRoyalFlushStore';
 
+import { AuthenticateResponse } from '@wtfstudios/game-client';
 import { GameProvider } from '@wtfstudios/game-ui';
 
 import { FlushGame } from './FlushGame';
@@ -109,9 +112,33 @@ export function GameWrapper({ url }: Readonly<GameWrapperProps>) {
     }
   }, []);
 
-  const handleAuthenticated = useCallback(() => {
-    loadAssets();
-  }, [loadAssets]);
+  const setMultiplierTables = useFlushStore((s) => s.setMultiplierTables);
+
+  const handleAuthenticated = useCallback(
+    (response: AuthenticateResponse) => {
+      const flushEvent = response.event_types?.['FLUSH_EVENT'];
+      if (flushEvent) {
+        const tables: Partial<Record<RiskLevel, number[]>> = {};
+
+        for (const risk of RISK_LEVELS) {
+          const key = Object.keys(flushEvent).find(
+            (k) => k.toLowerCase() === risk,
+          );
+          if (key && flushEvent[key]?.length > 0) {
+            tables[risk] = flushEvent[key];
+          } else {
+            console.warn(
+              `[GameWrapper] Missing multiplier data for risk level: ${risk}`,
+            );
+          }
+        }
+
+        setMultiplierTables(tables);
+      }
+      loadAssets();
+    },
+    [loadAssets, setMultiplierTables],
+  );
 
   const handleIntroEnd = useCallback(() => {
     setShowIntro(false);

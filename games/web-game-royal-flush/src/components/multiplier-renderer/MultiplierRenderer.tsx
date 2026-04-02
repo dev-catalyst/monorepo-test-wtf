@@ -24,11 +24,16 @@ export default function MultiplierRenderer({
   const { isMobile, isTablet } = useMobileDetect();
   const currentRisk = useFlushStore((s) => s.currentRisk);
   const hasPlacedFirstBet = useFlushStore((s) => s.hasPlacedFirstBet);
+  const multiplierTables = useFlushStore((s) => s.multiplierTables);
+  const multiplierTablesRef = useRef(multiplierTables);
+  multiplierTablesRef.current = multiplierTables;
 
   // Active rounds
   const activeRounds = useFlushStore(selectActiveFlushRounds);
   const completedRounds = useFlushStore(selectCompletedFlushRounds);
   const hasActiveRounds = activeRounds.length > 0;
+  const activeRoundsLengthRef = useRef(activeRounds.length);
+  activeRoundsLengthRef.current = activeRounds.length;
 
   // Refs for animation and last win
   const displayMultiplierRef = useRef(1); // Current animated multiplier
@@ -50,10 +55,13 @@ export default function MultiplierRenderer({
   /** Reset animation when new round starts */
   useEffect(() => {
     if (hasActiveRounds) {
-      displayMultiplierRef.current = generateVisualOutcome(currentRisk);
+      displayMultiplierRef.current = generateVisualOutcome(
+        currentRisk,
+        multiplierTables?.[currentRisk] ?? [],
+      );
       lastUpdateRef.current = Date.now();
     }
-  }, [hasActiveRounds, currentRisk]);
+  }, [hasActiveRounds, currentRisk, multiplierTables]);
 
   /** Pixi ticker for multiplier animation */
   useEffect(() => {
@@ -70,7 +78,10 @@ export default function MultiplierRenderer({
         now > freezeUntilRef.current &&
         now - lastUpdateRef.current > ANIMATION.MULTIPLIER_UPDATE_INTERVAL
       ) {
-        displayMultiplierRef.current = generateVisualOutcome(currentRisk);
+        displayMultiplierRef.current = generateVisualOutcome(
+          currentRisk,
+          multiplierTablesRef.current?.[currentRisk] ?? [],
+        );
         lastUpdateRef.current = now;
       }
 
@@ -81,7 +92,7 @@ export default function MultiplierRenderer({
           centerX,
           centerY,
           displayMultiplierRef.current,
-          activeRounds.length,
+          activeRoundsLengthRef.current,
           lastMultiplierRef.current,
           hasPlacedFirstBet,
           isMobile,

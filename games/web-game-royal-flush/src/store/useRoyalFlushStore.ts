@@ -35,12 +35,15 @@ interface FlushState {
   rounds: Record<string, FlushRound>;
   hasPlacedFirstBet: boolean;
 
+  multiplierTables: Partial<Record<RiskLevel, number[]>> | null;
+
   isAuto: boolean;
   autoRemaining: number;
   maxAutoPlays: number;
 
   setRisk: (risk: RiskLevel) => void;
   setBetAmount: (amount: number) => void;
+  setMultiplierTables: (tables: Partial<Record<RiskLevel, number[]>>) => void;
 
   addRound: (roundId: string, betAmount: number, texture: Texture) => void;
 
@@ -72,6 +75,8 @@ export const useFlushStore = create<FlushState>((set, get) => ({
   rounds: {},
   hasPlacedFirstBet: false,
 
+  multiplierTables: null,
+
   isAuto: false,
   autoRemaining: 0,
   maxAutoPlays: 100,
@@ -83,6 +88,8 @@ export const useFlushStore = create<FlushState>((set, get) => ({
   setRisk: (risk) => set({ currentRisk: risk }),
 
   setBetAmount: (amount) => set({ betAmount: amount }),
+
+  setMultiplierTables: (tables) => set({ multiplierTables: tables }),
 
   /* ================================
      Round Lifecycle

@@ -12,7 +12,7 @@ datasource db {
 }
 
 model GameRound {
-  id                String   @id @default(uuid(7))
+  id                String   @default(uuid(7))
   game_id           String
   merchant_id       String
   session_id        String
@@ -35,6 +35,7 @@ model GameRound {
   created_at        DateTime @default(now())
   updated_at        DateTime @updatedAt
 
+  @@id([id, created_at])
   @@index([id], name: "idx_game_round_id")
   @@index([merchant_id, game_id, player_id], name: "idx_game_round_merchant_game_player_id")
   @@map("game_rounds")

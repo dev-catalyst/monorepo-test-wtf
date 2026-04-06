@@ -12,9 +12,12 @@ volumes:
 
 services:
   postgres:
-    image: postgres:17
+    build:
+      context: .
+      dockerfile: postgres.Dockerfile
     container_name: postgres
     restart: unless-stopped
+    command: postgres -c shared_preload_libraries=pg_cron
     environment:
       POSTGRES_PASSWORD: password
       POSTGRES_USER: postgres

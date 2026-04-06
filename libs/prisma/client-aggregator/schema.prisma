@@ -59,7 +59,7 @@ model GameSession {
 }
 
 model GameSessionActivity {
-  id         String      @id @default(uuid(7))
+  id         String      @default(uuid(7))
   session_id String
   activity   String
   details    Json?
@@ -68,6 +68,7 @@ model GameSessionActivity {
   created_at DateTime    @default(now())
   session    GameSession @relation(fields: [session_id], references: [id], onDelete: Cascade)
 
+  @@id([id, created_at])
   @@index([session_id], name: "idx_game_session_activity_session_id")
   @@index([created_at], name: "idx_game_session_activity_created_at")
   @@index([activity], name: "idx_game_session_activity_activity")
@@ -109,7 +110,7 @@ model MerchantGame {
 }
 
 model Transaction {
-  id                      String      @id @default(uuid(7))
+  id                      String      @default(uuid(7))
   action                  String
   amount                  Float
   bet_transaction_id      String?
@@ -126,10 +127,12 @@ model Transaction {
   game                    Game        @relation(fields: [game_id], references: [id], onDelete: Cascade)
   session                 GameSession @relation(fields: [session_id], references: [id], onDelete: Cascade)
 
+  @@id([id, created_at])
   @@index([game_id], name: "idx_transaction_game_id")
   @@index([session_id], name: "idx_transaction_session_id")
   @@index([player_id], name: "idx_transaction_player_id")
   @@index([round_id], name: "idx_transaction_round_id")
+  @@index([created_at], name: "idx_transaction_created_at")
   @@map("transactions")
 }
 
@@ -193,7 +196,7 @@ model ShutdownAffectedTransaction {
 }
 
 model AuditLog {
-  id            String   @id @default(uuid(7)) @db.Uuid
+  id            String   @default(uuid(7)) @db.Uuid
   timestamp     DateTime @default(now()) @db.Timestamptz(6)
   service       String   @db.VarChar(50)
   action        String   @db.VarChar(100)
@@ -213,6 +216,7 @@ model AuditLog {
   error_code    String?  @db.VarChar(50)
   error_message String?
 
+  @@id([id, timestamp])
   @@index([timestamp])
   @@index([service])
   @@index([action])

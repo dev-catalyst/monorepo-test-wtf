@@ -119,7 +119,7 @@ export class GameRoundRepository
 
     // If no rows were updated, check why
     if (result.count === 0) {
-      const current = await this.repositoryTx.findUnique({
+      const current = await this.repositoryTx.findFirst({
         where: { id: roundId },
         select: { status: true },
       });
@@ -134,7 +134,7 @@ export class GameRoundRepository
     }
 
     // Fetch the updated round to return
-    const updated = await this.repositoryTx.findUniqueOrThrow({
+    const updated = await this.repositoryTx.findFirstOrThrow({
       where: { id: roundId },
       select: {
         id: true,
@@ -151,7 +151,7 @@ export class GameRoundRepository
   }
 
   async findById(roundId: string): Promise<GameRoundInfo | null> {
-    const round = await this.repositoryTx.findUnique({
+    const round = await this.repositoryTx.findFirst({
       where: { id: roundId },
       select: {
         id: true,
@@ -203,7 +203,7 @@ export class GameRoundRepository
 
     // If no rows were updated, check why
     if (result.count === 0) {
-      const current = await this.repositoryTx.findUnique({
+      const current = await this.repositoryTx.findFirst({
         where: { id: roundId },
         select: { status: true },
       });
@@ -218,7 +218,7 @@ export class GameRoundRepository
     }
 
     // Fetch the updated round to return
-    const updated = await this.repositoryTx.findUniqueOrThrow({
+    const updated = await this.repositoryTx.findFirstOrThrow({
       where: { id: roundId },
       select: {
         id: true,

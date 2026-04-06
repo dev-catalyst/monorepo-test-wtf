@@ -66,10 +66,16 @@ export class GameRoundRepository
     }
 
     const data = GameRoundMapper.toUpdateEntity(args);
-    const where = { id: args.gameRoundId };
+
+    const existing = await this.repositoryTx.findFirstOrThrow({
+      where: { id: args.gameRoundId },
+      select: { id: true, created_at: true },
+    });
 
     const gameRound = await this.repositoryTx.update({
-      where,
+      where: {
+        id_created_at: { id: existing.id, created_at: existing.created_at },
+      },
       data,
     });
 

@@ -70,8 +70,15 @@ export class TransactionRepository
   ): Promise<Transaction> {
     const data = TransactionMapper.toUpdateEntity(args);
 
-    const transaction = await this.repositoryTx.update({
+    const existing = await this.repositoryTx.findFirstOrThrow({
       where: { id: transactionId },
+      select: { id: true, created_at: true },
+    });
+
+    const transaction = await this.repositoryTx.update({
+      where: {
+        id_created_at: { id: existing.id, created_at: existing.created_at },
+      },
       data,
     });
 

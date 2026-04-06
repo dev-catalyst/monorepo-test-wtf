@@ -67,7 +67,7 @@ export class LiveLeagueRoundRepository
     });
 
     if (result.count === 0) {
-      const current = await this.repositoryTx.findUnique({
+      const current = await this.repositoryTx.findFirst({
         where: { id: roundId },
         select: { status: true },
       });
@@ -79,7 +79,7 @@ export class LiveLeagueRoundRepository
       );
     }
 
-    const updated = await this.repositoryTx.findUniqueOrThrow({
+    const updated = await this.repositoryTx.findFirstOrThrow({
       where: { id: roundId },
       select: { id: true, status: true, updated_at: true },
     });

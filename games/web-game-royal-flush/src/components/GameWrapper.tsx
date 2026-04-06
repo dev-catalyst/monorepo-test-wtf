@@ -4,18 +4,21 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { AssetProvider } from '@/context/AssetContext';
 import { GameAssets, loadGameAssets } from '@/lib/assetLoader';
-import { RISK_LEVELS, RiskLevel } from '@/lib/constants';
+import { ASSETS, RISK_LEVELS, RiskLevel } from '@/lib/constants';
 import { useFlushStore } from '@/store/useRoyalFlushStore';
 
 import { AuthenticateResponse } from '@wtfstudios/game-client';
-import { GameProvider } from '@wtfstudios/game-ui';
+import {
+  GameFooter,
+  GameHeader,
+  GameProvider,
+  IntroVideo,
+} from '@wtfstudios/game-ui';
 
 import { FlushGame } from './FlushGame';
 import { FlushRoundManager } from './FlushRoundManager';
-import { GameFooter } from './GameFooter';
-import { GameHeader } from './GameHeader';
 import styles from './GameWrapper.module.css';
-import { IntroVideo } from './IntroVideo';
+import { GameControls } from './game-controls';
 import { LoadingScreen } from './loading-screen';
 
 interface GameWrapperProps {
@@ -164,12 +167,22 @@ export function GameWrapper({ url }: Readonly<GameWrapperProps>) {
       {assets && gameStarted ? (
         <AssetProvider assets={assets}>
           <FlushRoundManager />
-          {showIntro && <IntroVideo onVideoEnd={handleIntroEnd} />}
+          {showIntro && (
+            <IntroVideo
+              gameName="Royal Flush"
+              logoSrc={ASSETS.LOGO}
+              introVideo={assets.introVideo}
+              backgroundMusic={assets.sounds.backgroundMusic}
+              onVideoEnd={handleIntroEnd}
+            />
+          )}
           <div ref={containerRef} className={styles.layout}>
             {!showIntro && (
               <>
-                <GameHeader />
-                <GameFooter />
+                <GameHeader gameName="Royal Flush" logoSrc={ASSETS.LOGO} />
+                <GameFooter>
+                  <GameControls />
+                </GameFooter>
               </>
             )}
             <FlushGame />

@@ -20,3 +20,19 @@ export type { GameTheme } from './theme/index.js';
 // Providers
 export { GameProvider, useGameClient } from './providers/index.js';
 export type { GameProviderProps } from './providers/index.js';
+
+// Hooks (shared)
+export { useMobileDetect } from './hooks/useMobileDetect.js';
+export { usePageVisibility } from './hooks/usePageVisibility.js';
+
+// Contexts (factories)
+export { createAssetContext } from './contexts/AssetContext.js';
+export { createPixiRendererContext } from './contexts/PixiRendererContext.js';
+
+// Providers
+export { Providers } from './providers/Providers.js';
+
+// Components
+export { GameHeader } from './components/GameHeader.js';
+export { GameFooter } from './components/GameFooter.js';
+export { IntroVideo } from './components/IntroVideo.js';

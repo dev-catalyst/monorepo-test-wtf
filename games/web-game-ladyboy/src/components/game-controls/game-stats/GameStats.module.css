@@ -1,0 +1,39 @@
+.gameStatsWrapper {
+  /* position: absolute; */
+  bottom: 1rem;
+  display: flex;
+  flex-direction: row;
+  gap: 0.25rem;
+  justify-content: space-between;
+}
+
+.gameStatsContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.betStatsContainer,
+.creditStatsContainer {
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-size: 13px;
+  color: #00ff00;
+}
+
+.statValue {
+  color: white;
+}
+
+@media (min-width: 767px) {
+  .gameStatsWrapper {
+    flex-direction: column;
+  }
+
+  .betStatsContainer,
+  .creditStatsContainer {
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+}

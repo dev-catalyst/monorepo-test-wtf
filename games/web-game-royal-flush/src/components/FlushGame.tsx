@@ -5,7 +5,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAssets } from '@/context/AssetContext';
 import { PixiRendererProvider } from '@/context/PixiRendererContext';
 import { useBonusAudio } from '@/hooks/useBonusAudio';
-import { usePageVisibility } from '@/hooks/usePageVisibility';
 import {
   selectActiveBonusRound,
   selectActiveFlushRounds,
@@ -13,6 +12,8 @@ import {
   selectCompletedBonusRound,
   useFlushStore,
 } from '@/store/useRoyalFlushStore';
+
+import { usePageVisibility } from '@wtfstudios/game-ui';
 
 import styles from './FlushGame.module.css';
 import { BonusOverlays } from './bonus-overlays/BonusOverlay';

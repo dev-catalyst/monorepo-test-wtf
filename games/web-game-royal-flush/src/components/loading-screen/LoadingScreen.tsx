@@ -4,8 +4,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import Image from 'next/image';
 
-import { useMobileDetect } from '@/hooks/useMobileDetect';
 import { ASSETS } from '@/lib/constants';
+
+import { useMobileDetect } from '@wtfstudios/game-ui';
 
 import styles from './LoadingScreen.module.css';
 

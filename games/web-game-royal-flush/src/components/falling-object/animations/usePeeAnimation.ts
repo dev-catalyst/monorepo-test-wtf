@@ -5,8 +5,9 @@ import { useEffect, useRef } from 'react';
 import * as PIXI from 'pixi.js';
 import { useAssets } from '@/context/AssetContext';
 import { usePixiRenderer } from '@/context/PixiRendererContext';
-import { useMobileDetect } from '@/hooks/useMobileDetect';
 import { BONUS_MODE } from '@/lib/constants';
+
+import { useMobileDetect } from '@wtfstudios/game-ui';
 
 interface UsePeeStreamAnimationProps {
   enabled: boolean;

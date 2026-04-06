@@ -4,11 +4,14 @@ import Image from 'next/image';
 
 import * as PIXI from 'pixi.js';
 import { useAssets } from '@/context/AssetContext';
-import { useMobileDetect } from '@/hooks/useMobileDetect';
 import { ASSETS } from '@/lib/constants';
 import { selectCanPlaceBet, useFlushStore } from '@/store/useRoyalFlushStore';
 
-import { useGameClient, useGameStore } from '@wtfstudios/game-ui';
+import {
+  useGameClient,
+  useGameStore,
+  useMobileDetect,
+} from '@wtfstudios/game-ui';
 
 import styles from './GameControls.module.css';
 import AutoplaySettings from './autoplay-settings';

@@ -1,0 +1,166 @@
+/* =========================
+   TOP LEFT BUTTONS
+========================= */
+
+.topLeftContainer {
+  position: absolute;
+  top: 20px;
+  left: 15px;
+  right: 0;
+
+  z-index: 30;
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  width: fit-content;
+}
+
+.iconButton {
+  width: 32px;
+  height: 32px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(0, 0, 0, 0.5);
+
+  border-radius: 50%;
+  border: 2px solid white;
+
+  color: white;
+
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+}
+
+.iconButton:hover {
+  border-color: #00ff00;
+  fill: #00ff00;
+}
+
+.iconButton:active {
+  border-color: white;
+  fill: white;
+}
+
+
+/* =========================
+   SIDEBAR
+========================= */
+
+.sidebar {
+  position: fixed;
+  top: 8px;
+  left: 0;
+
+  width: 68px;
+  max-height: 284px;
+  height: 100%;
+
+  padding: 20px 16px;
+
+  border-top: 1px solid white;
+  border-bottom: 1px solid white;
+  border-right: 1px solid white;
+
+  border-radius: 0 8px 8px 0;
+
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(10px);
+
+  z-index: 50;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+
+  transform: translateX(-100%);
+  transition: transform 0.3s ease-out;
+}
+
+.open {
+  transform: translateX(0);
+}
+
+
+/* =========================
+   CLOSE BUTTON
+========================= */
+
+.closeButton {
+  width: 32px;
+  min-width: 32px;
+  min-height: 32px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+  border: 2px solid white;
+
+  background: transparent;
+  fill: white;
+  color: white;
+
+  margin-bottom: 6px;
+
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+}
+
+.closeButton:hover {
+  border-color: #00ff00;
+  fill: #00ff00;
+}
+
+
+/* =========================
+   MENU BUTTONS
+========================= */
+
+.menuButton {
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  color: white;
+  fill: white;
+
+  background: transparent;
+  border: none;
+
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+}
+
+.menuButton:hover {
+  color: #00ff00;
+  fill: #00ff00;
+}
+
+.menuLabel {
+  font-size: 10px;
+  font-weight: 600;
+
+  letter-spacing: 0.08em;
+
+  color: white;
+
+  transition: color 0.2s ease;
+}
+
+.menuButton:hover .menuLabel {
+  color: #00ff00;
+}

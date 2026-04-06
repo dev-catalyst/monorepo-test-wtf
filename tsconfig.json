@@ -59,6 +59,12 @@
     },
     {
       "path": "./libs/rng"
+    },
+    {
+      "path": "./games/web-game-ladyboy-e2e"
+    },
+    {
+      "path": "./games/web-game-ladyboy"
     }
   ]
 }

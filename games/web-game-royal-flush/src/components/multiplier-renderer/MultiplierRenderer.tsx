@@ -3,7 +3,6 @@
 import { useEffect, useRef } from 'react';
 
 import { usePixiRenderer } from '@/context/PixiRendererContext';
-import { useMobileDetect } from '@/hooks/useMobileDetect';
 import { ANIMATION } from '@/lib/constants';
 import { generateVisualOutcome } from '@/lib/gameLogic';
 import {
@@ -11,6 +10,8 @@ import {
   selectCompletedFlushRounds,
   useFlushStore,
 } from '@/store/useRoyalFlushStore';
+
+import { useMobileDetect } from '@wtfstudios/game-ui';
 
 interface MultiplierRendererProps {
   hideMultiplier?: boolean;

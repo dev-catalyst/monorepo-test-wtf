@@ -22,4 +22,4 @@ configuration:
     apiUrl: "http://service-service-game-aggregator.service.svc.cluster.local/api/transactions/wtf"
   launcher:
     url: "https://launcher.wtfleagues.com"
-    legacyBaseUrl: "https://fanplay-staging.fly.dev/api/v1"
+    legacyBaseUrl: "https://fanplay-server.fly.dev/api/v1"

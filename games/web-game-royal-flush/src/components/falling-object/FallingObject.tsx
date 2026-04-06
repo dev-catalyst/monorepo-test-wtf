@@ -4,7 +4,6 @@ import { useEffect, useRef } from 'react';
 
 import { useAssets } from '@/context/AssetContext';
 import { usePixiRenderer } from '@/context/PixiRendererContext';
-import { useMobileDetect } from '@/hooks/useMobileDetect';
 import { ANIMATION, BONUS_MODE, GAME_SETTINGS } from '@/lib/constants';
 import { getMultiplierColor } from '@/lib/gameLogic';
 import { PixiFloater, PixiParticle } from '@/lib/pixiTypes';
@@ -13,6 +12,8 @@ import {
   selectCanPlaceBet,
   useFlushStore,
 } from '@/store/useRoyalFlushStore';
+
+import { useMobileDetect } from '@wtfstudios/game-ui';
 
 import { usePeeStreamAnimation } from './animations/usePeeAnimation';
 import { usePlungerAnimation } from './animations/usePlungerAnimation';

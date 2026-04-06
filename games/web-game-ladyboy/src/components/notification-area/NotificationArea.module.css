@@ -1,0 +1,57 @@
+.container {
+  position: absolute;
+  top: 16px;
+  right: 8px;
+  z-index: 99;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+  pointer-events: none;
+  overflow: hidden;
+  padding-right: 6px;
+}
+
+@media (min-width: 767px) {
+  .container {
+    right: 16px;
+    padding-right: 10px;
+  }
+}
+
+.pill {
+  background: rgba(0, 0, 0, 0.9);
+  backdrop-filter: blur(6px);
+  border: 2px solid;
+  border-radius: 8px;
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  min-width: 110px;
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: 13px;
+  color: #fff;
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s ease,
+    scale 0.5s ease;
+}
+
+@media (min-width: 767px) {
+  .pill {
+    font-size: 16px;
+  }
+}
+
+.amount {
+  color: white;
+}
+
+.fade {
+  opacity: 0;
+  transform: translateY(-8px) scale(0.95);
+}

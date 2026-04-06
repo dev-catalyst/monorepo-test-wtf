@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import { useMobileDetect } from '@/hooks/useMobileDetect';
 import { getMultiplierColor } from '@/lib/gameLogic';
 import {
   selectCompletedFlushRounds,
   useFlushStore,
 } from '@/store/useRoyalFlushStore';
+
+import { useMobileDetect } from '@wtfstudios/game-ui';
 
 import styles from './NotificationArea.module.css';
 

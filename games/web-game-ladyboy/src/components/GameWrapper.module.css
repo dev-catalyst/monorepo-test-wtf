@@ -1,0 +1,31 @@
+.layout {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #0b0b0b;
+}
+
+@media (max-width: 767px) {
+  .layout {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.errorContainer {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(0deg, #0b0b0b 0%, #131313 100%);
+}
+
+.errorText {
+  color: #ef4444;
+  font-family: 'ClashDisplay', sans-serif;
+  font-size: 16px;
+  text-align: center;
+  padding: 1rem;
+}

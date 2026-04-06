@@ -1,5 +1,32 @@
 # Changelog
 
+## [1.6.0](https://github.com/wtfstudios1/wtf-monorepo/compare/v1.5.0...v1.6.0) (2026-04-06)
+
+
+### 🚀 Features
+
+* add ApiKey model for dynamic admin API keys NOTICKET ([#223](https://github.com/wtfstudios1/wtf-monorepo/issues/223)) ([fe290d1](https://github.com/wtfstudios1/wtf-monorepo/commit/fe290d1b50749ef9b5cd1d6d88aa99ac8992832b))
+* **auto-refund:** Add Kafka message handler for `GAME_SESSION_EXPIRE… WTF-120 ([#206](https://github.com/wtfstudios1/wtf-monorepo/issues/206)) ([8425def](https://github.com/wtfstudios1/wtf-monorepo/commit/8425def614ec805abce60e1207e518de9f2fc1b7))
+* **platform-overview:** redesign flow diagram with distinct zones and updated visual elements ([b0fd703](https://github.com/wtfstudios1/wtf-monorepo/commit/b0fd703ab4c7cf0dd81e12fa5b03a24226fa0215))
+* shared game code extraction to libs/game-ui WTF-199 ([#240](https://github.com/wtfstudios1/wtf-monorepo/issues/240)) ([d8375d3](https://github.com/wtfstudios1/wtf-monorepo/commit/d8375d3ca1094a76121c7d9229105fd0700d1c7a))
+* **WTF-185:** implement event type multipliers in authenticate response WTF-185 ([#227](https://github.com/wtfstudios1/wtf-monorepo/issues/227)) ([dfc6d0b](https://github.com/wtfstudios1/wtf-monorepo/commit/dfc6d0b7d45ce4b31f02f36281e7a9f21958144c))
+
+
+### 🐛 Bugfixes
+
+* Data partitioning enabled in RDS instances NOTICKET ([#239](https://github.com/wtfstudios1/wtf-monorepo/issues/239)) ([22f500d](https://github.com/wtfstudios1/wtf-monorepo/commit/22f500d4671bbfec94583d56e90740580e3c0c00))
+* fixed multiplier bgAlpha and added freeze for round completion ([#229](https://github.com/wtfstudios1/wtf-monorepo/issues/229)) ([c6fa247](https://github.com/wtfstudios1/wtf-monorepo/commit/c6fa247622efff7d69ec768dd70d160063eeae00))
+* multiplier size and animation fixes and splash fixes ([#236](https://github.com/wtfstudios1/wtf-monorepo/issues/236)) ([c6a99f2](https://github.com/wtfstudios1/wtf-monorepo/commit/c6a99f2a7826602c378fdf1f6f8198080b8e6fd5))
+* **royal-flush:** fixes based on WTF-184 and WTF-186 ([#222](https://github.com/wtfstudios1/wtf-monorepo/issues/222)) ([ffb2a31](https://github.com/wtfstudios1/wtf-monorepo/commit/ffb2a31e669336e2bd25d28ac75a26bd18d3aa82))
+* **royal-flush:** integrated backend for multiplier outcomes WTF-186 ([#238](https://github.com/wtfstudios1/wtf-monorepo/issues/238)) ([e19dd45](https://github.com/wtfstudios1/wtf-monorepo/commit/e19dd45af5aacb137078f4604da6e7895e9091ed))
+* **service-league-management:** Update STG math model WTF-176 ([#226](https://github.com/wtfstudios1/wtf-monorepo/issues/226)) ([57fcf02](https://github.com/wtfstudios1/wtf-monorepo/commit/57fcf0248565cbaeb765c42169c5c83426ce2c15))
+
+
+### 🧰 Maintenance
+
+* Added index for game analysis ([#237](https://github.com/wtfstudios1/wtf-monorepo/issues/237)) ([56abd59](https://github.com/wtfstudios1/wtf-monorepo/commit/56abd5914d7f734653a86fcf47df0bf6751ef692))
+* **settings:** add frontend design plugin to settings and update legacy base URL in production values ([3ca52ae](https://github.com/wtfstudios1/wtf-monorepo/commit/3ca52aeabdda230ab309a6ad80ce9aebb3352d9f))
+
 ## [1.5.0](https://github.com/wtfstudios1/wtf-monorepo/compare/v1.4.0...v1.5.0) (2026-03-24)
 
 

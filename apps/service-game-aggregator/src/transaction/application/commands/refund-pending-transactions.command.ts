@@ -1,10 +1,11 @@
-import { Inject, Injectable, Logger, Scope } from '@nestjs/common';
+import { Injectable, Logger, Scope } from '@nestjs/common';
 
 import { Command } from '../../../common/application/command.interface';
-import { ServiceToken } from '../../../common/di-tokens';
+import { EventType } from '../../../common/domain/event.interface';
+import { Merchant } from '../../../merchant/domain/entities/merchant.entity';
 import { Transaction } from '../../domain/entities/transaction.entity';
 import { TransactionAction } from '../../domain/enums/transaction-action.enum';
-import type { IHttpWebhookService } from '../services/http-webhook-service.interface';
+import { TransactionEvent } from '../../domain/events/transaction.event';
 
 export class RefundPendingTransactionsCommandInput {
   sessionId!: string;
@@ -18,6 +19,11 @@ export interface IRefundPendingTransactionsCommand {
   ): Promise<RefundPendingTransactionsCommandOutput>;
 }
 
+interface PendingRefundPlan {
+  merchant: Merchant | null;
+  rounds: Transaction[][];
+}
+
 @Injectable({ scope: Scope.REQUEST })
 export class RefundPendingTransactionsCommand
   extends Command<
@@ -28,23 +34,92 @@ export class RefundPendingTransactionsCommand
 {
   private readonly _logger = new Logger(RefundPendingTransactionsCommand.name);
 
-  constructor(
-    @Inject(ServiceToken.HTTP_WEBHOOK_SERVICE)
-    private readonly _httpWebhookService: IHttpWebhookService,
-  ) {
-    super();
+  private _plan: PendingRefundPlan | null = null;
+
+  override async execute(
+    input: RefundPendingTransactionsCommandInput,
+  ): Promise<RefundPendingTransactionsCommandOutput> {
+    this._input = input;
+
+    // Phase 1: Pre-transaction — DB reads + grouping outside the tx budget.
+    this._plan = await this._buildPlan(input.sessionId);
+
+    if (!this._plan) {
+      return {};
+    }
+
+    // Phase 2: Transaction — fast DB-only writes via super.execute().
+    return await super.execute(input);
   }
 
-  protected async implementation(): Promise<void> {
-    const { sessionId } = this._input;
+  protected async implementation(): Promise<RefundPendingTransactionsCommandOutput> {
+    const plan = this._plan;
+    if (!plan) {
+      return {};
+    }
 
+    const { merchant, rounds } = plan;
+
+    // Buffer events locally and only register them on the EventDispatcher
+    // after the loop succeeds. The Command base class can retry the tx on
+    // P2034 conflicts; if a retry is triggered mid-loop the local buffer is
+    // discarded with the failed attempt, so we never leak events that
+    // reference rolled-back refund IDs.
+    const pendingEvents: TransactionEvent[] = [];
+
+    for (const bets of rounds) {
+      for (let i = 0; i < bets.length; i++) {
+        const betTransaction = bets[i];
+        const isLastInRound = i === bets.length - 1;
+
+        const refundTransaction =
+          await this._dbContext.transactionRepository.create(
+            new Transaction({
+              action: TransactionAction.REFUND,
+              amount: betTransaction.amount,
+              betTransactionId: betTransaction.transactionId,
+              currency: betTransaction.currency,
+              externalSessionId: betTransaction.externalSessionId,
+              gameId: betTransaction.gameId,
+              isRoundClosed: isLastInRound,
+              playerId: betTransaction.playerId,
+              roundId: betTransaction.roundId,
+              sessionId: betTransaction.sessionId,
+            }),
+          );
+
+        if (!merchant) {
+          continue;
+        }
+
+        pendingEvents.push(
+          new TransactionEvent(EventType.TRANSACTION_REFUND_REQUEST, {
+            merchantId: merchant.merchantId,
+            transaction: refundTransaction,
+          }),
+        );
+      }
+    }
+
+    // All inserts succeeded — hand the events to the dispatcher. The base
+    // Command class fires dispatchEvents() after commitTransaction() returns.
+    for (const event of pendingEvents) {
+      this._eventDispatcher.register(event);
+    }
+
+    return {};
+  }
+
+  private async _buildPlan(
+    sessionId: string,
+  ): Promise<PendingRefundPlan | null> {
     const session = await this._dbContext.gameSessionRepository.get({
       gameSessionId: sessionId,
     });
 
     if (!session) {
       this._logger.warn(`Session ${sessionId} not found in database`);
-      return;
+      return null;
     }
 
     const betTransactions = await this._dbContext.transactionRepository.list({
@@ -54,7 +129,7 @@ export class RefundPendingTransactionsCommand
 
     if (!betTransactions.length) {
       this._logger.log(`No BET transactions found for session ${sessionId}`);
-      return;
+      return null;
     }
 
     const refundTransactions = await this._dbContext.transactionRepository.list(
@@ -80,7 +155,7 @@ export class RefundPendingTransactionsCommand
 
     if (!pendingBets.length) {
       this._logger.log(`No pending BET transactions for session ${sessionId}`);
-      return;
+      return null;
     }
 
     // Group pending bets by roundId to determine round closure
@@ -101,51 +176,9 @@ export class RefundPendingTransactionsCommand
           merchantId: session.merchantId,
         });
 
-    for (const [, bets] of roundBets) {
-      for (let i = 0; i < bets.length; i++) {
-        const betTransaction = bets[i];
-        const isLastInRound = i === bets.length - 1;
-
-        const refundTransaction =
-          await this._dbContext.transactionRepository.create(
-            new Transaction({
-              action: TransactionAction.REFUND,
-              amount: betTransaction.amount,
-              betTransactionId: betTransaction.transactionId,
-              currency: betTransaction.currency,
-              externalSessionId: betTransaction.externalSessionId,
-              gameId: betTransaction.gameId,
-              isRoundClosed: isLastInRound,
-              playerId: betTransaction.playerId,
-              roundId: betTransaction.roundId,
-              sessionId: betTransaction.sessionId,
-            }),
-          );
-
-        if (!merchant) {
-          continue;
-        }
-
-        try {
-          await this._httpWebhookService.call(merchant, {
-            action: TransactionAction.REFUND,
-            amount: betTransaction.amount,
-            currency: betTransaction.currency,
-            game_id: betTransaction.gameId,
-            is_round_closed: isLastInRound,
-            player_id: betTransaction.playerId,
-            round_id: betTransaction.roundId,
-            session_id: betTransaction.externalSessionId,
-            transaction_id: refundTransaction.transactionId,
-            bet_transaction_id: betTransaction.transactionId,
-          });
-        } catch (error) {
-          this._logger.error(
-            `Failed to process refund for BET transaction ${betTransaction.transactionId} in session ${sessionId}`,
-            error instanceof Error ? error.stack : error,
-          );
-        }
-      }
-    }
+    return {
+      merchant,
+      rounds: Array.from(roundBets.values()),
+    };
   }
 }

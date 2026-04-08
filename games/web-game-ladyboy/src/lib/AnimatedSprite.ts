@@ -12,7 +12,7 @@ export class AnimatedSprite {
   isPlaying: boolean;
   onComplete?: () => void;
 
-  private frameDuration: number; // milliseconds per frame
+  frameDuration: number; // milliseconds per frame
   private elapsed: number;
 
   constructor(options: {
@@ -29,7 +29,7 @@ export class AnimatedSprite {
 
     this.currentFrame = 0;
     this.isPlaying = false;
-    this.frameDuration = (options.slow ? 5000 : 1000) / this.fps;
+    this.frameDuration = (options.slow ? 4000 : 1500) / this.fps;
     this.elapsed = 0;
 
     // Create sprite with first frame

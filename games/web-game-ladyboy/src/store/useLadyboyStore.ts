@@ -52,6 +52,7 @@ interface LadyboyState {
   isAuto: boolean;
   autoRemaining: number;
   maxAutoPlays: number;
+  autoCashOutDoor: number | null;
 
   // Door game state
   doors: DoorState[];
@@ -79,7 +80,12 @@ interface LadyboyState {
   completeRound: (roundId: string) => void;
   removeRound: (roundId: string) => void;
 
-  startAutoplay: (plays: number, bet: number, risk: RiskLevel) => void;
+  startAutoplay: (
+    plays: number,
+    bet: number,
+    risk: RiskLevel,
+    cashOutDoor?: number,
+  ) => void;
 
   stopAutoplay: () => void;
   decrementAutoplay: () => void;
@@ -110,6 +116,7 @@ export const useLadyboyStore = create<LadyboyState>((set, get) => ({
   isAuto: false,
   autoRemaining: 0,
   maxAutoPlays: 100,
+  autoCashOutDoor: null,
 
   // Door game state
   doors: [],
@@ -227,18 +234,20 @@ export const useLadyboyStore = create<LadyboyState>((set, get) => ({
      Autoplay
   ================================ */
 
-  startAutoplay: (plays, bet, risk) =>
+  startAutoplay: (plays, bet, risk, cashOutDoor) =>
     set((state) => ({
       isAuto: true,
       autoRemaining: Math.min(plays, state.maxAutoPlays),
       betAmount: bet,
       currentRisk: risk,
+      autoCashOutDoor: cashOutDoor ?? null,
     })),
 
   stopAutoplay: () =>
     set({
       isAuto: false,
       autoRemaining: 0,
+      autoCashOutDoor: null,
     }),
 
   incrementAutoplay: () =>
@@ -256,11 +265,9 @@ export const useLadyboyStore = create<LadyboyState>((set, get) => ({
 
       const remaining = state.autoRemaining - 1;
 
-      if (remaining <= 0) {
-        return { isAuto: false, autoRemaining: 0 };
-      }
-
-      return { autoRemaining: remaining };
+      // Keep isAuto true even at 0 — finalization effect will
+      // set isAuto=false once the winner popup is dismissed.
+      return { autoRemaining: Math.max(0, remaining) };
     }),
 
   /* ================================

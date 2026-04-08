@@ -33,6 +33,7 @@ export const ASSETS = {
   MULTIPLIER_YELLOW: '/assets/images/multiplier/multiplier-yellow.png',
   MULTIPLIER_YELLOW_BANANA:
     '/assets/images/multiplier/multiplier-yellow-banana.png',
+  MULTIPLIER_YELLOW_BG: '/assets/images/multiplier/multiplier-yellow-bg.png',
   MULTIPLIER_SILVER: '/assets/images/multiplier/multiplier-silver.png',
   MULTIPLIER_RED: '/assets/images/multiplier/multiplier-red.png',
   MULTIPLIER_GREEN: '/assets/images/multiplier/multiplier-green.png',
@@ -49,6 +50,13 @@ export const ASSETS = {
   GUY_STANDING_3: '/assets/images/animations/guy/guy-standing/variant-3.webp',
   GUY_STANDING_4: '/assets/images/animations/guy/guy-standing/variant-4.webp',
 
+  // Animations - Guy Walking (movement to door)
+  GUY_WALKING_1: '/assets/images/animations/guy/guy-walking/variant-1.webp',
+  GUY_WALKING_2: '/assets/images/animations/guy/guy-walking/variant-2.webp',
+  GUY_WALKING_3: '/assets/images/animations/guy/guy-walking/variant-3.webp',
+  GUY_WALKING_4: '/assets/images/animations/guy/guy-walking/variant-4.webp',
+  GUY_WALKING_5: '/assets/images/animations/guy/guy-walking/variant-5.webp',
+
   // Animations - Guy Walking Fail
   GUY_WALKING_FAIL_1:
     '/assets/images/animations/guy/guy-walking-fail/variant-1.webp',
@@ -59,23 +67,13 @@ export const ASSETS = {
   GUY_WALKING_FAIL_4:
     '/assets/images/animations/guy/guy-walking-fail/variant-4.webp',
 
-  // Animations - Guy Walking Pass
+  // Animations - Guy Walking Pass (reaction after door opens)
   GUY_WALKING_PASS_1:
     '/assets/images/animations/guy/guy-walking-pass/variant-1.webp',
   GUY_WALKING_PASS_2:
     '/assets/images/animations/guy/guy-walking-pass/variant-2.webp',
   GUY_WALKING_PASS_3:
     '/assets/images/animations/guy/guy-walking-pass/variant-3.webp',
-  GUY_WALKING_PASS_4:
-    '/assets/images/animations/guy/guy-walking-pass/variant-4.webp',
-  GUY_WALKING_PASS_5:
-    '/assets/images/animations/guy/guy-walking-pass/variant-5.webp',
-  GUY_WALKING_PASS_6:
-    '/assets/images/animations/guy/guy-walking-pass/variant-6.webp',
-  GUY_WALKING_PASS_7:
-    '/assets/images/animations/guy/guy-walking-pass/variant-7.webp',
-  GUY_WALKING_PASS_8:
-    '/assets/images/animations/guy/guy-walking-pass/variant-8.webp',
 
   // Animations - Lady of the Night
   LADY_VARIANT_1: '/assets/images/animations/lady-of-the-night/variant-1.webp',
@@ -143,16 +141,36 @@ export const ANIMATION = {
   CHARACTER_ANIMATION_FPS: 10,
   MONKEY_ANIMATION_FPS: 6,
   COIN_FLIP_DURATION: 400,
+  GUY_WALK_DURATION: 1200,
+  BEER_BOTTLE_THROW_DURATION: 600,
 } as const;
 
 // Dummy game data - TODO: Replace with backend data
-export const DUMMY_MULTIPLIERS = [1.2, 1.5, 1.8, 1.9, 2.2]; // 5 doors
+export const DUMMY_MULTIPLIERS = [
+  1.2, 1.5, 1.8, 1.9, 2.2, 2.5, 2.8, 3.0, 3.5, 4.0, 4.5, 5.0, 6.0, 7.5, 9.0,
+  10.0, 12.0, 15.0, 18.0, 20.0,
+]; // 20 doors
 export const DUMMY_GAME_RESULTS = [
   { doorIndex: 0, isWin: true },
   { doorIndex: 1, isWin: true },
   { doorIndex: 2, isWin: true },
   { doorIndex: 3, isWin: true },
-  { doorIndex: 4, isWin: true }, // Win last door (triggers monkey win animation)
+  { doorIndex: 4, isWin: true },
+  { doorIndex: 5, isWin: true },
+  { doorIndex: 6, isWin: true },
+  { doorIndex: 7, isWin: true },
+  { doorIndex: 8, isWin: true },
+  { doorIndex: 9, isWin: true },
+  { doorIndex: 10, isWin: true },
+  { doorIndex: 11, isWin: true },
+  { doorIndex: 12, isWin: true },
+  { doorIndex: 13, isWin: true },
+  { doorIndex: 14, isWin: true },
+  { doorIndex: 15, isWin: true },
+  { doorIndex: 16, isWin: true },
+  { doorIndex: 17, isWin: true },
+  { doorIndex: 18, isWin: true },
+  { doorIndex: 19, isWin: true }, // Win last door (triggers monkey win animation)
 ];
 
 // Floater (game item) settings

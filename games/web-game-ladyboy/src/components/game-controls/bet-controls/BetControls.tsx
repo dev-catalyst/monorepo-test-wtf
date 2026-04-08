@@ -49,8 +49,14 @@ export default function BetControls({
     <div className={styles.container}>
       {/* Show cash out button during game */}
       {isGameInProgress && currentWinAmount > 0 && (
-        <div className={styles.cashOutContainer}>
-          <button className={styles.cashOutButton} onClick={onCashOut}>
+        <div
+          className={`${styles.cashOutContainer} ${disabled || isAuto ? 'disabled' : ''}`}
+        >
+          <button
+            className={styles.cashOutButton}
+            onClick={onCashOut}
+            disabled={disabled || isAuto}
+          >
             <span>CASH OUT</span>
             <span className={styles.amount}>
               ${currentWinAmount.toFixed(2)}
@@ -89,10 +95,10 @@ export default function BetControls({
         </div>
 
         <button
-          disabled={disabled}
+          disabled={disabled || isGameInProgress}
           onClick={onAutoplayClick}
           className={`${styles.autoplayButton} ${
-            disabled ? styles.autoplayDisabled : ''
+            disabled || isGameInProgress ? 'disabled' : ''
           }`}
         >
           <div className={styles.autoplayInner}>

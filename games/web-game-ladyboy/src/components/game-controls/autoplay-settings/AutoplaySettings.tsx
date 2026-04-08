@@ -1,13 +1,13 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import Image from 'next/image';
 
+import RiskSelector from '@/components/game-controls/risk-selector/RiskSelector';
 import SVGIcon from '@/components/svg-icon';
 import {
   ASSETS,
-  COLORS,
+  DUMMY_MULTIPLIERS,
   GAME_SETTINGS,
-  RISK_LEVELS,
   RiskLevel,
 } from '@/lib/constants';
 import { useLadyboyStore } from '@/store/useLadyboyStore';
@@ -19,7 +19,12 @@ import styles from './AutoplaySettings.module.css';
 interface AutoplaySettingsProps {
   isOpen: boolean;
   onClose: () => void;
-  onStart: (numberOfPlays: number, betAmount: number, risk: RiskLevel) => void;
+  onStart: (
+    numberOfPlays: number,
+    betAmount: number,
+    risk: RiskLevel,
+    cashOutDoor: number,
+  ) => void;
 }
 
 export default function AutoplaySettings({
@@ -28,7 +33,6 @@ export default function AutoplaySettings({
   onStart,
 }: AutoplaySettingsProps) {
   const risk = useLadyboyStore((s) => s.currentRisk);
-  const setRisk = useLadyboyStore((s) => s.setRisk);
   const betAmount = useLadyboyStore((s) => s.betAmount);
   const setBetAmount = useLadyboyStore((s) => s.setBetAmount);
   const isAuto = useLadyboyStore((s) => s.isAuto);
@@ -36,12 +40,37 @@ export default function AutoplaySettings({
   const balance = useGameStore((s) => s.balance); // ! TO FIX - check balance logic
 
   const [numberOfPlays, setNumberOfPlays] = useState(100);
+  const [cashOutDoor, setCashOutDoor] = useState(DUMMY_MULTIPLIERS.length);
+
+  const totalDoors = DUMMY_MULTIPLIERS.length;
+
+  // Compute compound multiplier up to cashOutDoor
+  const cashOutMultiplier = useMemo(() => {
+    let multiplier = 1;
+    for (let i = 0; i < cashOutDoor && i < DUMMY_MULTIPLIERS.length; i++) {
+      multiplier *= DUMMY_MULTIPLIERS[i];
+    }
+    return multiplier;
+  }, [cashOutDoor]);
+
+  const cashOutWinAmount = betAmount * cashOutMultiplier;
+
+  const formatCompact = (value: number): string => {
+    if (value >= 1_000_000)
+      return value.toLocaleString('en-US', {
+        notation: 'compact',
+        maximumFractionDigits: 2,
+      });
+    if (value >= 10_000)
+      return value.toLocaleString('en-US', { maximumFractionDigits: 0 });
+    return value.toFixed(2);
+  };
 
   if (!isOpen) return null;
 
   const handleStartAutoplay = () => {
     stopAutoplay();
-    onStart(numberOfPlays, betAmount, risk);
+    onStart(numberOfPlays, betAmount, risk, cashOutDoor);
     onClose();
   };
 
@@ -104,53 +133,7 @@ export default function AutoplaySettings({
           {/* Risk Level */}
           <div className={styles.section}>
             <div className={styles.riskSelectorWrapper}>
-              <button
-                onClick={() => {
-                  const currentIndex = RISK_LEVELS.indexOf(risk);
-                  const nextIndex = (currentIndex + 1) % RISK_LEVELS.length;
-                  setRisk(RISK_LEVELS[nextIndex]);
-                }}
-                className={styles.riskLevelButton}
-                style={{
-                  border: `2px solid ${COLORS[risk]}`,
-                }}
-              >
-                <div className={styles.riskLevelButtonContainer}>
-                  {/* Left Arrow */}
-                  <SVGIcon
-                    name="leftArrow"
-                    style={{
-                      color: COLORS[risk],
-                      fill: COLORS[risk],
-                    }}
-                    customClass={styles.svgArrow}
-                  />
-
-                  <div className={styles.btnTextRow}>
-                    <div className={styles.riskTopText}>DIFFICULTY</div>
-                    <div
-                      className={styles.riskText}
-                      style={{ color: COLORS[risk] }}
-                    >
-                      {risk === 'low'
-                        ? 'LOW'
-                        : risk === 'medium'
-                          ? 'MED'
-                          : 'HIGH'}
-                    </div>
-                  </div>
-
-                  {/* Right Arrow */}
-                  <SVGIcon
-                    name="rightArrow"
-                    style={{
-                      color: COLORS[risk],
-                      fill: COLORS[risk],
-                    }}
-                    customClass={styles.svgArrow}
-                  />
-                </div>
-              </button>
+              <RiskSelector fullWidth />
             </div>
           </div>
 
@@ -171,6 +154,52 @@ export default function AutoplaySettings({
                   </button>
                 </div>
                 <button onClick={incrementBet} className={styles.adjustButton}>
+                  <SVGIcon name="plusIcon" />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Cash Out */}
+          <div className={styles.section}>
+            <div className={styles.betAmountContainer}>
+              <div className={styles.betAmountControls}>
+                <button
+                  onClick={() =>
+                    setCashOutDoor((prev) => Math.max(1, prev - 1))
+                  }
+                  className={styles.adjustButton}
+                >
+                  <SVGIcon name="minsIcon" />
+                </button>
+                <div className={styles.cashOutDisplay}>
+                  <label className={styles.label}>Cash Out</label>
+                  <span className={styles.betAmountText}>
+                    {cashOutDoor}
+                    {cashOutDoor === 1
+                      ? 'ST'
+                      : cashOutDoor === 2
+                        ? 'ND'
+                        : cashOutDoor === 3
+                          ? 'RD'
+                          : 'TH'}{' '}
+                    DOOR
+                  </span>
+                  <div className={styles.cashOutInfo}>
+                    <span className={styles.multiplierBadge}>
+                      {formatCompact(cashOutMultiplier)}x
+                    </span>
+                    <span className={styles.winAmount}>
+                      ${formatCompact(cashOutWinAmount)} WIN
+                    </span>
+                  </div>
+                </div>
+                <button
+                  onClick={() =>
+                    setCashOutDoor((prev) => Math.min(totalDoors, prev + 1))
+                  }
+                  className={styles.adjustButton}
+                >
                   <SVGIcon name="plusIcon" />
                 </button>
               </div>

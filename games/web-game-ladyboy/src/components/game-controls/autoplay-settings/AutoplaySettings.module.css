@@ -406,6 +406,62 @@
   transform: scale(0.98);
 }
 
+.cashOutDisplay {
+  color: #fff;
+  text-align: left;
+  min-width: 180px;
+  max-width: 220px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 1px;
+  padding: 8px 0;
+  overflow: hidden;
+}
+
+.cashOutDisplay .label {
+  margin-bottom: 2px;
+  color: #a5a5a5;
+}
+
+.cashOutInfo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.multiplierBadge {
+  border-radius: 4px;
+  background: linear-gradient(180deg, #4800ff 0%, #6a00ff 100%);
+  display: flex;
+  padding: 2px 6px;
+  justify-content: center;
+  align-items: center;
+  color: #fff;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.4);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 100%;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.winAmount {
+  color: #fff;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.4);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 100%;
+  opacity: 0.6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;

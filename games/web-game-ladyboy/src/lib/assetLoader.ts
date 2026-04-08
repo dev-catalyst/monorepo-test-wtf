@@ -16,6 +16,7 @@ export interface GameAssets {
   doorFrames: Texture[];
   // Guy animations
   guyStandingFrames: Texture[];
+  guyWalkingFrames: Texture[];
   guyWalkingPassFrames: Texture[];
   guyWalkingFailFrames: Texture[];
   // Lady animations
@@ -28,7 +29,12 @@ export interface GameAssets {
   multiplierRed: Texture;
   multiplierGreen: Texture;
   multiplierSilver: Texture;
+  multiplierYellow: Texture;
   multiplierYellowBanana: Texture;
+  multiplierYellowBg: Texture;
+  // Game elements
+  tuktuk: Texture;
+  beerBottle: Texture;
 }
 
 export type AssetLoadProgress = {
@@ -142,15 +148,16 @@ export async function loadGameAssets(
     guyStanding2: ASSETS.GUY_STANDING_2,
     guyStanding3: ASSETS.GUY_STANDING_3,
     guyStanding4: ASSETS.GUY_STANDING_4,
-    // Guy walking pass animation
+    // Guy walking animation (movement to door)
+    guyWalking1: ASSETS.GUY_WALKING_1,
+    guyWalking2: ASSETS.GUY_WALKING_2,
+    guyWalking3: ASSETS.GUY_WALKING_3,
+    guyWalking4: ASSETS.GUY_WALKING_4,
+    guyWalking5: ASSETS.GUY_WALKING_5,
+    // Guy walking pass animation (reaction after door opens)
     guyWalkingPass1: ASSETS.GUY_WALKING_PASS_1,
     guyWalkingPass2: ASSETS.GUY_WALKING_PASS_2,
     guyWalkingPass3: ASSETS.GUY_WALKING_PASS_3,
-    guyWalkingPass4: ASSETS.GUY_WALKING_PASS_4,
-    guyWalkingPass5: ASSETS.GUY_WALKING_PASS_5,
-    guyWalkingPass6: ASSETS.GUY_WALKING_PASS_6,
-    guyWalkingPass7: ASSETS.GUY_WALKING_PASS_7,
-    guyWalkingPass8: ASSETS.GUY_WALKING_PASS_8,
     // Guy walking fail animation
     guyWalkingFail1: ASSETS.GUY_WALKING_FAIL_1,
     guyWalkingFail2: ASSETS.GUY_WALKING_FAIL_2,
@@ -182,7 +189,11 @@ export async function loadGameAssets(
     multiplierRed: ASSETS.MULTIPLIER_RED,
     multiplierGreen: ASSETS.MULTIPLIER_GREEN,
     multiplierSilver: ASSETS.MULTIPLIER_SILVER,
+    multiplierYellow: ASSETS.MULTIPLIER_YELLOW,
     multiplierYellowBanana: ASSETS.MULTIPLIER_YELLOW_BANANA,
+    multiplierYellowBg: ASSETS.MULTIPLIER_YELLOW_BG,
+    tuktuk: ASSETS.TUKTUK,
+    beerBottle: ASSETS.BEER_BOTTLE,
   };
 
   // Register bundle only once (prevents duplicate registration on retry)
@@ -257,15 +268,17 @@ export async function loadGameAssets(
       loadedAssets.guyStanding3,
       loadedAssets.guyStanding4,
     ],
+    guyWalkingFrames: [
+      loadedAssets.guyWalking1,
+      loadedAssets.guyWalking2,
+      loadedAssets.guyWalking3,
+      loadedAssets.guyWalking4,
+      loadedAssets.guyWalking5,
+    ],
     guyWalkingPassFrames: [
       loadedAssets.guyWalkingPass1,
       loadedAssets.guyWalkingPass2,
       loadedAssets.guyWalkingPass3,
-      loadedAssets.guyWalkingPass4,
-      loadedAssets.guyWalkingPass5,
-      loadedAssets.guyWalkingPass6,
-      loadedAssets.guyWalkingPass7,
-      loadedAssets.guyWalkingPass8,
     ],
     guyWalkingFailFrames: [
       loadedAssets.guyWalkingFail1,
@@ -305,6 +318,10 @@ export async function loadGameAssets(
     multiplierRed: loadedAssets.multiplierRed,
     multiplierGreen: loadedAssets.multiplierGreen,
     multiplierSilver: loadedAssets.multiplierSilver,
+    multiplierYellow: loadedAssets.multiplierYellow,
     multiplierYellowBanana: loadedAssets.multiplierYellowBanana,
+    multiplierYellowBg: loadedAssets.multiplierYellowBg,
+    tuktuk: loadedAssets.tuktuk,
+    beerBottle: loadedAssets.beerBottle,
   };
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 
 import {
   PixiRendererProvider,
@@ -43,6 +43,7 @@ function LadyboyGameInner({ showFooter }: { showFooter: boolean }) {
   const winnerAmount = useLadyboyStore((s) => s.winnerAmount);
   const hideWinner = useLadyboyStore((s) => s.hideWinner);
   const resetGame = useLadyboyStore((s) => s.resetGame);
+  const isAuto = useLadyboyStore((s) => s.isAuto);
   const renderer = usePixiRenderer();
 
   const handleCloseWinner = useCallback(() => {
@@ -51,6 +52,17 @@ function LadyboyGameInner({ showFooter }: { showFooter: boolean }) {
     // Reset the PixiJS renderer to initial visual state
     renderer?.resetAllDoors();
   }, [hideWinner, resetGame, renderer]);
+
+  // Auto-close winner popup during autoplay so the next round can start
+  useEffect(() => {
+    if (showWinnerPopup && isAuto) {
+      const timer = setTimeout(() => {
+        handleCloseWinner();
+      }, 2000);
+      return () => clearTimeout(timer);
+    }
+    return undefined;
+  }, [showWinnerPopup, isAuto, handleCloseWinner]);
 
   return (
     <>

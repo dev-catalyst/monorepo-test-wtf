@@ -64,6 +64,12 @@ export const GameControls = () => {
       return;
     }
 
+    // Don't start/continue a game while winner popup is showing
+    if (useLadyboyStore.getState().showWinnerPopup) {
+      console.log('[GameControls] Winner popup showing, blocking click');
+      return;
+    }
+
     const now = Date.now();
 
     // 🚫 Throttle
@@ -105,29 +111,52 @@ export const GameControls = () => {
           '[GameControls] Game round started, isGameInProgress should now be true',
         );
 
-        if (isAuto) decrementAutoplay();
-        return;
+        // Fall through to open the first door immediately
       }
 
-      // Game is in progress, open next door (subsequent clicks = "GO")
-      console.log(
-        '[GameControls] Game in progress, checking door opening conditions',
-      );
+      // Game is in progress, open next door
+      console.log('[GameControls] Opening door, checking conditions');
+
+      // Get fresh state from store (closure values may be stale during autoplay)
+      const freshState = useLadyboyStore.getState();
+      const freshDoorIndex = freshState.currentDoorIndex;
+
       console.log(
         '[GameControls] renderer:',
         !!renderer,
         'currentDoorIndex:',
-        currentDoorIndex,
+        freshDoorIndex,
         'maxDoors:',
         DUMMY_GAME_RESULTS.length,
       );
 
-      if (renderer && currentDoorIndex < DUMMY_GAME_RESULTS.length) {
-        console.log('[GameControls] Opening door', currentDoorIndex);
-        const result = DUMMY_GAME_RESULTS[currentDoorIndex];
+      // Check auto-cashout BEFORE opening the next door
+      const autoCashOutDoorValue = freshState.autoCashOutDoor;
+      if (
+        isAuto &&
+        autoCashOutDoorValue != null &&
+        freshDoorIndex >= autoCashOutDoorValue &&
+        freshState.isGameInProgress
+      ) {
+        // Already opened enough doors — cash out without opening another
+        const finalWinAmount = freshState.currentWinAmount;
+        if (finalWinAmount > 0) {
+          setBalance((balance || 0) + finalWinAmount);
+          cashOut();
+          setTimeout(() => {
+            showWinner(finalWinAmount);
+          }, 500);
+        }
+        decrementAutoplay();
+        return;
+      }
+
+      if (renderer && freshDoorIndex < DUMMY_GAME_RESULTS.length) {
+        console.log('[GameControls] Opening door', freshDoorIndex);
+        const result = DUMMY_GAME_RESULTS[freshDoorIndex];
         const isWin = result?.isWin ?? false;
         console.log('[GameControls] Door result:', {
-          doorIndex: currentDoorIndex,
+          doorIndex: freshDoorIndex,
           isWin,
         });
 
@@ -137,12 +166,12 @@ export const GameControls = () => {
 
         // Open door with animation
         console.log('[GameControls] Calling renderer.openDoor');
-        await renderer.openDoor(currentDoorIndex, isWin);
+        await renderer.openDoor(freshDoorIndex, isWin);
         console.log('[GameControls] renderer.openDoor completed');
 
         // Capture win amount BEFORE openNextDoor resets it on game completion
         const preOpenWinAmount = useLadyboyStore.getState().currentWinAmount;
-        const isLastDoor = currentDoorIndex === DUMMY_GAME_RESULTS.length - 1;
+        const isLastDoor = freshDoorIndex === DUMMY_GAME_RESULTS.length - 1;
 
         // Update store state (moves to next door and updates multiplier/winnings)
         openNextDoor(isWin);
@@ -162,12 +191,18 @@ export const GameControls = () => {
               showWinner(finalWinAmount);
             }, 500);
           }
+          // Round ended — decrement autoplay count
+          if (isAuto) decrementAutoplay();
         } else if (!isWin) {
-          // Lost - reset game after delay
-          setTimeout(() => resetGame(), 1000);
+          // Lost - play tuktuk animation then reset game completely
+          setAnimating(true);
+          await renderer.playTuktukAnimation();
+          setAnimating(false);
+          resetGame();
+          renderer.resetAllDoors();
+          // Round ended — decrement autoplay count
+          if (isAuto) decrementAutoplay();
         }
-
-        if (isAuto) decrementAutoplay();
       } else {
         console.log(
           '[GameControls] Cannot open door - renderer or door index invalid',
@@ -262,6 +297,15 @@ export const GameControls = () => {
     setBetAmount(Math.max(GAME_SETTINGS.MIN_BET, maxBet));
   };
 
+  // Finalize autoplay: once all plays are done and popup is dismissed, stop autoplay
+  const showWinnerPopup = useLadyboyStore((s) => s.showWinnerPopup);
+
+  useEffect(() => {
+    if (isAuto && autoRemaining <= 0 && !showWinnerPopup && !isGameInProgress) {
+      stopAutoplay();
+    }
+  }, [isAuto, autoRemaining, showWinnerPopup, isGameInProgress, stopAutoplay]);
+
   useEffect(() => {
     if (!isAuto) return;
 
@@ -278,14 +322,20 @@ export const GameControls = () => {
     <div className={styles.wrapper}>
       <div className={styles.leftContainer}>
         {/* RISK LEVEL */}
-        {!isMobile && <RiskSelector disabled={!canBet} />}
+        {!isMobile && <RiskSelector disabled={!canBet || isGameInProgress} />}
 
         {/* GAME STATS */}
         {!isMobile && <GameStats />}
       </div>
 
       {!isMobile && (
-        <div className={styles.centerContainer}>
+        <div
+          className={styles.centerContainer}
+          style={{
+            opacity: !canBet || isGameInProgress ? 0.2 : 1,
+            pointerEvents: !canBet || isGameInProgress ? 'none' : 'auto',
+          }}
+        >
           <div className={styles.betAmountControls}>
             <button onClick={decrementBet} className={styles.adjustButton}>
               <SVGIcon name="minsIcon" />
@@ -315,14 +365,16 @@ export const GameControls = () => {
         />
 
         {/* AUTOPLAY */}
-        <AutoplaySettings
-          onStart={(plays, bet, risk) => {
-            startAutoplay(plays, bet, risk);
-            setShowAutoplaySettings(false);
-          }}
-          isOpen={showAutoplaySettings}
-          onClose={() => setShowAutoplaySettings(false)}
-        />
+        {!isGameInProgress && (
+          <AutoplaySettings
+            onStart={(plays, bet, risk, cashOutDoor) => {
+              startAutoplay(plays, bet, risk, cashOutDoor);
+              setShowAutoplaySettings(false);
+            }}
+            isOpen={showAutoplaySettings}
+            onClose={() => setShowAutoplaySettings(false)}
+          />
+        )}
       </div>
       {isMobile && (
         <div className={styles.bottomContainer}>

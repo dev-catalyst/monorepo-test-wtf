@@ -88,6 +88,25 @@ describe('SessionCacheService', () => {
       );
     });
 
+    it('should also write a session-id reverse index pointing at the cache key', async () => {
+      mockRedis.setex.mockResolvedValue('OK');
+
+      await service.set(sessionHash, sessionParams);
+
+      const calls = mockRedis.setex.mock.calls;
+      const idCall = calls.find(
+        ([key]) => key === `session-id:${sessionParams.session_id}`,
+      );
+      const cacheCall = calls.find(([key]) =>
+        String(key).startsWith('session:'),
+      );
+
+      expect(idCall).toBeDefined();
+      expect(cacheCall).toBeDefined();
+      expect(idCall?.[1]).toBe(300);
+      expect(idCall?.[2]).toBe(cacheCall?.[0]);
+    });
+
     it('should use custom TTL from config', async () => {
       mockConfigService.get.mockReturnValue(600);
       const customService = new SessionCacheService(
@@ -132,6 +151,39 @@ describe('SessionCacheService', () => {
     });
   });
 
+  describe('invalidateBySessionId', () => {
+    it('should look up the reverse index and delete both keys', async () => {
+      const cacheKey = 'session:abcdef0123456789';
+      mockRedis.get.mockResolvedValue(cacheKey);
+      mockRedis.del.mockResolvedValue(2);
+
+      await service.invalidateBySessionId('session-456');
+
+      expect(mockRedis.get).toHaveBeenCalledWith('session-id:session-456');
+      expect(mockRedis.del).toHaveBeenCalledWith(
+        cacheKey,
+        'session-id:session-456',
+      );
+    });
+
+    it('should only delete the reverse index when no cache key is found', async () => {
+      mockRedis.get.mockResolvedValue(null);
+      mockRedis.del.mockResolvedValue(0);
+
+      await service.invalidateBySessionId('session-456');
+
+      expect(mockRedis.del).toHaveBeenCalledWith('session-id:session-456');
+    });
+
+    it('should not throw on Redis failure (graceful degradation)', async () => {
+      mockRedis.get.mockRejectedValue(new Error('Connection refused'));
+
+      await expect(
+        service.invalidateBySessionId('session-456'),
+      ).resolves.toBeUndefined();
+    });
+  });
+
   describe('invalidateForPlayer', () => {
     it('should scan and delete matching player sessions', async () => {
       const key = 'session:abc123';
@@ -171,21 +223,29 @@ describe('SessionCacheService', () => {
   });
 
   describe('touch', () => {
-    it('should refresh TTL on cache key', async () => {
+    it('should refresh TTL on both the cache key and the session-id reverse index', async () => {
       mockRedis.expire.mockResolvedValue(1);
 
-      await service.touch(sessionHash);
+      await service.touch(sessionHash, sessionParams.session_id);
 
-      expect(mockRedis.expire).toHaveBeenCalledWith(
-        expect.stringMatching(/^session:/),
-        300,
+      const calls = mockRedis.expire.mock.calls;
+      expect(calls).toHaveLength(2);
+      const cacheCall = calls.find(([key]) =>
+        /^session:[a-f0-9]+$/.test(String(key)),
       );
+      const idCall = calls.find(
+        ([key]) => key === `session-id:${sessionParams.session_id}`,
+      );
+      expect(cacheCall?.[1]).toBe(300);
+      expect(idCall?.[1]).toBe(300);
     });
 
     it('should not throw on Redis failure (graceful degradation)', async () => {
       mockRedis.expire.mockRejectedValue(new Error('Connection refused'));
 
-      await expect(service.touch(sessionHash)).resolves.toBeUndefined();
+      await expect(
+        service.touch(sessionHash, sessionParams.session_id),
+      ).resolves.toBeUndefined();
     });
   });
 

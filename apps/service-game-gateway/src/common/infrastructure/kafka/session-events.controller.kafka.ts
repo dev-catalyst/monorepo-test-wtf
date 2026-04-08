@@ -7,7 +7,7 @@ import { SessionCacheService } from '../../../application/services/session-cache
 import { EventType } from '../../domain/event.interface';
 
 interface SessionEventPayload {
-  sessionHash: string;
+  id: string;
 }
 
 @Controller()
@@ -20,15 +20,15 @@ export class SessionEventsControllerKafka {
   async handleSessionInvalidated(
     @MessageQueuePayload() payload: SessionEventPayload,
   ): Promise<void> {
-    this._logger.log(`Session invalidated: ${payload.sessionHash}`);
-    await this._sessionCacheService.invalidate(payload.sessionHash);
+    this._logger.log(`Session invalidated: ${payload.id}`);
+    await this._sessionCacheService.invalidateBySessionId(payload.id);
   }
 
   @EventPattern(EventType.GAME_SESSION_EXPIRED)
   async handleSessionExpired(
     @MessageQueuePayload() payload: SessionEventPayload,
   ): Promise<void> {
-    this._logger.log(`Session expired: ${payload.sessionHash}`);
-    await this._sessionCacheService.invalidate(payload.sessionHash);
+    this._logger.log(`Session expired: ${payload.id}`);
+    await this._sessionCacheService.invalidateBySessionId(payload.id);
   }
 }

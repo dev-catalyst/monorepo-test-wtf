@@ -87,7 +87,7 @@ export class SessionHashInterceptor implements NestInterceptor {
       this.validateRequiredFields(cached);
       this._sessionContext.setSessionParams(cached);
       this._cacheHitCounter.inc();
-      await this._sessionCache.touch(hash);
+      await this._sessionCache.touch(hash, cached.session_id);
       await this._authTracker.clearFailures(identifier);
       return next.handle();
     }

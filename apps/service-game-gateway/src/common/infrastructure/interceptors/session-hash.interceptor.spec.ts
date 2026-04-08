@@ -210,7 +210,10 @@ describe('SessionHashInterceptor', () => {
     expect(mockSessionContext.setSessionParams).toHaveBeenCalledWith(
       validSession,
     );
-    expect(mockSessionCache.touch).toHaveBeenCalledWith('cached-hash');
+    expect(mockSessionCache.touch).toHaveBeenCalledWith(
+      'cached-hash',
+      validSession.session_id,
+    );
     expect(mockCacheHitCounter.inc).toHaveBeenCalled();
     expect(mockCacheMissCounter.inc).not.toHaveBeenCalled();
     expect(mockAuthTracker.clearFailures).toHaveBeenCalledWith(

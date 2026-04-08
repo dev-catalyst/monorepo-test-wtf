@@ -15,6 +15,7 @@ export class SessionCacheService {
   private readonly _logger = new Logger(SessionCacheService.name);
   private readonly CACHE_TTL_SECONDS: number;
   private readonly CACHE_PREFIX = 'session:';
+  private readonly SESSION_ID_PREFIX = 'session-id:';
 
   constructor(
     @Inject(REDIS_CLIENT_TOKEN)
@@ -45,11 +46,12 @@ export class SessionCacheService {
   async set(sessionHash: string, params: SessionParams): Promise<void> {
     try {
       const key = this.getCacheKey(sessionHash);
-      await this._redis.setex(
-        key,
-        this.CACHE_TTL_SECONDS,
-        JSON.stringify(params),
-      );
+      const idKey = this.getSessionIdKey(params.session_id);
+      const payload = JSON.stringify(params);
+      await Promise.all([
+        this._redis.setex(key, this.CACHE_TTL_SECONDS, payload),
+        this._redis.setex(idKey, this.CACHE_TTL_SECONDS, key),
+      ]);
     } catch (error) {
       this._logger.warn('Failed to write session cache', error);
     }
@@ -61,6 +63,20 @@ export class SessionCacheService {
       await this._redis.del(key);
     } catch (error) {
       this._logger.warn('Failed to invalidate session cache', error);
+    }
+  }
+
+  async invalidateBySessionId(sessionId: string): Promise<void> {
+    try {
+      const idKey = this.getSessionIdKey(sessionId);
+      const cacheKey = await this._redis.get(idKey);
+      if (cacheKey) {
+        await this._redis.del(cacheKey, idKey);
+      } else {
+        await this._redis.del(idKey);
+      }
+    } catch (error) {
+      this._logger.warn('Failed to invalidate session cache by id', error);
     }
   }
 
@@ -94,10 +110,14 @@ export class SessionCacheService {
     }
   }
 
-  async touch(sessionHash: string): Promise<void> {
+  async touch(sessionHash: string, sessionId: string): Promise<void> {
     try {
       const key = this.getCacheKey(sessionHash);
-      await this._redis.expire(key, this.CACHE_TTL_SECONDS);
+      const idKey = this.getSessionIdKey(sessionId);
+      await Promise.all([
+        this._redis.expire(key, this.CACHE_TTL_SECONDS),
+        this._redis.expire(idKey, this.CACHE_TTL_SECONDS),
+      ]);
     } catch (error) {
       this._logger.warn('Failed to refresh session cache TTL', error);
     }
@@ -109,5 +129,9 @@ export class SessionCacheService {
       .digest('hex')
       .slice(0, 16);
     return `${this.CACHE_PREFIX}${hashKey}`;
+  }
+
+  private getSessionIdKey(sessionId: string): string {
+    return `${this.SESSION_ID_PREFIX}${sessionId}`;
   }
 }

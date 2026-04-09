@@ -6,29 +6,28 @@ import styles from './RiskSelector.module.css';
 
 export default function RiskSelector({
   disabled = false,
+  fullWidth = false,
 }: {
   disabled?: boolean;
+  fullWidth?: boolean;
 }) {
   const currentRisk = useFlushStore((s) => s.currentRisk);
   const onRiskChange = useFlushStore((s) => s.setRisk);
 
-  const handleCycleRisk = () => {
+  const handleCycleRisk = (direction: 'next' | 'prev') => {
     const currentIndex = RISK_LEVELS.indexOf(currentRisk);
-    const nextIndex = (currentIndex + 1) % RISK_LEVELS.length;
+    const nextIndex =
+      direction === 'next'
+        ? (currentIndex + 1) % RISK_LEVELS.length
+        : (currentIndex - 1 + RISK_LEVELS.length) % RISK_LEVELS.length;
     onRiskChange(RISK_LEVELS[nextIndex]);
   };
 
   return (
     <div
-      className={styles.wrapper}
-      style={{
-        opacity: disabled ? 0.2 : 1,
-        cursor: disabled ? 'not-allowed' : 'pointer',
-      }}
+      className={`${styles.wrapper} ${fullWidth ? styles.wrapperFullWidth : ''} ${disabled ? styles.wrapperDisabled : ''}`}
     >
-      <button
-        onClick={handleCycleRisk}
-        disabled={disabled}
+      <div
         className={styles.riskLevelButtonWrapper}
         style={{
           border: `2px solid ${COLORS[currentRisk]}`,
@@ -36,14 +35,21 @@ export default function RiskSelector({
       >
         <div className={styles.riskLevelButtonContainer}>
           {/* Left Arrow */}
-          <SVGIcon
-            name="leftArrow"
-            style={{
-              color: COLORS[currentRisk],
-              fill: COLORS[currentRisk],
-            }}
-            customClass={styles.svgArrowCustomClass}
-          />
+          <button
+            onClick={() => handleCycleRisk('prev')}
+            disabled={disabled}
+            aria-label="Previous risk"
+            className={styles.arrowButton}
+          >
+            <SVGIcon
+              name="leftArrow"
+              style={{
+                color: COLORS[currentRisk],
+                fill: COLORS[currentRisk],
+              }}
+              customClass={styles.svgArrowCustomClass}
+            />
+          </button>
 
           <div className={styles.btnTextRow}>
             <div className={styles.riskTopText}>Risk</div>
@@ -60,16 +66,23 @@ export default function RiskSelector({
           </div>
 
           {/* Right Arrow */}
-          <SVGIcon
-            name="rightArrow"
-            style={{
-              color: COLORS[currentRisk],
-              fill: COLORS[currentRisk],
-            }}
-            customClass={styles.svgArrowCustomClass}
-          />
+          <button
+            onClick={() => handleCycleRisk('next')}
+            disabled={disabled}
+            aria-label="Next risk"
+            className={styles.arrowButton}
+          >
+            <SVGIcon
+              name="rightArrow"
+              style={{
+                color: COLORS[currentRisk],
+                fill: COLORS[currentRisk],
+              }}
+              customClass={styles.svgArrowCustomClass}
+            />
+          </button>
         </div>
-      </button>
+      </div>
     </div>
   );
 }

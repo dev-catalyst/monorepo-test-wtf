@@ -3,17 +3,12 @@ import { useState } from 'react';
 import Image from 'next/image';
 
 import SVGIcon from '@/components/svg-icon';
-import {
-  ASSETS,
-  COLORS,
-  GAME_SETTINGS,
-  RISK_LEVELS,
-  RiskLevel,
-} from '@/lib/constants';
+import { ASSETS, GAME_SETTINGS, RiskLevel } from '@/lib/constants';
 import { useFlushStore } from '@/store/useRoyalFlushStore';
 
 import { useGameStore } from '@wtfstudios/game-ui';
 
+import RiskSelector from '../risk-selector';
 import styles from './AutoplaySettings.module.css';
 
 interface AutoplaySettingsProps {
@@ -28,7 +23,6 @@ export default function AutoplaySettings({
   onStart,
 }: AutoplaySettingsProps) {
   const risk = useFlushStore((s) => s.currentRisk);
-  const setRisk = useFlushStore((s) => s.setRisk);
   const betAmount = useFlushStore((s) => s.betAmount);
   const setBetAmount = useFlushStore((s) => s.setBetAmount);
   const startAutoplay = useFlushStore((s) => s.startAutoplay);
@@ -105,55 +99,7 @@ export default function AutoplaySettings({
 
           {/* Risk Level */}
           <div className={styles.section}>
-            <div className={styles.riskSelectorWrapper}>
-              <button
-                onClick={() => {
-                  const currentIndex = RISK_LEVELS.indexOf(risk);
-                  const nextIndex = (currentIndex + 1) % RISK_LEVELS.length;
-                  setRisk(RISK_LEVELS[nextIndex]);
-                }}
-                className={styles.riskLevelButton}
-                style={{
-                  border: `2px solid ${COLORS[risk]}`,
-                }}
-              >
-                <div className={styles.riskLevelButtonContainer}>
-                  {/* Left Arrow */}
-                  <SVGIcon
-                    name="leftArrow"
-                    style={{
-                      color: COLORS[risk],
-                      fill: COLORS[risk],
-                    }}
-                    customClass={styles.svgArrow}
-                  />
-
-                  <div className={styles.btnTextRow}>
-                    <div className={styles.riskTopText}>Risk</div>
-                    <div
-                      className={styles.riskText}
-                      style={{ color: COLORS[risk] }}
-                    >
-                      {risk === 'low'
-                        ? 'LOW'
-                        : risk === 'medium'
-                          ? 'MED'
-                          : 'HIGH'}
-                    </div>
-                  </div>
-
-                  {/* Right Arrow */}
-                  <SVGIcon
-                    name="rightArrow"
-                    style={{
-                      color: COLORS[risk],
-                      fill: COLORS[risk],
-                    }}
-                    customClass={styles.svgArrow}
-                  />
-                </div>
-              </button>
-            </div>
+            <RiskSelector fullWidth />
           </div>
 
           {/* Bet Amount */}

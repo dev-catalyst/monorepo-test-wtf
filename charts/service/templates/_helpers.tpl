@@ -85,7 +85,6 @@ Define container env
   value: "redis://{{ .Values.configuration.redis.url }}:{{ .Values.configuration.redis.port }}"
 - name: GAME_AGGREGATOR_URL
   value: "{{ .Values.configuration.aggregator.apiUrl }}"
-{{/*  value: "http://service-game-aggregator.service.svc.cluster.local/api/transactions/wtf"*/}}
 - name: GAME_LAUNCHER_URL
   value: "{{ .Values.configuration.launcher.url }}"
 - name: LEGACY_BASE_URL

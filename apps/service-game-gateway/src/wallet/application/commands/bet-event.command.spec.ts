@@ -1,10 +1,7 @@
 import { ApiErrorCode } from '@wtfstudios/common';
+import { GameEventType, GameRoundStatus } from '@wtfstudios/game-client';
 
 import { GameRound } from '../../../game-round/domain/entities/game-round.entity';
-import {
-  GameEventType,
-  GameRoundStatus,
-} from '../../../game-round/domain/enums/game-round.enum';
 import { GameSeed } from '../../../seed/domain/entities/game-seed.entity';
 import { BetEventCommand } from './bet-event.command';
 
@@ -26,6 +23,8 @@ describe('BetEventCommand', () => {
   let mockMathModelService: {
     computeResult: jest.Mock;
     getRandomNumberCount: jest.Mock;
+    isMultiStep: jest.Mock;
+    getMultipliers: jest.Mock;
   };
   let mockSessionContext: {
     sessionId: string;
@@ -40,6 +39,7 @@ describe('BetEventCommand', () => {
       findActiveSeed: jest.Mock;
       create: jest.Mock;
       incrementNonce: jest.Mock;
+      findById: jest.Mock;
     };
     startTransaction: jest.Mock;
     commitTransaction: jest.Mock;
@@ -81,6 +81,8 @@ describe('BetEventCommand', () => {
         multiplier: 1.5,
       }),
       getRandomNumberCount: jest.fn().mockReturnValue(2),
+      isMultiStep: jest.fn().mockReturnValue(false),
+      getMultipliers: jest.fn().mockReturnValue(null),
     };
     mockSessionContext = {
       sessionId: 'session-1',
@@ -96,6 +98,7 @@ describe('BetEventCommand', () => {
       },
       gameSeedRepository: {
         findActiveSeed: jest.fn(),
+        findById: jest.fn(),
         create: jest.fn(),
         incrementNonce: jest.fn(),
       },
@@ -375,5 +378,297 @@ describe('BetEventCommand', () => {
     // Validation now happens before the transaction starts (pre-tx phase),
     // so no transaction is started or rolled back.
     expect(mockDbContext.startTransaction).not.toHaveBeenCalled();
+  });
+
+  describe('multi-step rounds', () => {
+    const LOW_MULTIPLIERS = [
+      50, 37.49, 28.12, 21.09, 15.81, 11.87, 8.89, 6.66, 4.5, 3, 2, 1.5, 1.25,
+      1, 0.75, 0.5, 0.3, 0.2,
+    ];
+
+    // result=13 means crash at Door 5 (18-13=5). Steps 1-5 are safe, step 6 crashes.
+    const crashResult = { outcome: 'Door 5', result: 13, multiplier: 1 };
+
+    beforeEach(() => {
+      mockMathModelService.isMultiStep.mockReturnValue(true);
+      mockMathModelService.getRandomNumberCount.mockReturnValue(1);
+      mockMathModelService.getMultipliers.mockReturnValue({
+        LOW: LOW_MULTIPLIERS,
+      });
+      mockMathModelService.computeResult.mockReturnValue(crashResult);
+    });
+
+    it('should return is_round_closed=false on a safe first step', async () => {
+      const gameRound = makeGameRound({ currentStep: 0 });
+      mockDbContext.gameRoundRepository.get.mockResolvedValue(gameRound);
+      mockDbContext.gameSeedRepository.findActiveSeed.mockResolvedValue(
+        activeSeed,
+      );
+
+      const updatedSeed = new GameSeed({
+        id: 'seed-1',
+        playerId: 'player-1',
+        merchantId: 'merchant-1',
+        serverSeed: 'server-seed-123',
+        serverSeedHash: 'hash-123',
+        clientSeed: 'client-seed-123',
+        nonce: 6,
+      });
+      mockDbContext.gameSeedRepository.incrementNonce.mockResolvedValue(
+        updatedSeed,
+      );
+
+      const result = await command.execute({
+        round_id: 'round-123',
+        event_type: GameEventType.LADYBOY_PLAY,
+        data: { risk_level: 'LOW' },
+        hash: 'test-hash',
+      });
+
+      expect(result.is_round_closed).toBe(false);
+      // Step 1, totalDoors=18, multiplier = LOW_MULTIPLIERS[18-1] = LOW_MULTIPLIERS[17] = 0.2
+      expect(result.round_results?.outcome).toBe('Door 1');
+      expect(result.round_results?.result).toBe(1);
+      expect(result.round_results?.multiplier).toBe(0.2);
+      expect(mockDbContext.gameRoundRepository.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          currentStep: 1,
+          isRoundClosed: false,
+          eventType: GameEventType.LADYBOY_PLAY,
+          riskLevel: 'LOW',
+          seedId: 'seed-1',
+          winAmount: 50 * 0.2,
+        }),
+      );
+    });
+
+    it('should crash when step exceeds crash door number', async () => {
+      // crashDoorNumber = 18 - 13 = 5, so step 6 should crash
+      const gameRound = makeGameRound({
+        currentStep: 5,
+        seedId: 'seed-1',
+        seedNonce: 6,
+        riskLevel: 'LOW',
+        eventType: GameEventType.LADYBOY_PLAY,
+      });
+      mockDbContext.gameRoundRepository.get.mockResolvedValue(gameRound);
+      mockDbContext.gameSeedRepository.findActiveSeed.mockResolvedValue(
+        activeSeed,
+      );
+      mockDbContext.gameSeedRepository.findById.mockResolvedValue(activeSeed);
+
+      const result = await command.execute({
+        round_id: 'round-123',
+        event_type: GameEventType.LADYBOY_PLAY,
+        data: { risk_level: 'LOW' },
+        hash: 'test-hash',
+      });
+
+      expect(result.is_round_closed).toBe(true);
+      expect(result.round_results?.outcome).toBe('Crash');
+      expect(result.round_results?.result).toBe(6);
+      expect(result.round_results?.multiplier).toBe(0);
+      expect(mockDbContext.gameRoundRepository.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          currentStep: 6,
+          isRoundClosed: true,
+          winAmount: 0,
+        }),
+      );
+      // Should NOT increment nonce on subsequent steps
+      expect(
+        mockDbContext.gameSeedRepository.incrementNonce,
+      ).not.toHaveBeenCalled();
+      // Should use findById with stored seedId
+      expect(mockDbContext.gameSeedRepository.findById).toHaveBeenCalledWith(
+        'seed-1',
+      );
+    });
+
+    it('should handle CASHOUT event', async () => {
+      const gameRound = makeGameRound({
+        currentStep: 3,
+        eventType: GameEventType.LADYBOY_PLAY,
+        riskLevel: 'LOW',
+        seedId: 'seed-1',
+        seedNonce: 6,
+      });
+      mockDbContext.gameRoundRepository.get.mockResolvedValue(gameRound);
+
+      // getMultipliers is called with stored eventType, not CASHOUT
+      mockMathModelService.getMultipliers.mockImplementation(
+        (eventType: string) => {
+          if (eventType === GameEventType.LADYBOY_PLAY) {
+            return { LOW: LOW_MULTIPLIERS };
+          }
+          return null;
+        },
+      );
+
+      const result = await command.execute({
+        round_id: 'round-123',
+        event_type: GameEventType.CASHOUT,
+        hash: 'test-hash',
+      });
+
+      expect(result.is_round_closed).toBe(true);
+      expect(result.round_results?.outcome).toBe('Cashout');
+      // currentStep=3, totalDoors=18, multiplier = LOW_MULTIPLIERS[18-3] = LOW_MULTIPLIERS[15] = 0.5
+      expect(result.round_results?.multiplier).toBe(0.5);
+      expect(mockDbContext.gameRoundRepository.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          isRoundClosed: true,
+          winAmount: 50 * 0.5,
+        }),
+      );
+      // No seed operations for cashout
+      expect(
+        mockDbContext.gameSeedRepository.incrementNonce,
+      ).not.toHaveBeenCalled();
+    });
+
+    it('should reject CASHOUT with currentStep=0', async () => {
+      const gameRound = makeGameRound({ currentStep: 0 });
+      mockDbContext.gameRoundRepository.get.mockResolvedValue(gameRound);
+
+      await expect(
+        command.execute({
+          round_id: 'round-123',
+          event_type: GameEventType.CASHOUT,
+          hash: 'test-hash',
+        }),
+      ).rejects.toMatchObject(
+        expect.objectContaining({
+          response: expect.objectContaining({
+            error: expect.objectContaining({
+              code: ApiErrorCode.INVALID_ROUND_STATUS,
+            }),
+          }),
+        }),
+      );
+    });
+
+    it('should reject step when round is already closed', async () => {
+      const gameRound = makeGameRound({
+        currentStep: 3,
+        isRoundClosed: true,
+        seedId: 'seed-1',
+        seedNonce: 6,
+        riskLevel: 'LOW',
+        eventType: GameEventType.LADYBOY_PLAY,
+      });
+      mockDbContext.gameRoundRepository.get.mockResolvedValue(gameRound);
+      mockDbContext.gameSeedRepository.findActiveSeed.mockResolvedValue(
+        activeSeed,
+      );
+
+      await expect(
+        command.execute({
+          round_id: 'round-123',
+          event_type: GameEventType.LADYBOY_PLAY,
+          data: { risk_level: 'LOW' },
+          hash: 'test-hash',
+        }),
+      ).rejects.toMatchObject(
+        expect.objectContaining({
+          response: expect.objectContaining({
+            error: expect.objectContaining({
+              code: ApiErrorCode.INVALID_ROUND_STATUS,
+            }),
+          }),
+        }),
+      );
+    });
+
+    it('should throw when stored seed is not found for re-derivation', async () => {
+      const gameRound = makeGameRound({
+        currentStep: 2,
+        seedId: 'missing-seed',
+        seedNonce: 6,
+        riskLevel: 'LOW',
+        eventType: GameEventType.LADYBOY_PLAY,
+      });
+      mockDbContext.gameRoundRepository.get.mockResolvedValue(gameRound);
+      mockDbContext.gameSeedRepository.findActiveSeed.mockResolvedValue(
+        activeSeed,
+      );
+      mockDbContext.gameSeedRepository.findById.mockResolvedValue(null);
+
+      await expect(
+        command.execute({
+          round_id: 'round-123',
+          event_type: GameEventType.LADYBOY_PLAY,
+          data: { risk_level: 'LOW' },
+          hash: 'test-hash',
+        }),
+      ).rejects.toMatchObject(
+        expect.objectContaining({
+          response: expect.objectContaining({
+            error: expect.objectContaining({
+              code: ApiErrorCode.INTERNAL_SERVICE_ERROR,
+            }),
+          }),
+        }),
+      );
+    });
+
+    it('should return safe step on subsequent steps', async () => {
+      const gameRound = makeGameRound({
+        currentStep: 2,
+        seedId: 'seed-1',
+        seedNonce: 6,
+        riskLevel: 'LOW',
+        eventType: GameEventType.LADYBOY_PLAY,
+      });
+      mockDbContext.gameRoundRepository.get.mockResolvedValue(gameRound);
+      mockDbContext.gameSeedRepository.findActiveSeed.mockResolvedValue(
+        activeSeed,
+      );
+      mockDbContext.gameSeedRepository.findById.mockResolvedValue(activeSeed);
+
+      const result = await command.execute({
+        round_id: 'round-123',
+        event_type: GameEventType.LADYBOY_PLAY,
+        data: { risk_level: 'LOW' },
+        hash: 'test-hash',
+      });
+
+      expect(result.is_round_closed).toBe(false);
+      expect(result.round_results?.outcome).toBe('Door 3');
+      expect(result.round_results?.result).toBe(3);
+      // Step 3, totalDoors=18, multiplier = LOW_MULTIPLIERS[18-3] = LOW_MULTIPLIERS[15] = 0.5
+      expect(result.round_results?.multiplier).toBe(0.5);
+    });
+
+    it('should reject risk level change mid-game', async () => {
+      const gameRound = makeGameRound({
+        currentStep: 2,
+        riskLevel: 'LOW',
+        eventType: GameEventType.LADYBOY_PLAY,
+        seedId: 'seed-1',
+        seedNonce: 6,
+      });
+      mockDbContext.gameRoundRepository.get.mockResolvedValue(gameRound);
+      mockDbContext.gameSeedRepository.findActiveSeed.mockResolvedValue(
+        activeSeed,
+      );
+
+      await expect(
+        command.execute({
+          round_id: 'round-123',
+          event_type: GameEventType.LADYBOY_PLAY,
+          data: { risk_level: 'HIGH' },
+          hash: 'test-hash',
+        }),
+      ).rejects.toMatchObject(
+        expect.objectContaining({
+          response: expect.objectContaining({
+            error: expect.objectContaining({
+              code: ApiErrorCode.INVALID_PARAMETER_VALUE,
+            }),
+          }),
+        }),
+      );
+    });
   });
 });

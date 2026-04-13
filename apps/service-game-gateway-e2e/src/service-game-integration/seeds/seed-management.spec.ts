@@ -1,3 +1,5 @@
+import { GameEventType } from '@wtfstudios/game-client';
+
 import { API } from '../../support/helpers/axios';
 import { createSessionHash } from '../../support/helpers/encryption';
 import { fakeAggregatorHelper } from '../../support/helpers/fake-aggregator-helper';
@@ -60,7 +62,7 @@ describe('[Seed Management]', () => {
       await API.post('/wallet/event', {
         hash,
         round_id: playRes.data.round_id,
-        event_type: 'FLUSH_EVENT',
+        event_type: GameEventType.FLUSH_EVENT,
       });
 
       const res = await API.get('/seeds/active', { params: { hash } });
@@ -169,7 +171,7 @@ describe('[Seed Management]', () => {
       await API.post('/wallet/event', {
         hash,
         round_id: playRes.data.round_id,
-        event_type: 'FLUSH_EVENT',
+        event_type: GameEventType.FLUSH_EVENT,
       });
 
       // Rotate again to reveal previous seed
@@ -244,7 +246,7 @@ describe('[Seed Management]', () => {
       await API.post('/wallet/event', {
         hash,
         round_id: play2.data.round_id,
-        event_type: 'FLUSH_EVENT',
+        event_type: GameEventType.FLUSH_EVENT,
       });
 
       // Check nonce incremented again

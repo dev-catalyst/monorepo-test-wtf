@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 
+import { GameEventType } from '@wtfstudios/game-client';
 import { useGameClient, useGameStore } from '@wtfstudios/game-ui';
 
 import { usePlinkoStore } from '../store/usePlinkoStore';
@@ -44,7 +45,7 @@ export function PlinkoRoundManager() {
       clientRef.current
         .trackEvent({
           round_id: round.roundId,
-          event_type: 'PLINKO_DROP',
+          event_type: GameEventType.PLINKO_DROP,
         })
         .then((response) => {
           const { result, multiplier } = response.round_results!;

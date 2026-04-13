@@ -29,6 +29,18 @@ export class GameSeedRepository
     return GameSeedMapper.toDto(gameSeed);
   }
 
+  async findById(id: string): Promise<GameSeed | null> {
+    const gameSeed = await this.repositoryTx.findUnique({
+      where: { id },
+    });
+
+    if (!gameSeed) {
+      return null;
+    }
+
+    return GameSeedMapper.toDto(gameSeed);
+  }
+
   async findActiveSeed(
     playerId: string,
     merchantId?: string | null,

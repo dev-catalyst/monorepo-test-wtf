@@ -1,4 +1,6 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
+import { GameEventType } from '@wtfstudios/game-client';
+
 import { API } from '../../support/helpers/axios';
 import { createSessionHash } from '../../support/helpers/encryption';
 import { fakeAggregatorHelper } from '../../support/helpers/fake-aggregator-helper';
@@ -133,11 +135,15 @@ describe('[Math Model Validation]', () => {
     });
   });
 
-  describe('FLUSH_EVENT', () => {
+  describe(GameEventType.FLUSH_EVENT, () => {
     it('should return a valid multiplier for default risk (MEDIUM)', async () => {
       const session = uniqueSession('flush-med');
       const hash = createSessionHash(session);
-      const { eventRes } = await playAndEvent(hash, 10, 'FLUSH_EVENT');
+      const { eventRes } = await playAndEvent(
+        hash,
+        10,
+        GameEventType.FLUSH_EVENT,
+      );
 
       expect(eventRes.round_results).toBeDefined();
       expect(ROYAL_FLUSH_MULTIPLIERS.MEDIUM).toContain(
@@ -148,9 +154,14 @@ describe('[Math Model Validation]', () => {
     it('should return a valid multiplier for LOW risk', async () => {
       const session = uniqueSession('flush-low');
       const hash = createSessionHash(session);
-      const { eventRes } = await playAndEvent(hash, 10, 'FLUSH_EVENT', {
-        risk_level: 'LOW',
-      });
+      const { eventRes } = await playAndEvent(
+        hash,
+        10,
+        GameEventType.FLUSH_EVENT,
+        {
+          risk_level: 'LOW',
+        },
+      );
 
       expect(ROYAL_FLUSH_MULTIPLIERS.LOW).toContain(
         eventRes.round_results.multiplier,
@@ -160,9 +171,14 @@ describe('[Math Model Validation]', () => {
     it('should return a valid multiplier for HIGH risk', async () => {
       const session = uniqueSession('flush-high');
       const hash = createSessionHash(session);
-      const { eventRes } = await playAndEvent(hash, 10, 'FLUSH_EVENT', {
-        risk_level: 'HIGH',
-      });
+      const { eventRes } = await playAndEvent(
+        hash,
+        10,
+        GameEventType.FLUSH_EVENT,
+        {
+          risk_level: 'HIGH',
+        },
+      );
 
       expect(ROYAL_FLUSH_MULTIPLIERS.HIGH).toContain(
         eventRes.round_results.multiplier,
@@ -172,7 +188,11 @@ describe('[Math Model Validation]', () => {
     it('should return outcome matching expected pattern', async () => {
       const session = uniqueSession('flush-outcome');
       const hash = createSessionHash(session);
-      const { eventRes } = await playAndEvent(hash, 10, 'FLUSH_EVENT');
+      const { eventRes } = await playAndEvent(
+        hash,
+        10,
+        GameEventType.FLUSH_EVENT,
+      );
 
       expect(eventRes.round_results.outcome).toMatch(/^(Win \d+|No Win)$/);
     });
@@ -184,7 +204,7 @@ describe('[Math Model Validation]', () => {
       const { eventRes, playRes } = await playAndEvent(
         hash,
         betAmount,
-        'FLUSH_EVENT',
+        GameEventType.FLUSH_EVENT,
       );
 
       const endRes = await API.post('/wallet/end-round', {

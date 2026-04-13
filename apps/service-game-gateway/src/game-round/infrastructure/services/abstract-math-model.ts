@@ -79,6 +79,8 @@ export abstract class AbstractMathModel implements IMathModel {
 
   readonly randomNumberCount = 1;
 
+  readonly isMultiStep: boolean = false;
+
   /**
    * Play a round using this math model.
    * Validates integrity on first call, then selects outcome using the

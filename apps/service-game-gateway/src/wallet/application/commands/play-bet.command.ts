@@ -10,12 +10,12 @@ import {
   BusinessLogicException,
   type IHttpService,
 } from '@wtfstudios/common';
+import { GameRoundStatus } from '@wtfstudios/game-client';
 
 import { Command } from '../../../common/application/command.interface';
 import { DIToken, ServiceToken } from '../../../common/di-tokens';
 import { type ISessionContext } from '../../../common/infrastructure/services/session-context.service';
 import { GameRound } from '../../../game-round/domain/entities/game-round.entity';
-import { GameRoundStatus } from '../../../game-round/domain/enums/game-round.enum';
 import {
   BetRequest,
   BetResponse,

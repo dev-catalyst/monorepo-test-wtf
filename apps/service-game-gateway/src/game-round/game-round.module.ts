@@ -4,6 +4,7 @@ import { Module } from '@nestjs/common';
 import { HttpService } from '@wtfstudios/common';
 
 import { DIToken, ServiceToken } from '../common/di-tokens';
+import { LadyboyMathModelService } from './infrastructure/services/ladyboy-math-model.service';
 import { MathModelRegistryService } from './infrastructure/services/math-model-registry.service';
 import { PlinkoMathModelService } from './infrastructure/services/plinko-math-model.service';
 import { RoyalFlushMathModelService } from './infrastructure/services/royal-flush-math-model.service';
@@ -18,13 +19,19 @@ import { RoyalFlushMathModelService } from './infrastructure/services/royal-flus
     },
     PlinkoMathModelService,
     RoyalFlushMathModelService,
+    LadyboyMathModelService,
     {
       provide: ServiceToken.MATH_MODELS,
       useFactory: (
         plinko: PlinkoMathModelService,
         royalFlush: RoyalFlushMathModelService,
-      ) => [plinko, royalFlush],
-      inject: [PlinkoMathModelService, RoyalFlushMathModelService],
+        ladyboy: LadyboyMathModelService,
+      ) => [plinko, royalFlush, ladyboy],
+      inject: [
+        PlinkoMathModelService,
+        RoyalFlushMathModelService,
+        LadyboyMathModelService,
+      ],
     },
     {
       provide: ServiceToken.MATH_MODEL,

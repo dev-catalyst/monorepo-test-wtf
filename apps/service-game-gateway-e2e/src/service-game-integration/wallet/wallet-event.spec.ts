@@ -1,3 +1,5 @@
+import { GameEventType } from '@wtfstudios/game-client';
+
 import { API } from '../../support/helpers/axios';
 import { createSessionHash } from '../../support/helpers/encryption';
 import { fakeAggregatorHelper } from '../../support/helpers/fake-aggregator-helper';
@@ -47,7 +49,7 @@ describe('[POST /wallet/event]', () => {
     expect(typeof res.data.round_results.multiplier).toBe('number');
   });
 
-  it('should track a FLUSH_EVENT successfully', async () => {
+  it(`should track a ${GameEventType.FLUSH_EVENT} successfully`, async () => {
     const sessionData = validSessionData();
     const hash = createSessionHash(sessionData);
     const playData = await createRound(hash);
@@ -55,13 +57,13 @@ describe('[POST /wallet/event]', () => {
     const res = await API.post('/wallet/event', {
       hash,
       round_id: playData.round_id,
-      event_type: 'FLUSH_EVENT',
+      event_type: GameEventType.FLUSH_EVENT,
     });
 
     expect(res.status).toBe(201);
     expect(res.data).toHaveProperty('event_id');
     expect(res.data).toHaveProperty('round_id', playData.round_id);
-    expect(res.data).toHaveProperty('event_type', 'FLUSH_EVENT');
+    expect(res.data).toHaveProperty('event_type', GameEventType.FLUSH_EVENT);
     expect(res.data).toHaveProperty('is_round_closed', true);
     expect(res.data).toHaveProperty('round_results');
     expect(res.data.round_results).toHaveProperty('multiplier');
@@ -75,7 +77,7 @@ describe('[POST /wallet/event]', () => {
     const res = await API.post('/wallet/event', {
       hash,
       round_id: playData.round_id,
-      event_type: 'FLUSH_EVENT',
+      event_type: GameEventType.FLUSH_EVENT,
       data: { risk_level: 'HIGH' },
     });
 

@@ -2,6 +2,7 @@ import { GameSeed } from '../../domain/entities/game-seed.entity';
 
 export interface IGameSeedRepository {
   create(args: GameSeed): Promise<GameSeed>;
+  findById(id: string): Promise<GameSeed | null>;
   findActiveSeed(
     playerId: string,
     merchantId?: string | null,

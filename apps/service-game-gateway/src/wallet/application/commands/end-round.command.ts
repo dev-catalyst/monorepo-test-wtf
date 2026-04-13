@@ -9,11 +9,12 @@ import {
   BusinessLogicException,
   type IHttpService,
 } from '@wtfstudios/common';
+import { GameRoundStatus } from '@wtfstudios/game-client';
 
 import { Command } from '../../../common/application/command.interface';
 import { DIToken, ServiceToken } from '../../../common/di-tokens';
 import type { ISessionContext } from '../../../common/infrastructure/services/session-context.service';
-import { GameRoundStatus } from '../../../game-round/domain/enums/game-round.enum';
+import type { IMathModelService } from '../../../game-round/application/boundaries/math-model.interface';
 import {
   WinRequest,
   WinResponse,
@@ -92,7 +93,8 @@ export class EndRoundCommand
 {
   private _aggregatorResponse!: WinResponse;
   private _validatedRoundId!: string;
-  private _validatedWinAmount!: number;
+  private _validatedWinAmount = 0;
+  private _hasImplicitCashout = false;
 
   constructor(
     @Inject(DIToken.HTTP_SERVICE)
@@ -102,6 +104,8 @@ export class EndRoundCommand
     private readonly _sessionContext: ISessionContext,
     @Inject(ServiceToken.BALANCE_STATE_SERVICE)
     private readonly _balanceCache: IBalanceStateService,
+    @Inject(ServiceToken.MATH_MODEL)
+    private readonly _mathModelService: IMathModelService,
   ) {
     super();
   }
@@ -142,16 +146,53 @@ export class EndRoundCommand
       );
     }
 
+    // Implicit cashout for multi-step rounds.
+    // NOTE: This DB write is intentionally outside the main transaction.
+    // If the aggregator call fails after this write, the round will have
+    // isRoundClosed=true but status=WAGERED. On retry, the implicit cashout
+    // block is skipped (requires !isRoundClosed), and _validatedWinAmount
+    // falls back to the already-updated gameRound.winAmount, so the retry
+    // settles correctly with the aggregator.
+    if (
+      gameRound.currentStep > 0 &&
+      !gameRound.isRoundClosed &&
+      gameRound.eventType &&
+      this._mathModelService.isMultiStep(gameRound.eventType)
+    ) {
+      const riskLevel = gameRound.riskLevel || 'MEDIUM';
+      const allMultipliers = this._mathModelService.getMultipliers(
+        gameRound.eventType,
+      );
+      const multiplierTable = allMultipliers?.[riskLevel] || [];
+      const totalDoors = multiplierTable.length;
+      const multiplier =
+        multiplierTable[totalDoors - gameRound.currentStep] ?? 0;
+      const implicitWinAmount = gameRound.betAmount * multiplier;
+
+      await this._dbContext.gameRoundRepository.update({
+        gameRoundId: round_id,
+        winAmount: implicitWinAmount,
+        isRoundClosed: true,
+      });
+
+      // Use the implicit cashout amount for aggregator
+      this._validatedWinAmount = implicitWinAmount;
+      this._hasImplicitCashout = true;
+      this._validatedRoundId = round_id;
+    }
+
     const gameAggregatorUrl = this._configService.getOrThrow<string>(
       'GAME_AGGREGATOR_URL',
     );
 
     const request: WinRequest = {
       action: 'WIN',
-      amount: gameRound.winAmount,
+      amount: this._hasImplicitCashout
+        ? this._validatedWinAmount
+        : gameRound.winAmount,
       session_id: sessionId,
       round_id,
-      is_round_closed: gameRound.isRoundClosed,
+      is_round_closed: this._hasImplicitCashout || gameRound.isRoundClosed,
     };
 
     let response: WinResponse;
@@ -218,7 +259,9 @@ export class EndRoundCommand
     // Store results for the transactional phase
     this._aggregatorResponse = response;
     this._validatedRoundId = round_id;
-    this._validatedWinAmount = gameRound.winAmount;
+    if (!this._hasImplicitCashout) {
+      this._validatedWinAmount = gameRound.winAmount;
+    }
 
     // Phase 2: Transaction — only fast DB operations run inside the tx
     return super.execute(input);

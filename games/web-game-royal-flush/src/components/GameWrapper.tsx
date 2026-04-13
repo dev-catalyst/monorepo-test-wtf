@@ -7,7 +7,7 @@ import { GameAssets, loadGameAssets } from '@/lib/assetLoader';
 import { ASSETS, RISK_LEVELS, RiskLevel } from '@/lib/constants';
 import { useFlushStore } from '@/store/useRoyalFlushStore';
 
-import { AuthenticateResponse } from '@wtfstudios/game-client';
+import { AuthenticateResponse, GameEventType } from '@wtfstudios/game-client';
 import {
   GameFooter,
   GameHeader,
@@ -119,7 +119,7 @@ export function GameWrapper({ url }: Readonly<GameWrapperProps>) {
 
   const handleAuthenticated = useCallback(
     (response: AuthenticateResponse) => {
-      const flushEvent = response.event_types?.['FLUSH_EVENT'];
+      const flushEvent = response.event_types?.[GameEventType.FLUSH_EVENT];
       if (flushEvent) {
         const tables: Partial<Record<RiskLevel, number[]>> = {};
 

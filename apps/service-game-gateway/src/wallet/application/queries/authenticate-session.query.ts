@@ -4,12 +4,12 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 import { Currency, type RiskLevelBetLimits } from '@wtfstudios/common';
+import { GameEventType, GameRoundStatus } from '@wtfstudios/game-client';
 
 import { Query } from '../../../common/application/query.interface';
 import { ServiceToken } from '../../../common/di-tokens';
 import { type ISessionContext } from '../../../common/infrastructure/services/session-context.service';
 import { type IMathModelService } from '../../../game-round/application/boundaries/math-model.interface';
-import { GameRoundStatus } from '../../../game-round/domain/enums/game-round.enum';
 
 export class AuthenticateSessionQueryInput {
   @ApiProperty({
@@ -120,7 +120,7 @@ export class AuthenticateSessionQueryOutput {
       },
     },
     example: {
-      FLUSH_EVENT: {
+      [GameEventType.FLUSH_EVENT]: {
         LOW: [0.25, 0.5, 1, 2, 5, 10, 25, 50],
         MEDIUM: [0.25, 0.5, 1, 2, 5, 10, 25, 50, 100],
         HIGH: [0.25, 0.5, 1, 2, 5, 10, 25, 50, 100, 250],

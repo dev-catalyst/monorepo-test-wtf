@@ -1,7 +1,7 @@
 import { ApiErrorCode, BusinessLogicException } from '@wtfstudios/common';
+import { GameRoundStatus } from '@wtfstudios/game-client';
 
 import { GameRound } from '../../../game-round/domain/entities/game-round.entity';
-import { GameRoundStatus } from '../../../game-round/domain/enums/game-round.enum';
 import { EndRoundCommand } from './end-round.command';
 
 describe('EndRoundCommand', () => {
@@ -18,6 +18,10 @@ describe('EndRoundCommand', () => {
     getBalance: jest.Mock;
     setBalance: jest.Mock;
     invalidate: jest.Mock;
+  };
+  let mockMathModelService: {
+    isMultiStep: jest.Mock;
+    getMultipliers: jest.Mock;
   };
   let mockDbContext: {
     gameRoundRepository: { get: jest.Mock; update: jest.Mock };
@@ -60,6 +64,10 @@ describe('EndRoundCommand', () => {
       setBalance: jest.fn(),
       invalidate: jest.fn(),
     };
+    mockMathModelService = {
+      isMultiStep: jest.fn().mockReturnValue(false),
+      getMultipliers: jest.fn().mockReturnValue(null),
+    };
     mockDbContext = {
       gameRoundRepository: {
         get: jest.fn(),
@@ -75,6 +83,7 @@ describe('EndRoundCommand', () => {
       mockConfigService as any,
       mockSessionContext as any,
       mockBalanceCache as any,
+      mockMathModelService as any,
     );
 
     (command as any)._dbContext = mockDbContext;
@@ -335,5 +344,98 @@ describe('EndRoundCommand', () => {
 
     expect(mockDbContext.startTransaction).toHaveBeenCalled();
     expect(mockDbContext.rollbackTransaction).toHaveBeenCalled();
+  });
+
+  describe('implicit cashout for multi-step rounds', () => {
+    it('should compute implicit cashout amount when round has steps and is not closed', async () => {
+      const gameRound = makeGameRound({
+        currentStep: 3,
+        isRoundClosed: false,
+        eventType: 'LADYBOY_PLAY',
+        riskLevel: 'LOW',
+      });
+      mockDbContext.gameRoundRepository.get.mockResolvedValue(gameRound);
+      mockMathModelService.isMultiStep.mockReturnValue(true);
+      mockMathModelService.getMultipliers.mockReturnValue({
+        LOW: [
+          10, 8, 6, 5, 4, 3.5, 3, 2.5, 2, 1.8, 1.6, 1.4, 1.2, 1, 0.8, 0.5, 0.3,
+          0.2,
+        ],
+      });
+      mockHttpService.post.mockResolvedValue({
+        status: 'success',
+        balance: 10250,
+        transaction_id: 'tx-win-implicit',
+        round_id: 'round-123',
+      });
+
+      const result = await command.execute({
+        round_id: 'round-123',
+        hash: 'test-hash',
+      });
+
+      // Implicit cashout: multiplierTable[18 - 3] = multiplierTable[15] = 0.5
+      // winAmount = betAmount(50) * 0.5 = 25
+      expect(mockDbContext.gameRoundRepository.update).toHaveBeenCalledWith({
+        gameRoundId: 'round-123',
+        winAmount: 25,
+        isRoundClosed: true,
+      });
+      expect(mockHttpService.post).toHaveBeenCalledWith(
+        aggregatorUrl,
+        expect.objectContaining({ amount: 25 }),
+      );
+      expect(result.win_amount).toBe(25);
+    });
+
+    it('should skip implicit cashout when round has no steps', async () => {
+      const gameRound = makeGameRound({
+        currentStep: 0,
+        eventType: 'LADYBOY_PLAY',
+      });
+      mockDbContext.gameRoundRepository.get.mockResolvedValue(gameRound);
+      mockMathModelService.isMultiStep.mockReturnValue(true);
+      mockHttpService.post.mockResolvedValue({
+        status: 'success',
+        balance: 10100,
+        transaction_id: 'tx-win-1',
+        round_id: 'round-123',
+      });
+
+      await command.execute({ round_id: 'round-123', hash: 'test-hash' });
+
+      // Should use the round's original winAmount (100), not compute implicit cashout
+      expect(mockMathModelService.getMultipliers).not.toHaveBeenCalled();
+      expect(mockHttpService.post).toHaveBeenCalledWith(
+        aggregatorUrl,
+        expect.objectContaining({ amount: 100 }),
+      );
+    });
+
+    it('should skip implicit cashout when round is already closed', async () => {
+      const gameRound = makeGameRound({
+        currentStep: 3,
+        isRoundClosed: true,
+        eventType: 'LADYBOY_PLAY',
+        riskLevel: 'LOW',
+      });
+      mockDbContext.gameRoundRepository.get.mockResolvedValue(gameRound);
+      mockMathModelService.isMultiStep.mockReturnValue(true);
+      mockHttpService.post.mockResolvedValue({
+        status: 'success',
+        balance: 10100,
+        transaction_id: 'tx-win-1',
+        round_id: 'round-123',
+      });
+
+      await command.execute({ round_id: 'round-123', hash: 'test-hash' });
+
+      // Should use the round's winAmount directly, not recompute
+      expect(mockMathModelService.getMultipliers).not.toHaveBeenCalled();
+      expect(mockHttpService.post).toHaveBeenCalledWith(
+        aggregatorUrl,
+        expect.objectContaining({ amount: 100 }),
+      );
+    });
   });
 });

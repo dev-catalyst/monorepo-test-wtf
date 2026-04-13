@@ -1,5 +1,7 @@
 import * as crypto from 'crypto';
 
+import { GameEventType } from '@wtfstudios/game-client';
+
 import { API } from '../../support/helpers/axios';
 import { createSessionHash } from '../../support/helpers/encryption';
 import { fakeAggregatorHelper } from '../../support/helpers/fake-aggregator-helper';
@@ -182,7 +184,7 @@ describe('[Provably Fair Verification]', () => {
     await API.post('/wallet/event', {
       hash,
       round_id: playRes.data.round_id,
-      event_type: 'FLUSH_EVENT',
+      event_type: GameEventType.FLUSH_EVENT,
     });
     await API.post('/wallet/end-round', {
       hash,

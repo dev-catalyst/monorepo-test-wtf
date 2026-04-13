@@ -1,4 +1,5 @@
 import { BusinessLogicException } from '@wtfstudios/common';
+import { GameEventType } from '@wtfstudios/game-client';
 
 import { RoyalFlushMathModelService } from '../royal-flush-math-model.service';
 
@@ -10,8 +11,8 @@ describe('RoyalFlushMathModelService', () => {
   });
 
   describe('getEventType', () => {
-    it('should return FLUSH_EVENT', () => {
-      expect(service.getEventType()).toBe('FLUSH_EVENT');
+    it(`should return ${GameEventType.FLUSH_EVENT}`, () => {
+      expect(service.getEventType()).toBe(GameEventType.FLUSH_EVENT);
     });
   });
 

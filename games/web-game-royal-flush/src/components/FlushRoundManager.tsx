@@ -7,6 +7,7 @@ import { BONUS_MODE } from '@/lib/constants';
 import { getBonusAnimationType } from '@/lib/gameLogic';
 import { useFlushStore } from '@/store/useRoyalFlushStore';
 
+import { GameEventType } from '@wtfstudios/game-client';
 import { useGameClient, useGameStore } from '@wtfstudios/game-ui';
 
 export function FlushRoundManager() {
@@ -76,7 +77,7 @@ export function FlushRoundManager() {
       clientRef.current
         .trackEvent({
           round_id: round.roundId,
-          event_type: 'FLUSH_EVENT',
+          event_type: GameEventType.FLUSH_EVENT,
           data: { risk_level: currentRiskRef.current.toUpperCase() },
         })
         .then((response) => {

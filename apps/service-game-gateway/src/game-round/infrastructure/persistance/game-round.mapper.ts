@@ -3,9 +3,9 @@ import {
   GameRound as GameRoundEntity,
   Prisma,
 } from '@wtfstudios/db-client-game-gateway';
+import { GameRoundStatus } from '@wtfstudios/game-client';
 
 import { GameRound } from '../../domain/entities/game-round.entity';
-import { GameRoundStatus } from '../../domain/enums/game-round.enum';
 
 import GameRoundWhereInput = Prisma.GameRoundWhereInput;
 import GameRoundCreateInput = Prisma.GameRoundCreateInput;
@@ -24,6 +24,7 @@ export class GameRoundMapper {
       bet_amount,
       win_amount,
       is_round_closed,
+      current_step,
       event_type,
       risk_level,
       seed_id,
@@ -41,6 +42,7 @@ export class GameRoundMapper {
       betAmount: bet_amount.toNumber(),
       winAmount: win_amount.toNumber(),
       isRoundClosed: is_round_closed,
+      currentStep: current_step,
       eventType: event_type,
       riskLevel: risk_level,
       seedId: seed_id,
@@ -91,6 +93,7 @@ export class GameRoundMapper {
       betAmount,
       winAmount,
       isRoundClosed,
+      currentStep,
       eventType,
       riskLevel,
       seedId,
@@ -109,6 +112,7 @@ export class GameRoundMapper {
       bet_amount: betAmount,
       win_amount: winAmount,
       is_round_closed: isRoundClosed,
+      current_step: currentStep,
       ...(eventType && { event_type: eventType }),
       ...(riskLevel && { risk_level: riskLevel }),
       ...(seedId && { seed: { connect: { id: seedId } } }),
@@ -129,6 +133,7 @@ export class GameRoundMapper {
       betAmount,
       winAmount,
       isRoundClosed,
+      currentStep,
       eventType,
       riskLevel,
       seedId,
@@ -146,6 +151,7 @@ export class GameRoundMapper {
       ...(betAmount !== undefined && { bet_amount: betAmount }),
       ...(winAmount !== undefined && { win_amount: winAmount }),
       ...(isRoundClosed !== undefined && { is_round_closed: isRoundClosed }),
+      ...(currentStep !== undefined && { current_step: currentStep }),
       ...(eventType && { event_type: eventType }),
       ...(riskLevel && { risk_level: riskLevel }),
       ...(seedId && { seed: { connect: { id: seedId } } }),

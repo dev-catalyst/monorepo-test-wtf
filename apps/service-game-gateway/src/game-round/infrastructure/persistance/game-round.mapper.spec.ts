@@ -1,7 +1,8 @@
 import { Decimal } from '@prisma/client/runtime/client';
 
+import { GameRoundStatus } from '@wtfstudios/game-client';
+
 import { GameRound } from '../../domain/entities/game-round.entity';
-import { GameRoundStatus } from '../../domain/enums/game-round.enum';
 import { GameRoundMapper } from './game-round.mapper';
 
 describe('GameRoundMapper', () => {

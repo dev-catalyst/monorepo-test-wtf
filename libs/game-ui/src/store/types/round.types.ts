@@ -1,4 +1,4 @@
-import { RoundStatus } from '@wtfstudios/game-client';
+import { GameRoundStatus } from '@wtfstudios/game-client';
 
 /**
  * Frontend view states for round-based UI rendering
@@ -29,7 +29,7 @@ export interface GameRoundState {
   /** Amount won (0 until round completes) */
   winAmount: number;
   /** Original status from RGS API */
-  backendStatus: RoundStatus;
+  backendStatus: GameRoundStatus;
   /** Timestamp for ordering multiple rounds */
   createdAt: number;
   /** Flag for optimistic UI updates during API calls */
@@ -41,7 +41,7 @@ export interface GameRoundState {
  * Used during session recovery and state updates
  */
 export function mapStatusToViewState(
-  status: RoundStatus | null,
+  status: GameRoundStatus | null,
   isEnded: boolean,
 ): RoundViewState {
   if (!status) {
@@ -53,7 +53,10 @@ export function mapStatusToViewState(
   }
 
   // Both INITIALIZED and WAGERED mean the round is active
-  if (status === RoundStatus.INITIALIZED || status === RoundStatus.WAGERED) {
+  if (
+    status === GameRoundStatus.INITIALIZED ||
+    status === GameRoundStatus.WAGERED
+  ) {
     return RoundViewState.ROUND_ACTIVE;
   }
 

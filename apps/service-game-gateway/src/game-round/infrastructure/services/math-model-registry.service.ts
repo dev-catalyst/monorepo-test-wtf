@@ -43,6 +43,10 @@ export class MathModelRegistryService implements IMathModelService {
     return this.resolveModel(eventType).play(randomNumbers, data);
   }
 
+  isMultiStep(eventType: string): boolean {
+    return this.resolveModel(eventType).isMultiStep;
+  }
+
   getMultipliers(eventType: string): Record<string, number[]> | null {
     const model = this._models.get(eventType);
     if (!model) {

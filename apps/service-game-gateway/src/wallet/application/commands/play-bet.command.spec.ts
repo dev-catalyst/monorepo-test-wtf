@@ -1,6 +1,6 @@
 import { ApiErrorCode, BusinessLogicException } from '@wtfstudios/common';
+import { GameRoundStatus } from '@wtfstudios/game-client';
 
-import { GameRoundStatus } from '../../../game-round/domain/enums/game-round.enum';
 import { PlayBetCommand } from './play-bet.command';
 
 describe('PlayBetCommand', () => {

@@ -1,5 +1,5 @@
-import { Currency } from '@wtfstudios/common';
 import { Game as GameEntity, Prisma } from '@wtfstudios/db-client-aggregator';
+import { GameEventType } from '@wtfstudios/game-client';
 
 import { Game } from '../../domain/entities/game.entity';
 import { GameMapper } from './game.mapper';
@@ -93,12 +93,12 @@ describe('GameMapper', () => {
         min_bet: new Prisma.Decimal(1),
         max_bet: new Prisma.Decimal(1000),
         bet_limits: null,
-        event_types: ['FLUSH_EVENT'],
+        event_types: [GameEventType.FLUSH_EVENT],
       };
 
       const game = GameMapper.toDto(entity);
 
-      expect(game.eventTypes).toEqual(['FLUSH_EVENT']);
+      expect(game.eventTypes).toEqual([GameEventType.FLUSH_EVENT]);
     });
 
     it('maps empty event_types to empty array', () => {
@@ -127,6 +127,8 @@ describe('GameMapper', () => {
   describe('toWhereEntity', () => {
     it('maps all provided fields', () => {
       const game = new Game({
+        maxBet: 0,
+        minBet: 0,
         gameId: 'game-1',
         name: 'Test Game',
         image: 'img.png',

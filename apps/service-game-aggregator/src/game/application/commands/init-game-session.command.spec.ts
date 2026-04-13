@@ -5,6 +5,7 @@ import {
   Language,
   MaxConcurrentSessionsException,
 } from '@wtfstudios/common';
+import { GameEventType } from '@wtfstudios/game-client';
 
 import { Merchant } from '../../../merchant/domain/entities/merchant.entity';
 import { GameSession } from '../../domain/entities/game-session.entity';
@@ -320,7 +321,7 @@ describe('InitGameSessionCommand', () => {
       dbContext.gameRepository.get.mockResolvedValue({
         gameId: 'game-1',
         isEncrypted: true,
-        eventTypes: ['FLUSH_EVENT'],
+        eventTypes: [GameEventType.FLUSH_EVENT],
       });
       dbContext.merchantRepository.get.mockResolvedValue(merchant);
       dbContext.gameSessionRepository.countActiveSessions.mockResolvedValue(0);
@@ -330,7 +331,7 @@ describe('InitGameSessionCommand', () => {
 
       const encryptCall = securityService.encrypt.mock.calls[0][0];
       const parsed = JSON.parse(encryptCall);
-      expect(parsed.event_types).toEqual(['FLUSH_EVENT']);
+      expect(parsed.event_types).toEqual([GameEventType.FLUSH_EVENT]);
     });
 
     it('includes empty event_types when game has none', async () => {

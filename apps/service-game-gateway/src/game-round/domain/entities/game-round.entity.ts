@@ -1,6 +1,5 @@
 import { Currency } from '@wtfstudios/common';
-
-import { GameRoundStatus } from '../enums/game-round.enum';
+import { GameRoundStatus } from '@wtfstudios/game-client';
 
 export class GameRound {
   private readonly _gameRoundId!: string;
@@ -13,6 +12,7 @@ export class GameRound {
   private readonly _betAmount: number = 0;
   private readonly _winAmount: number = 0;
   private readonly _isRoundClosed: boolean = false;
+  private readonly _currentStep: number = 0;
   private readonly _eventType: string | null = null;
   private readonly _riskLevel: string | null = null;
   private readonly _seedId: string | null = null;
@@ -30,6 +30,7 @@ export class GameRound {
     betAmount,
     winAmount,
     isRoundClosed,
+    currentStep,
     eventType,
     riskLevel,
     seedId,
@@ -46,6 +47,7 @@ export class GameRound {
     betAmount?: number;
     winAmount?: number;
     isRoundClosed?: boolean;
+    currentStep?: number;
     eventType?: string | null;
     riskLevel?: string | null;
     seedId?: string | null;
@@ -71,6 +73,9 @@ export class GameRound {
     }
     if (isRoundClosed !== undefined) {
       this._isRoundClosed = isRoundClosed;
+    }
+    if (currentStep !== undefined) {
+      this._currentStep = currentStep;
     }
     if (eventType !== undefined) {
       this._eventType = eventType;
@@ -127,6 +132,10 @@ export class GameRound {
 
   get isRoundClosed(): boolean {
     return this._isRoundClosed;
+  }
+
+  get currentStep(): number {
+    return this._currentStep;
   }
 
   get eventType(): string | null {

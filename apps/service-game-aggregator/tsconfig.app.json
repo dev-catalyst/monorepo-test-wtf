@@ -22,10 +22,13 @@
   ],
   "references": [
     {
-      "path": "../../libs/db-client-aggregator/tsconfig.lib.json"
+      "path": "../../libs/game-client/tsconfig.lib.json"
     },
     {
       "path": "../../libs/common/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/db-client-aggregator/tsconfig.lib.json"
     }
   ]
 }

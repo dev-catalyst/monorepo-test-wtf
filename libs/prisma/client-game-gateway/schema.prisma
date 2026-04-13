@@ -42,6 +42,7 @@ model GameRound {
   bet_amount      Decimal
   win_amount      Decimal
   is_round_closed Boolean  @default(false)
+  current_step    Int      @default(0)
   event_type      String?
   risk_level      String?
   seed_id         String?

@@ -1,10 +1,12 @@
 import { RiskLevel, type RiskLevelBetLimits } from '@wtfstudios/common';
 
+import { GameEventType } from './events';
+
 export interface AuthenticateRequest {
   hash: string;
 }
 
-export enum RoundStatus {
+export enum GameRoundStatus {
   INITIALIZED = 'INITIALIZED',
   WAGERED = 'WAGERED',
   SETTLED = 'SETTLED',
@@ -14,7 +16,7 @@ export enum RoundStatus {
 }
 
 export interface LatestRoundResponse {
-  status: RoundStatus;
+  status: GameRoundStatus;
   round_id: string;
   bet_amount: number;
   win_amount: number;
@@ -22,7 +24,7 @@ export interface LatestRoundResponse {
 }
 
 export interface LatestRound {
-  status: RoundStatus;
+  status: GameRoundStatus;
   roundId: string;
   betAmount: number;
   winAmount: number;
@@ -62,8 +64,6 @@ export interface EndRoundResponse {
 export interface GetBalanceResponse {
   balance: number;
 }
-
-export type GameEventType = 'SPIN_START' | 'PLINKO_DROP' | 'FLUSH_EVENT';
 
 export interface TrackEventRequest {
   round_id: string;

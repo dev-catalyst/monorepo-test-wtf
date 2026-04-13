@@ -13,6 +13,8 @@ export interface IMathModelService {
 
   getRandomNumberCount(eventType: string): number;
 
+  isMultiStep(eventType: string): boolean;
+
   getMultipliers(eventType: string): Record<string, number[]> | null;
 }
 
@@ -23,6 +25,9 @@ export interface IMathModelService {
 export interface IMathModel {
   /** Number of provably fair random values this model needs per round */
   readonly randomNumberCount: number;
+
+  /** Whether this model supports multi-step rounds (step/cashout flow) */
+  readonly isMultiStep: boolean;
 
   getEventType(): string;
   play(randomNumbers: number[], data?: Record<string, unknown>): GameResult;

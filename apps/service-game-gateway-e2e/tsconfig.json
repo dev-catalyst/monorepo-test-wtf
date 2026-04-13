@@ -16,6 +16,9 @@
     },
     {
       "path": "../service-game-gateway"
+    },
+    {
+      "path": "../../libs/game-client"
     }
   ]
 }

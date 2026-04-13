@@ -1,4 +1,5 @@
-import { GameRoundStatus } from '../enums/game-round.enum';
+import { GameRoundStatus } from '@wtfstudios/game-client';
+
 import { GameRound } from './game-round.entity';
 
 describe('GameRound', () => {

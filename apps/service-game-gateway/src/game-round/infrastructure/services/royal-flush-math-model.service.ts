@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { RiskLevel } from '@wtfstudios/common';
+import { GameEventType } from '@wtfstudios/game-client';
 
 import { AbstractMathModel, type MathModelData } from './abstract-math-model';
 
@@ -90,6 +91,6 @@ export class RoyalFlushMathModelService extends AbstractMathModel {
   protected readonly modelData = ROYAL_FLUSH_MODEL;
 
   getEventType(): string {
-    return 'FLUSH_EVENT';
+    return GameEventType.FLUSH_EVENT;
   }
 }

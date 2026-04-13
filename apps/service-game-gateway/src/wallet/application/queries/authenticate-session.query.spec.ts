@@ -1,6 +1,6 @@
 import { Currency } from '@wtfstudios/common';
+import { GameEventType, GameRoundStatus } from '@wtfstudios/game-client';
 
-import { GameRoundStatus } from '../../../game-round/domain/enums/game-round.enum';
 import { AuthenticateSessionQuery } from './authenticate-session.query';
 
 describe('AuthenticateSessionQuery', () => {
@@ -124,7 +124,7 @@ describe('AuthenticateSessionQuery', () => {
   });
 
   it('should include event_types when session has event types with known models', async () => {
-    mockSessionContext.eventTypes = ['FLUSH_EVENT'];
+    mockSessionContext.eventTypes = [GameEventType.FLUSH_EVENT];
     mockMathModelService.getMultipliers.mockReturnValue({
       LOW: [0.25, 0.5, 1, 2, 5, 10, 25, 50],
       MEDIUM: [0.25, 0.5, 1, 2, 5, 10, 25, 50, 100],
@@ -134,14 +134,14 @@ describe('AuthenticateSessionQuery', () => {
     const result = await query.execute({ hash: 'test-hash' });
 
     expect(result.event_types).toEqual({
-      FLUSH_EVENT: {
+      [GameEventType.FLUSH_EVENT]: {
         LOW: [0.25, 0.5, 1, 2, 5, 10, 25, 50],
         MEDIUM: [0.25, 0.5, 1, 2, 5, 10, 25, 50, 100],
         HIGH: [0.25, 0.5, 1, 2, 5, 10, 25, 50, 100, 250],
       },
     });
     expect(mockMathModelService.getMultipliers).toHaveBeenCalledWith(
-      'FLUSH_EVENT',
+      GameEventType.FLUSH_EVENT,
     );
   });
 
@@ -154,7 +154,10 @@ describe('AuthenticateSessionQuery', () => {
   });
 
   it('should skip unknown event types silently', async () => {
-    mockSessionContext.eventTypes = ['UNKNOWN_EVENT', 'FLUSH_EVENT'];
+    mockSessionContext.eventTypes = [
+      'UNKNOWN_EVENT',
+      GameEventType.FLUSH_EVENT,
+    ];
     mockMathModelService.getMultipliers
       .mockReturnValueOnce(null)
       .mockReturnValueOnce({
@@ -166,7 +169,7 @@ describe('AuthenticateSessionQuery', () => {
     const result = await query.execute({ hash: 'test-hash' });
 
     expect(result.event_types).toEqual({
-      FLUSH_EVENT: {
+      [GameEventType.FLUSH_EVENT]: {
         LOW: [2, 5],
         MEDIUM: [3, 10],
         HIGH: [1, 25],

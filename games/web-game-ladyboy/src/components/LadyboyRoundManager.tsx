@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { getBonusAnimationType } from '@/lib/gameLogic';
 import { useLadyboyStore } from '@/store/useLadyboyStore';
 
+import { GameEventType } from '@wtfstudios/game-client';
 import { useGameClient, useGameStore } from '@wtfstudios/game-ui';
 
 /**
@@ -78,7 +79,7 @@ export function LadyboyRoundManager() {
       clientRef.current
         .trackEvent({
           round_id: round.roundId,
-          event_type: 'FLUSH_EVENT',
+          event_type: GameEventType.LADYBOY_PLAY,
           data: { risk_level: currentRiskRef.current.toUpperCase() },
         })
         .then((response) => {

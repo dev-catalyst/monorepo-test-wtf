@@ -6,10 +6,6 @@ import { useSelector } from 'react-redux';
 import { useRouter } from 'next/navigation';
 
 import PermissionBridgeProvider from '@/app/PermissionBridgeProvider';
-import {
-  selectIsAuthenticated,
-  selectUser,
-} from '@/lib/store/auth/authSelector';
 import { selectIsLoading } from '@/lib/store/mini-game/miniGameSelector';
 import {
   selectCurrencyCode,
@@ -70,9 +66,6 @@ export default function Home() {
   const sessionId = useSelector(selectSessionId);
   const currencyCode = useSelector(selectCurrencyCode);
   const showDashboard = useSelector(selectShowDashboard);
-
-  const isAuthed = useSelector(selectIsAuthenticated);
-  const user = useSelector(selectUser);
 
   const isLoading = useSelector(selectIsLoading);
 
@@ -143,10 +136,6 @@ export default function Home() {
         {!!showDashboard && (
           <Header balance={playerBalance} currencyCode={currencyCode} />
         )}
-        <p>Auth Status: {isAuthed ? 'authenticated' : 'guest'}</p>
-        {isAuthed && <p>User: {user?.name ?? user?.email ?? user?.id}</p>}
-        <hr />
-
         <div>
           <iframe
             ref={iFrameRef}

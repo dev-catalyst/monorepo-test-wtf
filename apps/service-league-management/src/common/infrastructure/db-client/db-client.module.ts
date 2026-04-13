@@ -4,6 +4,7 @@ import { GameRoundRepository } from '../../../game-round/infrastructure/persista
 import { JackpotPoolRepository } from '../../../jackpot-pool/infrastructure/persistence/jackpot-pool.repository';
 import { LiveLeagueRoundRepository } from '../../../live-league-round/infrastructure/persistence/live-league-round.repository';
 import { PrizePoolRepository } from '../../../prize-pool/infrastructure/persistence/prize-pool.repository';
+import { RaffleTicketRepository } from '../../../raffle/infrastructure/persistance/raffle.repository';
 import { DIToken, DbContextToken } from '../../di-tokens';
 import { DatabaseClient } from './db-client.js';
 import { DbContext } from './db-context';
@@ -35,6 +36,10 @@ import { TransactionContext } from './transaction-context';
       provide: DbContextToken.LIVE_LEAGUE_ROUND_REPOSITORY,
       useClass: LiveLeagueRoundRepository,
     },
+    {
+      provide: DbContextToken.RAFFLE_REPOSITORY,
+      useClass: RaffleTicketRepository,
+    },
   ],
   exports: [
     DatabaseClient,
@@ -58,6 +63,10 @@ import { TransactionContext } from './transaction-context';
     {
       provide: DbContextToken.LIVE_LEAGUE_ROUND_REPOSITORY,
       useClass: LiveLeagueRoundRepository,
+    },
+    {
+      provide: DbContextToken.RAFFLE_REPOSITORY,
+      useClass: RaffleTicketRepository,
     },
   ],
 })

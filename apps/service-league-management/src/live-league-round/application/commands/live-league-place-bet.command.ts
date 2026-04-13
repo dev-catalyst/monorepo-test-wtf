@@ -1,4 +1,5 @@
 import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { ApiProperty } from '@nestjs/swagger';
 
 import { Type } from 'class-transformer';
@@ -94,8 +95,11 @@ export class LiveLeaguePlaceBetCommand
   constructor(
     @Inject(DIToken.AGGREGATOR_SERVICE)
     private readonly _aggregatorService: AggregatorAPIService,
+
     @Inject(DIToken.BETTING_GATEWAY)
     private readonly _bettingGateway: IBettingGateway,
+
+    private readonly _configService: ConfigService,
   ) {
     super();
   }
@@ -104,23 +108,27 @@ export class LiveLeaguePlaceBetCommand
     const { merchantId, gameId, sessionId, playerId, payload } = this._input;
     const { betAmount, raceId, selectedOptionId, gameSlug } = payload;
 
-    if (betAmount <= 0) throw new BadRequestException('Invalid bet amount');
-
-    // Pre-generate roundId
-    const roundId = `llr_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
-
-    const response = await this._aggregatorService.call({
-      action: 'BET',
-      amount: betAmount,
-      session_id: sessionId,
-      round_id: roundId,
-    });
-
-    if (!response || response.status !== 'success') {
-      throw new BadRequestException(response ?? 'Aggregator Error');
+    if (betAmount <= 0) {
+      throw new BadRequestException('Invalid bet amount');
     }
 
-    // Place bet via betting gateway
+    const roundId = `llr_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+
+    // STEP 1: Aggregator (skip in raffle mode)
+    if (this._configService.get('RAFFLE_MODE_ENABLED') !== 'true') {
+      const response = await this._aggregatorService.call({
+        action: 'BET',
+        amount: betAmount,
+        session_id: sessionId,
+        round_id: roundId,
+      });
+
+      if (!response || response.status !== 'success') {
+        throw new BadRequestException(response ?? 'Aggregator Error');
+      }
+    }
+
+    // STEP 2: Place bet
     const betResponse = await this._bettingGateway.placeBet({
       raceId,
       betSpec: { horsePicks: [Number(selectedOptionId)] },
@@ -131,14 +139,14 @@ export class LiveLeaguePlaceBetCommand
       sessionId,
     });
 
-    // Only now create the round in DB
+    // STEP 3: Save round
     const leagueRound = await this._dbContext.liveLeagueRoundRepository.create({
       merchantId,
       gameId,
       sessionId,
       playerId,
       ...payload,
-      gameRoundId: roundId, // reuse same roundId
+      gameRoundId: roundId,
       betId: betResponse.data ? betResponse.data.id : '',
     });
 

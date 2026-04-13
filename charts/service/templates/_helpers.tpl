@@ -93,4 +93,16 @@ Define container env
   value: "OKGkUWqYTp9bOUiz"
 - name: SENTRY_RELEASE
   value: {{ .Values.image.tag | default .Chart.AppVersion | quote }}
+- name: RAFFLE_MODE_ENABLED
+  value: "true"
+- name: RAFFLE_REWARD_TICKETS
+  value: "10"
+- name: SMARTICO_RAFFLE_ID
+  value: {{ .Values.configuration.smartico.raffleId | quote }}
+- name: SMARTICO_BRAND_ID
+  value: {{ .Values.configuration.smartico.brandId | quote }}
+- name: SMARTICO_BASE_URL
+  value: {{ .Values.configuration.smartico.baseUrl | quote }}
+- name: SMARTICO_TOKEN
+  value: {{ .Values.configuration.smartico.token | quote }}
 {{- end }}

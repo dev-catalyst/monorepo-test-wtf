@@ -102,3 +102,19 @@ model JackpotPool {
   @@index([merchant_id, game_id], name: "idx_jackpot_pool_merchant_game")
   @@map("jackpot_pools")
 }
+
+model RaffleTicket {
+  id             String   @id
+  player_id      String
+  race_id        String
+  tickets        Int
+  status         String
+  transaction_id String   @unique
+  created_at     DateTime @default(now())
+  updated_at     DateTime @updatedAt
+
+  @@index([player_id])
+  @@index([race_id])
+  @@index([transaction_id])
+  @@map("raffle_tickets")
+}

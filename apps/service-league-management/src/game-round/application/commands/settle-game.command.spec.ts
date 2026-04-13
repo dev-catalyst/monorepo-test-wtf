@@ -4,15 +4,6 @@ import { GameID } from '../../../game-difficulty/domain/enums/game-id.enum';
 import { GameRoundStatus } from '../../domain/enums/game-round.enum';
 import { SettleGameCommand } from './settle-game.command';
 
-// Mock environment variables
-jest.mock('../../../common/domain/enums/environment.enum', () => ({
-  gameResultEncryptionKey: 'mock-encrypt-key1',
-  regularPrizeMultiplier: 0.5,
-  minJackpot: 100,
-  maxJackpot: 1000,
-  minJackpotProbability: 0.1,
-}));
-
 // Mock crypto-utils
 jest.mock('../../../common/domain/utils/crypto-utils', () => ({
   decryptBase64: jest.fn(() =>
@@ -44,6 +35,7 @@ describe('SettleGameCommand', () => {
     rollbackTransaction: jest.Mock;
   };
   let mockEventDispatcher: { dispatchEvents: jest.Mock };
+  let mockConfigService: { get: jest.Mock };
 
   const baseInput = {
     merchantId: 'merchant-1',
@@ -114,9 +106,19 @@ describe('SettleGameCommand', () => {
       rollbackTransaction: jest.fn(),
     };
 
+    mockConfigService = {
+      get: jest.fn((key: string) => {
+        const config: Record<string, string> = {
+          GAME_RESULT_ENCRYPTION_KEY: 'mock-encrypt-key1',
+        };
+        return config[key];
+      }),
+    };
+
     command = new SettleGameCommand(
       mockAggregatorService as any,
       mockWtcResultService as any,
+      mockConfigService as any,
     );
 
     (command as any)._dbContext = mockDbContext;

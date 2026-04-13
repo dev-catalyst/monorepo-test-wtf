@@ -4,11 +4,6 @@ import { GameID } from '../../../game-difficulty/domain/enums/game-id.enum';
 import { GameRound } from '../../domain/entities/game-round.entity';
 import { PlaceBetCommand } from './place-bet.command';
 
-// Mock the environment enum before importing command
-jest.mock('../../../common/domain/enums/environment.enum', () => ({
-  useLegacyRng: false,
-}));
-
 // Mock the @wtfstudios/rng module
 jest.mock('@wtfstudios/rng', () => ({
   createSeedPair: jest.fn(() => ({
@@ -42,6 +37,7 @@ describe('PlaceBetCommand', () => {
     rollbackTransaction: jest.Mock;
   };
   let mockEventDispatcher: { dispatchEvents: jest.Mock };
+  let mockConfigService: { get: jest.Mock };
 
   const baseInput = {
     merchantId: 'merchant-1',
@@ -75,10 +71,20 @@ describe('PlaceBetCommand', () => {
       rollbackTransaction: jest.fn(),
     };
 
+    mockConfigService = {
+      get: jest.fn((key: string) => {
+        const config: Record<string, string> = {
+          USE_LEGACY_RNG: 'false',
+        };
+        return config[key];
+      }),
+    };
+
     command = new PlaceBetCommand(
       mockAggregatorService as any,
       mockWtcDifficultyService as any,
       mockStgDifficultyService as any,
+      mockConfigService as any,
     );
 
     (command as any)._dbContext = mockDbContext;

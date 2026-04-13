@@ -1,11 +1,6 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 
-import {
-  maxJackpot,
-  minJackpot,
-  minJackpotProbability,
-  regularPrizeMultiplier,
-} from '../../../common/domain/enums/environment.enum';
 import type { WTCGameResult } from '../../domain/types/game-result.interface';
 
 export interface WtcWinLossResult {
@@ -16,6 +11,28 @@ export interface WtcWinLossResult {
 
 @Injectable()
 export class WtcResultService {
+  constructor(private readonly _configService: ConfigService) {}
+
+  private get _regularPrizeMultiplier(): number {
+    const val = this._configService.get<string>('REGULAR_PRIZE_MULTIPLIER');
+    return val === undefined ? 0.5 : Number.parseFloat(val);
+  }
+
+  private get _minJackpot(): number {
+    const val = this._configService.get<string>('MIN_JACKPOT');
+    return val === undefined ? 100 : Number.parseFloat(val);
+  }
+
+  private get _maxJackpot(): number {
+    const val = this._configService.get<string>('MAX_JACKPOT');
+    return val === undefined ? 1000 : Number.parseFloat(val);
+  }
+
+  private get _minJackpotProbability(): number {
+    const val = this._configService.get<string>('MIN_JACKPOT_PROBABILITY');
+    return val === undefined ? 0.1 : Number.parseFloat(val);
+  }
+
   /**
    * Calculate win/loss result for WTC game
    */
@@ -52,7 +69,7 @@ export class WtcResultService {
     };
 
     // Calculate regular prize based on position
-    const randomMultiplier = Math.random() * 0.5 + regularPrizeMultiplier;
+    const randomMultiplier = Math.random() * 0.5 + this._regularPrizeMultiplier;
     const positionMultiplier = positionMultipliers[position];
 
     // Max prize value should be 25% of regularPrizeWallet + paid amount
@@ -91,11 +108,12 @@ export class WtcResultService {
    * Calculate jackpot win for WTC game
    */
   calculateJackpot(position: number, jackpotPoolValue: number): number {
-    if (position === 1 && jackpotPoolValue >= minJackpot) {
-      const progress = jackpotPoolValue / maxJackpot;
+    if (position === 1 && jackpotPoolValue >= this._minJackpot) {
+      const progress = jackpotPoolValue / this._maxJackpot;
 
       // Use exponential curve to increase probability as balance approaches max
-      const probability = minJackpotProbability * (1 + 2 * progress * progress);
+      const probability =
+        this._minJackpotProbability * (1 + 2 * progress * progress);
       const randomNumber = Math.random();
       return randomNumber < probability ? jackpotPoolValue : 0;
     }

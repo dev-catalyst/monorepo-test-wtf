@@ -1,9 +1,10 @@
 import { Module } from '@nestjs/common';
 import { ScheduleModule } from '@nestjs/schedule';
 
-import { AggregatorAPIService, HttpService } from '@wtfstudios/common';
+import { AggregatorAPIService } from '@wtfstudios/common';
 
 import { CommandToken, DIToken, QueryToken } from '../common/di-tokens';
+import { RaffleModule } from '../raffle/raffle.module';
 import { LiveLeaguePlaceBetCommand } from './application/commands/live-league-place-bet.command';
 import { LiveLeagueSettleGameCommand } from './application/commands/live-league-settle-game.command';
 import { LiveLeagueSettleCronService } from './application/cron/live-league-settle.cron';
@@ -13,7 +14,7 @@ import { LiveLeagueRoundController } from './infrastructure/api/live-league-roun
 import { LegacyBettingGateway } from './infrastructure/gateways/legacy-betting.gateway';
 
 @Module({
-  imports: [ScheduleModule.forRoot()],
+  imports: [ScheduleModule.forRoot(), RaffleModule],
   controllers: [LiveLeagueRoundController],
   providers: [
     LiveLeagueSettleCronService,

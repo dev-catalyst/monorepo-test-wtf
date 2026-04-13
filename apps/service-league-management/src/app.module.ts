@@ -1,5 +1,7 @@
 import { HttpModule, HttpService } from '@nestjs/axios';
+import { BullModule } from '@nestjs/bullmq';
 import { Logger, Module, OnApplicationBootstrap } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 
 import { SentryModule } from '@sentry/nestjs/setup';
 import { AxiosResponse, InternalAxiosRequestConfig } from 'axios';
@@ -15,16 +17,26 @@ import { GameDifficultyModule } from './game-difficulty/game-difficulty.module';
 import { GameRoundModule } from './game-round/game-round.module';
 import { JackpotModule } from './jackpot-pool/jackpot.module';
 import { LiveLeagueRoundModule } from './live-league-round/live-league-round.module';
+import { RaffleModule } from './raffle/raffle.module';
 
 @Module({
   imports: [
     SentryModule.forRoot(),
     HttpModule,
+    BullModule.forRootAsync({
+      useFactory: (configService: ConfigService) => ({
+        connection: {
+          url: configService.get<string>('RGS_REDIS_URL'),
+        },
+      }),
+      inject: [ConfigService],
+    }),
     CommonModule,
     GameDifficultyModule,
     JackpotModule,
     GameRoundModule,
     LiveLeagueRoundModule,
+    RaffleModule,
   ],
   providers: [SwaggerService],
 })

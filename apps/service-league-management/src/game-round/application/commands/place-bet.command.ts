@@ -1,4 +1,5 @@
 import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { ApiProperty } from '@nestjs/swagger';
 
 import { Type } from 'class-transformer';
@@ -26,7 +27,6 @@ import {
 
 import { Command } from '../../../common/application/command.interface';
 import { DIToken } from '../../../common/di-tokens';
-import { useLegacyRng } from '../../../common/domain/enums/environment.enum';
 import { StgDifficultyService } from '../../../game-difficulty/application/services/stg-difficulty.service';
 import { WtcDifficultyService } from '../../../game-difficulty/application/services/wtc-difficulty.service';
 import { GameID } from '../../../game-difficulty/domain/enums/game-id.enum';
@@ -137,6 +137,7 @@ export class PlaceBetCommand
     private readonly _aggregatorService: AggregatorAPIService,
     private readonly _wtcDifficultyService: WtcDifficultyService,
     private readonly _stgDifficultyService: StgDifficultyService,
+    private readonly _configService: ConfigService,
   ) {
     super();
   }
@@ -317,7 +318,7 @@ export class PlaceBetCommand
             regularWalletBalance: prizePoolBalance,
             betAmount,
           },
-          useLegacyRng,
+          this._configService.get('USE_LEGACY_RNG') === 'true',
           randomNumbers,
         );
         return { gameDifficulty };

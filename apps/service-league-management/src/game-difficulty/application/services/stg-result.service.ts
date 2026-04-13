@@ -1,11 +1,6 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 
-import {
-  maxJackpot,
-  minJackpot,
-  minJackpotProbability,
-  regularPrizeMultiplier,
-} from '../../../common/domain/enums/environment.enum';
 import type { STGGameResult } from '../../domain/types/game-result.interface';
 
 export interface StgWinLossResult {
@@ -16,6 +11,28 @@ export interface StgWinLossResult {
 
 @Injectable()
 export class StgResultService {
+  constructor(private readonly _configService: ConfigService) {}
+
+  private get _regularPrizeMultiplier(): number {
+    const val = this._configService.get<string>('REGULAR_PRIZE_MULTIPLIER');
+    return val === undefined ? 0.5 : Number.parseFloat(val);
+  }
+
+  private get _minJackpot(): number {
+    const val = this._configService.get<string>('MIN_JACKPOT');
+    return val === undefined ? 100 : Number.parseFloat(val);
+  }
+
+  private get _maxJackpot(): number {
+    const val = this._configService.get<string>('MAX_JACKPOT');
+    return val === undefined ? 1000 : Number.parseFloat(val);
+  }
+
+  private get _minJackpotProbability(): number {
+    const val = this._configService.get<string>('MIN_JACKPOT_PROBABILITY');
+    return val === undefined ? 0.1 : Number.parseFloat(val);
+  }
+
   /**
    * Calculate win/loss result for STG game
    */
@@ -26,7 +43,7 @@ export class StgResultService {
     gameResult: STGGameResult,
     lastGameResult: STGGameResult | null,
   ): StgWinLossResult {
-    const { gameAccuracy } = gameResult;
+    const { gameAccuracy = 0 } = gameResult;
     let firstPlaces = 0;
     const secondPlaces = 0;
     const thirdPlaces = 0;
@@ -45,7 +62,7 @@ export class StgResultService {
       accuracyTierMultiplier = 1.5; // 3rd tier
     }
 
-    const randomMultiplier = Math.random() * 0.5 + regularPrizeMultiplier;
+    const randomMultiplier = Math.random() * 0.5 + this._regularPrizeMultiplier;
     const prizeMultiplier = randomMultiplier * accuracyTierMultiplier;
     const calculatedPrize = betAmount * prizeMultiplier;
 
@@ -76,11 +93,13 @@ export class StgResultService {
     mode: 'normal' | 'drunk',
     jackpotValue: number,
   ): number {
-    if (gameAccuracy >= 98 && jackpotValue > minJackpot) {
+    if (gameAccuracy >= 98 && jackpotValue > this._minJackpot) {
       const modeMultiplier = mode === 'drunk' ? 2 : 1;
-      const progress = jackpotValue / maxJackpot;
+      const progress = jackpotValue / this._maxJackpot;
       const probability =
-        minJackpotProbability * modeMultiplier * (1 + 2 * progress * progress);
+        this._minJackpotProbability *
+        modeMultiplier *
+        (1 + 2 * progress * progress);
       const randomNumber = Math.random();
 
       return randomNumber < probability ? jackpotValue : 0;

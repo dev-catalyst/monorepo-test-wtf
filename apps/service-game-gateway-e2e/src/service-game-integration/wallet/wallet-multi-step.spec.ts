@@ -47,6 +47,8 @@ async function endRound(hash: string, roundId: string) {
   return res.data;
 }
 
+const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 describe('[Multi-Step Rounds]', () => {
   beforeEach(async () => {
     await fakeAggregatorHelper.reset();
@@ -123,6 +125,7 @@ describe('[Multi-Step Rounds]', () => {
       let crashed = false;
 
       for (let i = 0; i < 100; i++) {
+        if (i > 0 && i % 8 === 0) await delay(1000);
         const stepResult = await step(hash, playData.round_id);
 
         if (stepResult.is_round_closed) {
@@ -228,6 +231,7 @@ describe('[Multi-Step Rounds]', () => {
       // Step until crash
       let crashed = false;
       for (let i = 0; i < 100; i++) {
+        if (i > 0 && i % 8 === 0) await delay(1000);
         const stepResult = await step(hash, playData.round_id);
         if (stepResult.is_round_closed) {
           crashed = true;
@@ -277,6 +281,7 @@ describe('[Multi-Step Rounds]', () => {
       // Step until crash
       let crashed = false;
       for (let i = 0; i < 100; i++) {
+        if (i > 0 && i % 8 === 0) await delay(1000);
         const stepResult = await step(hash, playData.round_id);
         if (stepResult.is_round_closed) {
           crashed = true;

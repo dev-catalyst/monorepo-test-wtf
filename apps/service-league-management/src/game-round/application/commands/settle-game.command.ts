@@ -5,6 +5,7 @@ import {
   Logger,
   Scope,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { ApiProperty } from '@nestjs/swagger';
 
 import { IsNotEmpty, IsString } from 'class-validator';
@@ -18,7 +19,6 @@ import {
 
 import { Command } from '../../../common/application/command.interface';
 import { DIToken } from '../../../common/di-tokens';
-import { gameResultEncryptionKey } from '../../../common/domain/enums/environment.enum';
 import { decryptBase64 } from '../../../common/domain/utils/crypto-utils';
 import { WtcResultService } from '../../../game-difficulty/application/services/wtc-result.service';
 import { GameID } from '../../../game-difficulty/domain/enums/game-id.enum';
@@ -131,6 +131,7 @@ export class SettleGameCommand
     @Inject(DIToken.AGGREGATOR_SERVICE)
     private readonly _aggregatorService: AggregatorAPIService,
     private readonly _wtcResultService: WtcResultService,
+    private readonly _configService: ConfigService,
   ) {
     super();
   }
@@ -193,10 +194,11 @@ export class SettleGameCommand
 
     try {
       // Decrypt and parse game result
-      const decryptedPayload = decryptBase64(gameResultEncryptionKey, payload);
+      const encryptionKey =
+        this._configService.get<string>('GAME_RESULT_ENCRYPTION_KEY') || '';
+      const decryptedPayload = decryptBase64(encryptionKey, payload);
 
       this._logger.debug('Decrypted Payload', {
-        gameResultEncryptionKey,
         payload,
         decryptedPayload,
       });

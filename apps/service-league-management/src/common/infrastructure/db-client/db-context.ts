@@ -6,6 +6,7 @@ import { type IGameRoundRepository } from '../../../game-round/application/bound
 import { type IJackpotPoolRepository } from '../../../jackpot-pool/application/boundaries/jackpot-pool-repository.interface';
 import { type ILiveLeagueRoundRepository } from '../../../live-league-round/application/boundaries/live-league-round-repository.interface';
 import { type IPrizePoolRepository } from '../../../prize-pool/application/boundaries/prize-pool-repository.interface';
+import { type IRaffleTicketRepository } from '../../../raffle/application/boundaries/raffle-ticket-repository.interface';
 import { IDbContext } from '../../application/db-context.interface';
 import { DbContextToken } from '../../di-tokens';
 import { DatabaseClient } from './db-client';
@@ -28,6 +29,8 @@ export class DbContext implements IDbContext {
     private readonly _jackpotPoolRepository: IJackpotPoolRepository,
     @Inject(DbContextToken.LIVE_LEAGUE_ROUND_REPOSITORY)
     private readonly _liveleagueRoundRepository: ILiveLeagueRoundRepository,
+    @Inject(DbContextToken.RAFFLE_REPOSITORY)
+    private readonly _raffleRepository: IRaffleTicketRepository,
   ) {}
 
   get gameRoundRepository(): IGameRoundRepository {
@@ -44,6 +47,10 @@ export class DbContext implements IDbContext {
 
   get liveLeagueRoundRepository(): ILiveLeagueRoundRepository {
     return this._liveleagueRoundRepository;
+  }
+
+  get raffleRepository(): IRaffleTicketRepository {
+    return this._raffleRepository;
   }
 
   get transactionClient(): Prisma.TransactionClient | null {

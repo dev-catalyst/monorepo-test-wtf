@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.7.1](https://github.com/wtfstudios1/wtf-monorepo/compare/v1.7.0...v1.7.1) (2026-04-14)
+
+
+### 🐛 Bugfixes
+
+* **migration:** drop RaffleTicket table and create raffle_tickets table with indexes ([6351c74](https://github.com/wtfstudios1/wtf-monorepo/commit/6351c7441885335339ef5540ab7df2e5d7441d4d))
+* **sentry:** capture swallowed errors and skip client 4xx noise NOTICKET ([#262](https://github.com/wtfstudios1/wtf-monorepo/issues/262)) ([e021f03](https://github.com/wtfstudios1/wtf-monorepo/commit/e021f031fe0bcb423fc0457ea1f9afa621ed838e))
+
 ## [1.7.0](https://github.com/wtfstudios1/wtf-monorepo/compare/v1.6.0...v1.7.0) (2026-04-14)
 
 

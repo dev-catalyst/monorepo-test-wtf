@@ -1,5 +1,31 @@
 # Changelog
 
+## [1.7.0](https://github.com/wtfstudios1/wtf-monorepo/compare/v1.6.0...v1.7.0) (2026-04-14)
+
+
+### 🚀 Features
+
+* **games:** add Ladyboy game entry and update configuration URLs ([e3de56d](https://github.com/wtfstudios1/wtf-monorepo/commit/e3de56d97805e8d996102d252b68525862b6e641))
+* **migrate-stg:** Implement Zustand store with round lifecycle WTF-208 ([#257](https://github.com/wtfstudios1/wtf-monorepo/issues/257)) ([5141a9a](https://github.com/wtfstudios1/wtf-monorepo/commit/5141a9a27bcedc2868fff15788b6c1ac92db3f98))
+* **migrate-wtc:** Implement Zustand store replacing 5 legacy custom stores WTF-223 ([#252](https://github.com/wtfstudios1/wtf-monorepo/issues/252)) ([72b1262](https://github.com/wtfstudios1/wtf-monorepo/commit/72b12629d0ed036bd4171295449ee34a474f5810))
+* **migrate-wtc:** Scaffold web-game-what-the-cluck project in monorepo WTF-222 ([#251](https://github.com/wtfstudios1/wtf-monorepo/issues/251)) ([1fb9dfb](https://github.com/wtfstudios1/wtf-monorepo/commit/1fb9dfb463a2b7757bf9e0d855b99d60c812c64e))
+* **raffle:** smartico intgeration in raffle WTF-197 ([#230](https://github.com/wtfstudios1/wtf-monorepo/issues/230)) ([0cb94c9](https://github.com/wtfstudios1/wtf-monorepo/commit/0cb94c97ae32a6860aad59ab76ea507b6f982b3e))
+* stg migration init ([#256](https://github.com/wtfstudios1/wtf-monorepo/issues/256)) ([24ed756](https://github.com/wtfstudios1/wtf-monorepo/commit/24ed756d1c50e85676a3698312d4e6dea4f1eb1e))
+* **WTF-200:** add ladyboy animations ([#243](https://github.com/wtfstudios1/wtf-monorepo/issues/243)) ([8845a33](https://github.com/wtfstudios1/wtf-monorepo/commit/8845a336dcf74e448f80bbc5bcc7b57ae72188b6))
+* **WTF-202:** correct level change flow in Royal Flush when reversing levels ([#249](https://github.com/wtfstudios1/wtf-monorepo/issues/249)) ([2117ef6](https://github.com/wtfstudios1/wtf-monorepo/commit/2117ef6774b1bc6f3dddd4f40a3e838e48c77878))
+
+
+### 🐛 Bugfixes
+
+* **aggregator:** move refund webhook out of Prisma transaction NOTICKET ([#246](https://github.com/wtfstudios1/wtf-monorepo/issues/246)) ([08252be](https://github.com/wtfstudios1/wtf-monorepo/commit/08252be0f5585b91d496c03553e12d2ec708538f))
+* **gateway:** invalidate session cache by session id NOTICKET ([#248](https://github.com/wtfstudios1/wtf-monorepo/issues/248)) ([62d156a](https://github.com/wtfstudios1/wtf-monorepo/commit/62d156ac95c7116ac73333e828c3f09256d04f09))
+* **launcher:** header data removed ([#245](https://github.com/wtfstudios1/wtf-monorepo/issues/245)) ([963eab8](https://github.com/wtfstudios1/wtf-monorepo/commit/963eab8124ac4ff85cb9dd9e6245ed241d484174))
+
+
+### 🧰 Maintenance
+
+* **docs:** migrate 'split-the-g' and 'what-the-cluck' games to Nx monorepo with full rewrites ([bf41904](https://github.com/wtfstudios1/wtf-monorepo/commit/bf419044a58a235d9cbdec778d4074f43da37191))
+
 ## [1.6.0](https://github.com/wtfstudios1/wtf-monorepo/compare/v1.5.0...v1.6.0) (2026-04-06)
 
 

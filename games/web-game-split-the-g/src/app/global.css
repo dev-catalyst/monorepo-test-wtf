@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+/* Base Styles */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-clash-display), system-ui, sans-serif;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+}
+
+canvas {
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+@media screen and (max-width: 1080px) {
+  canvas {
+    max-height: 100svh !important;
+    transform: translateZ(0);
+  }
+}

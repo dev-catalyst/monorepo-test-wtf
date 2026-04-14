@@ -68,6 +68,9 @@
     },
     {
       "path": "./games/web-game-what-the-cluck"
+    },
+    {
+      "path": "./games/web-game-split-the-g"
     }
   ]
 }

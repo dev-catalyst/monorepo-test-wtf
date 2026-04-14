@@ -1,7 +1,11 @@
-import { Controller, Logger } from '@nestjs/common';
+import { Controller, Logger, UseFilters } from '@nestjs/common';
 import { EventPattern } from '@nestjs/microservices';
 
-import { MessageQueuePayload, ShutdownLevel } from '@wtfstudios/common';
+import {
+  KafkaExceptionFilter,
+  MessageQueuePayload,
+  ShutdownLevel,
+} from '@wtfstudios/common';
 
 import { EventType } from '../../domain/event.interface';
 
@@ -14,6 +18,7 @@ interface ShutdownEventPayload {
 }
 
 @Controller()
+@UseFilters(KafkaExceptionFilter)
 export class ShutdownControllerKafka {
   private readonly logger = new Logger(ShutdownControllerKafka.name);
 

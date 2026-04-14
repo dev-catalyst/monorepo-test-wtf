@@ -1,3 +1,5 @@
+import * as Sentry from '@sentry/nestjs';
+
 import {
   ActorType,
   AuditAction,
@@ -5,14 +7,20 @@ import {
   ResourceType,
 } from '@wtfstudios/common';
 
+import { EventType } from '../../../common/domain/event.interface';
 import type { ICreateAuditLogCommand } from '../../application/commands/create-audit-log.command';
 import { AuditControllerKafka } from './audit.controller.kafka';
+
+jest.mock('@sentry/nestjs', () => ({
+  captureException: jest.fn(),
+}));
 
 describe('AuditControllerKafka', () => {
   let controller: AuditControllerKafka;
   let mockCreateAuditLogCommand: jest.Mocked<ICreateAuditLogCommand>;
 
   beforeEach(() => {
+    jest.clearAllMocks();
     mockCreateAuditLogCommand = {
       execute: jest.fn().mockResolvedValue(undefined),
     };
@@ -63,10 +71,9 @@ describe('AuditControllerKafka', () => {
       expect(mockCreateAuditLogCommand.execute).toHaveBeenCalledWith(payload);
     });
 
-    it('does not throw when command fails', async () => {
-      mockCreateAuditLogCommand.execute.mockRejectedValue(
-        new Error('DB connection lost'),
-      );
+    it('captures command failures to Sentry without throwing', async () => {
+      const error = new Error('DB connection lost');
+      mockCreateAuditLogCommand.execute.mockRejectedValue(error);
 
       await expect(
         controller.handleAuditLogCreated({
@@ -79,6 +86,11 @@ describe('AuditControllerKafka', () => {
           status: AuditStatus.SUCCESS,
         }),
       ).resolves.toBeUndefined();
+
+      expect(Sentry.captureException).toHaveBeenCalledTimes(1);
+      expect(Sentry.captureException).toHaveBeenCalledWith(error, {
+        tags: { handler: EventType.AUDIT_LOG_REQUEST },
+      });
     });
   });
 });

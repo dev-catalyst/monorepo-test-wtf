@@ -2,6 +2,8 @@ import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { Cron, CronExpression } from '@nestjs/schedule';
 
+import * as Sentry from '@sentry/nestjs';
+
 import { CommandToken, DIToken, QueryToken } from '../../../common/di-tokens';
 import type { IBettingGateway } from '../boundaries/betting-gateway.interface';
 
@@ -100,15 +102,28 @@ export class LiveLeagueSettleCronService implements OnModuleInit {
 
             this.logger.debug(`💰 Settled round ${r.roundId}`);
           } catch (err) {
-            const msg = (err as Error).message || '';
+            const msg = err instanceof Error ? err.message : String(err);
             if (!msg.toLowerCase().includes('already')) {
-              this.logger.error(`❌ Error settling round ${r.roundId}: ${msg}`);
+              this.logger.error(
+                `❌ Error settling round ${r.roundId}: ${msg}`,
+                err instanceof Error ? err.stack : undefined,
+              );
+              Sentry.captureException(err, {
+                tags: { cron: 'live-league-settle', roundId: r.roundId },
+              });
             }
           }
         }
       }
     } catch (err) {
-      this.logger.error(`❌ Cron failed: ${(err as Error).message}`);
+      const msg = err instanceof Error ? err.message : String(err);
+      this.logger.error(
+        `❌ Cron failed: ${msg}`,
+        err instanceof Error ? err.stack : undefined,
+      );
+      Sentry.captureException(err, {
+        tags: { cron: 'live-league-settle' },
+      });
     } finally {
       this.isRunning = false;
     }

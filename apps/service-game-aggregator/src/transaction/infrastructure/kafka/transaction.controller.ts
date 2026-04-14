@@ -1,7 +1,7 @@
-import { Controller, Inject, Logger } from '@nestjs/common';
+import { Controller, Inject, Logger, UseFilters } from '@nestjs/common';
 import { MessagePattern } from '@nestjs/microservices';
 
-import { MessageQueuePayload } from '@wtfstudios/common';
+import { KafkaExceptionFilter, MessageQueuePayload } from '@wtfstudios/common';
 
 import { CommandToken } from '../../../common/di-tokens';
 import { EventType } from '../../../common/domain/event.interface';
@@ -29,6 +29,7 @@ import {
 } from '../../application/commands/transaction-win-request.command';
 
 @Controller()
+@UseFilters(KafkaExceptionFilter)
 export class TransactionControllerKafka {
   private readonly _logger = new Logger(TransactionControllerKafka.name);
 

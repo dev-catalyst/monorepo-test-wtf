@@ -1,7 +1,7 @@
-import { Controller, Logger } from '@nestjs/common';
+import { Controller, Logger, UseFilters } from '@nestjs/common';
 import { EventPattern } from '@nestjs/microservices';
 
-import { MessageQueuePayload } from '@wtfstudios/common';
+import { KafkaExceptionFilter, MessageQueuePayload } from '@wtfstudios/common';
 
 import { SessionCacheService } from '../../../application/services/session-cache.service';
 import { EventType } from '../../domain/event.interface';
@@ -11,6 +11,7 @@ interface SessionEventPayload {
 }
 
 @Controller()
+@UseFilters(KafkaExceptionFilter)
 export class SessionEventsControllerKafka {
   private readonly _logger = new Logger(SessionEventsControllerKafka.name);
 

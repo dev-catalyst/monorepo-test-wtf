@@ -1,6 +1,8 @@
 import { Controller, Inject, Logger } from '@nestjs/common';
 import { EventPattern } from '@nestjs/microservices';
 
+import * as Sentry from '@sentry/nestjs';
+
 import { MessageQueuePayload } from '@wtfstudios/common';
 
 import { CommandToken } from '../../../common/di-tokens';
@@ -28,6 +30,9 @@ export class AuditControllerKafka {
         `Failed to persist audit log: ${error instanceof Error ? error.message : 'Unknown error'}`,
         error instanceof Error ? error.stack : undefined,
       );
+      Sentry.captureException(error, {
+        tags: { handler: EventType.AUDIT_LOG_REQUEST },
+      });
     }
   }
 }

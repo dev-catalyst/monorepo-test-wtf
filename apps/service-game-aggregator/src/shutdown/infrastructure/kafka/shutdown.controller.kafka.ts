@@ -1,7 +1,7 @@
-import { Controller, Inject } from '@nestjs/common';
+import { Controller, Inject, UseFilters } from '@nestjs/common';
 import { EventPattern } from '@nestjs/microservices';
 
-import { MessageQueuePayload } from '@wtfstudios/common';
+import { KafkaExceptionFilter, MessageQueuePayload } from '@wtfstudios/common';
 
 import { CommandToken } from '../../../common/di-tokens';
 import { EventType } from '../../../common/domain/event.interface';
@@ -11,6 +11,7 @@ import type { ShutdownInitPayload } from '../../domain/events/shutdown-init.even
 import type { ShutdownLiftedPayload } from '../../domain/events/shutdown-lifted.event';
 
 @Controller()
+@UseFilters(KafkaExceptionFilter)
 export class ShutdownControllerKafka {
   constructor(
     @Inject(CommandToken.SET_SHUTDOWN_CACHE)

@@ -1,7 +1,7 @@
-import { Controller, Inject } from '@nestjs/common';
+import { Controller, Inject, UseFilters } from '@nestjs/common';
 import { MessagePattern } from '@nestjs/microservices';
 
-import { MessageQueuePayload } from '@wtfstudios/common';
+import { KafkaExceptionFilter, MessageQueuePayload } from '@wtfstudios/common';
 
 import { CommandToken } from '../../../common/di-tokens';
 import { EventType } from '../../../common/domain/event.interface';
@@ -11,6 +11,7 @@ import {
 } from '../../application/commands/activate-game-session-command.service';
 
 @Controller()
+@UseFilters(KafkaExceptionFilter)
 export class GameSessionControllerKafka {
   constructor(
     @Inject(CommandToken.ACTIVATE_GAME_SESSION)
@@ -24,11 +25,6 @@ export class GameSessionControllerKafka {
     const input = new UpdateGameSessionCommandInput();
     input.gameSessionId = payload.id;
 
-    try {
-      await this._activateGameSessionCommand.execute(input);
-    } catch (e) {
-      // TODO: Implement proper error handling and logging here
-      console.log(e);
-    }
+    await this._activateGameSessionCommand.execute(input);
   }
 }

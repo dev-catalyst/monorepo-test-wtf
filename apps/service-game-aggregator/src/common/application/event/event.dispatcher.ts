@@ -1,5 +1,7 @@
 import { Inject, Injectable, Logger, Scope } from '@nestjs/common';
 
+import * as Sentry from '@sentry/nestjs';
+
 import { Event, IEventDispatcher } from '@wtfstudios/common';
 
 import { DIToken } from '../../di-tokens';
@@ -27,7 +29,14 @@ export class EventDispatcher implements IEventDispatcher {
         try {
           this._messageQueueService.emit(event);
         } catch (e) {
-          this._logger.warn(e);
+          this._logger.error(
+            `Failed to emit event ${event.eventType}`,
+            e instanceof Error ? e.stack : String(e),
+          );
+          Sentry.captureException(e, {
+            tags: { eventType: event.eventType },
+            extra: { event },
+          });
         }
       });
     });

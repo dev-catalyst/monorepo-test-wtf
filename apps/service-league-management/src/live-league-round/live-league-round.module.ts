@@ -1,5 +1,5 @@
+import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
-import { ScheduleModule } from '@nestjs/schedule';
 
 import { AggregatorAPIService } from '@wtfstudios/common';
 
@@ -7,17 +7,24 @@ import { CommandToken, DIToken, QueryToken } from '../common/di-tokens';
 import { RaffleModule } from '../raffle/raffle.module';
 import { LiveLeaguePlaceBetCommand } from './application/commands/live-league-place-bet.command';
 import { LiveLeagueSettleGameCommand } from './application/commands/live-league-settle-game.command';
-import { LiveLeagueSettleCronService } from './application/cron/live-league-settle.cron';
 import { GetLegacyUserQuery } from './application/queries/get-legacy-user.query';
 import { GetPendingLeagueRoundsQuery } from './application/queries/get-pending-league-rounds.query';
 import { LiveLeagueRoundController } from './infrastructure/api/live-league-round.controller';
 import { LegacyBettingGateway } from './infrastructure/gateways/legacy-betting.gateway';
+import { LiveLeagueSettleProcessor } from './infrastructure/queue/live-league-settle.processor';
+import { LiveLeagueSettleScheduler } from './infrastructure/queue/live-league-settle.scheduler';
 
 @Module({
-  imports: [ScheduleModule.forRoot(), RaffleModule],
+  imports: [
+    BullModule.registerQueue({
+      name: DIToken.LEAGUE_SETTLE_DISPATCHER,
+    }),
+    RaffleModule,
+  ],
   controllers: [LiveLeagueRoundController],
   providers: [
-    LiveLeagueSettleCronService,
+    LiveLeagueSettleProcessor,
+    LiveLeagueSettleScheduler,
     {
       provide: DIToken.AGGREGATOR_SERVICE,
       useClass: AggregatorAPIService,

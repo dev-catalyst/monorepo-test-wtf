@@ -33,9 +33,9 @@ RaffleProcessor (async, via BullMQ)
   - On final failure: update status to "failed"
 ```
 
-### Settlement Cron
+### Settlement Job
 
-The `LiveLeagueSettleCronService` runs every minute, fetching pending league rounds and settling them via the betting gateway's race results. For winning rounds in raffle mode, settlement triggers ticket rewards instead of wallet credits.
+The `LiveLeagueSettleProcessor` runs as a BullMQ repeatable job (scheduled every minute by `LiveLeagueSettleScheduler`), fetching pending league rounds and settling them via the betting gateway's race results. For winning rounds in raffle mode, settlement triggers ticket rewards instead of wallet credits.
 
 ## Architecture
 

@@ -41,6 +41,11 @@ export class PixiGameRenderer {
   centerY = 0;
   isMobile = false;
 
+  // Impact effect state (Effect C)
+  impactFlashAlpha = 0;
+  impactFlashColor = 0x000000;
+  impactScaleBoost = 0;
+
   constructor(app: PIXI.Application) {
     this.app = app;
 
@@ -420,10 +425,33 @@ export class PixiGameRenderer {
     this.multiplierGraphics.circle(centerX, centerY, circleRadius * pulseScale);
     this.multiplierGraphics.fill({ color: col, alpha: 0.25 });
 
-    // Draw circle border - thicker for winner display
-    const borderWidth = showWinnerDisplay && pooItem ? 8 : 4;
+    // Impact flash fill — tier color overlay that fades out on impact
+    if (this.impactFlashAlpha > 0) {
+      this.multiplierGraphics.circle(
+        centerX,
+        centerY,
+        circleRadius * pulseScale,
+      );
+      this.multiplierGraphics.fill({
+        color: this.impactFlashColor,
+        alpha: this.impactFlashAlpha * 0.5,
+      });
+    }
+
+    // Draw circle border — flashes to tier color on impact, then fades back
+    const impactBorderColor =
+      this.impactFlashAlpha > 0 ? this.impactFlashColor : col;
+    const borderWidth =
+      showWinnerDisplay && pooItem
+        ? 8
+        : this.impactFlashAlpha > 0
+          ? 4 + this.impactFlashAlpha * ANIMATION.IMPACT_BORDER_EXTRA_WIDTH
+          : 4;
     this.multiplierGraphics.circle(centerX, centerY, circleRadius * pulseScale);
-    this.multiplierGraphics.stroke({ width: borderWidth, color: col });
+    this.multiplierGraphics.stroke({
+      width: borderWidth,
+      color: impactBorderColor,
+    });
 
     // Show POO bonus display or normal multiplier
     if (showWinnerDisplay && pooItem) {
@@ -480,19 +508,60 @@ export class PixiGameRenderer {
         : isTablet
           ? [28, 32]
           : [32, 40];
-      const fontSize = this.itemInsideBowl ? bowlFontSize : baseFontSize;
+      let fontSize = this.itemInsideBowl ? bowlFontSize : baseFontSize;
+
+      const isFrozen = Date.now() <= this.circleFreezeUntil;
+
+      // Impact: boost font size for the entire freeze duration
+      if (isFrozen) {
+        fontSize = Math.round(fontSize * ANIMATION.IMPACT_FONT_SCALE);
+      }
+
       this.multiplierText.style.fontSize = fontSize;
       this.multiplierText.style.fill = col;
+
+      // Impact: glow effect during scale boost, no glow otherwise
+      const glowBlur =
+        this.impactScaleBoost > ANIMATION.IMPACT_GLOW_THRESHOLD
+          ? ANIMATION.IMPACT_GLOW_MAX_BLUR * this.impactScaleBoost
+          : 0;
       this.multiplierText.style.dropShadow = {
         alpha: 1,
         angle: 0,
-        blur: 0,
+        blur: glowBlur,
         color: colHex,
         distance: 0,
       };
+
       this.multiplierText.x = centerX;
       this.multiplierText.y = centerY;
-      this.multiplierText.scale.set(pulseScale);
+
+      // During freeze: no idle pulsation, only decaying impact boost.
+      // Otherwise: normal pulsation + any residual boost.
+      // const isFrozen = Date.now() < this.circleFreezeUntil;
+      const boostScale = 1 + this.impactScaleBoost;
+      this.multiplierText.scale.set(boostScale);
+      // this.multiplierText.scale.set(
+      //   isFrozen ? boostScale : pulseScale * boostScale,
+      // );
+    }
+  }
+
+  triggerImpact(color: number): void {
+    this.impactFlashAlpha = 1.0;
+    this.impactFlashColor = color;
+    this.impactScaleBoost = ANIMATION.IMPACT_SCALE_BOOST;
+  }
+
+  updateImpactDecay(): void {
+    if (this.impactFlashAlpha > 0) {
+      this.impactFlashAlpha -= ANIMATION.IMPACT_FLASH_DECAY;
+      if (this.impactFlashAlpha < 0) this.impactFlashAlpha = 0;
+    }
+    if (this.impactScaleBoost > 0) {
+      this.impactScaleBoost *= ANIMATION.IMPACT_SCALE_DECAY;
+      if (this.impactScaleBoost < ANIMATION.IMPACT_SCALE_CLEAR_THRESHOLD)
+        this.impactScaleBoost = 0;
     }
   }
 

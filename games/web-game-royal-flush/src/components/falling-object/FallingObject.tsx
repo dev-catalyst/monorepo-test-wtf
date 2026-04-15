@@ -209,19 +209,22 @@ export default function FallingObject({
             floater.sprite.x = centerX;
             floater.sprite.y = centerY;
           }
-          if (renderer.particleTexture) {
-            const splashColor = Number.parseInt(
-              getMultiplierColor(floater.outcome).replace('#', ''),
-              16,
-            );
+          const splashColor = Number.parseInt(
+            getMultiplierColor(floater.outcome).replace('#', ''),
+            16,
+          );
 
+          // Trigger impact flash effect (Effect C)
+          renderer.triggerImpact(splashColor);
+
+          if (renderer.particleTexture) {
             for (let j = 0; j < GAME_SETTINGS.FINAL_PARTICLE_COUNT; j++) {
               const particle = new PixiParticle(
                 floater.sprite.x,
                 floater.sprite.y,
                 splashColor,
                 renderer.particleTexture,
-                1.75, // increase scale size of particles when item reaches the center, for better visibility
+                // 1.75, // increase scale size of particles when item reaches the center, for better visibility
               );
 
               renderer.particlesContainer.addChild(particle.sprite);

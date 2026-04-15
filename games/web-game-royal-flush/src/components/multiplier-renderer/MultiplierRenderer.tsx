@@ -41,16 +41,24 @@ export default function MultiplierRenderer({
   const lastMultiplierRef = useRef(1); // Store last win for reference
   const lastUpdateRef = useRef(Date.now()); // Ticker timing
   const freezeUntilRef = useRef(0); // Freeze display to show actual outcome after round is completed and item hits centre
+  const lastProcessedRoundIdRef = useRef<string | null>(null); // Prevent re-freeze on stale completedRounds changes
 
   /** Update last win multiplier when a round completes */
   useEffect(() => {
     if (!completedRounds.length) return;
 
     const lastRound = completedRounds[completedRounds.length - 1];
+
+    // Only freeze for genuinely new completions — the memoized selector
+    // returns a new array reference on every rounds change, so without
+    // this guard we'd re-freeze whenever a new bet is placed.
+    if (lastRound.roundId === lastProcessedRoundIdRef.current) return;
+    lastProcessedRoundIdRef.current = lastRound.roundId;
+
     lastMultiplierRef.current = lastRound.multiplier;
     displayMultiplierRef.current = lastRound.multiplier;
     freezeUntilRef.current =
-      Date.now() + ANIMATION.OUTCOME_ANIMATION_FREEZE_DURATION; // freeze the multiplier display for 500ms
+      Date.now() + ANIMATION.OUTCOME_ANIMATION_FREEZE_DURATION;
   }, [completedRounds]);
 
   /** Reset animation when new round starts */
@@ -72,6 +80,9 @@ export default function MultiplierRenderer({
       const now = Date.now();
       const centerX = app.screen.width / 2;
       const centerY = app.screen.height / 2;
+
+      // Decay impact flash/scale each frame
+      renderer.updateImpactDecay();
 
       // Update multiplier at intervals using generateVisualOutcome (continuously after first bet)
       if (

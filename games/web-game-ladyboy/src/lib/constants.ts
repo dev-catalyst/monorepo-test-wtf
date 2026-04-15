@@ -107,6 +107,16 @@ export const ASSETS = {
   MOBILE_LOWER_BG: '/assets/images/animations/game/mobile-lower-bg.webp',
   TUKTUK: '/assets/images/animations/game/tuktuk.webp',
   SCREEN_LEFT_SIDE: '/assets/images/animations/game/screen-left-side.webp',
+
+  // Animations - Go Jerk Bonus
+  GO_JERK_LOGO: '/assets/images/animations/game/go-jerk-logo.webp',
+  GO_JERK_VARIANT_1: '/assets/images/animations/go-jerk/variant-1.webp',
+  GO_JERK_VARIANT_2: '/assets/images/animations/go-jerk/variant-2.webp',
+  GO_JERK_VARIANT_3: '/assets/images/animations/go-jerk/variant-3.webp',
+  GO_JERK_VARIANT_4: '/assets/images/animations/go-jerk/variant-4.webp',
+
+  // Animations - Ping Pong Bonus
+  PING_PONG_IMG: '/assets/images/animations/ping-pong/ping-pong-img.webp',
 } as const;
 
 export const SOUNDS = {
@@ -117,25 +127,11 @@ export const SOUNDS = {
 export const GAME_SETTINGS = {
   MIN_BET: 0.5,
   MAX_BET: 100.0,
-  INITIAL_BALANCE: 2000.0,
   BET_INCREMENT: 0.5,
-  BOWL_RADIUS_MULTIPLIER: 0.52,
-  BOWL_RADIUS_MULTIPLIER_MOBILE: 0.6,
-  MULTIPLIER_UPDATE_INTERVAL: 150,
-  AUTO_GAME_DELAY: 1500,
-  INITIAL_PARTICLE_COUNT: 15,
-  FINAL_PARTICLE_COUNT: 25,
 } as const;
 
 // Animation settings
 export const ANIMATION = {
-  FADE_OUT_SPEED: 0.02,
-  LOGO_FADE_SPEED: 0.08,
-  ITEM_FADE_THRESHOLD: 120,
-  PULSE_SPEED: 400,
-  PULSE_SCALE: 0.08,
-  VORTEX_ROTATION_SPEED: 0.022,
-  MULTIPLIER_UPDATE_INTERVAL: 150,
   // Door game animations
   DOOR_ANIMATION_FPS: 8,
   CHARACTER_ANIMATION_FPS: 10,
@@ -143,23 +139,59 @@ export const ANIMATION = {
   COIN_FLIP_DURATION: 400,
   GUY_WALK_DURATION: 1200,
   BEER_BOTTLE_THROW_DURATION: 600,
+  GO_JERK_LOGO_DURATION: 2000,
+  GO_JERK_RIDE_SPEED: 1500, // ms per door traversal
+  GO_JERK_PICKUP_DURATION: 400,
+  GO_JERK_DROPOFF_DURATION: 400,
 } as const;
 
 // Dummy game data - TODO: Replace with backend data
-export const DUMMY_MULTIPLIERS = [
-  1.2, 1.5, 1.8, 1.9, 2.2, 2.5, 2.8, 3.0, 3.5, 4.0, 4.5, 5.0, 6.0, 7.5, 9.0,
-  10.0, 12.0, 15.0, 18.0, 20.0,
-]; // 20 doors
-export const DUMMY_GAME_RESULTS = [
-  { doorIndex: 0, isWin: true },
-  { doorIndex: 1, isWin: true },
+export const DOOR_MULTIPLIERS_BY_RISK: Record<RiskLevel, number[]> = {
+  low: [
+    1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 2.1, 2.2, 2.3, 2.4, 2.5,
+    2.6, 2.7, 2.8, 2.9, 3.0,
+  ],
+  medium: [
+    1.2, 1.5, 1.8, 1.9, 2.2, 2.5, 2.8, 3.0, 3.5, 4.0, 4.5, 5.0, 6.0, 7.5, 9.0,
+    10.0, 12.0, 15.0, 18.0, 20.0,
+  ],
+  high: [
+    1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.5, 8.0, 10.0, 13.0, 16.0, 20.0, 25.0, 30.0,
+    40.0, 50.0, 65.0, 80.0, 100.0, 150.0,
+  ],
+};
+
+export function getDoorMultipliers(risk: RiskLevel): number[] {
+  return DOOR_MULTIPLIERS_BY_RISK[risk];
+}
+
+/** @deprecated Use getDoorMultipliers(risk) instead */
+export const DUMMY_MULTIPLIERS = DOOR_MULTIPLIERS_BY_RISK.medium;
+
+// Bonus types that can be attached to a door result
+export type DoorBonusType = 'go-jerk' | 'ping-pong';
+
+export interface DoorBonus {
+  type: DoorBonusType;
+  targetDoor: number; // door index the bonus skips the player to
+}
+
+export interface DoorResult {
+  doorIndex: number;
+  isWin: boolean;
+  bonus?: DoorBonus;
+}
+
+export const DUMMY_GAME_RESULTS: DoorResult[] = [
+  { doorIndex: 0, isWin: true, bonus: { type: 'ping-pong', targetDoor: 0 } },
+  { doorIndex: 1, isWin: true, bonus: { type: 'go-jerk', targetDoor: 6 } },
   { doorIndex: 2, isWin: true },
   { doorIndex: 3, isWin: true },
   { doorIndex: 4, isWin: true },
   { doorIndex: 5, isWin: true },
   { doorIndex: 6, isWin: true },
   { doorIndex: 7, isWin: true },
-  { doorIndex: 8, isWin: true },
+  { doorIndex: 8, isWin: false },
   { doorIndex: 9, isWin: true },
   { doorIndex: 10, isWin: true },
   { doorIndex: 11, isWin: true },
@@ -170,43 +202,8 @@ export const DUMMY_GAME_RESULTS = [
   { doorIndex: 16, isWin: true },
   { doorIndex: 17, isWin: true },
   { doorIndex: 18, isWin: true },
-  { doorIndex: 19, isWin: true }, // Win last door (triggers monkey win animation)
+  { doorIndex: 19, isWin: true },
 ];
-
-// Floater (game item) settings
-export const FLOATER = {
-  INITIAL_RADIUS_MULTIPLIER: 1.05,
-  INITIAL_RADIUS_MULTIPLIER_MOBILE: 1.35,
-  BASE_SPEED: 0.015,
-  BASE_INWARD_SPEED: 0.4,
-  SPEED_ADJUSTMENT_FACTOR: 0.004,
-  INWARD_SPEED_ADJUSTMENT_FACTOR: 0.02,
-  SPEED_ADJUSTMENT_CONSTANT: 150,
-  SPEED_BASE_ADJUSTMENT: 0.015,
-  INWARD_SPEED_BASE_ADJUSTMENT: 0.5,
-  WOBBLE_INCREMENT: 0.1,
-  WOBBLE_AMPLITUDE: 8,
-  FINISH_RADIUS: 30,
-  SIZE: 100,
-  SIZE_MOBILE: 56,
-  FONT_SIZE: '52px ClashDisplay, sans-serif',
-  FADE_MIN_ALPHA: 0.2,
-  FADE_MIN_ALPHA_MOBILE: 0.9,
-  SPEED_VARIATION: 0.025,
-  INWARD_SPEED_VARIATION: 0.5,
-  WOBBLE_SPEED_VARIATION: 0.15,
-  WOBBLE_AMPLITUDE_VARIATION: 12,
-  ROTATION_SPEED_MIN: -0.08,
-  ROTATION_SPEED_MAX: 0.08,
-} as const;
-
-// UI settings
-export const UI = {
-  LOGO_WIDTH: 160,
-  LOGO_HEIGHT: 80,
-  BET_BUTTON_SIZE: 96,
-  CONTROL_BUTTON_SIZE: 48,
-} as const;
 
 // Bonus mode constants
 export const BONUS_MODE = {

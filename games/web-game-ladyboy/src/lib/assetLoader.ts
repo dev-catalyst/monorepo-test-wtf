@@ -35,6 +35,11 @@ export interface GameAssets {
   // Game elements
   tuktuk: Texture;
   beerBottle: Texture;
+  // Go Jerk bonus
+  goJerkLogo: Texture;
+  goJerkFrames: Texture[];
+  // Ping Pong bonus
+  pingPongImg: Texture;
 }
 
 export type AssetLoadProgress = {
@@ -194,6 +199,14 @@ export async function loadGameAssets(
     multiplierYellowBg: ASSETS.MULTIPLIER_YELLOW_BG,
     tuktuk: ASSETS.TUKTUK,
     beerBottle: ASSETS.BEER_BOTTLE,
+    // Go Jerk bonus
+    goJerkLogo: ASSETS.GO_JERK_LOGO,
+    goJerkVariant1: ASSETS.GO_JERK_VARIANT_1,
+    goJerkVariant2: ASSETS.GO_JERK_VARIANT_2,
+    goJerkVariant3: ASSETS.GO_JERK_VARIANT_3,
+    goJerkVariant4: ASSETS.GO_JERK_VARIANT_4,
+    // Ping Pong bonus
+    pingPongImg: ASSETS.PING_PONG_IMG,
   };
 
   // Register bundle only once (prevents duplicate registration on retry)
@@ -323,5 +336,15 @@ export async function loadGameAssets(
     multiplierYellowBg: loadedAssets.multiplierYellowBg,
     tuktuk: loadedAssets.tuktuk,
     beerBottle: loadedAssets.beerBottle,
+    // Go Jerk bonus
+    goJerkLogo: loadedAssets.goJerkLogo,
+    goJerkFrames: [
+      loadedAssets.goJerkVariant1,
+      loadedAssets.goJerkVariant2,
+      loadedAssets.goJerkVariant3,
+      loadedAssets.goJerkVariant4,
+    ],
+    // Ping Pong bonus
+    pingPongImg: loadedAssets.pingPongImg,
   };
 }

@@ -3,6 +3,8 @@ import { useEffect, useRef } from 'react';
 import SVGIcon from '@/components/svg-icon';
 import { selectCanPlaceBet, useLadyboyStore } from '@/store/useLadyboyStore';
 
+import { useMobileDetect } from '@wtfstudios/game-ui';
+
 import styles from './BetControls.module.css';
 
 interface BetControlsProps {
@@ -23,6 +25,8 @@ export default function BetControls({
     isGameInProgress,
     currentWinAmount,
   } = useLadyboyStore();
+
+  const { isMobile } = useMobileDetect();
 
   const hideTimeoutRef = useRef<number | null>(null);
 
@@ -94,18 +98,20 @@ export default function BetControls({
           </div>
         </div>
 
-        <button
-          disabled={disabled || isGameInProgress}
-          onClick={onAutoplayClick}
-          className={`${styles.autoplayButton} ${
-            disabled || isGameInProgress ? 'disabled' : ''
-          }`}
-        >
-          <div className={styles.autoplayInner}>
-            <SVGIcon name="playIcon" customClass={styles.playIcon} />
-            <span className={styles.autoplayText}>Autoplay</span>
-          </div>
-        </button>
+        {!isMobile && (
+          <button
+            disabled={disabled || isGameInProgress}
+            onClick={onAutoplayClick}
+            className={`${styles.autoplayButton} ${
+              disabled || isGameInProgress ? 'disabled' : ''
+            }`}
+          >
+            <div className={styles.autoplayInner}>
+              <SVGIcon name="playIcon" customClass={styles.playIcon} />
+              <span className={styles.autoplayText}>Autoplay</span>
+            </div>
+          </button>
+        )}
       </div>
     </div>
   );

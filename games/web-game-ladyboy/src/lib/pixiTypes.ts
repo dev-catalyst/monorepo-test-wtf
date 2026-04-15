@@ -4,7 +4,6 @@ import * as PIXI from 'pixi.js';
  * Ladyboy-specific Pixi Types
  *
  * NOTE: This file contains NEW types specific to the ladyboy game.
- * DO NOT copy implementation details from royal-flush.
  * Define game objects and animations specific to ladyboy game mechanics.
  */
 

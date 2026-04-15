@@ -15,6 +15,7 @@ import styles from './GameControls.module.css';
 import AutoplaySettings from './autoplay-settings';
 import BetControls from './bet-controls';
 import GameStats from './game-stats/GameStats';
+import MobileBetPopup from './mobile-bet-popup/MobileBetPopup';
 import RiskSelector from './risk-selector';
 
 export const GameControls = () => {
@@ -51,6 +52,13 @@ export const GameControls = () => {
   const canBet = useLadyboyStore(selectCanPlaceBet);
 
   const [showAutoplaySettings, setShowAutoplaySettings] = useState(false);
+  const showWinnerPopup = useLadyboyStore((s) => s.showWinnerPopup);
+  const showMobileBet =
+    isMobile &&
+    !isGameInProgress &&
+    !isAuto &&
+    !showWinnerPopup &&
+    !showAutoplaySettings;
 
   const lastRunRef = useRef(0);
   const THROTTLE_MS = 600;
@@ -120,6 +128,7 @@ export const GameControls = () => {
       // Get fresh state from store (closure values may be stale during autoplay)
       const freshState = useLadyboyStore.getState();
       const freshDoorIndex = freshState.currentDoorIndex;
+      const totalDoors = freshState.doors.length;
 
       console.log(
         '[GameControls] renderer:',
@@ -127,7 +136,7 @@ export const GameControls = () => {
         'currentDoorIndex:',
         freshDoorIndex,
         'maxDoors:',
-        DUMMY_GAME_RESULTS.length,
+        totalDoors,
       );
 
       // Check auto-cashout BEFORE opening the next door
@@ -151,7 +160,7 @@ export const GameControls = () => {
         return;
       }
 
-      if (renderer && freshDoorIndex < DUMMY_GAME_RESULTS.length) {
+      if (renderer && freshDoorIndex < totalDoors) {
         console.log('[GameControls] Opening door', freshDoorIndex);
         const result = DUMMY_GAME_RESULTS[freshDoorIndex];
         const isWin = result?.isWin ?? false;
@@ -164,6 +173,45 @@ export const GameControls = () => {
         console.log('[GameControls] Setting isAnimating = true');
         setAnimating(true);
 
+        // ── Bonus trigger (data-driven) ──
+        const bonus = result?.bonus;
+        if (bonus && isWin) {
+          const triggerDoor = freshDoorIndex;
+          const targetDoor = bonus.targetDoor;
+
+          console.log(
+            `[GameControls] 🎰 Bonus triggered: ${bonus.type}, door ${triggerDoor} → ${targetDoor}`,
+          );
+
+          // Play the appropriate bonus animation
+          if (bonus.type === 'go-jerk') {
+            // Go Jerk: open the trigger door normally first, then ride
+            await renderer.openDoor(triggerDoor, isWin);
+            openNextDoor(isWin);
+            await renderer.playGoJerkBonusAnimation(triggerDoor, targetDoor);
+          } else if (bonus.type === 'ping-pong') {
+            // Ping Pong: the animation handles its own door open + coin flip
+            await renderer.playPingPongBonusAnimation(triggerDoor);
+            openNextDoor(isWin);
+          }
+
+          // Visually close all doors from trigger through target
+          // so they show banana coins (passed). The bonus covers all
+          // these doors — next GO click will open target+1.
+          for (let i = triggerDoor; i <= targetDoor; i++) {
+            renderer.closeDoor(i);
+          }
+
+          // Skip doors between trigger+1 and target in store
+          // (all covered by the bonus ride)
+          for (let i = triggerDoor + 1; i <= targetDoor; i++) {
+            openNextDoor(true);
+          }
+
+          setAnimating(false);
+          return;
+        }
+
         // Open door with animation
         console.log('[GameControls] Calling renderer.openDoor');
         await renderer.openDoor(freshDoorIndex, isWin);
@@ -171,7 +219,7 @@ export const GameControls = () => {
 
         // Capture win amount BEFORE openNextDoor resets it on game completion
         const preOpenWinAmount = useLadyboyStore.getState().currentWinAmount;
-        const isLastDoor = freshDoorIndex === DUMMY_GAME_RESULTS.length - 1;
+        const isLastDoor = freshDoorIndex === totalDoors - 1;
 
         // Update store state (moves to next door and updates multiplier/winnings)
         openNextDoor(isWin);
@@ -211,7 +259,10 @@ export const GameControls = () => {
     } catch (error) {
       console.error('[GameControls] Game error:', error);
       setAnimating(false); // Clear animation flag on error
-      if (isAuto) stopAutoplay();
+      if (isAuto) {
+        stopAutoplay();
+        if (renderer) renderer.isAutoMode = false;
+      }
     }
   }, [
     isAuto,
@@ -253,6 +304,7 @@ export const GameControls = () => {
     console.log('[GameControls] handleBetClick called, isAuto:', isAuto);
     if (isAuto) {
       stopAutoplay();
+      if (renderer) renderer.isAutoMode = false;
     } else {
       await startGame();
     }
@@ -261,6 +313,7 @@ export const GameControls = () => {
   const handleAutoplayClick = () => {
     if (isAuto) {
       stopAutoplay();
+      if (renderer) renderer.isAutoMode = false;
     } else {
       setShowAutoplaySettings(true);
     }
@@ -298,22 +351,30 @@ export const GameControls = () => {
   };
 
   // Finalize autoplay: once all plays are done and popup is dismissed, stop autoplay
-  const showWinnerPopup = useLadyboyStore((s) => s.showWinnerPopup);
 
   useEffect(() => {
     if (isAuto && autoRemaining <= 0 && !showWinnerPopup && !isGameInProgress) {
       stopAutoplay();
+      if (renderer) renderer.isAutoMode = false;
     }
-  }, [isAuto, autoRemaining, showWinnerPopup, isGameInProgress, stopAutoplay]);
+  }, [
+    isAuto,
+    autoRemaining,
+    showWinnerPopup,
+    isGameInProgress,
+    stopAutoplay,
+    renderer,
+  ]);
 
   useEffect(() => {
     if (!isAuto) return;
 
+    const autoInterval = THROTTLE_MS * 1.5;
     const interval = setInterval(() => {
       if (autoRemaining > 0) {
         startGame();
       }
-    }, THROTTLE_MS * 1.5);
+    }, autoInterval);
 
     return () => clearInterval(interval);
   }, [isAuto, autoRemaining, startGame]);
@@ -369,6 +430,7 @@ export const GameControls = () => {
           <AutoplaySettings
             onStart={(plays, bet, risk, cashOutDoor) => {
               startAutoplay(plays, bet, risk, cashOutDoor);
+              if (renderer) renderer.isAutoMode = true;
               setShowAutoplaySettings(false);
             }}
             isOpen={showAutoplaySettings}
@@ -380,6 +442,15 @@ export const GameControls = () => {
         <div className={styles.bottomContainer}>
           <GameStats />
         </div>
+      )}
+
+      {showMobileBet && (
+        <MobileBetPopup
+          onPlay={async () => {
+            await startGame();
+          }}
+          onAutoplayClick={() => setShowAutoplaySettings(true)}
+        />
       )}
     </div>
   );

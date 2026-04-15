@@ -286,4 +286,8 @@
   .container {
     padding-bottom: 25px;
   }
+
+  .cashOutContainer {
+    bottom: 0;
+  }
 }

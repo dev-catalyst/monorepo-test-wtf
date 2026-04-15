@@ -2,7 +2,8 @@ import * as PIXI from 'pixi.js';
 
 import { AnimatedSprite } from './AnimatedSprite';
 import type { GameAssets } from './assetLoader';
-import { ANIMATION, DUMMY_MULTIPLIERS } from './constants';
+import { ANIMATION, getDoorMultipliers } from './constants';
+import type { RiskLevel } from './constants';
 
 interface DoorData {
   multiplier: number;
@@ -66,6 +67,19 @@ export class LadyboyGameRenderer {
   isMobile = false;
   isCoinFlipping = false;
   doorData: DoorData[] = [];
+  isAutoMode = false;
+
+  /** Duration scale factor: 0.5 in auto mode (2x speed), 1.0 in manual */
+  private get speedScale(): number {
+    return this.isAutoMode ? 0.5 : 1;
+  }
+
+  /** Temporarily apply speed scaling to an AnimatedSprite's frame duration */
+  private applySpeedToAnimation(animation: AnimatedSprite): number {
+    const original = animation.frameDuration;
+    animation.frameDuration = original * this.speedScale;
+    return original;
+  }
 
   constructor(app: PIXI.Application) {
     this.app = app;
@@ -109,11 +123,12 @@ export class LadyboyGameRenderer {
     this.screenLeftSide.anchor.set(0, 0); // Anchor at top left
     this.gameContainer.addChild(this.screenLeftSide);
 
-    // Initialize door data (5 doors minimum)
-    this.doorData = DUMMY_MULTIPLIERS.map((multiplier, index) => ({
+    // Initialize door data with default risk
+    const defaultMultipliers = getDoorMultipliers('low');
+    this.doorData = defaultMultipliers.map((multiplier, index) => ({
       multiplier,
       index,
-      isLastDoor: index === DUMMY_MULTIPLIERS.length - 1,
+      isLastDoor: index === defaultMultipliers.length - 1,
     }));
 
     // Create doors
@@ -158,7 +173,7 @@ export class LadyboyGameRenderer {
       // Create multiplier text
       const coinText = new PIXI.Text(`${data.multiplier.toFixed(1)}x`, {
         fontFamily: 'Clash Display Variable, ClashDisplay, sans-serif',
-        fontSize: 36,
+        fontSize: 48,
         fontWeight: '600',
         fill: data.isLastDoor ? 0x6b4607 : 0x37393f,
         dropShadow: {
@@ -344,14 +359,14 @@ export class LadyboyGameRenderer {
 
     // Save original slow frameDuration, use normal speed for walking
     const originalFrameDuration = guyAnim.frameDuration;
+    const duration = ANIMATION.GUY_WALK_DURATION * this.speedScale;
     guyAnim.stop();
     guyAnim.frames = assets.guyWalkingFrames;
-    guyAnim.frameDuration = 1200 / guyAnim.fps; // Normal speed for walking
-    guyAnim.loop = true;
+    // One walk cycle = one step to next door: spread frames evenly over walk duration
+    guyAnim.frameDuration = duration / assets.guyWalkingFrames.length;
+    guyAnim.loop = false;
     guyAnim.reset();
     guyAnim.play();
-
-    const duration = ANIMATION.GUY_WALK_DURATION;
     const startTime = Date.now();
 
     return new Promise((resolve) => {
@@ -431,6 +446,7 @@ export class LadyboyGameRenderer {
           monkeyWinAnimation.sprite.anchor.set(0.5);
           monkeyWinAnimation.sprite.x = 60;
           monkeyWinAnimation.sprite.y = door.coinSprite.y + 440;
+          this.applySpeedToAnimation(monkeyWinAnimation);
           monkeyWinAnimation.play();
 
           // Replace monkey animation, destroying the old instance to avoid leaks
@@ -463,9 +479,11 @@ export class LadyboyGameRenderer {
       }
 
       // Door open animation
+      const origLastDoorFD = this.applySpeedToAnimation(door.doorAnimation);
       door.doorAnimation.reset();
       door.doorAnimation.play();
       await this.waitForAnimation(door.doorAnimation);
+      door.doorAnimation.frameDuration = origLastDoorFD;
 
       // Hide monkey before coin flip
       if (door.monkeyAnimation) {
@@ -513,11 +531,13 @@ export class LadyboyGameRenderer {
     // --- REGULAR DOOR: existing flow ---
 
     // Play door opening animation (variant-1 to variant-4)
+    const origDoorFD = this.applySpeedToAnimation(door.doorAnimation);
     door.doorAnimation.reset();
     door.doorAnimation.play();
 
     // Wait for door to open
     await this.waitForAnimation(door.doorAnimation);
+    door.doorAnimation.frameDuration = origDoorFD;
 
     // Show character (lady or ladyboy) coming out of door
     const characterFrames = isWin
@@ -553,7 +573,7 @@ export class LadyboyGameRenderer {
       await this.playGuyWalkingPass();
 
       // Smoothly fade out the lady-of-the-night after a short delay
-      await new Promise((r) => setTimeout(r, 1500));
+      await new Promise((r) => setTimeout(r, 1500 * this.speedScale));
       if (door.characterAnimation) {
         await this.fadeOutAndRemove(door.characterAnimation);
         door.characterAnimation = null;
@@ -622,7 +642,7 @@ export class LadyboyGameRenderer {
     bottle.y = globalStart.y;
     this.app.stage.addChild(bottle);
 
-    const duration = ANIMATION.BEER_BOTTLE_THROW_DURATION;
+    const duration = ANIMATION.BEER_BOTTLE_THROW_DURATION * this.speedScale;
     const startTime = Date.now();
     // Parabolic arc height (negative = upward)
     const arcHeight = -150;
@@ -690,7 +710,7 @@ export class LadyboyGameRenderer {
     }
 
     // Flip animation using scale
-    const flipDuration = ANIMATION.COIN_FLIP_DURATION;
+    const flipDuration = ANIMATION.COIN_FLIP_DURATION * this.speedScale;
     const startTime = Date.now();
 
     // Disable pulse scale during flip so it doesn't interfere
@@ -748,10 +768,12 @@ export class LadyboyGameRenderer {
     this.guyAnimation.frames = this.assets.guyWalkingPassFrames;
     this.guyAnimation.loop = false;
     this.guyAnimation.reset();
+    const origPassFD = this.applySpeedToAnimation(this.guyAnimation);
     this.guyAnimation.play();
     console.log('[GuyAnimation] Playing guyWalkingPass animation');
 
     await this.waitForAnimation(this.guyAnimation);
+    this.guyAnimation.frameDuration = origPassFD;
     console.log('[GuyAnimation] guyWalkingPass animation completed');
 
     // Reset to standing
@@ -779,10 +801,12 @@ export class LadyboyGameRenderer {
     this.guyAnimation.frames = this.assets.guyWalkingFailFrames;
     this.guyAnimation.loop = false;
     this.guyAnimation.reset();
+    const origFailFD = this.applySpeedToAnimation(this.guyAnimation);
     this.guyAnimation.play();
     console.log('[GuyAnimation] Playing guyWalkingFail animation');
 
     await this.waitForAnimation(this.guyAnimation);
+    this.guyAnimation.frameDuration = origFailFD;
     console.log('[GuyAnimation] guyWalkingFail animation completed');
 
     // Stay on last fail frame — game reset will restore standing
@@ -822,7 +846,8 @@ export class LadyboyGameRenderer {
     return new Promise((resolve) => {
       const originalCallback = animation.onComplete;
       animation.onComplete = () => {
-        if (originalCallback) originalCallback();
+        animation.onComplete = originalCallback;
+        originalCallback?.();
         resolve();
       };
     });
@@ -1089,6 +1114,571 @@ export class LadyboyGameRenderer {
   }
 
   /**
+   * Update door multipliers for a new risk level and refresh coin labels
+   */
+  updateDoorMultipliers(risk: RiskLevel): void {
+    const multipliers = getDoorMultipliers(risk);
+    this.doorData = multipliers.map((multiplier, index) => ({
+      multiplier,
+      index,
+      isLastDoor: index === multipliers.length - 1,
+    }));
+
+    // Update coin text labels
+    this.doors.forEach((door, index) => {
+      const data = this.doorData[index];
+      if (data) {
+        door.coinText.text = `${data.multiplier.toFixed(1)}x`;
+      }
+    });
+  }
+
+  /**
+   * Play Go Jerk bonus animation.
+   *
+   * Sequence:
+   * 1. Show go-jerk logo (fade in/out ~2s)
+   * 2. Scooter (variant-1) enters from left, rides to current door (fromDoor)
+   * 3. Guy hides, swap to variant-2 (pickup) → variant-3 (riding together)
+   * 4. Ride across doors, flipping coins green along the way, until toDoor
+   * 5. At toDoor: swap to variant-4 (dropoff), show guy at new position
+   * 6. Swap to variant-1, ride off screen right
+   *
+   * @param fromDoor - Door index where the bonus starts (guy's current door)
+   * @param toDoor   - Door index where the bonus ends (guy is dropped off)
+   */
+  async playGoJerkBonusAnimation(
+    fromDoor: number,
+    toDoor: number,
+  ): Promise<void> {
+    if (!this.assets || !this.guyAnimation) return;
+
+    const assets = this.assets;
+    const canvasWidth = this.app.screen.width;
+    const canvasHeight = this.app.screen.height;
+    const topAreaHeight = canvasHeight * 0.761;
+
+    // ── 1. Logo splash ──────────────────────────────────────────────
+    await this.showGoJerkLogo();
+
+    // ── 2. Enter scooter from left to fromDoor ──────────────────────
+    const scooter = new PIXI.Sprite(assets.goJerkFrames[0]); // variant-1
+    scooter.anchor.set(0.5, 1);
+
+    // Scale scooter to match guy size (~85% of top area height)
+    const scooterScale = (topAreaHeight * 0.98) / scooter.texture.height;
+    scooter.scale.set(scooterScale);
+    const scooterWidth = scooter.texture.width * scooterScale;
+
+    // Scooter Y: push below top area so feet touch the ground
+    const scooterBaseY = topAreaHeight * 1.38;
+
+    // Scooter starts off-screen left
+    scooter.x = -scooterWidth;
+    scooter.y = scooterBaseY;
+    this.app.stage.addChild(scooter);
+
+    // Calculate target X for the fromDoor (global screen coords)
+    const fromDoorScreenX = this.getDoorScreenX(fromDoor);
+
+    // Animate scooter entering from left to fromDoor
+    const bounceAmplitude = 1.5;
+    const bounceFrequency = 10;
+    await this.animateMovement(
+      scooter,
+      -scooterWidth,
+      //  fromDoorScreenX - scooterWidth * 0.3,
+      fromDoorScreenX + scooterWidth * 0.15,
+      scooterBaseY,
+      ANIMATION.GO_JERK_RIDE_SPEED * this.speedScale,
+      bounceAmplitude,
+      bounceFrequency,
+    );
+
+    // ── 3. Pickup: hide guy, swap to variant-2 then variant-3 ──────
+    if (this.guyAnimation) {
+      this.guyAnimation.sprite.visible = false;
+    }
+
+    // variant-2: guy getting on scooter
+    scooter.texture = assets.goJerkFrames[1];
+    await this.delay(ANIMATION.GO_JERK_PICKUP_DURATION * this.speedScale);
+
+    // variant-3: both riding
+    scooter.texture = assets.goJerkFrames[2];
+
+    // ── 4. Ride from fromDoor to toDoor in one smooth motion ─────
+    // Instead of door-by-door, do a single continuous ride.
+    // The bike stays roughly centered on screen while the camera scrolls,
+    // and coins flip green as the bike passes each door.
+    await this.animateContinuousRide(
+      scooter,
+      fromDoor,
+      toDoor,
+      scooterBaseY,
+      bounceAmplitude,
+      bounceFrequency,
+    );
+
+    // ── 5. Dropoff at toDoor ────────────────────────────────────────
+    // variant-4: guy getting off / scared
+    scooter.texture = assets.goJerkFrames[3];
+    await this.delay(ANIMATION.GO_JERK_DROPOFF_DURATION * this.speedScale);
+
+    // Show guy at new door position
+    if (this.guyAnimation) {
+      const toDoorScreenX = this.getDoorScreenX(toDoor);
+      const door = this.doors.get(toDoor);
+      const doorScaledWidth = door
+        ? door.doorAnimation.sprite.texture.width * door.container.scale.x
+        : 0;
+      this.guyAnimation.sprite.x = toDoorScreenX - doorScaledWidth * 0.25;
+      this.guyAnimation.sprite.visible = true;
+
+      // Anchor guy to current scroll so he moves with doors on drag
+      this.guyBaseX = this.guyAnimation.sprite.x;
+      this.guyAnchorScrollOffset = this.scrollOffset;
+
+      // Ensure standing animation
+      this.guyAnimation.stop();
+      this.guyAnimation.frames = assets.guyStandingFrames;
+      this.guyAnimation.loop = true;
+      this.guyAnimation.reset();
+      this.guyAnimation.play();
+    }
+
+    // ── 6. Scooter rides off to the right ───────────────────────────
+    // Back to variant-1 (scooter alone)
+    scooter.texture = assets.goJerkFrames[0];
+
+    await this.animateMovement(
+      scooter,
+      scooter.x,
+      canvasWidth + scooterWidth,
+      scooterBaseY,
+      ANIMATION.GO_JERK_RIDE_SPEED * this.speedScale,
+      bounceAmplitude,
+      bounceFrequency,
+    );
+
+    // Cleanup
+    scooter.parent?.removeChild(scooter);
+    scooter.destroy();
+  }
+
+  /**
+   * Play Ping Pong bonus animation on a door.
+   *
+   * Sequence:
+   * 1. Walk guy to door, open door animation, flip coin green
+   * 2. Instead of lady/ladyboy, the ping-pong ball emerges from the door
+   * 3. Ball scales up and rotates while moving toward screen center
+   * 4. Holds briefly at large size, then fades out
+   *
+   * @param doorIndex - The door that triggers the ping-pong bonus
+   */
+  async playPingPongBonusAnimation(doorIndex: number): Promise<void> {
+    if (!this.assets) return;
+
+    const door = this.doors.get(doorIndex);
+    if (!door) return;
+
+    // Close previous door
+    if (doorIndex > 0) {
+      this.closeDoor(doorIndex - 1);
+    }
+
+    // Walk guy to door
+    await this.walkGuyToDoor(doorIndex);
+
+    // Play door opening animation
+    const origDoorFD = this.applySpeedToAnimation(door.doorAnimation);
+    door.doorAnimation.reset();
+    door.doorAnimation.play();
+    await this.waitForAnimation(door.doorAnimation);
+    door.doorAnimation.frameDuration = origDoorFD;
+
+    // Flip coin green (bonus is always a win)
+    await this.flipCoin(doorIndex, true);
+
+    // ── Ping-pong ball emerges from the door ──
+    const ball = new PIXI.Sprite(this.assets.pingPongImg);
+    ball.anchor.set(0.5);
+
+    // Start position: at the door (in global/stage coordinates)
+    const doorGlobal = door.container.toGlobal({
+      x: 0,
+      y: -door.doorAnimation.sprite.height * 0.5,
+    });
+    ball.x = doorGlobal.x;
+    ball.y = doorGlobal.y;
+
+    // Start small (like it's emerging from inside the door)
+    const doorHeight = door.doorAnimation.sprite.height;
+    const ballSmallScale = (doorHeight * 0.3) / ball.texture.height;
+    ball.scale.set(ballSmallScale);
+    ball.alpha = 1;
+
+    this.app.stage.addChild(ball);
+
+    const topAreaHeight = this.app.screen.height * 0.761;
+    const groundY = topAreaHeight; // ground level
+    const screenCenterX = this.app.screen.width / 2;
+    const screenCenterY = this.app.screen.height * 0.45;
+
+    // End scale: large, filling screen
+    const endScale =
+      (this.app.screen.height * (this.isMobile ? 0.7 : 1.3)) /
+      ball.texture.height;
+
+    // Mid scale at bounce point (~40% of final)
+    const bounceScale = ballSmallScale + (endScale - ballSmallScale) * 0.3;
+
+    // ── Phase 1: Drop from door to ground with gravity ──
+    const dropStartX = ball.x;
+    const dropStartY = ball.y;
+    const dropEndY = groundY;
+    const dropDuration = 400 * this.speedScale;
+
+    await new Promise<void>((resolve) => {
+      const startTime = Date.now();
+      const animate = () => {
+        const elapsed = Date.now() - startTime;
+        const progress = Math.min(elapsed / dropDuration, 1);
+        // Ease-in quadratic (accelerating like gravity)
+        const eased = progress * progress;
+
+        ball.y = dropStartY + (dropEndY - dropStartY) * eased;
+        // Slight forward drift during drop
+        ball.x = dropStartX + (screenCenterX - dropStartX) * 0.1 * progress;
+        // Spin during drop
+        ball.rotation = Math.PI * 1.5 * progress;
+        // Grow slightly during drop
+        const s = ballSmallScale + (bounceScale - ballSmallScale) * 0.3 * eased;
+        ball.scale.set(s);
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          resolve();
+        }
+      };
+      animate();
+    });
+
+    // ── Phase 2: Bounce up from ground to screen center ──
+    const bounceStartX = ball.x;
+    const bounceStartY = groundY;
+    const bounceDuration = 800 * this.speedScale;
+    // Peak height of the bounce arc (above destination)
+    const bounceApex = screenCenterY - this.app.screen.height * 0.15;
+    const rotationAtBounceStart = ball.rotation;
+
+    await new Promise<void>((resolve) => {
+      const startTime = Date.now();
+      const animate = () => {
+        const elapsed = Date.now() - startTime;
+        const progress = Math.min(elapsed / bounceDuration, 1);
+        // Ease-out cubic for horizontal + scale
+        const easedH = 1 - Math.pow(1 - progress, 3);
+
+        // Horizontal: drift from bounce point to screen center
+        ball.x = bounceStartX + (screenCenterX - bounceStartX) * easedH;
+
+        // Vertical: parabolic arc from ground → apex → screen center
+        // At progress=0 → groundY, progress≈0.4 → apex, progress=1 → screenCenterY
+        const arcT = progress;
+        // Quadratic Bezier: P0=bounceStartY, P1=bounceApex (control), P2=screenCenterY
+        const oneMinusT = 1 - arcT;
+        ball.y =
+          oneMinusT * oneMinusT * bounceStartY +
+          2 * oneMinusT * arcT * bounceApex +
+          arcT * arcT * screenCenterY;
+
+        // Scale grows from bounce size to full
+        const s = bounceScale + (endScale - bounceScale) * easedH;
+        ball.scale.set(s);
+
+        // Continue rotation (another full turn)
+        ball.rotation = rotationAtBounceStart + Math.PI * 2 * easedH;
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          resolve();
+        }
+      };
+      animate();
+    });
+
+    // Hold at center
+    await this.delay(1000 * this.speedScale);
+
+    // Fade out
+    const fadeDuration = 500 * this.speedScale;
+    await this.animateAlpha(ball, 1, 0, fadeDuration);
+
+    // Cleanup
+    ball.parent?.removeChild(ball);
+    ball.destroy();
+
+    // Play guy walking pass reaction
+    await this.playGuyWalkingPass();
+  }
+
+  /**
+   * Show Go Jerk logo with fade in / fade out
+   */
+  private async showGoJerkLogo(): Promise<void> {
+    if (!this.assets) return;
+
+    const logo = new PIXI.Sprite(this.assets.goJerkLogo);
+    logo.anchor.set(0.5);
+    logo.x = this.app.screen.width / 2;
+    logo.y = this.app.screen.height * 0.4;
+    logo.alpha = 0;
+
+    // Scale logo to ~40% of screen width
+    const logoScale =
+      (this.app.screen.width * (this.isMobile ? 0.9 : 0.6)) /
+      logo.texture.width;
+    logo.scale.set(logoScale);
+
+    this.app.stage.addChild(logo);
+
+    const totalDuration = ANIMATION.GO_JERK_LOGO_DURATION * this.speedScale;
+    const fadeInDuration = totalDuration * 0.25;
+    const holdDuration = totalDuration * 0.5;
+    const fadeOutDuration = totalDuration * 0.25;
+
+    // Fade in
+    await this.animateAlpha(logo, 0, 1, fadeInDuration);
+    // Hold
+    await this.delay(holdDuration);
+    // Fade out
+    await this.animateAlpha(logo, 1, 0, fadeOutDuration);
+
+    logo.parent?.removeChild(logo);
+    logo.destroy();
+  }
+
+  /**
+   * Animate a sprite's alpha over a duration
+   */
+  private animateAlpha(
+    sprite: PIXI.Sprite,
+    fromAlpha: number,
+    toAlpha: number,
+    duration: number,
+  ): Promise<void> {
+    const startTime = Date.now();
+    return new Promise((resolve) => {
+      const animate = () => {
+        const elapsed = Date.now() - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        sprite.alpha = fromAlpha + (toAlpha - fromAlpha) * progress;
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          resolve();
+        }
+      };
+      animate();
+    });
+  }
+
+  /**
+   * Smooth continuous ride animation from one door to another.
+   * The bike stays in a fixed screen-space position while the camera scrolls,
+   * creating the illusion that the bike rides past the doors.
+   * Coins flip green as the bike passes each door.
+   */
+  private animateContinuousRide(
+    sprite: PIXI.Sprite,
+    fromDoor: number,
+    toDoor: number,
+    baseY: number,
+    bounceAmplitude: number,
+    bounceFrequency: number,
+  ): Promise<void> {
+    const screenLeftWidth = this.screenLeftSide?.width || 0;
+    const availableWidth = this.app.screen.width - screenLeftWidth;
+
+    // The bike will stay at a fixed screen X (center-left of visible area)
+    const bikeScreenX = screenLeftWidth + availableWidth * 0.35;
+
+    // Calculate scroll offsets for start and end doors
+    const fromDoorData = this.doors.get(fromDoor);
+    const toDoorData = this.doors.get(toDoor);
+    if (!fromDoorData || !toDoorData) return Promise.resolve();
+
+    const startScrollOffset = this.scrollOffset;
+    // Scroll camera so the toDoor lines up with the bike's screen X position
+    // (bike is at 35% of available width, so scroll until toDoor is there too)
+    const targetScrollOffset = Math.max(
+      this.minScrollOffset,
+      Math.min(
+        this.maxScrollOffset,
+        -(toDoorData.container.x - availableWidth * 0.35),
+      ),
+    );
+
+    // Pre-calculate the door local-X thresholds for coin flipping.
+    // A coin flips when the camera scroll reveals that door behind the bike.
+    const doorThresholds: { doorIdx: number; localX: number }[] = [];
+    for (let i = fromDoor; i <= toDoor; i++) {
+      const door = this.doors.get(i);
+      if (door) {
+        doorThresholds.push({ doorIdx: i, localX: door.container.x });
+      }
+    }
+    const flippedSet = new Set<number>();
+
+    const totalDoors = toDoor - fromDoor;
+    // Duration scales with number of doors to cross (smooth pacing)
+    const duration =
+      Math.max(1, totalDoors) *
+      ANIMATION.GO_JERK_RIDE_SPEED *
+      this.speedScale *
+      0.4;
+
+    const startTime = Date.now();
+
+    return new Promise((resolve) => {
+      const animate = () => {
+        const elapsed = Date.now() - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+
+        // Smooth ease-in-out for natural acceleration/deceleration
+        const eased =
+          progress < 0.5
+            ? 4 * progress * progress * progress
+            : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+
+        // Scroll the camera
+        this.scrollOffset =
+          startScrollOffset + (targetScrollOffset - startScrollOffset) * eased;
+
+        // Keep bike at fixed screen position
+        sprite.x = bikeScreenX;
+
+        // Subtle bounce
+        sprite.y =
+          baseY +
+          Math.sin(progress * bounceFrequency * Math.PI * 2) * bounceAmplitude;
+
+        // Flip coins as the bike passes each door
+        for (const { doorIdx, localX } of doorThresholds) {
+          if (flippedSet.has(doorIdx)) continue;
+          // Door's current screen X
+          const doorScreenX = screenLeftWidth + this.scrollOffset + localX;
+          if (doorScreenX <= bikeScreenX + 20) {
+            flippedSet.add(doorIdx);
+            const door = this.doors.get(doorIdx);
+            if (door && this.assets) {
+              door.coinSprite.texture = this.assets.multiplierGreen;
+              door.coinText.style.fill = 0x05391c;
+            }
+          }
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          // Ensure ALL doors in range are flipped green (in case scroll
+          // didn't bring the last door past the threshold)
+          for (const { doorIdx } of doorThresholds) {
+            if (flippedSet.has(doorIdx)) continue;
+            const door = this.doors.get(doorIdx);
+            if (door && this.assets) {
+              door.coinSprite.texture = this.assets.multiplierGreen;
+              door.coinText.style.fill = 0x05391c;
+            }
+          }
+          resolve();
+        }
+      };
+      animate();
+    });
+  }
+
+  /**
+   * Animate a sprite from startX to endX with bounce, optionally scrolling camera to a door
+   */
+  private animateMovement(
+    sprite: PIXI.Sprite,
+    startX: number,
+    endX: number,
+    baseY: number,
+    duration: number,
+    bounceAmplitude: number,
+    bounceFrequency: number,
+    scrollToDoor?: number,
+  ): Promise<void> {
+    const startTime = Date.now();
+    const startScrollOffset = this.scrollOffset;
+
+    // Compute target scroll offset if we need to scroll to a door
+    let targetScrollOffset = startScrollOffset;
+    if (scrollToDoor !== undefined) {
+      const door = this.doors.get(scrollToDoor);
+      if (door) {
+        const screenLeftWidth = this.screenLeftSide?.width || 0;
+        const availableWidth = this.app.screen.width - screenLeftWidth;
+        const doorLocalX = door.container.x;
+        targetScrollOffset = Math.max(
+          this.minScrollOffset,
+          Math.min(this.maxScrollOffset, -(doorLocalX - availableWidth / 2)),
+        );
+      }
+    }
+
+    return new Promise((resolve) => {
+      const animate = () => {
+        const elapsed = Date.now() - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+
+        sprite.x = startX + (endX - startX) * eased;
+        sprite.y =
+          baseY +
+          Math.sin(progress * bounceFrequency * Math.PI * 2) * bounceAmplitude;
+
+        // Interpolate camera scroll
+        if (scrollToDoor !== undefined) {
+          this.scrollOffset =
+            startScrollOffset +
+            (targetScrollOffset - startScrollOffset) * eased;
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          resolve();
+        }
+      };
+      animate();
+    });
+  }
+
+  /**
+   * Get a door's screen X position (accounts for scroll offset)
+   */
+  private getDoorScreenX(doorIndex: number): number {
+    const door = this.doors.get(doorIndex);
+    if (!door) return 0;
+    const screenLeftWidth = this.screenLeftSide?.width || 0;
+    return screenLeftWidth + this.scrollOffset + door.container.x;
+  }
+
+  /**
+   * Simple delay helper
+   */
+  private delay(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  /**
    * Play tuktuk animation: drives from left to right with bumpy road bounce
    */
   async playTuktukAnimation(): Promise<void> {
@@ -1114,7 +1704,7 @@ export class LadyboyGameRenderer {
     this.app.stage.addChild(tuktuk);
 
     // Animate from left to right
-    const duration = 3500; // ms
+    const duration = 3500 * this.speedScale; // ms
     const startX = -tuktukWidth;
     const endX = canvasWidth + tuktukWidth;
     const bounceAmplitude = 6; // pixels

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import Image from 'next/image';
 
@@ -6,9 +6,9 @@ import RiskSelector from '@/components/game-controls/risk-selector/RiskSelector'
 import SVGIcon from '@/components/svg-icon';
 import {
   ASSETS,
-  DUMMY_MULTIPLIERS,
   GAME_SETTINGS,
   RiskLevel,
+  getDoorMultipliers,
 } from '@/lib/constants';
 import { useLadyboyStore } from '@/store/useLadyboyStore';
 
@@ -40,18 +40,24 @@ export default function AutoplaySettings({
   const balance = useGameStore((s) => s.balance); // ! TO FIX - check balance logic
 
   const [numberOfPlays, setNumberOfPlays] = useState(100);
-  const [cashOutDoor, setCashOutDoor] = useState(DUMMY_MULTIPLIERS.length);
+  const multipliers = useMemo(() => getDoorMultipliers(risk), [risk]);
+  const totalDoors = multipliers.length;
 
-  const totalDoors = DUMMY_MULTIPLIERS.length;
+  const [cashOutDoor, setCashOutDoor] = useState(totalDoors);
+
+  // Reset cashOutDoor when risk changes (door count may differ)
+  useEffect(() => {
+    setCashOutDoor(multipliers.length);
+  }, [multipliers]);
 
   // Compute compound multiplier up to cashOutDoor
   const cashOutMultiplier = useMemo(() => {
     let multiplier = 1;
-    for (let i = 0; i < cashOutDoor && i < DUMMY_MULTIPLIERS.length; i++) {
-      multiplier *= DUMMY_MULTIPLIERS[i];
+    for (let i = 0; i < cashOutDoor && i < multipliers.length; i++) {
+      multiplier *= multipliers[i];
     }
     return multiplier;
-  }, [cashOutDoor]);
+  }, [cashOutDoor, multipliers]);
 
   const cashOutWinAmount = betAmount * cashOutMultiplier;
 

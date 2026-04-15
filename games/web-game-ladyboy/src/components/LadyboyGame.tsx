@@ -58,7 +58,7 @@ function LadyboyGameInner({ showFooter }: { showFooter: boolean }) {
     if (showWinnerPopup && isAuto) {
       const timer = setTimeout(() => {
         handleCloseWinner();
-      }, 2000);
+      }, 1000);
       return () => clearTimeout(timer);
     }
     return undefined;

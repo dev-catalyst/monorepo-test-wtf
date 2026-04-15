@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 
 import { useAssets } from '@/context/AssetContext';
 import { useSetPixiRenderer } from '@/context/PixiRendererContext';
-import { DUMMY_MULTIPLIERS } from '@/lib/constants';
+import { getDoorMultipliers } from '@/lib/constants';
 import { LadyboyGameRenderer } from '@/lib/pixiRenderUtils';
 import { useLadyboyStore } from '@/store/useLadyboyStore';
 import { Application } from 'pixi.js';
@@ -29,6 +29,7 @@ export function LadyboyCanvas() {
   const setPixiRenderer = useSetPixiRenderer();
   const assets = useAssets();
   const initializeDoors = useLadyboyStore((state) => state.initializeDoors);
+  const currentRisk = useLadyboyStore((state) => state.currentRisk);
 
   /** Init Pixi */
   useEffect(() => {
@@ -77,8 +78,9 @@ export function LadyboyCanvas() {
       rendererRef.current.resize(isMobile());
       console.log('[LadyboyCanvas] Renderer resized');
 
-      // Initialize door data in store
-      initializeDoors(DUMMY_MULTIPLIERS);
+      // Initialize door data in store with current risk
+      const risk = useLadyboyStore.getState().currentRisk;
+      initializeDoors(getDoorMultipliers(risk));
       console.log('[LadyboyCanvas] Doors initialized in store');
     };
 
@@ -95,6 +97,13 @@ export function LadyboyCanvas() {
       rendererRef.current = null;
     };
   }, [assets, setPixiRenderer, initializeDoors]);
+
+  /** Update doors when risk level changes */
+  useEffect(() => {
+    const multipliers = getDoorMultipliers(currentRisk);
+    initializeDoors(multipliers);
+    rendererRef.current?.updateDoorMultipliers(currentRisk);
+  }, [currentRisk, initializeDoors]);
 
   /** Handle window resize */
   useEffect(() => {

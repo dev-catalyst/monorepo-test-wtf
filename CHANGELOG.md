@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.7.2](https://github.com/wtfstudios1/wtf-monorepo/compare/v1.7.1...v1.7.2) (2026-04-15)
+
+
+### 🚀 Features
+
+* **WTF-236:** add dummy risk level and update autoplay animation: ([#250](https://github.com/wtfstudios1/wtf-monorepo/issues/250)) ([9513b33](https://github.com/wtfstudios1/wtf-monorepo/commit/9513b33953b6094f4693936807933730e51e8e46))
+
+
+### 🐛 Bugfixes
+
+* adding new splash effect ([#269](https://github.com/wtfstudios1/wtf-monorepo/issues/269)) ([e57b836](https://github.com/wtfstudios1/wtf-monorepo/commit/e57b836f6826335818318defa45b452379121796))
+
+
+### 🧰 Maintenance
+
+* release 1.7.2 ([7716d54](https://github.com/wtfstudios1/wtf-monorepo/commit/7716d544b8376fd42ed9385543f8a716afbdb631))
+
 ## [1.7.1](https://github.com/wtfstudios1/wtf-monorepo/compare/v1.7.0...v1.7.1) (2026-04-14)
 
 

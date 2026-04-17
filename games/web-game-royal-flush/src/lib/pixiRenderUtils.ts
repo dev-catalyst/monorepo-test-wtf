@@ -1,6 +1,6 @@
 import * as PIXI from 'pixi.js';
 
-import { ANIMATION, BONUS_MODE, COLORS } from './constants';
+import { ANIMATION, BONUS_MODE } from './constants';
 import { getMultiplierColor } from './gameLogic';
 
 export class PixiGameRenderer {
@@ -403,30 +403,33 @@ export class PixiGameRenderer {
     let circleRadius: number;
     if (showWinnerDisplay && pooItem) {
       circleRadius = baseCircleRadius * 1.8; // 80% larger circle for winner display
-    } else if (this.itemInsideBowl) {
-      circleRadius = baseCircleRadius * 1.2; // 20% bigger when item in bowl
     } else {
       circleRadius = baseCircleRadius * 0.9; // 10% smaller when no item
     }
 
-    const baseBgAlpha = colHex === COLORS.low ? 0.6 : 0.7; // slightly increase bgAlpha for pink color (low risk state) to improve visibility
-
+    // REMOVED COLOURED BG BUT KEEPING IT AS COMMENT
+    // const baseBgAlpha = colHex === COLORS.low ? 0.6 : 0.7; // slightly increase bgAlpha for pink color (low risk state) to improve visibility
     // Draw black background — increase opacity when an item is closer to center
-    const bgAlpha = this.itemInsideCircle
-      ? 0.9
-      : this.itemInsideBowl
-        ? 0.5
-        : baseBgAlpha;
-
-    this.multiplierGraphics.circle(centerX, centerY, circleRadius * pulseScale);
-    this.multiplierGraphics.fill({ color: 0x000000, alpha: bgAlpha });
-
+    // const bgAlpha = this.itemInsideCircle
+    //   ? 0.9
+    //   : this.itemInsideBowl
+    //     ? 0.5
+    //     : baseBgAlpha;
+    // this.multiplierGraphics.circle(centerX, centerY, circleRadius * pulseScale);
+    // this.multiplierGraphics.fill({ color: 0x000000, alpha: bgAlpha });
     // Draw colored circle background with opacity
-    this.multiplierGraphics.circle(centerX, centerY, circleRadius * pulseScale);
-    this.multiplierGraphics.fill({ color: col, alpha: 0.25 });
+    // this.multiplierGraphics.circle(centerX, centerY, circleRadius * pulseScale);
+    // this.multiplierGraphics.fill({ color: col, alpha: 0.25 });
 
-    // Impact flash fill — tier color overlay that fades out on impact
-    if (this.impactFlashAlpha > 0) {
+    const isLit = this.impactFlashAlpha > 0;
+
+    // Black base fill, matches ready-state look when not lit
+    this.multiplierGraphics.circle(centerX, centerY, circleRadius * pulseScale);
+    this.multiplierGraphics.fill({ color: 0x000000, alpha: 0.6 });
+
+    // When an item hits the center, light up the bg with the multiplier color.
+    // Alpha rides impactFlashAlpha so the tint fades back to black automatically.
+    if (isLit) {
       this.multiplierGraphics.circle(
         centerX,
         centerY,
@@ -434,24 +437,20 @@ export class PixiGameRenderer {
       );
       this.multiplierGraphics.fill({
         color: this.impactFlashColor,
-        alpha: this.impactFlashAlpha * 0.5,
+        alpha: this.impactFlashAlpha * 0.6,
       });
     }
 
-    // Draw circle border — flashes to tier color on impact, then fades back
-    const impactBorderColor =
-      this.impactFlashAlpha > 0 ? this.impactFlashColor : col;
+    // Border: multiplier color while lit, gray otherwise (ready-state look)
+    const borderColor = isLit ? this.impactFlashColor : 0x333333;
     const borderWidth =
       showWinnerDisplay && pooItem
         ? 8
-        : this.impactFlashAlpha > 0
+        : isLit
           ? 4 + this.impactFlashAlpha * ANIMATION.IMPACT_BORDER_EXTRA_WIDTH
           : 4;
     this.multiplierGraphics.circle(centerX, centerY, circleRadius * pulseScale);
-    this.multiplierGraphics.stroke({
-      width: borderWidth,
-      color: impactBorderColor,
-    });
+    this.multiplierGraphics.stroke({ width: borderWidth, color: borderColor });
 
     // Show POO bonus display or normal multiplier
     if (showWinnerDisplay && pooItem) {
@@ -538,12 +537,10 @@ export class PixiGameRenderer {
 
       // During freeze: no idle pulsation, only decaying impact boost.
       // Otherwise: normal pulsation + any residual boost.
-      // const isFrozen = Date.now() < this.circleFreezeUntil;
       const boostScale = 1 + this.impactScaleBoost;
-      this.multiplierText.scale.set(boostScale);
-      // this.multiplierText.scale.set(
-      //   isFrozen ? boostScale : pulseScale * boostScale,
-      // );
+      this.multiplierText.scale.set(
+        isFrozen ? boostScale : pulseScale * boostScale,
+      );
     }
   }
 

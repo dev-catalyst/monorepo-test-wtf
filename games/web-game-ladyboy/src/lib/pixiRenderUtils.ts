@@ -32,7 +32,7 @@ export class LadyboyGameRenderer {
   uiContainer: PIXI.Container;
 
   // Sprites
-  lowerBgSprite: PIXI.Sprite | null = null;
+  lowerBgSprite: PIXI.TilingSprite | null = null;
   screenLeftSide: PIXI.Sprite | null = null;
 
   // Drag/scroll state
@@ -111,11 +111,15 @@ export class LadyboyGameRenderer {
   initialize(assets: GameAssets) {
     this.assets = assets;
 
-    // Load lower background
-    this.lowerBgSprite = new PIXI.Sprite(
-      this.isMobile ? assets.mobileLowerBg : assets.desktopLowerBg,
-    );
-    this.lowerBgSprite.anchor.set(0.5, 1); // Anchor at bottom center
+    // Load lower background as a TilingSprite so the texture repeats
+    // across the full scrollable width without stretching or gaps.
+    const lowerBgTexture = assets.lowerBg;
+    this.lowerBgSprite = new PIXI.TilingSprite({
+      texture: lowerBgTexture,
+      width: lowerBgTexture.width,
+      height: lowerBgTexture.height,
+    });
+    this.lowerBgSprite.anchor.set(0, 1); // Anchor at bottom-left so it scrolls with doors
     this.backgroundContainer.addChild(this.lowerBgSprite);
 
     // Load screen left side
@@ -868,6 +872,11 @@ export class LadyboyGameRenderer {
       this.screenLeftSide.x = this.scrollOffset;
     }
 
+    // Scroll lower background with the doors
+    if (this.lowerBgSprite) {
+      this.lowerBgSprite.x = this.scrollOffset;
+    }
+
     // Update guy animation
     if (this.guyAnimation) {
       this.guyAnimation.update(deltaMS);
@@ -918,18 +927,10 @@ export class LadyboyGameRenderer {
     this.centerY = canvasHeight / 2;
     this.isMobile = isMobile;
 
-    // Update lower background if mobile state changed
-    if (this.lowerBgSprite && this.assets) {
-      const newTexture = isMobile
-        ? this.assets.mobileLowerBg
-        : this.assets.desktopLowerBg;
-      if (this.lowerBgSprite.texture !== newTexture) {
-        this.lowerBgSprite.texture = newTexture;
-      }
-    }
-
-    this.resizeLowerBackground();
+    // resizeGameElements must run first — it computes minScrollOffset
+    // which resizeLowerBackground needs for the total scrollable width.
     this.resizeGameElements();
+    this.resizeLowerBackground();
   }
 
   /**
@@ -1016,7 +1017,9 @@ export class LadyboyGameRenderer {
   }
 
   /**
-   * Resize lower background to fill bottom 24.4% area
+   * Resize lower background to fill bottom 24.4% area.
+   * Uses TilingSprite so the texture repeats to cover the full
+   * scrollable width without stretching or blank gaps.
    */
   private resizeLowerBackground(): void {
     if (!this.lowerBgSprite) return;
@@ -1025,13 +1028,24 @@ export class LadyboyGameRenderer {
     const canvasHeight = this.app.screen.height;
     const lowerAreaHeight = canvasHeight * 0.244; // 24.4% height
 
-    // Position at bottom
-    this.lowerBgSprite.x = canvasWidth / 2;
+    // Total width = visible width + scroll overflow so the bg covers
+    // the entire scrollable range without gaps.
+    const scrollOverflow = Math.abs(this.minScrollOffset);
+    const totalWidth = canvasWidth + scrollOverflow;
+
+    // Position at bottom-left; gameLoop shifts x with scrollOffset
+    this.lowerBgSprite.x = 0;
     this.lowerBgSprite.y = canvasHeight;
 
-    // Scale to fill width and height
-    this.lowerBgSprite.width = canvasWidth;
+    // Set the tiling area dimensions — the texture repeats to fill this.
+    this.lowerBgSprite.width = totalWidth;
     this.lowerBgSprite.height = lowerAreaHeight;
+
+    // Scale the tile so each repetition fills the lower area height
+    // while keeping the texture's aspect ratio.
+    const texH = this.lowerBgSprite.texture.height;
+    const uniformTileScale = lowerAreaHeight / texH;
+    this.lowerBgSprite.tileScale.set(uniformTileScale, uniformTileScale);
   }
 
   /**

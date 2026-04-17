@@ -10,8 +10,7 @@ export interface GameAssets {
   };
   // Game scene
   screenLeftSide: Texture;
-  desktopLowerBg: Texture;
-  mobileLowerBg: Texture;
+  lowerBg: Texture;
   // Doors
   doorFrames: Texture[];
   // Guy animations
@@ -141,8 +140,7 @@ export async function loadGameAssets(
   const assetManifest: Record<string, string> = {
     logo: ASSETS.LOGO,
     screenLeftSide: ASSETS.SCREEN_LEFT_SIDE,
-    desktopLowerBg: ASSETS.DESKTOP_LOWER_BG,
-    mobileLowerBg: ASSETS.MOBILE_LOWER_BG,
+    lowerBg: ASSETS.LOWER_BG,
     // Door animation frames
     door1: ASSETS.DOOR_VARIANT_1,
     door2: ASSETS.DOOR_VARIANT_2,
@@ -263,8 +261,7 @@ export async function loadGameAssets(
   return {
     logo: loadedAssets.logo,
     screenLeftSide: loadedAssets.screenLeftSide,
-    desktopLowerBg: loadedAssets.desktopLowerBg,
-    mobileLowerBg: loadedAssets.mobileLowerBg,
+    lowerBg: loadedAssets.lowerBg,
     introVideo,
     sounds,
     // Door frames

@@ -103,8 +103,7 @@ export const ASSETS = {
 
   // Animations - Game Elements
   BEER_BOTTLE: '/assets/images/animations/game/beer-bottle.webp',
-  DESKTOP_LOWER_BG: '/assets/images/animations/game/desktop-lower-bg.webp',
-  MOBILE_LOWER_BG: '/assets/images/animations/game/mobile-lower-bg.webp',
+  LOWER_BG: '/assets/images/animations/game/lower-bg.webp',
   TUKTUK: '/assets/images/animations/game/tuktuk.webp',
   SCREEN_LEFT_SIDE: '/assets/images/animations/game/screen-left-side.webp',
 

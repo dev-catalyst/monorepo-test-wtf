@@ -1,6 +1,7 @@
 import { ApiErrorCode } from '@wtfstudios/common';
 import { GameEventType, GameRoundStatus } from '@wtfstudios/game-client';
 
+import { makeMetricsCollectorMock } from '../../../common/application/metrics/__test-helpers__/metrics-collector.mock';
 import { GameRound } from '../../../game-round/domain/entities/game-round.entity';
 import { GameSeed } from '../../../seed/domain/entities/game-seed.entity';
 import { BetEventCommand } from './bet-event.command';
@@ -114,6 +115,7 @@ describe('BetEventCommand', () => {
 
     (command as any)._dbContext = mockDbContext;
     (command as any)._eventDispatcher = { dispatchEvents: jest.fn() };
+    (command as any)._metricsCollector = makeMetricsCollectorMock();
   });
 
   it('should compute result and return event output when active seed exists', async () => {

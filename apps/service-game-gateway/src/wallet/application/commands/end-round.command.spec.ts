@@ -1,6 +1,8 @@
 import { ApiErrorCode, BusinessLogicException } from '@wtfstudios/common';
 import { GameRoundStatus } from '@wtfstudios/game-client';
 
+import type { IMetricsCollector } from '../../../common/application/metrics/metrics-collector.interface';
+import { MetricToken } from '../../../common/di-tokens';
 import { GameRound } from '../../../game-round/domain/entities/game-round.entity';
 import { EndRoundCommand } from './end-round.command';
 
@@ -13,6 +15,7 @@ describe('EndRoundCommand', () => {
     playerId: string;
     merchantId: string;
     currency: string;
+    gameId: string;
   };
   let mockBalanceCache: {
     getBalance: jest.Mock;
@@ -29,6 +32,7 @@ describe('EndRoundCommand', () => {
     commitTransaction: jest.Mock;
     rollbackTransaction: jest.Mock;
   };
+  let metricsCollector: jest.Mocked<IMetricsCollector>;
 
   const aggregatorUrl = 'http://localhost:1180/api/transactions/wtf';
 
@@ -45,6 +49,7 @@ describe('EndRoundCommand', () => {
       status: GameRoundStatus.WAGERED,
       betAmount: 50,
       winAmount: 100,
+      createdAt: new Date(Date.now() - 5000),
       ...overrides,
     });
 
@@ -58,6 +63,7 @@ describe('EndRoundCommand', () => {
       playerId: 'player-1',
       merchantId: 'merchant-1',
       currency: 'USD',
+      gameId: 'game-1',
     };
     mockBalanceCache = {
       getBalance: jest.fn(),
@@ -77,6 +83,11 @@ describe('EndRoundCommand', () => {
       commitTransaction: jest.fn(),
       rollbackTransaction: jest.fn(),
     };
+    metricsCollector = {
+      record: jest.fn(),
+      flush: jest.fn(),
+      clear: jest.fn(),
+    };
 
     command = new EndRoundCommand(
       mockHttpService as any,
@@ -88,6 +99,7 @@ describe('EndRoundCommand', () => {
 
     (command as any)._dbContext = mockDbContext;
     (command as any)._eventDispatcher = { dispatchEvents: jest.fn() };
+    (command as any)._metricsCollector = metricsCollector;
   });
 
   it('should end round, update status, and populate balance cache on success', async () => {
@@ -437,5 +449,175 @@ describe('EndRoundCommand', () => {
         expect.objectContaining({ amount: 100 }),
       );
     });
+  });
+
+  describe('metrics', () => {
+    it('should record rounds_completed and win_amount counters on success', async () => {
+      const gameRound = makeGameRound();
+      mockDbContext.gameRoundRepository.get.mockResolvedValue(gameRound);
+      mockHttpService.post.mockResolvedValue({
+        status: 'success',
+        balance: 10100,
+        transaction_id: 'tx-win-1',
+      });
+
+      await command.execute({ round_id: 'round-123', hash: 'test-hash' });
+
+      expect(metricsCollector.record).toHaveBeenCalledWith({
+        type: 'counter',
+        name: MetricToken.ROUNDS_COMPLETED_TOTAL,
+        labels: {
+          game_id: 'game-1',
+          merchant_id: 'merchant-1',
+          status: GameRoundStatus.COMPLETED,
+        },
+      });
+      expect(metricsCollector.record).toHaveBeenCalledWith({
+        type: 'counter',
+        name: MetricToken.WIN_AMOUNT_TOTAL,
+        labels: {
+          game_id: 'game-1',
+          merchant_id: 'merchant-1',
+          currency: 'USD',
+        },
+        value: 100,
+      });
+    });
+
+    it('should record round duration histogram on success', async () => {
+      const gameRound = makeGameRound();
+      mockDbContext.gameRoundRepository.get.mockResolvedValue(gameRound);
+      mockHttpService.post.mockResolvedValue({
+        status: 'success',
+        balance: 10100,
+        transaction_id: 'tx-win-1',
+      });
+
+      await command.execute({ round_id: 'round-123', hash: 'test-hash' });
+
+      expect(metricsCollector.record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'histogram',
+          name: MetricToken.ROUND_DURATION_SECONDS,
+          labels: { game_id: 'game-1' },
+          value: expect.any(Number),
+        }),
+      );
+      const histogramCall = (metricsCollector.record.mock.calls as any[]).find(
+        ([arg]) => arg.name === MetricToken.ROUND_DURATION_SECONDS,
+      );
+      expect(histogramCall[0].value).toBeGreaterThan(0);
+    });
+
+    it('should record settlement_failures counter on aggregator error', async () => {
+      const gameRound = makeGameRound();
+      mockDbContext.gameRoundRepository.get.mockResolvedValue(gameRound);
+      mockHttpService.post.mockResolvedValue({
+        status: 'error',
+        error_code: 'INSUFFICIENT_FUNDS',
+        error_description: 'Not enough',
+      });
+
+      await expect(
+        command.execute({ round_id: 'round-123', hash: 'test-hash' }),
+      ).rejects.toThrow();
+
+      expect(metricsCollector.record).toHaveBeenCalledWith({
+        type: 'counter',
+        name: MetricToken.SETTLEMENT_FAILURES_TOTAL,
+        labels: {
+          game_id: 'game-1',
+          merchant_id: 'merchant-1',
+          error_code: ApiErrorCode.INSUFFICIENT_BALANCE,
+        },
+      });
+    });
+
+    it('should record settlement_failures counter on network error', async () => {
+      const gameRound = makeGameRound();
+      mockDbContext.gameRoundRepository.get.mockResolvedValue(gameRound);
+      mockHttpService.post.mockRejectedValue(new Error('Network error'));
+
+      await expect(
+        command.execute({ round_id: 'round-123', hash: 'test-hash' }),
+      ).rejects.toThrow();
+
+      expect(metricsCollector.record).toHaveBeenCalledWith({
+        type: 'counter',
+        name: MetricToken.SETTLEMENT_FAILURES_TOTAL,
+        labels: {
+          game_id: 'game-1',
+          merchant_id: 'merchant-1',
+          error_code: ApiErrorCode.INTERNAL_SERVICE_ERROR,
+        },
+      });
+    });
+
+    it('should not record success metrics when aggregator fails', async () => {
+      const gameRound = makeGameRound();
+      mockDbContext.gameRoundRepository.get.mockResolvedValue(gameRound);
+      mockHttpService.post.mockRejectedValue(new Error('Network error'));
+
+      await expect(
+        command.execute({ round_id: 'round-123', hash: 'test-hash' }),
+      ).rejects.toThrow();
+
+      expect(metricsCollector.record).not.toHaveBeenCalledWith(
+        expect.objectContaining({ name: MetricToken.ROUNDS_COMPLETED_TOTAL }),
+      );
+      expect(metricsCollector.record).not.toHaveBeenCalledWith(
+        expect.objectContaining({ name: MetricToken.WIN_AMOUNT_TOTAL }),
+      );
+      expect(metricsCollector.record).not.toHaveBeenCalledWith(
+        expect.objectContaining({ name: MetricToken.ROUND_DURATION_SECONDS }),
+      );
+    });
+  });
+
+  it('flushes metrics after successful commit', async () => {
+    const gameRound = makeGameRound();
+    mockDbContext.gameRoundRepository.get.mockResolvedValue(gameRound);
+    mockHttpService.post.mockResolvedValue({
+      status: 'success',
+      balance: 10100,
+      transaction_id: 'tx-win-1',
+      round_id: 'round-123',
+    });
+
+    await command.execute({ round_id: 'round-123', hash: 'test-hash' });
+
+    expect(metricsCollector.flush).toHaveBeenCalled();
+  });
+
+  it('records SETTLEMENT_FAILURES_TOTAL with UNKNOWN when the error code is not in ApiErrorCode', async () => {
+    const gameRound = makeGameRound();
+    // First call (pre-tx validation) returns the round; second call (inside implementation) also returns it.
+    mockDbContext.gameRoundRepository.get.mockResolvedValue(gameRound);
+    // HTTP succeeds so _settleWithAggregator does not wrap anything.
+    mockHttpService.post.mockResolvedValue({
+      status: 'success',
+      balance: 10100,
+      transaction_id: 'tx-win-1',
+      round_id: 'round-123',
+    });
+    // DB update inside implementation() throws a plain Error (not BusinessLogicException),
+    // which bubbles up through the base-class catch (clears metrics) and then hits the
+    // outer catch in EndRoundCommand.execute(). Since it is not a BusinessLogicException,
+    // rawCode = 'UNKNOWN'.
+    mockDbContext.gameRoundRepository.update.mockRejectedValue(
+      new Error('Raw DB failure'),
+    );
+
+    await expect(
+      command.execute({ round_id: 'round-123', hash: 'test-hash' }),
+    ).rejects.toThrow();
+
+    expect(metricsCollector.record).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: MetricToken.SETTLEMENT_FAILURES_TOTAL,
+        labels: expect.objectContaining({ error_code: 'UNKNOWN' }),
+      }),
+    );
+    expect(metricsCollector.flush).toHaveBeenCalled();
   });
 });

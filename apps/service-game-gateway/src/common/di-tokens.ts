@@ -1,6 +1,7 @@
 export enum DIToken {
   DB_CONTEXT = 'DB_CONTEXT',
   EVENT_DISPATCHER = 'EVENT_DISPATCHER',
+  METRICS_COLLECTOR = 'METRICS_COLLECTOR',
   MESSAGE_QUEUE_CLIENT = 'MESSAGE_QUEUE_CLIENT',
   MESSAGE_QUEUE_SERVICE = 'MESSAGE_QUEUE_SERVICE',
   HTTP_SERVICE = 'HTTP_SERVICE',
@@ -27,9 +28,17 @@ export enum QueryToken {
   GET_ACTIVE_SEED = 'GET_ACTIVE_SEED',
 }
 
-export enum MetricName {
+export enum MetricToken {
   SESSION_CACHE_HITS = 'session_cache_hits_total',
   SESSION_CACHE_MISSES = 'session_cache_misses_total',
+  ROUNDS_CREATED_TOTAL = 'rounds_created_total',
+  ROUNDS_COMPLETED_TOTAL = 'rounds_completed_total',
+  BETS_TOTAL = 'bets_total',
+  BET_AMOUNT_TOTAL = 'bet_amount_total',
+  WIN_AMOUNT_TOTAL = 'win_amount_total',
+  BET_FAILURES_TOTAL = 'bet_failures_total',
+  SETTLEMENT_FAILURES_TOTAL = 'settlement_failures_total',
+  ROUND_DURATION_SECONDS = 'round_duration_seconds',
 }
 
 export enum CommandToken {

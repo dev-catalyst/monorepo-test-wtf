@@ -12,7 +12,7 @@ import {
 import { GameRoundStatus } from '@wtfstudios/game-client';
 
 import { Command } from '../../../common/application/command.interface';
-import { DIToken, ServiceToken } from '../../../common/di-tokens';
+import { DIToken, MetricToken, ServiceToken } from '../../../common/di-tokens';
 import type { ISessionContext } from '../../../common/infrastructure/services/session-context.service';
 import type { IMathModelService } from '../../../game-round/application/boundaries/math-model.interface';
 import {
@@ -95,6 +95,7 @@ export class EndRoundCommand
   private _validatedRoundId!: string;
   private _validatedWinAmount = 0;
   private _hasImplicitCashout = false;
+  private _roundCreatedAt: Date | null = null;
 
   constructor(
     @Inject(DIToken.HTTP_SERVICE)
@@ -116,7 +117,7 @@ export class EndRoundCommand
     // Phase 1: Pre-transaction — validate and call aggregator outside the
     // Prisma interactive transaction to avoid timeout on slow HTTP calls.
     const { round_id } = input;
-    const { sessionId } = this._sessionContext;
+    const { sessionId, gameId, merchantId } = this._sessionContext;
 
     const gameRound = await this._dbContext.gameRoundRepository.get({
       gameRoundId: round_id,
@@ -195,6 +196,52 @@ export class EndRoundCommand
       is_round_closed: this._hasImplicitCashout || gameRound.isRoundClosed,
     };
 
+    try {
+      const response = await this._settleWithAggregator(
+        gameAggregatorUrl,
+        request,
+      );
+
+      // Store results for the transactional phase
+      this._aggregatorResponse = response;
+      this._validatedRoundId = round_id;
+      if (!this._hasImplicitCashout) {
+        this._validatedWinAmount = gameRound.winAmount;
+      }
+      this._roundCreatedAt = gameRound.createdAt;
+
+      // Phase 2: Transaction — only fast DB operations run inside the tx
+      return await super.execute(input);
+    } catch (error) {
+      const rawCode =
+        error instanceof BusinessLogicException
+          ? ((error.getResponse() as { error?: { code?: string } } | undefined)
+              ?.error?.code ?? 'UNKNOWN')
+          : 'UNKNOWN';
+      const errorCode = (Object.values(ApiErrorCode) as string[]).includes(
+        rawCode,
+      )
+        ? rawCode
+        : 'UNKNOWN';
+
+      this._metricsCollector.record({
+        type: 'counter',
+        name: MetricToken.SETTLEMENT_FAILURES_TOTAL,
+        labels: {
+          game_id: gameId,
+          merchant_id: merchantId,
+          error_code: errorCode,
+        },
+      });
+      this._metricsCollector.flush();
+      throw error;
+    }
+  }
+
+  private async _settleWithAggregator(
+    gameAggregatorUrl: string,
+    request: WinRequest,
+  ): Promise<WinResponse> {
     let response: WinResponse;
     try {
       response = await this._httpService.post<WinResponse>(
@@ -256,15 +303,7 @@ export class EndRoundCommand
       }
     }
 
-    // Store results for the transactional phase
-    this._aggregatorResponse = response;
-    this._validatedRoundId = round_id;
-    if (!this._hasImplicitCashout) {
-      this._validatedWinAmount = gameRound.winAmount;
-    }
-
-    // Phase 2: Transaction — only fast DB operations run inside the tx
-    return super.execute(input);
+    return response;
   }
 
   protected async implementation(): Promise<EndRoundCommandOutput> {
@@ -298,13 +337,39 @@ export class EndRoundCommand
 
     const balance = this._aggregatorResponse.balance || 0;
 
-    const { currency, merchantId, playerId } = this._sessionContext;
+    const { currency, merchantId, playerId, gameId } = this._sessionContext;
     await this._balanceCache.setBalance(
       playerId,
       merchantId,
       currency,
       balance,
     );
+
+    this._metricsCollector.record({
+      type: 'counter',
+      name: MetricToken.ROUNDS_COMPLETED_TOTAL,
+      labels: {
+        game_id: gameId,
+        merchant_id: merchantId,
+        status: GameRoundStatus.COMPLETED,
+      },
+    });
+    this._metricsCollector.record({
+      type: 'counter',
+      name: MetricToken.WIN_AMOUNT_TOTAL,
+      labels: { game_id: gameId, merchant_id: merchantId, currency },
+      value: this._validatedWinAmount,
+    });
+    if (this._roundCreatedAt) {
+      const durationSeconds =
+        (Date.now() - this._roundCreatedAt.getTime()) / 1000;
+      this._metricsCollector.record({
+        type: 'histogram',
+        name: MetricToken.ROUND_DURATION_SECONDS,
+        labels: { game_id: gameId },
+        value: durationSeconds,
+      });
+    }
 
     return {
       balance,

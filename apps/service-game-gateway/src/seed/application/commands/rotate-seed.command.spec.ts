@@ -1,3 +1,4 @@
+import { makeMetricsCollectorMock } from '../../../common/application/metrics/__test-helpers__/metrics-collector.mock';
 import { GameSeed } from '../../domain/entities/game-seed.entity';
 import { RotateSeedCommand } from './rotate-seed.command';
 
@@ -49,6 +50,7 @@ describe('RotateSeedCommand', () => {
     command = new RotateSeedCommand(mockSessionContext as any);
     (command as any)._dbContext = mockDbContext;
     (command as any)._eventDispatcher = { dispatchEvents: jest.fn() };
+    (command as any)._metricsCollector = makeMetricsCollectorMock();
   });
 
   it('should deactivate old seed, reveal server seed, and create new pair', async () => {

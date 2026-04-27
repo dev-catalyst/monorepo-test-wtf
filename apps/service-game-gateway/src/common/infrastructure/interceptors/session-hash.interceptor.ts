@@ -20,7 +20,7 @@ import {
 } from '@wtfstudios/common';
 
 import { SessionCacheService } from '../../../application/services/session-cache.service';
-import { MetricName, ServiceToken } from '../../di-tokens';
+import { MetricToken, ServiceToken } from '../../di-tokens';
 import {
   type ISessionContext,
   type SessionParams,
@@ -35,9 +35,9 @@ export class SessionHashInterceptor implements NestInterceptor {
     @Inject(ServiceToken.AUTH_FAILURE_TRACKER)
     private readonly _authTracker: AuthFailureTrackerService,
     private readonly _sessionCache: SessionCacheService,
-    @InjectMetric(MetricName.SESSION_CACHE_HITS)
+    @InjectMetric(MetricToken.SESSION_CACHE_HITS)
     private readonly _cacheHitCounter: Counter,
-    @InjectMetric(MetricName.SESSION_CACHE_MISSES)
+    @InjectMetric(MetricToken.SESSION_CACHE_MISSES)
     private readonly _cacheMissCounter: Counter,
   ) {}
 

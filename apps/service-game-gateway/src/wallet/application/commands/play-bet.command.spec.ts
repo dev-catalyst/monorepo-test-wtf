@@ -1,6 +1,8 @@
 import { ApiErrorCode, BusinessLogicException } from '@wtfstudios/common';
 import { GameRoundStatus } from '@wtfstudios/game-client';
 
+import type { IMetricsCollector } from '../../../common/application/metrics/metrics-collector.interface';
+import { MetricToken } from '../../../common/di-tokens';
 import { PlayBetCommand } from './play-bet.command';
 
 describe('PlayBetCommand', () => {
@@ -29,6 +31,7 @@ describe('PlayBetCommand', () => {
     commitTransaction: jest.Mock;
     rollbackTransaction: jest.Mock;
   };
+  let metricsCollector: jest.Mocked<IMetricsCollector>;
 
   const aggregatorUrl = 'http://localhost:1180/api/transactions/wtf';
 
@@ -65,6 +68,11 @@ describe('PlayBetCommand', () => {
       commitTransaction: jest.fn(),
       rollbackTransaction: jest.fn(),
     };
+    metricsCollector = {
+      record: jest.fn(),
+      flush: jest.fn(),
+      clear: jest.fn(),
+    };
 
     command = new PlayBetCommand(
       mockHttpService as any,
@@ -75,6 +83,7 @@ describe('PlayBetCommand', () => {
 
     (command as any)._dbContext = mockDbContext;
     (command as any)._eventDispatcher = { dispatchEvents: jest.fn() };
+    (command as any)._metricsCollector = metricsCollector;
   });
 
   it('should place bet, update round, and populate balance cache on success', async () => {
@@ -366,5 +375,159 @@ describe('PlayBetCommand', () => {
 
     expect(mockDbContext.startTransaction).toHaveBeenCalled();
     expect(mockDbContext.rollbackTransaction).toHaveBeenCalled();
+  });
+
+  describe('metrics', () => {
+    it('should record rounds_created counter after round creation', async () => {
+      mockHttpService.post.mockResolvedValue({
+        status: 'success',
+        balance: 9500,
+        transaction_id: 'tx-abc',
+      });
+
+      await command.execute({ amount: 50, hash: 'test-hash' });
+
+      expect(metricsCollector.record).toHaveBeenCalledWith({
+        type: 'counter',
+        name: MetricToken.ROUNDS_CREATED_TOTAL,
+        labels: { game_id: 'game-1', merchant_id: 'merchant-1' },
+      });
+    });
+
+    it('should record bets and bet_amount counters on successful bet', async () => {
+      mockHttpService.post.mockResolvedValue({
+        status: 'success',
+        balance: 9500,
+        transaction_id: 'tx-abc',
+      });
+
+      await command.execute({ amount: 50, hash: 'test-hash' });
+
+      expect(metricsCollector.record).toHaveBeenCalledWith({
+        type: 'counter',
+        name: MetricToken.BETS_TOTAL,
+        labels: { game_id: 'game-1', merchant_id: 'merchant-1' },
+      });
+      expect(metricsCollector.record).toHaveBeenCalledWith({
+        type: 'counter',
+        name: MetricToken.BET_AMOUNT_TOTAL,
+        labels: {
+          game_id: 'game-1',
+          merchant_id: 'merchant-1',
+          currency: 'USD',
+        },
+        value: 50,
+      });
+    });
+
+    it('should record bet_failures counter on aggregator error', async () => {
+      mockHttpService.post.mockResolvedValue({
+        status: 'error',
+        error_code: 'INSUFFICIENT_FUNDS',
+        error_description: 'Not enough',
+      });
+
+      await expect(
+        command.execute({ amount: 50, hash: 'test-hash' }),
+      ).rejects.toThrow();
+
+      expect(metricsCollector.record).toHaveBeenCalledWith({
+        type: 'counter',
+        name: MetricToken.BET_FAILURES_TOTAL,
+        labels: {
+          game_id: 'game-1',
+          merchant_id: 'merchant-1',
+          error_code: ApiErrorCode.INSUFFICIENT_BALANCE,
+        },
+      });
+    });
+
+    it('should record bet_failures counter on network error', async () => {
+      mockHttpService.post.mockRejectedValue(new Error('Network error'));
+
+      await expect(
+        command.execute({ amount: 50, hash: 'test-hash' }),
+      ).rejects.toThrow();
+
+      expect(metricsCollector.record).toHaveBeenCalledWith({
+        type: 'counter',
+        name: MetricToken.BET_FAILURES_TOTAL,
+        labels: {
+          game_id: 'game-1',
+          merchant_id: 'merchant-1',
+          error_code: ApiErrorCode.INTERNAL_SERVICE_ERROR,
+        },
+      });
+    });
+
+    it('should not record bet success counters when aggregator fails', async () => {
+      mockHttpService.post.mockRejectedValue(new Error('Network error'));
+
+      await expect(
+        command.execute({ amount: 50, hash: 'test-hash' }),
+      ).rejects.toThrow();
+
+      expect(metricsCollector.record).not.toHaveBeenCalledWith(
+        expect.objectContaining({ name: MetricToken.BETS_TOTAL }),
+      );
+      expect(metricsCollector.record).not.toHaveBeenCalledWith(
+        expect.objectContaining({ name: MetricToken.BET_AMOUNT_TOTAL }),
+      );
+    });
+  });
+
+  it('flushes metrics via the base class after successful commit', async () => {
+    mockHttpService.post.mockResolvedValue({
+      status: 'success',
+      balance: 9500,
+      transaction_id: 'tx-abc',
+    });
+
+    await command.execute({ amount: 50, hash: 'test-hash' });
+
+    expect(metricsCollector.flush).toHaveBeenCalled();
+  });
+
+  it('flushes failure metrics before rethrowing on aggregator error', async () => {
+    mockHttpService.post.mockRejectedValueOnce(new Error('network down'));
+
+    await expect(
+      command.execute({ amount: 50, hash: 'test-hash' }),
+    ).rejects.toThrow();
+
+    expect(metricsCollector.record).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'counter',
+        name: MetricToken.BET_FAILURES_TOTAL,
+      }),
+    );
+    expect(metricsCollector.flush).toHaveBeenCalled();
+  });
+
+  it('records BET_FAILURES_TOTAL with UNKNOWN when the error code is not in ApiErrorCode', async () => {
+    // HTTP succeeds so the command proceeds past aggregator validation.
+    mockHttpService.post.mockResolvedValue({
+      status: 'success',
+      balance: 9500,
+      transaction_id: 'tx-abc',
+    });
+    // DB update inside implementation() throws a plain Error (not a BusinessLogicException),
+    // which bubbles through the base-class rollback and hits the outer catch.
+    // Since it is not a BusinessLogicException, rawCode = 'UNKNOWN'.
+    mockDbContext.gameRoundRepository.update
+      .mockRejectedValueOnce(new Error('Raw DB failure'))
+      .mockResolvedValueOnce(undefined); // best-effort CANCELED update in catch
+
+    await expect(
+      command.execute({ amount: 50, hash: 'test-hash' }),
+    ).rejects.toThrow();
+
+    expect(metricsCollector.record).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: MetricToken.BET_FAILURES_TOTAL,
+        labels: expect.objectContaining({ error_code: 'UNKNOWN' }),
+      }),
+    );
+    expect(metricsCollector.flush).toHaveBeenCalled();
   });
 });

@@ -6,6 +6,7 @@ import { type IEventDispatcher } from '@wtfstudios/common';
 
 import { DIToken } from '../di-tokens';
 import { type IDbContext } from './db-context.interface';
+import { type IMetricsCollector } from './metrics/metrics-collector.interface';
 
 const MAX_TRANSACTION_RETRIES = 3;
 const RETRY_BASE_DELAY_MS = 100;
@@ -30,6 +31,9 @@ export abstract class Command<TInput = void, TOutput = void> {
   @Inject(DIToken.DB_CONTEXT)
   protected _dbContext!: IDbContext;
 
+  @Inject(DIToken.METRICS_COLLECTOR)
+  protected _metricsCollector!: IMetricsCollector;
+
   @SentryTraced('Command.execute')
   async execute(input: TInput): Promise<TOutput> {
     this._input = input;
@@ -43,10 +47,16 @@ export abstract class Command<TInput = void, TOutput = void> {
         await this._dbContext.commitTransaction();
 
         this._eventDispatcher.dispatchEvents();
+        this._metricsCollector.flush();
 
         return result;
       } catch (error) {
         await this._dbContext.rollbackTransaction();
+
+        // Discard any metrics recorded inside the rolled-back implementation.
+        // Failure metrics recorded by the subclass in its own catch block are
+        // flushed there before rethrowing — they do not go through this path.
+        this._metricsCollector.clear();
 
         if (
           isRetryableTransactionError(error) &&

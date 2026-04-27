@@ -13,7 +13,7 @@ import {
 import { GameRoundStatus } from '@wtfstudios/game-client';
 
 import { Command } from '../../../common/application/command.interface';
-import { DIToken, ServiceToken } from '../../../common/di-tokens';
+import { DIToken, MetricToken, ServiceToken } from '../../../common/di-tokens';
 import { type ISessionContext } from '../../../common/infrastructure/services/session-context.service';
 import { GameRound } from '../../../game-round/domain/entities/game-round.entity';
 import {
@@ -141,6 +141,11 @@ export class PlayBetCommand
     });
 
     gameRound = await this._dbContext.gameRoundRepository.create(gameRound);
+    this._metricsCollector.record({
+      type: 'counter',
+      name: MetricToken.ROUNDS_CREATED_TOTAL,
+      labels: { game_id: gameId, merchant_id: merchantId },
+    });
 
     try {
       const gameAggregatorUrl = this._configService.getOrThrow<string>(
@@ -222,6 +227,31 @@ export class PlayBetCommand
       // Phase 2: Transaction — only fast DB operations run inside the tx
       return await super.execute(input);
     } catch (error) {
+      // Drop Phase-1 ROUNDS_CREATED_TOTAL — failed bets must not count.
+      this._metricsCollector.clear();
+
+      const rawCode =
+        error instanceof BusinessLogicException
+          ? ((error.getResponse() as { error?: { code?: string } } | undefined)
+              ?.error?.code ?? 'UNKNOWN')
+          : 'UNKNOWN';
+      const errorCode = (Object.values(ApiErrorCode) as string[]).includes(
+        rawCode,
+      )
+        ? rawCode
+        : 'UNKNOWN';
+
+      this._metricsCollector.record({
+        type: 'counter',
+        name: MetricToken.BET_FAILURES_TOTAL,
+        labels: {
+          game_id: gameId,
+          merchant_id: merchantId,
+          error_code: errorCode,
+        },
+      });
+      this._metricsCollector.flush();
+
       // Cancel the orphaned round before propagating the error
       await this._dbContext.gameRoundRepository
         .update({
@@ -264,13 +294,25 @@ export class PlayBetCommand
 
     const balance = this._aggregatorResponse.balance || 0;
 
-    const { playerId, merchantId, currency } = this._sessionContext;
+    const { playerId, merchantId, currency, gameId } = this._sessionContext;
     await this._balanceCache.setBalance(
       playerId,
       merchantId,
       currency,
       balance,
     );
+
+    this._metricsCollector.record({
+      type: 'counter',
+      name: MetricToken.BETS_TOTAL,
+      labels: { game_id: gameId, merchant_id: merchantId },
+    });
+    this._metricsCollector.record({
+      type: 'counter',
+      name: MetricToken.BET_AMOUNT_TOTAL,
+      labels: { game_id: gameId, merchant_id: merchantId, currency },
+      value: this._input.amount,
+    });
 
     return {
       balance,

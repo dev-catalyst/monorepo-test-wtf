@@ -30,6 +30,7 @@ export class GameRoundMapper {
       seed_id,
       seed_nonce,
       result_hash,
+      created_at,
     } = entity;
     return new GameRound({
       gameRoundId: id,
@@ -48,6 +49,7 @@ export class GameRoundMapper {
       seedId: seed_id,
       seedNonce: seed_nonce,
       resultHash: result_hash,
+      createdAt: created_at,
     });
   }
 

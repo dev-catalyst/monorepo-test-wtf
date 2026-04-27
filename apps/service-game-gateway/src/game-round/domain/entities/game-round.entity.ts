@@ -18,6 +18,7 @@ export class GameRound {
   private readonly _seedId: string | null = null;
   private readonly _seedNonce: number | null = null;
   private readonly _resultHash: string | null = null;
+  private readonly _createdAt: Date | null = null;
 
   constructor({
     gameRoundId,
@@ -36,6 +37,7 @@ export class GameRound {
     seedId,
     seedNonce,
     resultHash,
+    createdAt,
   }: {
     gameRoundId?: string;
     currency: Currency;
@@ -53,6 +55,7 @@ export class GameRound {
     seedId?: string | null;
     seedNonce?: number | null;
     resultHash?: string | null;
+    createdAt?: Date | null;
   }) {
     if (gameRoundId) {
       this._gameRoundId = gameRoundId;
@@ -91,6 +94,9 @@ export class GameRound {
     }
     if (resultHash !== undefined) {
       this._resultHash = resultHash;
+    }
+    if (createdAt !== undefined) {
+      this._createdAt = createdAt;
     }
   }
 
@@ -156,5 +162,9 @@ export class GameRound {
 
   get resultHash(): string | null {
     return this._resultHash;
+  }
+
+  get createdAt(): Date | null {
+    return this._createdAt;
   }
 }

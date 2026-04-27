@@ -1,5 +1,6 @@
 import { BusinessLogicException } from '@wtfstudios/common';
 
+import { makeMetricsCollectorMock } from '../../../common/application/metrics/__test-helpers__/metrics-collector.mock';
 import { GameSeed } from '../../domain/entities/game-seed.entity';
 import { UpdateClientSeedCommand } from './update-client-seed.command';
 
@@ -49,6 +50,7 @@ describe('UpdateClientSeedCommand', () => {
     command = new UpdateClientSeedCommand(mockSessionContext as any);
     (command as any)._dbContext = mockDbContext;
     (command as any)._eventDispatcher = { dispatchEvents: jest.fn() };
+    (command as any)._metricsCollector = makeMetricsCollectorMock();
   });
 
   it('should update client seed when nonce is 0', async () => {

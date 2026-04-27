@@ -1,11 +1,15 @@
 import Image from 'next/image';
 
-import RiskSelector from '@/components/game-controls/risk-selector/RiskSelector';
-import SVGIcon from '@/components/svg-icon';
-import { ASSETS, GAME_SETTINGS } from '@/lib/constants';
+import {
+  ASSETS,
+  COLORS,
+  GAME_SETTINGS,
+  RISK_LEVELS,
+  RiskLevel,
+} from '@/lib/constants';
 import { useLadyboyStore } from '@/store/useLadyboyStore';
 
-import { useGameStore } from '@wtfstudios/game-ui';
+import { RiskSelector, SVGIcon, useGameStore } from '@wtfstudios/game-ui';
 
 import styles from './MobileBetPopup.module.css';
 
@@ -20,6 +24,7 @@ export default function MobileBetPopup({
 }: MobileBetPopupProps) {
   const betAmount = useLadyboyStore((s) => s.betAmount);
   const setBetAmount = useLadyboyStore((s) => s.setBetAmount);
+  const risk = useLadyboyStore((s) => s.currentRisk);
   const balance = useGameStore((s) => s.balance);
 
   const incrementBet = () => {
@@ -71,7 +76,16 @@ export default function MobileBetPopup({
           {/* Risk Selector */}
           <div className={styles.section}>
             <div className={styles.riskSelectorWrapper}>
-              <RiskSelector fullWidth />
+              <RiskSelector
+                currentRisk={risk}
+                onRiskChange={(r) =>
+                  useLadyboyStore.getState().setRisk(r as RiskLevel)
+                }
+                riskLevels={[...RISK_LEVELS]}
+                colors={COLORS}
+                label="DIFFICULTY"
+                fullWidth
+              />
             </div>
           </div>
 

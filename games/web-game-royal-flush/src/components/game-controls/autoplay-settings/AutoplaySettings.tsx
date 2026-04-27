@@ -2,13 +2,17 @@ import { useState } from 'react';
 
 import Image from 'next/image';
 
-import SVGIcon from '@/components/svg-icon';
-import { ASSETS, GAME_SETTINGS, RiskLevel } from '@/lib/constants';
+import {
+  ASSETS,
+  COLORS,
+  GAME_SETTINGS,
+  RISK_LEVELS,
+  RiskLevel,
+} from '@/lib/constants';
 import { useFlushStore } from '@/store/useRoyalFlushStore';
 
-import { useGameStore } from '@wtfstudios/game-ui';
+import { RiskSelector, SVGIcon, useGameStore } from '@wtfstudios/game-ui';
 
-import RiskSelector from '../risk-selector';
 import styles from './AutoplaySettings.module.css';
 
 interface AutoplaySettingsProps {
@@ -99,7 +103,15 @@ export default function AutoplaySettings({
 
           {/* Risk Level */}
           <div className={styles.section}>
-            <RiskSelector fullWidth />
+            <RiskSelector
+              currentRisk={risk}
+              onRiskChange={(r) =>
+                useFlushStore.getState().setRisk(r as RiskLevel)
+              }
+              riskLevels={[...RISK_LEVELS]}
+              colors={COLORS}
+              fullWidth
+            />
           </div>
 
           {/* Bet Amount */}

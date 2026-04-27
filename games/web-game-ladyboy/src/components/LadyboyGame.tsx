@@ -2,19 +2,22 @@
 
 import { useCallback, useEffect } from 'react';
 
+import { useAssets } from '@/context/AssetContext';
 import {
   PixiRendererProvider,
   usePixiRenderer,
 } from '@/context/PixiRendererContext';
 import { useLadyboyStore } from '@/store/useLadyboyStore';
 
-import { GameFooter } from '@wtfstudios/game-ui';
+import {
+  GameFooter,
+  SettingsSidebar,
+  howToPlayStyles,
+} from '@wtfstudios/game-ui';
 
 import styles from './LadyboyGame.module.css';
 import { GameControls } from './game-controls';
 import { LadyboyCanvas } from './ladyboy-canvas';
-import { NotificationArea } from './notification-area';
-import SettingsSidebar from './settings-sidebar/SettingsSidebar';
 import { WinnerPopup } from './winner-popup';
 
 interface LadyboyGameProps {
@@ -45,6 +48,7 @@ function LadyboyGameInner({ showFooter }: { showFooter: boolean }) {
   const resetGame = useLadyboyStore((s) => s.resetGame);
   const isAuto = useLadyboyStore((s) => s.isAuto);
   const renderer = usePixiRenderer();
+  const { sounds } = useAssets();
 
   const handleCloseWinner = useCallback(() => {
     hideWinner();
@@ -67,8 +71,30 @@ function LadyboyGameInner({ showFooter }: { showFooter: boolean }) {
   return (
     <>
       <div className={styles.ladyboyGameRow}>
-        <NotificationArea />
-        <SettingsSidebar />
+        <SettingsSidebar
+          backgroundMusic={sounds.backgroundMusic}
+          howToPlayTitle="Ladyboy Game"
+          howToPlayChildren={
+            <div style={howToPlayStyles.container}>
+              <div style={howToPlayStyles.section}>
+                <h3 style={howToPlayStyles.subtitle}>How to play</h3>
+                <p style={howToPlayStyles.text}>
+                  Pick a door to reveal what&apos;s behind it. Find a hooker and
+                  you win! But watch out — find the ladyboy and you lose your
+                  bet.
+                </p>
+              </div>
+              <div style={howToPlayStyles.section}>
+                <h3 style={howToPlayStyles.subtitle}>Payouts</h3>
+                <p style={howToPlayStyles.text}>
+                  Increase the difficulty level for bigger potential wins. More
+                  doors mean higher risk but much larger multipliers on
+                  successful picks.
+                </p>
+              </div>
+            </div>
+          }
+        />
 
         <LadyboyCanvas />
 

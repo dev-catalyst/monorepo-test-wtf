@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 
 import Image from 'next/image';
 
-import SVGIcon from '@/components/svg-icon';
 import { ASSETS, GAME_SETTINGS } from '@/lib/constants';
 import {
   FlushBonusType,
@@ -11,7 +10,7 @@ import {
   useFlushStore,
 } from '@/store/useRoyalFlushStore';
 
-import { useGameStore, useMobileDetect } from '@wtfstudios/game-ui';
+import { SVGIcon, useGameStore, useMobileDetect } from '@wtfstudios/game-ui';
 
 import styles from './BetControls.module.css';
 

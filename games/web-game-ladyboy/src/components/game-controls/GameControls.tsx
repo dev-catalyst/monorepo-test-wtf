@@ -1,11 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import SVGIcon from '@/components/svg-icon';
 import { usePixiRenderer } from '@/context/PixiRendererContext';
-import { DUMMY_GAME_RESULTS, GAME_SETTINGS } from '@/lib/constants';
+import {
+  COLORS,
+  DUMMY_GAME_RESULTS,
+  GAME_SETTINGS,
+  RISK_LEVELS,
+  RiskLevel,
+} from '@/lib/constants';
 import { selectCanPlaceBet, useLadyboyStore } from '@/store/useLadyboyStore';
 
 import {
+  GameStats,
+  RiskSelector,
+  SVGIcon,
   useGameClient,
   useGameStore,
   useMobileDetect,
@@ -14,9 +22,7 @@ import {
 import styles from './GameControls.module.css';
 import AutoplaySettings from './autoplay-settings';
 import BetControls from './bet-controls';
-import GameStats from './game-stats/GameStats';
 import MobileBetPopup from './mobile-bet-popup/MobileBetPopup';
-import RiskSelector from './risk-selector';
 
 export const GameControls = () => {
   const client = useGameClient();
@@ -383,10 +389,21 @@ export const GameControls = () => {
     <div className={styles.wrapper}>
       <div className={styles.leftContainer}>
         {/* RISK LEVEL */}
-        {!isMobile && <RiskSelector disabled={!canBet || isGameInProgress} />}
+        {!isMobile && (
+          <RiskSelector
+            currentRisk={currentRisk}
+            onRiskChange={(r) =>
+              useLadyboyStore.getState().setRisk(r as RiskLevel)
+            }
+            riskLevels={[...RISK_LEVELS]}
+            colors={COLORS}
+            label="DIFFICULTY"
+            disabled={!canBet || isGameInProgress}
+          />
+        )}
 
         {/* GAME STATS */}
-        {!isMobile && <GameStats />}
+        {!isMobile && <GameStats betAmount={betAmount} />}
       </div>
 
       {!isMobile && (
@@ -440,7 +457,7 @@ export const GameControls = () => {
       </div>
       {isMobile && (
         <div className={styles.bottomContainer}>
-          <GameStats />
+          <GameStats betAmount={betAmount} />
         </div>
       )}
 

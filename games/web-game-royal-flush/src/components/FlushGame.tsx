@@ -13,7 +13,11 @@ import {
   useFlushStore,
 } from '@/store/useRoyalFlushStore';
 
-import { usePageVisibility } from '@wtfstudios/game-ui';
+import {
+  SettingsSidebar,
+  howToPlayStyles,
+  usePageVisibility,
+} from '@wtfstudios/game-ui';
 
 import styles from './FlushGame.module.css';
 import { BonusOverlays } from './bonus-overlays/BonusOverlay';
@@ -21,7 +25,6 @@ import FallingObject from './falling-object/FallingObject';
 import { FlushCanvas } from './flush-canvas/FlushCanvas';
 import MultiplierRenderer from './multiplier-renderer/MultiplierRenderer';
 import { NotificationArea } from './notification-area';
-import SettingsSidebar from './settings-sidebar/SettingsSidebar';
 import WinnerDisplay from './winner-display/WinnerDisplay';
 
 export function FlushGame() {
@@ -116,7 +119,30 @@ export function FlushGame() {
     <PixiRendererProvider>
       <div className={styles.flushGameRow}>
         <NotificationArea />
-        <SettingsSidebar />
+        <SettingsSidebar
+          backgroundMusic={sounds.backgroundMusic}
+          howToPlayTitle="Royal Flush"
+          howToPlayChildren={
+            <div style={howToPlayStyles.container}>
+              <div style={howToPlayStyles.section}>
+                <h3 style={howToPlayStyles.subtitle}>How to play</h3>
+                <p style={howToPlayStyles.text}>
+                  Flush items down and hit multipliers to win big. Each round
+                  drops a random item — the higher it lands on the multiplier
+                  scale, the bigger your payout.
+                </p>
+              </div>
+              <div style={howToPlayStyles.section}>
+                <h3 style={howToPlayStyles.subtitle}>Payouts</h3>
+                <p style={howToPlayStyles.text}>
+                  Increase your risk level to unlock bigger multipliers and
+                  crazier bonus rounds. Low risk offers steady returns, while
+                  high risk can deliver massive payouts.
+                </p>
+              </div>
+            </div>
+          }
+        />
 
         <FlushCanvas />
 

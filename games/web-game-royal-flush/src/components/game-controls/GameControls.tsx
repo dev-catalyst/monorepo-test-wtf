@@ -4,10 +4,12 @@ import Image from 'next/image';
 
 import * as PIXI from 'pixi.js';
 import { useAssets } from '@/context/AssetContext';
-import { ASSETS } from '@/lib/constants';
+import { ASSETS, COLORS, RISK_LEVELS, RiskLevel } from '@/lib/constants';
 import { selectCanPlaceBet, useFlushStore } from '@/store/useRoyalFlushStore';
 
 import {
+  GameStats,
+  RiskSelector,
   useGameClient,
   useGameStore,
   useMobileDetect,
@@ -16,8 +18,6 @@ import {
 import styles from './GameControls.module.css';
 import AutoplaySettings from './autoplay-settings';
 import BetControls from './bet-controls';
-import GameStats from './game-stats/GameStats';
-import RiskSelector from './risk-selector';
 
 export const GameControls = () => {
   const client = useGameClient();
@@ -122,10 +122,16 @@ export const GameControls = () => {
       )}
       <div className={styles.leftContainer}>
         {/* RISK LEVEL */}
-        <RiskSelector disabled={!canBet} />
+        <RiskSelector
+          currentRisk={currentRisk}
+          onRiskChange={(r) => useFlushStore.getState().setRisk(r as RiskLevel)}
+          riskLevels={[...RISK_LEVELS]}
+          colors={COLORS}
+          disabled={!canBet}
+        />
 
         {/* GAME STATS */}
-        {!isMobile && <GameStats />}
+        {!isMobile && <GameStats betAmount={betAmount} />}
       </div>
 
       <div className={styles.rightContainer}>
@@ -147,7 +153,7 @@ export const GameControls = () => {
       </div>
       {isMobile && (
         <div className={styles.bottomContainer}>
-          <GameStats />
+          <GameStats betAmount={betAmount} />
         </div>
       )}
     </div>

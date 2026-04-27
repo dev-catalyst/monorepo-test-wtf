@@ -1,9 +1,8 @@
 import { useEffect, useRef } from 'react';
 
-import SVGIcon from '@/components/svg-icon';
 import { selectCanPlaceBet, useLadyboyStore } from '@/store/useLadyboyStore';
 
-import { useMobileDetect } from '@wtfstudios/game-ui';
+import { SVGIcon, useMobileDetect } from '@wtfstudios/game-ui';
 
 import styles from './BetControls.module.css';
 

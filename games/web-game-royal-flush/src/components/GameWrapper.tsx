@@ -13,13 +13,31 @@ import {
   GameHeader,
   GameProvider,
   IntroVideo,
+  LoadingScreen,
 } from '@wtfstudios/game-ui';
+import type { InfoCardData } from '@wtfstudios/game-ui';
 
 import { FlushGame } from './FlushGame';
 import { FlushRoundManager } from './FlushRoundManager';
 import styles from './GameWrapper.module.css';
 import { GameControls } from './game-controls';
-import { LoadingScreen } from './loading-screen';
+
+const LOADING_STORAGE_KEY = 'wtf-royal-flush-dont-show-info';
+
+const LOADING_INFO_CARDS: InfoCardData[] = [
+  {
+    image: ASSETS.FLUSH_ITEMS_AND_HIT_MULTIPLIERS_IMG,
+    title: 'Flush items and hit multipliers',
+  },
+  {
+    image: ASSETS.BIGGER_MULTIPLIERS_IMG,
+    title: 'Increase risk = bigger multipliers',
+  },
+  {
+    image: ASSETS.CRAZIER_BONUSES_IMG,
+    title: 'Increase risk = crazier bonuses',
+  },
+];
 
 interface GameWrapperProps {
   url: string;
@@ -161,7 +179,18 @@ export function GameWrapper({ url }: Readonly<GameWrapperProps>) {
       url={url}
       onError={handleError}
       onAuthenticated={handleAuthenticated}
-      renderLoader={() => <LoadingScreen progress={0} />}
+      renderLoader={() => (
+        <LoadingScreen
+          progress={0}
+          storageKey={LOADING_STORAGE_KEY}
+          infoCards={LOADING_INFO_CARDS}
+          logoSrc={ASSETS.LOGO}
+          logoAlt="Royal Flush"
+          backgroundSrc={ASSETS.LOADING_BG}
+          footerLogoSrc={ASSETS.WTFSTUDIOS_IMG}
+          footerLogoAlt="WTF Studios"
+        />
+      )}
       renderError={renderErrorScreen}
     >
       {assets && gameStarted ? (
@@ -195,6 +224,13 @@ export function GameWrapper({ url }: Readonly<GameWrapperProps>) {
             error={assetError}
             onRetryClick={loadAssets}
             onStartClick={handleStartClick}
+            storageKey={LOADING_STORAGE_KEY}
+            infoCards={LOADING_INFO_CARDS}
+            logoSrc={ASSETS.LOGO}
+            logoAlt="Royal Flush"
+            backgroundSrc={ASSETS.LOADING_BG}
+            footerLogoSrc={ASSETS.WTFSTUDIOS_IMG}
+            footerLogoAlt="WTF Studios"
           />
         </div>
       )}

@@ -2,17 +2,17 @@ import { useEffect, useMemo, useState } from 'react';
 
 import Image from 'next/image';
 
-import RiskSelector from '@/components/game-controls/risk-selector/RiskSelector';
-import SVGIcon from '@/components/svg-icon';
 import {
   ASSETS,
+  COLORS,
   GAME_SETTINGS,
+  RISK_LEVELS,
   RiskLevel,
   getDoorMultipliers,
 } from '@/lib/constants';
 import { useLadyboyStore } from '@/store/useLadyboyStore';
 
-import { useGameStore } from '@wtfstudios/game-ui';
+import { RiskSelector, SVGIcon, useGameStore } from '@wtfstudios/game-ui';
 
 import styles from './AutoplaySettings.module.css';
 
@@ -139,7 +139,16 @@ export default function AutoplaySettings({
           {/* Risk Level */}
           <div className={styles.section}>
             <div className={styles.riskSelectorWrapper}>
-              <RiskSelector fullWidth />
+              <RiskSelector
+                currentRisk={risk}
+                onRiskChange={(r) =>
+                  useLadyboyStore.getState().setRisk(r as RiskLevel)
+                }
+                riskLevels={[...RISK_LEVELS]}
+                colors={COLORS}
+                label="DIFFICULTY"
+                fullWidth
+              />
             </div>
           </div>
 

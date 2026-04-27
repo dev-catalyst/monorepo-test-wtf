@@ -12,8 +12,8 @@ import {
   RightArrow,
   SettingsIcon,
   SoundIcon,
-} from './Icons';
-import { IconType } from './types';
+} from './Icons.js';
+import { IconType } from './types.js';
 
 const iconMap = {
   menu: {
@@ -104,7 +104,7 @@ interface SVGIconProps {
   style?: React.CSSProperties;
 }
 
-const SVGIcon = ({ name, customClass, style }: SVGIconProps) => {
+export function SVGIcon({ name, customClass, style }: SVGIconProps) {
   const iconData = iconMap[name];
   if (!iconData) {
     return null;
@@ -122,6 +122,4 @@ const SVGIcon = ({ name, customClass, style }: SVGIconProps) => {
       {icon}
     </svg>
   );
-};
-
-export default SVGIcon;
+}

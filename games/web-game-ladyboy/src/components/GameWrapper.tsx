@@ -6,12 +6,34 @@ import { AssetProvider } from '@/context/AssetContext';
 import { GameAssets, loadGameAssets } from '@/lib/assetLoader';
 import { ASSETS } from '@/lib/constants';
 
-import { GameHeader, GameProvider, IntroVideo } from '@wtfstudios/game-ui';
+import {
+  GameHeader,
+  GameProvider,
+  IntroVideo,
+  LoadingScreen,
+} from '@wtfstudios/game-ui';
+import type { InfoCardData } from '@wtfstudios/game-ui';
 
 import styles from './GameWrapper.module.css';
 import { LadyboyGame } from './LadyboyGame';
 import { LadyboyRoundManager } from './LadyboyRoundManager';
-import { LoadingScreen } from './loading-screen';
+
+const LOADING_STORAGE_KEY = 'wtf-ladyboy-dont-show-info';
+
+const LOADING_INFO_CARDS: InfoCardData[] = [
+  {
+    image: ASSETS.GAME_INFO_1,
+    title: 'Find a hooker behind a door to win',
+  },
+  {
+    image: ASSETS.GAME_INFO_2,
+    title: 'Find the ladyboy and you lose',
+  },
+  {
+    image: ASSETS.GAME_INFO_3,
+    title: 'Increase difficulty for bigger wins',
+  },
+];
 
 interface GameWrapperProps {
   url: string;
@@ -131,7 +153,18 @@ export function GameWrapper({ url }: Readonly<GameWrapperProps>) {
       url={url}
       onError={handleError}
       onAuthenticated={handleAuthenticated}
-      renderLoader={() => <LoadingScreen progress={0} />}
+      renderLoader={() => (
+        <LoadingScreen
+          progress={0}
+          storageKey={LOADING_STORAGE_KEY}
+          infoCards={LOADING_INFO_CARDS}
+          logoSrc={ASSETS.LOGO}
+          logoAlt="Ladyboy Game"
+          backgroundSrc={ASSETS.LOADING_BG}
+          footerLogoSrc={ASSETS.WTFSTUDIOS_IMG}
+          footerLogoAlt="WTF Studios"
+        />
+      )}
       renderError={renderErrorScreen}
     >
       {assets && gameStarted ? (
@@ -160,6 +193,13 @@ export function GameWrapper({ url }: Readonly<GameWrapperProps>) {
             error={assetError}
             onRetryClick={loadAssets}
             onStartClick={handleStartClick}
+            storageKey={LOADING_STORAGE_KEY}
+            infoCards={LOADING_INFO_CARDS}
+            logoSrc={ASSETS.LOGO}
+            logoAlt="Ladyboy Game"
+            backgroundSrc={ASSETS.LOADING_BG}
+            footerLogoSrc={ASSETS.WTFSTUDIOS_IMG}
+            footerLogoAlt="WTF Studios"
           />
         </div>
       )}

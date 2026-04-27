@@ -4,8 +4,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { AssetProvider } from '@/context/AssetContext';
 import { GameAssets, loadGameAssets } from '@/lib/assetLoader';
-import { ASSETS } from '@/lib/constants';
+import { ASSETS, RISK_LEVELS, type RiskLevel } from '@/lib/constants';
+import { useLadyboyStore } from '@/store/useLadyboyStore';
 
+import { AuthenticateResponse, GameEventType } from '@wtfstudios/game-client';
 import {
   GameHeader,
   GameProvider,
@@ -131,9 +133,59 @@ export function GameWrapper({ url }: Readonly<GameWrapperProps>) {
     }
   }, []);
 
-  const handleAuthenticated = useCallback(() => {
-    loadAssets();
-  }, [loadAssets]);
+  const setMultiplierTables = useLadyboyStore((s) => s.setMultiplierTables);
+
+  const handleAuthenticated = useCallback(
+    (response: AuthenticateResponse) => {
+      const ladyboyEvent = response.event_types?.[GameEventType.LADYBOY_PLAY];
+
+      // Without multiplier tables the canvas has zero doors, so a
+      // server-side round opened by placeBet has no client-side path
+      // to settle. Surface a hard error instead of letting the player
+      // get stuck mid-bet.
+      const configError =
+        'Game configuration is unavailable. Please refresh and try again later.';
+
+      if (!ladyboyEvent) {
+        console.error(
+          '[GameWrapper] No LADYBOY_PLAY event_types in auth response',
+        );
+        setMultiplierTables({});
+        setAssetError(configError);
+        return;
+      }
+
+      const tables: Partial<Record<RiskLevel, number[]>> = {};
+      const missingRisks: RiskLevel[] = [];
+
+      for (const risk of RISK_LEVELS) {
+        const key = Object.keys(ladyboyEvent).find(
+          (k) => k.toLowerCase() === risk,
+        );
+        if (key && ladyboyEvent[key]?.length > 0) {
+          // Backend emits multipliers from the last door to the first door
+          // (highest-to-lowest multiplier order). The UI uses index 0 as
+          // the first door, so reverse the received array here.
+          tables[risk] = [...ladyboyEvent[key]].reverse();
+        } else {
+          missingRisks.push(risk);
+        }
+      }
+
+      if (missingRisks.length > 0) {
+        console.error(
+          `[GameWrapper] Missing multiplier data for risk level(s): ${missingRisks.join(', ')}`,
+        );
+        setMultiplierTables({});
+        setAssetError(configError);
+        return;
+      }
+
+      setMultiplierTables(tables);
+      loadAssets();
+    },
+    [loadAssets, setMultiplierTables],
+  );
 
   const handleIntroEnd = useCallback(() => {
     setShowIntro(false);

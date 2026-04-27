@@ -71,8 +71,20 @@ export interface TrackEventRequest {
   data?: Record<string, unknown>;
 }
 
+/**
+ * Known well-formed values for `GameResult.outcome`. The Ladyboy multi-step
+ * wallet flow emits `'Crash'`, `'Cashout'`, or `'Door N'` — there is no
+ * literal `'Win'` outcome on the wire. Door outcomes are not enumerated
+ * because their suffix is dynamic (e.g. `'Door 12'`).
+ */
+export const RoundOutcome = {
+  CRASH: 'Crash',
+  CASHOUT: 'Cashout',
+} as const;
+export type RoundOutcome = (typeof RoundOutcome)[keyof typeof RoundOutcome];
+
 export interface GameResult {
-  outcome: string;
+  outcome: RoundOutcome | string;
   result: number;
   multiplier: number;
 }

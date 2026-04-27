@@ -2,8 +2,7 @@ import * as PIXI from 'pixi.js';
 
 import { AnimatedSprite } from './AnimatedSprite';
 import type { GameAssets } from './assetLoader';
-import { ANIMATION, getDoorMultipliers } from './constants';
-import type { RiskLevel } from './constants';
+import { ANIMATION } from './constants';
 
 interface DoorData {
   multiplier: number;
@@ -106,9 +105,13 @@ export class LadyboyGameRenderer {
   }
 
   /**
-   * Initialize game with assets
+   * Initialize game with assets and door multipliers.
+   *
+   * Multipliers are passed in by the caller (subscribed from the store)
+   * rather than read here, so the renderer doesn't depend on the order
+   * in which auth response and component mount happen.
    */
-  initialize(assets: GameAssets) {
+  initialize(assets: GameAssets, multipliers: number[]) {
     this.assets = assets;
 
     // Load lower background as a TilingSprite so the texture repeats
@@ -127,12 +130,10 @@ export class LadyboyGameRenderer {
     this.screenLeftSide.anchor.set(0, 0); // Anchor at top left
     this.gameContainer.addChild(this.screenLeftSide);
 
-    // Initialize door data with default risk
-    const defaultMultipliers = getDoorMultipliers('low');
-    this.doorData = defaultMultipliers.map((multiplier, index) => ({
+    this.doorData = multipliers.map((multiplier, index) => ({
       multiplier,
       index,
-      isLastDoor: index === defaultMultipliers.length - 1,
+      isLastDoor: index === multipliers.length - 1,
     }));
 
     // Create doors
@@ -415,7 +416,6 @@ export class LadyboyGameRenderer {
    * Open door with animation
    */
   async openDoor(doorIndex: number, isWin: boolean): Promise<void> {
-    console.log('[OpenDoor] Starting door', doorIndex, 'isWin:', isWin);
     const door = this.doors.get(doorIndex);
     if (!door || !this.assets) {
       console.error('[OpenDoor] Missing door or assets');
@@ -522,13 +522,11 @@ export class LadyboyGameRenderer {
       door.characterAnimation = characterAnimation;
 
       // Guy reaction
-      console.log('[OpenDoor] About to play guy animation, isWin:', isWin);
       if (isWin) {
         await this.playGuyWalkingPass();
       } else {
         await this.playGuyWalkingFail();
       }
-      console.log('[OpenDoor] Guy animation completed');
       return;
     }
 
@@ -572,7 +570,6 @@ export class LadyboyGameRenderer {
     await this.flipCoin(doorIndex, isWin);
 
     // Animate guy
-    console.log('[OpenDoor] About to play guy animation, isWin:', isWin);
     if (isWin) {
       await this.playGuyWalkingPass();
 
@@ -585,7 +582,6 @@ export class LadyboyGameRenderer {
     } else {
       await this.playGuyWalkingFail();
     }
-    console.log('[OpenDoor] Guy animation completed');
   }
 
   /**
@@ -759,7 +755,6 @@ export class LadyboyGameRenderer {
    * Play guy walking pass animation (win)
    */
   private async playGuyWalkingPass(): Promise<void> {
-    console.log('[GuyAnimation] Starting playGuyWalkingPass');
     if (!this.assets || !this.guyAnimation) {
       console.error('[GuyAnimation] Missing assets or guyAnimation', {
         hasAssets: !!this.assets,
@@ -774,25 +769,21 @@ export class LadyboyGameRenderer {
     this.guyAnimation.reset();
     const origPassFD = this.applySpeedToAnimation(this.guyAnimation);
     this.guyAnimation.play();
-    console.log('[GuyAnimation] Playing guyWalkingPass animation');
 
     await this.waitForAnimation(this.guyAnimation);
     this.guyAnimation.frameDuration = origPassFD;
-    console.log('[GuyAnimation] guyWalkingPass animation completed');
 
     // Reset to standing
     this.guyAnimation.frames = this.assets.guyStandingFrames;
     this.guyAnimation.loop = true;
     this.guyAnimation.reset();
     this.guyAnimation.play();
-    console.log('[GuyAnimation] Reset to standing animation');
   }
 
   /**
    * Play guy walking fail animation (lose)
    */
   private async playGuyWalkingFail(): Promise<void> {
-    console.log('[GuyAnimation] Starting playGuyWalkingFail');
     if (!this.assets || !this.guyAnimation) {
       console.error('[GuyAnimation] Missing assets or guyAnimation', {
         hasAssets: !!this.assets,
@@ -807,11 +798,9 @@ export class LadyboyGameRenderer {
     this.guyAnimation.reset();
     const origFailFD = this.applySpeedToAnimation(this.guyAnimation);
     this.guyAnimation.play();
-    console.log('[GuyAnimation] Playing guyWalkingFail animation');
 
     await this.waitForAnimation(this.guyAnimation);
     this.guyAnimation.frameDuration = origFailFD;
-    console.log('[GuyAnimation] guyWalkingFail animation completed');
 
     // Stay on last fail frame — game reset will restore standing
   }
@@ -1128,10 +1117,10 @@ export class LadyboyGameRenderer {
   }
 
   /**
-   * Update door multipliers for a new risk level and refresh coin labels
+   * Update door multipliers and refresh coin labels.
+   * Caller passes the resolved multiplier list (subscribed from the store).
    */
-  updateDoorMultipliers(risk: RiskLevel): void {
-    const multipliers = getDoorMultipliers(risk);
+  updateDoorMultipliers(multipliers: number[]): void {
     this.doorData = multipliers.map((multiplier, index) => ({
       multiplier,
       index,

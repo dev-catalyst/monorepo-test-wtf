@@ -1,15 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { usePixiRenderer } from '@/context/PixiRendererContext';
-import {
-  COLORS,
-  DUMMY_GAME_RESULTS,
-  GAME_SETTINGS,
-  RISK_LEVELS,
-  RiskLevel,
-} from '@/lib/constants';
+import { COLORS, GAME_SETTINGS, RISK_LEVELS, RiskLevel } from '@/lib/constants';
 import { selectCanPlaceBet, useLadyboyStore } from '@/store/useLadyboyStore';
 
+import { GameEventType, RoundOutcome } from '@wtfstudios/game-client';
 import {
   GameStats,
   RiskSelector,
@@ -27,10 +22,6 @@ import MobileBetPopup from './mobile-bet-popup/MobileBetPopup';
 export const GameControls = () => {
   const client = useGameClient();
   const renderer = usePixiRenderer();
-
-  useEffect(() => {
-    console.log('[GameControls] Renderer changed:', !!renderer);
-  }, [renderer]);
 
   const isAuto = useLadyboyStore((s) => s.isAuto);
   const { balance, setBalance } = useGameStore();
@@ -51,7 +42,9 @@ export const GameControls = () => {
   const cashOut = useLadyboyStore((s) => s.cashOut);
   const isAnimating = useLadyboyStore((s) => s.isAnimating);
   const setAnimating = useLadyboyStore((s) => s.setAnimating);
-  const showWinner = useLadyboyStore((s) => s.showWinner);
+  const requestSettlement = useLadyboyStore((s) => s.requestSettlement);
+  const clearSettlement = useLadyboyStore((s) => s.clearSettlement);
+  const setActiveRoundId = useLadyboyStore((s) => s.setActiveRoundId);
 
   const { isMobile } = useMobileDetect();
 
@@ -67,40 +60,24 @@ export const GameControls = () => {
     !showAutoplaySettings;
 
   const lastRunRef = useRef(0);
+  // Synchronous in-flight guard. State updates lag a tick, so a fast
+  // second click before React re-renders could re-enter startGame and
+  // trigger a duplicate placeBet — this ref blocks that path immediately.
+  const inFlightRef = useRef(false);
   const THROTTLE_MS = 600;
 
   const startGame = useCallback(async () => {
-    console.log('[GameControls] startGame called');
+    if (inFlightRef.current) return;
 
-    // Prevent clicks during animation
-    if (isAnimating) {
-      console.log('[GameControls] Animation in progress, blocking click');
-      return;
-    }
+    if (isAnimating) return;
 
-    // Don't start/continue a game while winner popup is showing
-    if (useLadyboyStore.getState().showWinnerPopup) {
-      console.log('[GameControls] Winner popup showing, blocking click');
-      return;
-    }
+    if (useLadyboyStore.getState().showWinnerPopup) return;
+
+    if (useLadyboyStore.getState().pendingSettlement) return;
 
     const now = Date.now();
-
-    // 🚫 Throttle
-    if (now - lastRunRef.current < THROTTLE_MS) {
-      console.log('[GameControls] Throttled');
-      return;
-    }
+    if (now - lastRunRef.current < THROTTLE_MS) return;
     lastRunRef.current = now;
-
-    console.log('[GameControls] Game state:', {
-      betAmount,
-      balance,
-      isGameInProgress,
-      currentDoorIndex,
-      hasRenderer: !!renderer,
-      isAnimating,
-    });
 
     if (
       betAmount == null ||
@@ -108,44 +85,25 @@ export const GameControls = () => {
       betAmount <= 0 ||
       betAmount > balance
     ) {
-      console.log('[GameControls] Validation failed');
       return;
     }
 
+    inFlightRef.current = true;
     try {
       // If game not in progress, start a new round (first click = "PLAY")
       if (!isGameInProgress) {
-        console.log('[GameControls] Starting new round (PLAY)');
-        // Deduct bet amount from balance
-        setBalance(balance - betAmount);
+        const response = await client.placeBet({ amount: betAmount });
+        setBalance(response.balance);
+        setActiveRoundId(response.round_id);
 
-        // Start the game round (sets isGameInProgress=true)
         startGameRound();
-        console.log(
-          '[GameControls] Game round started, isGameInProgress should now be true',
-        );
-
-        // Fall through to open the first door immediately
       }
 
-      // Game is in progress, open next door
-      console.log('[GameControls] Opening door, checking conditions');
-
-      // Get fresh state from store (closure values may be stale during autoplay)
       const freshState = useLadyboyStore.getState();
       const freshDoorIndex = freshState.currentDoorIndex;
       const totalDoors = freshState.doors.length;
 
-      console.log(
-        '[GameControls] renderer:',
-        !!renderer,
-        'currentDoorIndex:',
-        freshDoorIndex,
-        'maxDoors:',
-        totalDoors,
-      );
-
-      // Check auto-cashout BEFORE opening the next door
+      // Auto-cashout check before opening next door
       const autoCashOutDoorValue = freshState.autoCashOutDoor;
       if (
         isAuto &&
@@ -153,122 +111,98 @@ export const GameControls = () => {
         freshDoorIndex >= autoCashOutDoorValue &&
         freshState.isGameInProgress
       ) {
-        // Already opened enough doors — cash out without opening another
-        const finalWinAmount = freshState.currentWinAmount;
-        if (finalWinAmount > 0) {
-          setBalance((balance || 0) + finalWinAmount);
-          cashOut();
-          setTimeout(() => {
-            showWinner(finalWinAmount);
-          }, 500);
+        const roundId = freshState.activeRoundId;
+        if (roundId) {
+          try {
+            await client.trackEvent({
+              round_id: roundId,
+              event_type: GameEventType.CASHOUT,
+            });
+            cashOut();
+            requestSettlement(roundId, 'cashout');
+            // Reset round/UI state immediately. cashOut() doesn't clear
+            // currentDoorIndex/doors/activeRoundId, so without this the
+            // next round would resume from a non-zero door index and
+            // skip sending risk_level on step 1.
+            resetGame();
+            renderer?.resetAllDoors();
+          } catch (cashoutErr) {
+            console.error(
+              '[GameControls] Auto cashout request failed:',
+              cashoutErr,
+            );
+            setAnimating(false);
+            stopAutoplay();
+            if (renderer) renderer.isAutoMode = false;
+            clearSettlement();
+            resetGame();
+            return;
+          }
         }
         decrementAutoplay();
         return;
       }
 
       if (renderer && freshDoorIndex < totalDoors) {
-        console.log('[GameControls] Opening door', freshDoorIndex);
-        const result = DUMMY_GAME_RESULTS[freshDoorIndex];
-        const isWin = result?.isWin ?? false;
-        console.log('[GameControls] Door result:', {
-          doorIndex: freshDoorIndex,
-          isWin,
-        });
-
-        // Set animating flag to prevent rapid clicks
-        console.log('[GameControls] Setting isAnimating = true');
         setAnimating(true);
 
-        // ── Bonus trigger (data-driven) ──
-        const bonus = result?.bonus;
-        if (bonus && isWin) {
-          const triggerDoor = freshDoorIndex;
-          const targetDoor = bonus.targetDoor;
-
-          console.log(
-            `[GameControls] 🎰 Bonus triggered: ${bonus.type}, door ${triggerDoor} → ${targetDoor}`,
-          );
-
-          // Play the appropriate bonus animation
-          if (bonus.type === 'go-jerk') {
-            // Go Jerk: open the trigger door normally first, then ride
-            await renderer.openDoor(triggerDoor, isWin);
-            openNextDoor(isWin);
-            await renderer.playGoJerkBonusAnimation(triggerDoor, targetDoor);
-          } else if (bonus.type === 'ping-pong') {
-            // Ping Pong: the animation handles its own door open + coin flip
-            await renderer.playPingPongBonusAnimation(triggerDoor);
-            openNextDoor(isWin);
-          }
-
-          // Visually close all doors from trigger through target
-          // so they show banana coins (passed). The bonus covers all
-          // these doors — next GO click will open target+1.
-          for (let i = triggerDoor; i <= targetDoor; i++) {
-            renderer.closeDoor(i);
-          }
-
-          // Skip doors between trigger+1 and target in store
-          // (all covered by the bonus ride)
-          for (let i = triggerDoor + 1; i <= targetDoor; i++) {
-            openNextDoor(true);
-          }
-
+        const roundId = freshState.activeRoundId;
+        if (!roundId) {
+          console.error('[GameControls] No active round ID');
           setAnimating(false);
           return;
         }
 
-        // Open door with animation
-        console.log('[GameControls] Calling renderer.openDoor');
+        const trackData: Record<string, unknown> = {};
+        // First step needs risk_level; subsequent steps use stored value
+        if (freshDoorIndex === 0) {
+          trackData.risk_level = currentRisk.toUpperCase();
+        }
+
+        const eventResponse = await client.trackEvent({
+          round_id: roundId,
+          event_type: GameEventType.LADYBOY_PLAY,
+          data: trackData,
+        });
+
+        const isCrash =
+          eventResponse.round_results?.outcome === RoundOutcome.CRASH;
+        const isWin = !isCrash;
+
         await renderer.openDoor(freshDoorIndex, isWin);
-        console.log('[GameControls] renderer.openDoor completed');
 
-        // Capture win amount BEFORE openNextDoor resets it on game completion
-        const preOpenWinAmount = useLadyboyStore.getState().currentWinAmount;
-        const isLastDoor = freshDoorIndex === totalDoors - 1;
+        const isLastDoor =
+          freshDoorIndex === totalDoors - 1 || eventResponse.is_round_closed;
 
-        // Update store state (moves to next door and updates multiplier/winnings)
         openNextDoor(isWin);
 
-        // Clear animating flag
-        console.log('[GameControls] Setting isAnimating = false');
         setAnimating(false);
 
-        // If won all doors, show winner popup
         if (isWin && isLastDoor) {
-          // Use the win amount captured before openNextDoor cleared it
-          const finalWinAmount = preOpenWinAmount;
-          if (finalWinAmount > 0) {
-            setBalance((balance || 0) + finalWinAmount);
-            // Show winner popup
-            setTimeout(() => {
-              showWinner(finalWinAmount);
-            }, 500);
-          }
-          // Round ended — decrement autoplay count
+          resetGame();
+          renderer.resetAllDoors();
+          requestSettlement(roundId, 'win');
           if (isAuto) decrementAutoplay();
         } else if (!isWin) {
-          // Lost - play tuktuk animation then reset game completely
+          requestSettlement(roundId, 'crash');
+
           setAnimating(true);
           await renderer.playTuktukAnimation();
           setAnimating(false);
           resetGame();
           renderer.resetAllDoors();
-          // Round ended — decrement autoplay count
           if (isAuto) decrementAutoplay();
         }
-      } else {
-        console.log(
-          '[GameControls] Cannot open door - renderer or door index invalid',
-        );
       }
     } catch (error) {
       console.error('[GameControls] Game error:', error);
-      setAnimating(false); // Clear animation flag on error
+      setAnimating(false);
       if (isAuto) {
         stopAutoplay();
         if (renderer) renderer.isAutoMode = false;
       }
+    } finally {
+      inFlightRef.current = false;
     }
   }, [
     isAuto,
@@ -281,33 +215,61 @@ export const GameControls = () => {
     isGameInProgress,
     isAnimating,
     startGameRound,
-    showWinner,
+    requestSettlement,
+    clearSettlement,
+    cashOut,
     resetGame,
     setBalance,
     setAnimating,
+    setActiveRoundId,
     client,
     decrementAutoplay,
     stopAutoplay,
   ]);
 
-  const handleCashOut = useCallback(() => {
-    // Get current win amount before cashing out
-    const winAmount = useLadyboyStore.getState().currentWinAmount;
+  const handleCashOut = useCallback(async () => {
+    const roundId = useLadyboyStore.getState().activeRoundId;
+    if (!roundId) return;
 
-    if (winAmount > 0 && balance != null) {
-      // Add winnings to balance
-      setBalance(balance + winAmount);
+    try {
+      await client.trackEvent({
+        round_id: roundId,
+        event_type: GameEventType.CASHOUT,
+      });
 
-      // Show winner popup
-      showWinner(winAmount);
+      cashOut();
+      requestSettlement(roundId, 'cashout');
+      // Manual cashout ends the current round. Reset round/UI state
+      // immediately so a subsequent round cannot reuse stale doors,
+      // currentDoorIndex, or activeRoundId.
+      resetGame();
+      renderer?.resetAllDoors();
+    } catch (error) {
+      // Cashout request failed — the round is still open server-side, but
+      // the user is stuck. Reset UI state, stop autoplay if active, and
+      // clear any pending settlement so the round-manager doesn't retry
+      // on stale state.
+      console.error('[GameControls] Cashout failed:', error);
+      setAnimating(false);
+      if (useLadyboyStore.getState().isAuto) {
+        stopAutoplay();
+        if (renderer) renderer.isAutoMode = false;
+      }
+      clearSettlement();
+      resetGame();
     }
-
-    // Cash out and reset game
-    cashOut();
-  }, [balance, setBalance, cashOut, showWinner]);
+  }, [
+    client,
+    cashOut,
+    requestSettlement,
+    setAnimating,
+    stopAutoplay,
+    renderer,
+    clearSettlement,
+    resetGame,
+  ]);
 
   const handleBetClick = async () => {
-    console.log('[GameControls] handleBetClick called, isAuto:', isAuto);
     if (isAuto) {
       stopAutoplay();
       if (renderer) renderer.isAutoMode = false;
@@ -326,7 +288,6 @@ export const GameControls = () => {
   };
 
   const incrementBet = () => {
-    // Guard against null/undefined balance
     if (balance == null) return;
 
     const newAmount = Math.min(
@@ -334,7 +295,6 @@ export const GameControls = () => {
       GAME_SETTINGS.MAX_BET,
       betAmount + GAME_SETTINGS.BET_INCREMENT,
     );
-    // Ensure we don't go below minimum
     setBetAmount(Math.max(GAME_SETTINGS.MIN_BET, newAmount));
   };
 
@@ -348,16 +308,13 @@ export const GameControls = () => {
   };
 
   const setMaxBet = () => {
-    // Guard against null/undefined balance
     if (balance == null) return;
 
     const maxBet = Math.min(balance, GAME_SETTINGS.MAX_BET);
-    // Ensure we don't go below minimum
     setBetAmount(Math.max(GAME_SETTINGS.MIN_BET, maxBet));
   };
 
   // Finalize autoplay: once all plays are done and popup is dismissed, stop autoplay
-
   useEffect(() => {
     if (isAuto && autoRemaining <= 0 && !showWinnerPopup && !isGameInProgress) {
       stopAutoplay();

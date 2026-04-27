@@ -4,7 +4,6 @@ import { useEffect, useRef } from 'react';
 
 import { useAssets } from '@/context/AssetContext';
 import { useSetPixiRenderer } from '@/context/PixiRendererContext';
-import { getDoorMultipliers } from '@/lib/constants';
 import { LadyboyGameRenderer } from '@/lib/pixiRenderUtils';
 import { useLadyboyStore } from '@/store/useLadyboyStore';
 import { Application } from 'pixi.js';
@@ -30,20 +29,20 @@ export function LadyboyCanvas() {
   const assets = useAssets();
   const initializeDoors = useLadyboyStore((state) => state.initializeDoors);
   const currentRisk = useLadyboyStore((state) => state.currentRisk);
+  // Subscribe to the multiplier list for the current risk so the canvas
+  // re-runs init effects if the auth-supplied table arrives or changes.
+  const currentMultipliers = useLadyboyStore(
+    (state) => state.multiplierTables[state.currentRisk] ?? [],
+  );
 
   /** Init Pixi */
   useEffect(() => {
-    console.log(
-      '[LadyboyCanvas] Init effect running, containerRef:',
-      !!containerRef.current,
-    );
     if (!containerRef.current) return;
 
     const container = containerRef.current;
     let destroyed = false;
 
     const init = async () => {
-      console.log('[LadyboyCanvas] Starting Pixi initialization');
       const app = new Application();
 
       await app.init({
@@ -53,35 +52,24 @@ export function LadyboyCanvas() {
         resolution: window.devicePixelRatio || 1,
         autoDensity: true,
       });
-      console.log('[LadyboyCanvas] Pixi app initialized');
 
       if (destroyed) {
-        console.log('[LadyboyCanvas] Component destroyed, cleaning up');
         app.destroy(true);
         return;
       }
 
       appRef.current = app;
       container.appendChild(app.canvas);
-      console.log('[LadyboyCanvas] Canvas appended to container');
 
       rendererRef.current = new LadyboyGameRenderer(app);
-      console.log('[LadyboyCanvas] LadyboyGameRenderer created');
 
       setPixiRenderer(rendererRef.current);
-      console.log('[LadyboyCanvas] Renderer set in context');
 
-      // Initialize renderer with game assets
-      rendererRef.current.initialize(assets);
-      console.log('[LadyboyCanvas] Renderer initialized with assets');
+      rendererRef.current.initialize(assets, currentMultipliers);
 
       rendererRef.current.resize(isMobile());
-      console.log('[LadyboyCanvas] Renderer resized');
 
-      // Initialize door data in store with current risk
-      const risk = useLadyboyStore.getState().currentRisk;
-      initializeDoors(getDoorMultipliers(risk));
-      console.log('[LadyboyCanvas] Doors initialized in store');
+      initializeDoors(currentMultipliers);
     };
 
     init().catch((error) => {
@@ -96,14 +84,15 @@ export function LadyboyCanvas() {
       appRef.current = null;
       rendererRef.current = null;
     };
+    // currentMultipliers intentionally excluded from deps — init runs once
+    // per mount; the separate effect below handles multiplier/risk changes.
   }, [assets, setPixiRenderer, initializeDoors]);
 
-  /** Update doors when risk level changes */
+  /** Update doors when risk level or backing multipliers change */
   useEffect(() => {
-    const multipliers = getDoorMultipliers(currentRisk);
-    initializeDoors(multipliers);
-    rendererRef.current?.updateDoorMultipliers(currentRisk);
-  }, [currentRisk, initializeDoors]);
+    initializeDoors(currentMultipliers);
+    rendererRef.current?.updateDoorMultipliers(currentMultipliers);
+  }, [currentRisk, currentMultipliers, initializeDoors]);
 
   /** Handle window resize */
   useEffect(() => {

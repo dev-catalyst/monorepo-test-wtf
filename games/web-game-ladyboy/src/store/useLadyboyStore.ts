@@ -1,36 +1,9 @@
 import { RiskLevel } from '@/lib/constants';
-import { Texture } from 'pixi.js';
 import { create } from 'zustand';
 
 /* ================================
    Types
 ================================ */
-
-export type LadyboyRoundStatus = 'pending' | 'spinning' | 'bonus' | 'completed';
-
-export type LadyboyBonusType =
-  | 'bonus1'
-  | 'bonus2'
-  | 'bonus3'
-  | 'bonus4'
-  | 'none';
-
-export interface LadyboyRound {
-  roundId: string;
-
-  texture: Texture;
-  betAmount: number;
-  outcome: number;
-
-  maxRadius: number;
-  isSpecial: boolean;
-
-  status: LadyboyRoundStatus;
-  bonusType: LadyboyBonusType;
-
-  multiplier: number;
-  winAmount: number;
-}
 
 export type DoorState = {
   index: number;
@@ -46,39 +19,30 @@ interface LadyboyState {
   currentRisk: RiskLevel;
   betAmount: number;
 
-  rounds: Record<string, LadyboyRound>;
-  hasPlacedFirstBet: boolean;
-
   isAuto: boolean;
   autoRemaining: number;
   maxAutoPlays: number;
   autoCashOutDoor: number | null;
 
+  // Multiplier tables from backend auth response (keyed by risk level)
+  multiplierTables: Partial<Record<RiskLevel, number[]>>;
+
   // Door game state
+  activeRoundId: string | null; // Backend round ID for the current game
   doors: DoorState[];
   currentDoorIndex: number;
   gameState: GameState;
-  isGameInProgress: boolean; // Track if game round is active
-  currentMultiplier: number; // Current multiplier for potential win
-  currentWinAmount: number; // Accumulated win amount
-  isAnimating: boolean; // Track if door animation is playing
-  showWinnerPopup: boolean; // Show winner popup
-  winnerAmount: number; // Amount won to display in popup
+  isGameInProgress: boolean;
+  currentMultiplier: number;
+  currentWinAmount: number;
+  isAnimating: boolean;
+  showWinnerPopup: boolean;
+  winnerAmount: number;
 
   setRisk: (risk: RiskLevel) => void;
   setBetAmount: (amount: number) => void;
-
-  addRound: (roundId: string, betAmount: number, texture: Texture) => void;
-
-  startRound: (
-    roundId: string,
-    multiplier: number,
-    bonusType: LadyboyBonusType,
-    texture?: Texture | null,
-  ) => void;
-  triggerBonus: (roundId: string, type: LadyboyBonusType) => void;
-  completeRound: (roundId: string) => void;
-  removeRound: (roundId: string) => void;
+  setMultiplierTables: (tables: Partial<Record<RiskLevel, number[]>>) => void;
+  setActiveRoundId: (roundId: string | null) => void;
 
   startAutoplay: (
     plays: number,
@@ -95,30 +59,40 @@ interface LadyboyState {
   initializeDoors: (multipliers: number[]) => void;
   openNextDoor: (isWin: boolean) => void;
   resetGame: () => void;
-  startGameRound: () => void; // Start a new game round
-  cashOut: () => void; // Cash out current winnings
-  setAnimating: (isAnimating: boolean) => void; // Set animation state
-  showWinner: (amount: number) => void; // Show winner popup
-  hideWinner: () => void; // Hide winner popup
+  startGameRound: () => void;
+  cashOut: () => void;
+  setAnimating: (isAnimating: boolean) => void;
+  showWinner: (amount: number) => void;
+  hideWinner: () => void;
+
+  // Settlement (delegated to LadyboyRoundManager)
+  pendingSettlement: {
+    roundId: string;
+    type: 'win' | 'crash' | 'cashout';
+  } | null;
+  requestSettlement: (
+    roundId: string,
+    type: 'win' | 'crash' | 'cashout',
+  ) => void;
+  clearSettlement: () => void;
 }
 
 /* ================================
    Store
 ================================ */
 
-export const useLadyboyStore = create<LadyboyState>((set, get) => ({
+export const useLadyboyStore = create<LadyboyState>((set) => ({
   currentRisk: 'low',
   betAmount: 1,
-
-  rounds: {},
-  hasPlacedFirstBet: false,
 
   isAuto: false,
   autoRemaining: 0,
   maxAutoPlays: 100,
   autoCashOutDoor: null,
 
-  // Door game state
+  multiplierTables: {},
+
+  activeRoundId: null,
   doors: [],
   currentDoorIndex: 0,
   gameState: 'idle',
@@ -128,6 +102,7 @@ export const useLadyboyStore = create<LadyboyState>((set, get) => ({
   isAnimating: false,
   showWinnerPopup: false,
   winnerAmount: 0,
+  pendingSettlement: null,
 
   /* ================================
      Core
@@ -137,98 +112,9 @@ export const useLadyboyStore = create<LadyboyState>((set, get) => ({
 
   setBetAmount: (amount) => set({ betAmount: amount }),
 
-  /* ================================
-     Round Lifecycle
-  ================================ */
+  setMultiplierTables: (tables) => set({ multiplierTables: tables }),
 
-  addRound: (roundId, betAmount, texture) =>
-    set((state) => ({
-      rounds: {
-        ...state.rounds,
-        [roundId]: {
-          roundId,
-          betAmount,
-          outcome: 0,
-
-          texture,
-          bonusType: 'none',
-
-          isSpecial: false,
-          maxRadius: 0,
-
-          status: 'pending',
-
-          multiplier: 0,
-          winAmount: 0,
-        },
-      },
-      hasPlacedFirstBet: true,
-    })),
-
-  startRound: (roundId, multiplier, bonusType, texture) =>
-    set((state) => {
-      const round = state.rounds[roundId];
-      if (!round || round.status !== 'pending') return state;
-
-      return {
-        rounds: {
-          ...state.rounds,
-          [roundId]: {
-            ...round,
-            status: 'spinning',
-            multiplier,
-            bonusType,
-            texture: texture || round.texture,
-          },
-        },
-      };
-    }),
-
-  triggerBonus: (roundId, type) =>
-    set((state) => {
-      const round = state.rounds[roundId];
-      if (!round || round.status !== 'spinning') return state;
-
-      const bonusActive = Object.values(state.rounds).some(
-        (r) => r.status === 'bonus',
-      );
-
-      if (bonusActive) return state;
-
-      return {
-        rounds: {
-          ...state.rounds,
-          [roundId]: {
-            ...round,
-            status: 'bonus',
-            bonusType: type,
-          },
-        },
-      };
-    }),
-
-  completeRound: (roundId) =>
-    set((state) => {
-      const round = state.rounds[roundId];
-      if (!round || round.status === 'completed') return state;
-
-      return {
-        rounds: {
-          ...state.rounds,
-          [roundId]: {
-            ...round,
-            winAmount: round.betAmount * round.multiplier,
-            status: 'completed',
-          },
-        },
-      };
-    }),
-
-  removeRound: (roundId) =>
-    set((state) => {
-      const { [roundId]: _, ...rest } = state.rounds;
-      return { rounds: rest };
-    }),
+  setActiveRoundId: (roundId) => set({ activeRoundId: roundId }),
 
   /* ================================
      Autoplay
@@ -303,15 +189,15 @@ export const useLadyboyStore = create<LadyboyState>((set, get) => ({
       const nextIndex = currentIndex + 1;
       const isGameComplete = !isWin || nextIndex >= state.doors.length;
 
-      // Calculate new multiplier and win amount
       let newMultiplier = state.currentMultiplier;
       let newWinAmount = state.currentWinAmount;
 
       if (isWin && newDoors[currentIndex]) {
-        // Accumulate multiplier by multiplying the current win amount by the door's multiplier
+        // Flat multiplication: backend settles winAmount = betAmount * stepMultiplier,
+        // not compounded across doors. Keep the client model identical.
         const doorMultiplier = newDoors[currentIndex].multiplier;
-        newMultiplier = doorMultiplier; // Store current door's multiplier
-        newWinAmount = state.currentWinAmount * doorMultiplier; // Multiply accumulated winnings
+        newMultiplier = doorMultiplier;
+        newWinAmount = state.betAmount * doorMultiplier;
       }
 
       return {
@@ -326,6 +212,7 @@ export const useLadyboyStore = create<LadyboyState>((set, get) => ({
 
   resetGame: () =>
     set((state) => ({
+      activeRoundId: null,
       doors: state.doors.map((door) => ({
         ...door,
         isOpen: false,
@@ -343,8 +230,8 @@ export const useLadyboyStore = create<LadyboyState>((set, get) => ({
     set((state) => ({
       isGameInProgress: true,
       gameState: 'playing' as GameState,
-      currentMultiplier: state.doors[0]?.multiplier || 1,
-      currentWinAmount: state.betAmount * (state.doors[0]?.multiplier || 1),
+      currentMultiplier: 1,
+      currentWinAmount: state.betAmount,
     })),
 
   cashOut: () =>
@@ -368,102 +255,28 @@ export const useLadyboyStore = create<LadyboyState>((set, get) => ({
       showWinnerPopup: false,
       winnerAmount: 0,
     }),
+
+  requestSettlement: (roundId, type) =>
+    set({ pendingSettlement: { roundId, type } }),
+
+  clearSettlement: () => set({ pendingSettlement: null }),
 }));
-
-/* ================================
-   Selector Memoizer
-================================ */
-
-function memoizeSelector<T>(
-  selector: (state: LadyboyState) => T,
-): (state: LadyboyState) => T {
-  let lastRounds: LadyboyState['rounds'] | null = null;
-  let lastResult: T;
-
-  return (state: LadyboyState) => {
-    if (state.rounds === lastRounds) {
-      return lastResult;
-    }
-
-    lastRounds = state.rounds;
-    lastResult = selector(state);
-
-    return lastResult;
-  };
-}
 
 /* ================================
    Selectors
 ================================ */
 
-export const selectActiveLadyboyRounds = memoizeSelector(
-  (state: LadyboyState) => {
-    const result: LadyboyRound[] = [];
-    const rounds = state.rounds;
+export const selectCanPlaceBet = (state: LadyboyState): boolean =>
+  !state.isAnimating;
 
-    for (const key in rounds) {
-      const round = rounds[key];
-      if (round.status === 'spinning' || round.status === 'bonus') {
-        result.push(round);
-      }
-    }
-
-    return result;
-  },
-);
-
-export const selectCompletedLadyboyRounds = memoizeSelector(
-  (state: LadyboyState) => {
-    const result: LadyboyRound[] = [];
-    const rounds = state.rounds;
-
-    for (const key in rounds) {
-      const round = rounds[key];
-      if (round.status === 'completed') {
-        result.push(round);
-      }
-    }
-
-    return result;
-  },
-);
-
-export const selectActiveBonusRound = memoizeSelector((state: LadyboyState) => {
-  const rounds = state.rounds;
-
-  for (const key in rounds) {
-    const round = rounds[key];
-    if (round.status === 'bonus') {
-      return round;
-    }
-  }
-
-  return undefined;
-});
-
-export const selectCompletedBonusRound = memoizeSelector(
-  (state: LadyboyState) => {
-    const rounds = state.rounds;
-
-    for (const key in rounds) {
-      const round = rounds[key];
-      if (
-        round.status === 'completed' &&
-        round.bonusType &&
-        round.bonusType !== 'none'
-      ) {
-        return round;
-      }
-    }
-
-    return undefined;
-  },
-);
-
-export const selectCanPlaceBet = (state: LadyboyState): boolean => {
-  const hasActiveBonus = Object.values(state.rounds).some(
-    (r) => r.status === 'bonus',
-  );
-  // Block betting during animation
-  return !hasActiveBonus && !state.isAnimating;
-};
+/**
+ * Get multipliers for a risk level from the backend-provided tables.
+ *
+ * Note: this performs a non-reactive snapshot read via getState(). Components
+ * that need to re-render when multiplierTables changes should subscribe via
+ * `useLadyboyStore((s) => s.multiplierTables[risk] ?? [])` instead.
+ */
+export function getMultipliersForRisk(risk: RiskLevel): number[] {
+  const { multiplierTables } = useLadyboyStore.getState();
+  return multiplierTables[risk] ?? [];
+}

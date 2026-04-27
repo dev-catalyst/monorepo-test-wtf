@@ -62,3 +62,7 @@ vitest.config.*.timestamp*
 
 resources/wtf-royal-flush-game-migrate-to-pixijs
 .claude/worktrees.worktrees/
+
+# RNG certification artifacts (generated locally, not checked in)
+rng-build-manifest.json
+rng-certification-*.zip

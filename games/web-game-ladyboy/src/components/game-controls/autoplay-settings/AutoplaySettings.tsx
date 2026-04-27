@@ -8,7 +8,6 @@ import {
   GAME_SETTINGS,
   RISK_LEVELS,
   RiskLevel,
-  getDoorMultipliers,
 } from '@/lib/constants';
 import { useLadyboyStore } from '@/store/useLadyboyStore';
 
@@ -40,7 +39,9 @@ export default function AutoplaySettings({
   const balance = useGameStore((s) => s.balance); // ! TO FIX - check balance logic
 
   const [numberOfPlays, setNumberOfPlays] = useState(100);
-  const multipliers = useMemo(() => getDoorMultipliers(risk), [risk]);
+  // Subscribe directly so the popup recovers if the multiplier table
+  // arrives after this component mounts (e.g. during slow auth).
+  const multipliers = useLadyboyStore((s) => s.multiplierTables[risk] ?? []);
   const totalDoors = multipliers.length;
 
   const [cashOutDoor, setCashOutDoor] = useState(totalDoors);
@@ -50,14 +51,11 @@ export default function AutoplaySettings({
     setCashOutDoor(multipliers.length);
   }, [multipliers]);
 
-  // Compute compound multiplier up to cashOutDoor
-  const cashOutMultiplier = useMemo(() => {
-    let multiplier = 1;
-    for (let i = 0; i < cashOutDoor && i < multipliers.length; i++) {
-      multiplier *= multipliers[i];
-    }
-    return multiplier;
-  }, [cashOutDoor, multipliers]);
+  // Multiplier at the chosen cashout door (flat, not compounded)
+  const cashOutMultiplier = useMemo(
+    () => multipliers[cashOutDoor - 1] ?? 1,
+    [cashOutDoor, multipliers],
+  );
 
   const cashOutWinAmount = betAmount * cashOutMultiplier;
 

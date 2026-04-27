@@ -30,6 +30,8 @@ export default function NotificationArea() {
 
   const processed = useRef<Set<string>>(new Set());
   const MAX_VISIBLE_NOTIFICATIONS = isMobile ? 9 : 12;
+  const NOTIFICATION_FADE_TIMEOUT_DURATION =
+    visibleNotifications.length >= MAX_VISIBLE_NOTIFICATIONS ? 2000 : 3000;
 
   /* ===============================
      Detect new completed rounds
@@ -64,7 +66,7 @@ export default function NotificationArea() {
             prev.filter((n) => n.id !== notif.id),
           );
         }, 500);
-      }, 3000);
+      }, NOTIFICATION_FADE_TIMEOUT_DURATION);
     }
   }, [completedRounds]);
 
